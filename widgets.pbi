@@ -8049,56 +8049,206 @@ Module widgets
    EndProcedure
    
    ;-
-   Macro  DoEvent_Status( _status_info_, _this_, _row_index_, _row_address_ )
-      ; 1. Логирование отладки
+   Procedure UpdateRowStatus(status_info.s, *this._s_WIDGET, row_index.l, *row._s_ROW)
+      If Not *row : ProcedureReturn : EndIf
+      
       If test_StatusChange 
-         Debug "[" + Str(_row_index_) + "] " + _status_info_ 
+         Debug "[" + Str(row_index) + "] " + status_info
       EndIf
       
-      If _row_address_\mask & #__MASK_Press
-         If  _row_address_\ColorState( ) <> #__s_2
-            _row_address_\ColorState( ) = #__s_2 ; Цвет выделения/нажатия
-            
-            repaint_set( _this_ )
-            PostEvents(_this_, #__EVENT_StatusChange, _row_index_, _row_address_ )
-         EndIf
-      ElseIf _row_address_\mask & #__MASK_Active
-         ; Переключаем на яркий цвет только при выполнении всех условий активности
-         If _row_address_ = _this_\RowFocused( ) And  (_this_\mask & #__MASK_Active) And 
-            Not (_this_\RowEntered( ) And (_this_\mask & #__MASK_Press)) 
-            If  _row_address_\ColorState( ) <> #__s_2
-               _row_address_\ColorState( ) = #__s_2 ; Цвет выделения/нажатия
+      If test_PressStatusChange And MousePress( )
+         Debug "[" + Str(row_index) + "] " + status_info
+      EndIf
+      
+      Protected new_state = #__s_0 ; Дефолтное состояние (мыши нет, фокуса нет)
+      
+      If *row\mask & #__MASK_Press
+         new_state = #__s_2 ; Яркий цвет нажатия
+         
+      ElseIf *row\mask & #__MASK_Active
+         If *this\mask & #__MASK_Active
+            ; В обычном режиме при удержании нажатия на другой строке (или в пустоте) временно гасим старую активную строку в серый (#__s_3)
+            If Not (*this\flagmask & #__FLAG_RowClickSelect) And
+               Not (*this\flagmask & #__FLAG_RowMultiSelect) And 
+               *this\RowPressed() And *row <> *this\RowEntered()
                
-               repaint_set( _this_ )
-               PostEvents(_this_, #__EVENT_StatusChange, _row_index_, _row_address_ )
+               new_state = #__s_3
+            Else
+               new_state = #__s_2 ; Яркий цвет для всех выделенных строк
             EndIf
          Else
-            If _row_address_\ColorState( ) <> #__s_3
-               _row_address_\ColorState( ) = #__s_3 ; Неактивное выделение (блеклый цвет)
-               
-               repaint_set( _this_ )
-               PostEvents(_this_, #__EVENT_StatusChange, _row_index_, _row_address_ )
-            EndIf
+            new_state = #__s_3 ; Виджет не в фокусе — блеклый цвет выделения
          EndIf
-        
-      ElseIf _row_address_\mask & #__MASK_Hover
-         If _row_address_\ColorState( ) <> #__s_1
-            _row_address_\ColorState( ) = #__s_1 ; Обычный цвет наведения (подсветка)
-                                                
-            repaint_set( _this_ )
-            PostEvents(_this_, #__EVENT_StatusChange, _row_index_, _row_address_ )
+         
+      ElseIf *row\mask & #__MASK_Hover
+         new_state = #__s_1 ; Обычный цвет наведения (подсветка)
+      EndIf
+      
+      ; Применяем изменения и отправляем событие
+      If *row\ColorState() = new_state
+         ; Если цвет не изменился, но строка активна — всё равно извещаем об изменении hover-статуса
+         ; (срабатывает и при наведении на активную строку, и при уходе курсора с неё)
+         If *row\mask & #__MASK_Active
+            PostEvents(*this, #__EVENT_StatusChange, row_index, *row)
          EndIf
       Else
-         ; Дефолтное состояние (мыши нет, фокуса нет)
-         If  _row_address_\ColorState( ) <> #__s_0
-            _row_address_\ColorState( ) = #__s_0 ; Обычный цвет строки
-                                             
-            repaint_set( _this_ )
-            PostEvents(_this_, #__EVENT_StatusChange, _row_index_, _row_address_ )
+         repaint_set(*this)
+         *row\ColorState() = new_state
+         PostEvents(*this, #__EVENT_StatusChange, row_index, *row)
+      EndIf
+      
+   EndProcedure
+   
+   Procedure.b SetRowState(*this._s_WIDGET, state.i)
+      Protected result
+      Protected *row._s_ROW
+      Protected *r._s_ROW
+      
+      If *this\type = #__TYPE_Tree Or *this\type = #__TYPE_ListIcon Or *this\type = #__TYPE_ListView
+         Protected._s_ROW *row_actived = *this\RowFocused()
+         Protected is_toggle = Bool((*this\flagmask & #__FLAG_RowClickSelect) Or (*this\flagmask & #__FLAG_RowMultiSelect))
+         
+         If *this\countitems
+            ; 1. Валидация границ индекса
+            If state < 0 : state = -1 : EndIf
+            If state > *this\countitems - 1 : state = *this\countitems - 1 : EndIf
+            
+            ; 2. Сброс выделения (State = -1)
+            If state = -1
+               *this\RowFocused() = #Null
+               
+               If is_toggle
+                  ; В режимах множественного выбора снимаем активность со ВСЕХ строк
+                  PushListPosition(*this\row\__s())
+                  ForEach *this\row\__s()
+                     *row = @*this\row\__s()
+                     If *row\mask & #__MASK_Active
+                        *row\mask &~ #__MASK_Active
+                        UpdateRowStatus("status - SetState(-1 all)", *this, *row\rindex, *row)
+                     EndIf
+                  Next
+                  PopListPosition(*this\row\__s())
+                  ProcedureReturn -1
+               ElseIf *row_actived And (*row_actived\mask & #__MASK_Active)
+                  *row_actived\mask &~ #__MASK_Active
+                  UpdateRowStatus("status - SetState(-1)", *this, *row_actived\rindex, *row_actived)
+                  ProcedureReturn -1
+               EndIf
+            Else
+               ; 3. Получение элемента по индексу
+               *row = SelectElement(*this\row\__s(), state)
+               
+               If *row
+                  ; 4. Логика Drag & Drop
+                  If Drag() And Drag()\enter
+                     If *this\drop
+                        Protected._s_ROW *row_pressed = *this\RowPressed()
+                        If *row_pressed
+                           *row\rindex = state
+                           PushListPosition(*this\row\__s())
+                           If *this\row\__s()\rindex > *row_pressed\rindex
+                              While PreviousElement(*this\row\__s())
+                                 If *this\row\__s()\rindex > *row_pressed\rindex
+                                    *this\row\__s()\rindex - 1 - *row_pressed\childrens
+                                 EndIf
+                              Wend
+                           ElseIf *this\row\__s()\rindex < *row_pressed\rindex
+                              While NextElement(*this\row\__s())
+                                 If *this\row\__s()\rindex < *row_pressed\rindex
+                                    *this\row\__s()\rindex + 1 + *row_pressed\childrens
+                                 EndIf
+                              Wend
+                           EndIf
+                           PopListPosition(*this\row\__s())
+                           
+                           PushListPosition(*this\row\__s())
+                           While NextElement(*this\row\__s())
+                              If *this\row\__s()\sublevel = *row_pressed\sublevel
+                                 Break
+                              ElseIf *this\row\__s()\sublevel > *row_pressed\sublevel
+                                 state + 1
+                                 *this\row\__s()\rindex = state
+                              EndIf
+                           Wend
+                           PopListPosition(*this\row\__s())
+                        EndIf
+                     EndIf
+                  EndIf
+                  
+                  ; 5. Режим ClickSelect (Toggle: инвертируем выделение без сброса остальных)
+                  If *this\flagmask & #__FLAG_RowClickSelect
+                     If *row\mask & #__MASK_Active
+                        *row\mask &~ #__MASK_Active
+                        If *this\RowFocused() = *row : *this\RowFocused() = #Null : EndIf
+                        UpdateRowStatus("status - SetState(clickselect-off)", *this, *row\rindex, *row)
+                     Else
+                        *row\mask | #__MASK_Active
+                        *this\RowFocused() = *row
+                        UpdateRowStatus("status - SetState(clickselect-on)", *this, *row\rindex, *row)
+                     EndIf
+                     DoEvents(*this, #__EVENT_Change, *row\rindex, *row)
+                     ProcedureReturn 1
+                  EndIf
+                  
+                  ; 6. Обычный режим выбора и сброс предыдущих выделений в MultiSelect
+                  If *row_actived <> *row Or (*this\flagmask & #__FLAG_RowMultiSelect)
+                     If *this\flagmask & #__FLAG_RowMultiSelect
+                        ; Сбрасываем активность со ВСЕХ старых выделенных строк
+                        PushListPosition(*this\row\__s())
+                        ForEach *this\row\__s()
+                           *r = @*this\row\__s()
+                           If *r <> *row And (*r\mask & #__MASK_Active)
+                              *r\mask &~ #__MASK_Active
+                              UpdateRowStatus("status - SetState(multi-clear)", *this, *r\rindex, *r)
+                           EndIf
+                        Next
+                        PopListPosition(*this\row\__s())
+                     ElseIf *row_actived And (*row_actived\mask & #__MASK_Active)
+                        *row_actived\mask &~ #__MASK_Active
+                        *this\RowFocused() = #Null
+                        UpdateRowStatus("status - SetState(last-remove)", *this, *row_actived\rindex, *row_actived)
+                     EndIf
+                     
+                     *row_actived = *row
+                     *this\RowFocused() = *row
+                     *row\mask | #__MASK_Active
+                     
+                     UpdateRowStatus("status - SetState(new-active)", *this, *row\rindex, *row)
+                     DoEvents(*this, #__EVENT_Change, *row\rindex, *row)
+                     
+                     ; Интеграция с ComboBox
+                     If is_integral_(*this)
+                        If is_root_(*this\parent)
+                           If *this\parent\parent\type = #__TYPE_ComboBox
+                              SetText(*this\parent\parent, *row\txt(0)\string)
+                              SetImage(*this\parent\parent, *row\img\image)
+                           EndIf
+                           DoEvents(*this\parent\parent, #__EVENT_Change, *row\rindex, *row)
+                        Else
+                           If *this\parent\type = #__TYPE_ComboBox
+                              SetText(*this\parent, *row\txt(0)\string)
+                              SetImage(*this\parent, *row\img\image)
+                           EndIf
+                           DoEvents(*this\parent, #__EVENT_Change, *row\rindex, *row)
+                        EndIf
+                     Else
+                        ; Автопрокрутка к выбранной строке
+                        If Not *row\height Or *row\y < -*this\scroll_y() Or (*row\y + *row\height > *this\inner_height())
+                           *this\WidgetChange() = -5
+                        EndIf
+                     EndIf
+                     ProcedureReturn 1
+                  Else
+                     UpdateRowStatus("status - SetState(refresh-same)", *this, *row\rindex, *row)
+                     ProcedureReturn 1
+                  EndIf
+               EndIf
+            EndIf
          EndIf
       EndIf
-   EndMacro
-  
+      ProcedureReturn result
+   EndProcedure
+   
    Procedure   StatusChange( *this._s_WIDGET, *row._s_ROW )
       If Not *row : ProcedureReturn : EndIf
       Protected._s_ROW *row_sel
@@ -8474,132 +8624,8 @@ Module widgets
       If *this\type = #__TYPE_Tree Or
          *this\type = #__TYPE_ListIcon Or
          *this\type = #__TYPE_ListView
-         Protected._s_ROW *row_actived = *this\RowFocused( )
          
-         If *this\countitems
-            ; 1. ВАЛИДАЦИЯ ГРАНИЦ ИНДЕКСА (MIN/MAX)
-            If State < 0
-               State = - 1
-            EndIf
-            If State > *this\countitems - 1
-               State = *this\countitems - 1
-            EndIf
-            
-            ; 2. СБРОС ВЫДЕЛЕНИЯ (State = -1)
-            If state = - 1
-               If *this\RowFocused( ) And 
-                  *this\RowFocused( )\mask & #__MASK_Active
-                  *this\RowFocused( )\mask &~ #__MASK_Active
-                  
-                  ; Диспетчер сам вернет строке цвет #__s_0, так как маска Active снята
-                  DoEvent_Status( "status - SetState(-1)", *this, *this\RowFocused( )\rindex, *this\RowFocused( ))
-                  *this\RowFocused( ) = #Null
-                  ProcedureReturn - 1
-               EndIf
-            Else
-               ; 3. ПОЛУЧЕНИЕ ЭЛЕМЕНТА ПО ИНДЕКСУ
-               If Not ( *this\RowFocused( ) And *this\RowFocused( )\rindex = state )
-                  *row = SelectElement( *this\row\__s( ), State )
-               EndIf
-               
-               If *row
-                  ; 4. ЛОГИКА DRAG & DROP ДЛЯ ДЕРЕВЬЕВ / СПИСКОВ
-                  If Drag( ) And Drag( )\enter
-                     If *this\drop
-                        Protected._s_ROW *row_pressed = *this\RowPressed( )
-                        
-                        If *row_pressed
-                           *row\rindex = State
-                           Debug " SETSTATE ---------- *row_pressed\children's " + *row_pressed\childrens
-                           
-                           PushListPosition( *this\row\__s( ))
-                           If *this\row\__s( )\rindex > *row_pressed\rindex
-                              ; Перетаскивание вверх, сброс вниз
-                              While PreviousElement( *this\row\__s( ))
-                                 If *this\row\__s( )\rindex > *row_pressed\rindex
-                                    *this\row\__s( )\rindex - 1 - *row_pressed\childrens
-                                 EndIf
-                              Wend
-                           ElseIf *this\row\__s( )\rindex < *row_pressed\rindex
-                              ; Перетаскивание вниз, сброс вверх
-                              While NextElement( *this\row\__s( ))
-                                 If *this\row\__s( )\rindex < *row_pressed\rindex
-                                    *this\row\__s( )\rindex + 1 + *row_pressed\childrens
-                                 EndIf
-                              Wend
-                           EndIf
-                           PopListPosition( *this\row\__s( ))
-                           
-                           PushListPosition( *this\row\__s( ))
-                           While NextElement( *this\row\__s( ))
-                              If *this\row\__s( )\sublevel = *row_pressed\sublevel
-                                 Break
-                              ElseIf *this\row\__s( )\sublevel > *row_pressed\sublevel : State + 1
-                                 *this\row\__s( )\rindex = State
-                              EndIf
-                           Wend
-                           PopListPosition( *this\row\__s( ))
-                        EndIf
-                     EndIf
-                  EndIf
-                  
-                  ; 5. СМЕНА ФОКУСИРОВАННОГО ЭЛЕМЕНТА
-                  If *row_actived <> *row
-                     
-                     ; Сбрасываем активность у старого элемента
-                     If *row_actived
-                        If *row_actived\mask & #__MASK_Active
-                           *row_actived\mask &~ #__MASK_Active
-                           *this\RowFocused( ) = #Null
-                           ; Диспетчер полностью очищает цвета старой строки
-                           DoEvent_Status( "status - SetState(last-remove)", *this, *row_actived\rindex, *row_actived)
-                        EndIf
-                     EndIf
-                     
-                     ; Делаем активным новый элемент
-                     *row_actived = *row
-                     *this\RowFocused( ) = *row
-                     *row\mask | #__MASK_Active
-                     
-                     ; Вызываем штатное обновление цвета для новой строки
-                     DoEvent_Status( "status - SetState(new-active)", *this, *row\rindex, *row )
-                     
-                     ; Генерируем событие изменения для виджета
-                     DoEvents( *this, #__EVENT_Change, *row\rindex, *row)
-                     
-                     ; 6. ПОДДЕРЖКА ИНТЕГРАЦИИ С COMBOBOX
-                     If is_integral_( *this ) 
-                        If is_root_( *this\parent )
-                           If *this\parent\parent\type = #__TYPE_ComboBox
-                              SetText( *this\parent\parent, *row\txt(0)\string )
-                              SetImage( *this\parent\parent, *row\img\image )
-                           EndIf 
-                           DoEvents( *this\parent\parent, #__EVENT_Change, *row\rindex, *row)
-                        Else
-                           If *this\parent\type = #__TYPE_ComboBox
-                              SetText( *this\parent, *row\txt(0)\string )
-                              SetImage( *this\parent, *row\img\image )
-                           EndIf 
-                           DoEvents( *this\parent, #__EVENT_Change, *row\rindex, *row)
-                        EndIf 
-                     Else
-                        ; 7. АВТОПРОКРУТКА К ВЫБРАННОЙ СТРОКЕ, ЕСЛИ ОНА ВНЕ ЭКРАНА
-                        If Not *row\height
-                           *this\WidgetChange( ) = - 5
-                        EndIf
-                        If *row\y < - *this\scroll_y( )  
-                           *this\WidgetChange( ) = - 5
-                        EndIf
-                        If *row\y + *row\height > *this\inner_height( )
-                           *this\WidgetChange( ) = - 5
-                        EndIf
-                     EndIf
-                     
-                     ProcedureReturn 1
-                  EndIf
-               EndIf
-            EndIf
-         EndIf
+         ProcedureReturn SetRowState( *this, state  )
       EndIf
       ;
       Protected *tabBox._s_WIDGET
@@ -11753,62 +11779,53 @@ Module widgets
       EndIf
    EndProcedure
    
-   Procedure   RemoveItem( *this._s_WIDGET, Item.l )
+   Procedure RemoveItem(*this._s_WIDGET, Item.l)
       Protected result
       
       If *this\type = #__TYPE_Editor
-         If IsItem( *this, item )
-            Protected String.s = StringField( *this\text\string, 1 + item, #LF$ )
+         If IsItem(*this, item)
+            Protected String.s = StringField(*this\text\string, 1 + item, #LF$)
             If String
-               *this\text\string = RemoveString( *this\text\string, String + #LF$ )
-               If StringField( *this\text\string, *this\countitems, #LF$ )
-                  *this\text\string = RemoveString( *this\text\string, #LF$ + String )
+               *this\text\string = RemoveString(*this\text\string, String + #LF$)
+               If StringField(*this\text\string, *this\countitems, #LF$)
+                  *this\text\string = RemoveString(*this\text\string, #LF$ + String)
                EndIf
                *this\countitems - 1
                *this\text\change = 1
-               ; *this\WidgetChange( ) = 1
                ProcedureReturn 1
             EndIf
          EndIf
       EndIf
       
       ; - widgets::tree_remove_item( )
-      If *this\type = #__TYPE_Tree Or
-         *this\type = #__TYPE_ListIcon Or
-         *this\type = #__TYPE_ListView
-         
-         
-         If is_no_select_item_( *this\row\__s( ), Item )
+      If *this\type = #__TYPE_Tree Or *this\type = #__TYPE_ListIcon Or *this\type = #__TYPE_ListView
+         If is_no_select_item_(*this\row\__s(), Item)
             ProcedureReturn #False
          EndIf
          
-         ;\\
          Protected removecount = 1
          Protected._s_ROW *rowFocused
-         Protected._s_ROW *row = @*this\row\__s( )
+         Protected._s_ROW *row = @*this\row\__s()
          Protected._s_ROW *rowParent = *row\parent
+         Protected._s_ROW *childRow
          
          If test_delete
-            Debug " "+ Item +" remove ["+ *row\txt(0)\string +"]"
+            Debug " " + Item + " remove [" + *row\txt(0)\string + "]"
          EndIf
          
-         ;
          *this\countitems - 1
-         ; *this\WidgetChange( ) = 1
          
-         ;
-         ; if is last parent item then change to the prev element of his level
+         ; Если удаляем последний дочерний элемент у родителя — обновляем _last у родителя
          If *rowParent And *rowParent\_last = *row
-            PushListPosition( *this\row\__s( ))
-            While PreviousElement( *this\row\__s( ))
-               If *rowParent = *this\row\__s( )\parent
-                  *rowParent\_last = *this\row\__s( )
+            PushListPosition(*this\row\__s())
+            While PreviousElement(*this\row\__s())
+               If *rowParent = *this\row\__s()\parent
+                  *rowParent\_last = *this\row\__s()
                   Break
                EndIf
             Wend
-            PopListPosition( *this\row\__s( ))
+            PopListPosition(*this\row\__s())
             
-            ; if the remove last parent children's
             If *rowParent\_last = *row
                *rowParent\childrens = #False
                *rowParent\_last      = #Null
@@ -11817,45 +11834,46 @@ Module widgets
             EndIf
          EndIf
          
-         ; before deleting a parent, we delete its children's
+         ; Перед удалением родителя удаляем все его дочерние элементы
          If *row\childrens
-            PushListPosition( *this\row\__s( ))
-            While NextElement( *this\row\__s( ))
-               If *this\row\__s( )\sublevel > *row\sublevel
-                  ; 
-                  If *this\RowFocused( ) = *this\row\__s( )
-                     *this\RowFocused( ) = *row
-                  EndIf
-                  ;
-                  DeleteElement( *this\row\__s( ))
+            PushListPosition(*this\row\__s())
+            While NextElement(*this\row\__s())
+               *childRow = @*this\row\__s()
+               If *childRow\sublevel > *row\sublevel
+                  ; Защита от висячих указателей при удалении дочерних строк
+                  If *this\RowFocused() = *childRow : *this\RowFocused() = *row : EndIf
+                  If *this\RowEntered() = *childRow : *this\RowEntered() = #Null : EndIf
+                  If *this\RowPressed() = *childRow : *this\RowPressed() = #Null : EndIf
+                  
+                  DeleteElement(*this\row\__s())
                   *this\countitems - 1
                   removecount + 1
                Else
                   Break
                EndIf
             Wend
-            PopListPosition( *this\row\__s( ))
+            PopListPosition(*this\row\__s())
          EndIf
          
-         ; 
+         ; Обновляем указатель на первый элемент списка
          If *this\row\first = *row
-            PushListPosition( *this\row\__s( ))
-            If NextElement( *this\row\__s( ))
-               *this\row\first = *this\row\__s( )
+            PushListPosition(*this\row\__s())
+            If NextElement(*this\row\__s())
+               *this\row\first = *this\row\__s()
             Else
                *this\row\first = 0
             EndIf
-            PopListPosition( *this\row\__s( ))
+            PopListPosition(*this\row\__s())
          EndIf
          
-         ; 
+         ; Обновляем указатель на последний элемент списка
          If *this\row\last = *row
-            PushListPosition( *this\row\__s( ))
-            If PreviousElement( *this\row\__s( ))
-               If *this\row\__s( )\sublevel = *row\sublevel
-                  *this\row\last = *this\row\__s( )
+            PushListPosition(*this\row\__s())
+            If PreviousElement(*this\row\__s())
+               If *this\row\__s()\sublevel = *row\sublevel
+                  *this\row\last = *this\row\__s()
                Else
-                  *rowParent = *this\row\__s( )\parent
+                  *rowParent = *this\row\__s()\parent
                   While *rowParent
                      If *rowParent\sublevel = *row\sublevel
                         Break
@@ -11868,178 +11886,174 @@ Module widgets
             Else
                *this\row\last = 0
             EndIf
-            PopListPosition( *this\row\__s( ))
+            PopListPosition(*this\row\__s())
          EndIf
          
-         ;
-         PushListPosition( *this\row\__s( ))
-         While NextElement( *this\row\__s( ))
-            *this\row\__s( )\lindex - removecount ; = ListIndex( *this\row\__s( ) ) 
+         ; Сдвигаем индексы у всех последующих строк
+         PushListPosition(*this\row\__s())
+         While NextElement(*this\row\__s())
+            *this\row\__s()\lindex - removecount
          Wend
-         PopListPosition(*this\row\__s( ))
+         PopListPosition(*this\row\__s())
          
-         ;
-         If *this\RowFocused( ) = *row 
-            *this\RowFocused( )\mask &~ #__MASK_Active 
-            *this\RowFocused( )\ColorState( ) = 0
+         ; Очищаем висячие указатели мыши для самой удаляемой строки
+         If *this\RowEntered() = *row : *this\RowEntered() = #Null : EndIf
+         If *this\RowPressed() = *row : *this\RowPressed() = #Null : EndIf
+         
+         ; Переносим фокус, если удаляется текущая активная строка
+         If *this\RowFocused() = *row
+            *row\mask &~ #__MASK_Active
+            UpdateRowStatus("status - RemoveItem(clear)", *this, *row\rindex, *row)
             
-            PushListPosition( *this\row\__s( ))
-            ; If this is a parent element, then we find the next element at its level.
-            While NextElement( *this\row\__s( ))
-               If *this\row\__s( )\sublevel =< *row\sublevel
+            PushListPosition(*this\row\__s())
+            ; Ищем следующий элемент на том же или более высоком уровне
+            While NextElement(*this\row\__s())
+               If *this\row\__s()\sublevel <= *row\sublevel
                   Break
                EndIf
             Wend
             
-            ; if we remove the last selected then
-            If *this\RowFocused( ) = *this\row\__s( )
-               PreviousElement( *this\row\__s( ))
+            ; Если удалили последний элемент в списке — берем предыдущий
+            If *this\RowFocused() = *this\row\__s()
+               PreviousElement(*this\row\__s())
             EndIf
-            ;
-            *rowFocused = *this\row\__s( )
+            
+            *rowFocused = *this\row\__s()
             
             If *rowFocused
                If *rowFocused = *row
-                  *this\RowFocused( ) = 0
-                  ;
-                  DoEvent_Status( " status - RemoveItem( )", *this, - 1, *rowFocused )
+                  ; В списке больше не осталось элементов
+                  *this\RowFocused() = #Null
+                  repaint_set(*this)
                Else
-                  If *rowFocused\parent 
-                     If *rowFocused\parent\buttonbox  
-                        If *rowFocused\parent\buttonbox\checked
-                           *rowFocused = *rowFocused\parent
-                        EndIf
+                  ; Если попали на скрытого ребенка свернутого родителя — поднимаемся к родителю
+                  If *rowFocused\parent
+                     If *rowFocused\parent\buttonbox And *rowFocused\parent\buttonbox\checked
+                        *rowFocused = *rowFocused\parent
                      EndIf
                   EndIf
-                  ;
-                  *this\RowFocused( ) = *rowFocused
-                  *rowFocused\mask = *this\mask
-                  If *this\mask & #__MASK_Active
-                     *rowFocused\ColorState( ) = #__s_2
-                  EndIf
-                  ;
-                  DoEvent_Status( " status - RemoveItem( 1)", *this, *row\rindex, *row)
-                  DoEvent_Status( " status - RemoveItem( 2)", *this, *rowFocused\rindex, *rowFocused)
+                  
+                  *this\RowFocused() = *rowFocused
+                  *rowFocused\mask | #__MASK_Active
+                  UpdateRowStatus("status - RemoveItem(new-focus)", *this, *rowFocused\rindex, *rowFocused)
                EndIf
             EndIf
-            PopListPosition( *this\row\__s( ))
+            PopListPosition(*this\row\__s())
          EndIf
          
-         ;
-         DeleteElement( *this\row\__s( ))
+         ; Удаляем элемент из памяти и заказываем перерисовку
+         DeleteElement(*this\row\__s())
          *this\text\change = 1
+         repaint_set(*this)
          result = #True
       EndIf
       
-      ;
+      ; Удаление вкладок (Panel, TabBar, MenuBar и т.д.)
       Protected *tabBox._s_WIDGET
       If *this\type = #__TYPE_Panel
          *tabBox = *this\tabbar
-      ElseIf *this\type = #__TYPE_MenuBar Or
-             *this\type = #__TYPE_PopupBar Or
-             *this\type = #__TYPE_ToolBar Or
-             *this\type = #__TYPE_TabBar
+      ElseIf *this\type = #__TYPE_MenuBar Or *this\type = #__TYPE_PopupBar Or *this\type = #__TYPE_ToolBar Or *this\type = #__TYPE_TabBar
          *tabBox = *this
       EndIf
       
       If *tabBox
-         If SelectElement( *tabBox\__tabs( ), item )
-            *tabBox\TabChange( ) = #True
-            
-            DeleteElement( *tabBox\__tabs( ), 1 )
-            
+         If SelectElement(*tabBox\__tabs(), item)
+            *tabBox\TabChange() = #True
+            DeleteElement(*tabBox\__tabs(), 1)
             *tabBox\countitems - 1
+            result = #True
          EndIf
       EndIf
       
       ProcedureReturn result
    EndProcedure
-   
-   Procedure.l ClearItems( *this._s_WIDGET )
+
+   Procedure.l ClearItems(*this._s_WIDGET)
       Protected result
       
-      ;
+      ; 1. Редактор текста
       If *this\type = #__TYPE_Editor
-         If *this\countitems    <> 0
-            *this\text\change = - 1
-            *this\text\string   = ""
-            ;          
-            *this\caret\start = 0
-            *this\caret\stop = 0
-            *this\LineIndex( ) = 0
-            ;
-            *this\countitems = 0
-            result = 1
-         EndIf
-      EndIf
-      
-      ;
-      If *this\type = #__TYPE_Tree Or
-         *this\type = #__TYPE_ListIcon Or
-         *this\type = #__TYPE_ListView
-         
          If *this\countitems <> 0
-            *this\text\change = - 1
-            
-            If *this\RowFocused( )
-               *this\RowFocused( )\ColorState( ) = 0
-               ClearStructure(*this\RowFocused( ), _s_ROW)
-               *this\RowFocused( ) = 0
-            EndIf
-            
-            ClearList( *this\row\__s( ))
-            *this\countitems = 0
+            *this\text\change  = -1
+            *this\text\string  = ""
+            *this\caret\start  = 0
+            *this\caret\stop   = 0
+            *this\LineIndex()  = 0
+            *this\countitems   = 0
+            repaint_set(*this)
             result = 1
          EndIf
       EndIf
       
-      ; - widgets::tree_clear_items( )
-      If *this\type = #__TYPE_ComboBox
-         
-         If *this\ComboBar( )
-            If *this\Stringbar
-               SetText( *this\Stringbar, "" )
+      ; 2. Деревья и списки (Tree, ListIcon, ListView)
+      If *this\type = #__TYPE_Tree Or *this\type = #__TYPE_ListIcon Or *this\type = #__TYPE_ListView
+         If *this\countitems <> 0
+            *this\text\change = -1
+            
+            ; Сбрасываем ВСЕ указатели на элементы списка до очистки памяти (защита от IMA)
+            *this\RowFocused() = #Null
+            *this\RowEntered() = #Null
+            *this\RowPressed() = #Null
+            
+            If *this\row
+               *this\row\first = #Null
+               *this\row\last  = #Null
+               ClearList(*this\row\__s())
             EndIf
-            If *this\ComboBar( )\countitems <> 0
-               ; *this\ComboBar( )\WidgetChange( ) = 1
-               *this\ComboBar( )\countitems     = 0
+            
+            *this\countitems = 0
+            repaint_set(*this)
+            result = 1
+         EndIf
+      EndIf
+      
+      ; 3. Выпадающий список ComboBox
+      If *this\type = #__TYPE_ComboBox
+         If *this\ComboBar()
+            If *this\Stringbar
+               SetText(*this\Stringbar, "")
+            EndIf
+            
+            If *this\ComboBar()\countitems <> 0
+               *this\ComboBar()\countitems   = 0
+               *this\ComboBar()\RowFocused() = #Null
+               *this\ComboBar()\RowEntered() = #Null
+               *this\ComboBar()\RowPressed() = #Null
                
-               If *this\ComboBar( )\RowFocused( )
-                  *this\ComboBar( )\RowFocused( )\ColorState( ) = 0
-                  ClearStructure(*this\ComboBar( )\RowFocused( ), _s_ROW)
-                  *this\ComboBar( )\RowFocused( ) = 0
+               If *this\ComboBar()\row
+                  *this\ComboBar()\row\first = #Null
+                  *this\ComboBar()\row\last  = #Null
+                  ClearList(*this\ComboBar()\row\__s())
                EndIf
                
-               ClearList( *this\ComboBar( )\row\__s( ))
-               PostEventsRepaint( *this\ComboBar( )\root )
+               PostEventsRepaint(*this\ComboBar()\root)
+               result = 1
             EndIf
          EndIf
       EndIf
       
-      ; - Panel_ClearItems( )
+      ; 4. Вкладки и панели (Panel, MenuBar, ToolBar, TabBar)
       Protected *tabBox._s_WIDGET
       If *this\type = #__TYPE_Panel
          *tabBox = *this\tabbar
-      ElseIf *this\type = #__TYPE_MenuBar Or
-             *this\type = #__TYPE_PopupBar Or
-             *this\type = #__TYPE_ToolBar Or
-             *this\type = #__TYPE_TabBar
+      ElseIf *this\type = #__TYPE_MenuBar Or *this\type = #__TYPE_PopupBar Or *this\type = #__TYPE_ToolBar Or *this\type = #__TYPE_TabBar
          *tabBox = *this
       EndIf
       
       If *tabBox
          If *tabBox\countitems <> 0
-            *tabBox\text\change = - 1
-            *tabBox\TabChange( ) = #True
-            ClearList( *tabBox\__tabs( ))
+            *tabBox\text\change = -1
+            *tabBox\TabChange() = #True
+            ClearList(*tabBox\__tabs())
             *tabBox\countitems = 0
+            repaint_set(*tabBox)
             result = 1
          EndIf
       EndIf
       
       ProcedureReturn result
    EndProcedure
-   
+
    Procedure.l CountItems( *this._s_WIDGET )
       If *this\tabbar
          ProcedureReturn *this\tabbar\countitems
@@ -12654,8 +12668,8 @@ Module widgets
       ProcedureReturn Trim( Trim(result$), "|" )
    EndProcedure
    
-  ;-
-    Procedure$  MakeString( Constant.q, Class$ = "flag" ) ; 
+   ;-
+   Procedure$  MakeString( Constant.q, Class$ = "flag" ) ; 
       Protected result$
       
       If Constant
@@ -14021,7 +14035,7 @@ Module widgets
    
    
    ;-
-    ; get at point items
+   ; get at point items
    Procedure   hower_line( *this._S_WIDGET, *hover_line._s_ROW, mouse_x, mouse_y )
       Protected._s_ROW *rowLine, *__line, *visible_line
       Protected dragged = MouseDrag( )
@@ -14068,26 +14082,6 @@ Module widgets
       EndIf
       
       ProcedureReturn *rowLine
-   EndProcedure
-   
-   Procedure   hover_row( *this._s_WIDGET, *row_hovered._s_ROW,  mouse_x, mouse_y )
-      Protected._s_ROW *row
-      Protected result
-      
-      If *row_hovered And
-         is_hover( *row_hovered, mouse_x, mouse_y )
-         result = *row_hovered
-      Else
-         If StartNextRow(*row, *this\row)
-            If *row\mask & #__MASK_Visible And is_hover( *row, mouse_x, mouse_y )
-               result = *row
-               Break
-            EndIf
-            StopNextRow(*row, *this\row)
-         EndIf
-      EndIf
-      
-      ProcedureReturn result
    EndProcedure
    
    Procedure   GetAtPoint( *root._s_ROOT, mouse_x, mouse_y, List *List._s_WIDGET( ), *address = #Null )
@@ -14476,112 +14470,140 @@ Module widgets
       ProcedureReturn *this
    EndProcedure
    
-   Procedure   GetAtPointRow(*this._s_WIDGET, mouse_x.l = -1, mouse_y.l = -1)
+   Procedure GetAtPointRow(*this._s_WIDGET, mouse_x.l = -1, mouse_y.l = -1)
+      ; Защита от пустого списка строк в виджете
       If Not *this\row : ProcedureReturn 0 : EndIf
       
+      ; Кэшируем ключевые указатели текущего состояния виджета
       Protected._s_ROW *row, *row_leaved
-      Protected._s_ROW *row_pressed = *this\RowPressed( )
-      Protected._s_ROW *row_actived = *this\RowFocused( )
-      Protected._s_ROW *row_hovered = *this\RowEntered( )
-      Protected._s_BTN *hoverBTN = EnteredButton( )
+      Protected._s_ROW *row_pressed = *this\RowPressed() ; Строка, на которой зажали кнопку мыши
+      Protected._s_ROW *row_actived = *this\RowFocused() ; Текущая выбранная (сфокусированная) строка
+      Protected._s_ROW *row_hovered = *this\RowEntered() ; Строка, над которой курсор был в прошлом кадре
+      Protected._s_BTN *hoverBTN    = EnteredButton()    ; Указатель на кнопку/чекбокс внутри строки
       
-      Protected is_pressed = Bool(*this\mask & #__MASK_Press)
-      Protected is_dragged = Bool(MouseDrag( ) And is_pressed)
-      Protected is_multiselect = Bool(*this\flagmask & #__FLAG_RowMultiSelect)
-      Protected is_clickselect = Bool(*this\flagmask & #__FLAG_RowClickSelect)
-      Protected can_slide_press = Bool(Not *hoverBTN And is_pressed And Not Drag( ) And Not is_multiselect And Not is_clickselect)
+      ; Вычисляем булевы флаги режимов работы виджета и состояния мыши
+      Protected is_DD            = Bool(Drag())                                  ; Идет системное перетаскивание (Drag & Drop)
+      Protected is_pressed      = Bool(*this\mask & #__MASK_Press)               ; Кнопка мыши зажата на виджете
+      Protected is_multiselect  = Bool(*this\flagmask & #__FLAG_RowMultiSelect)  ; Включен множественный выбор
+      Protected is_clickselect  = Bool(*this\flagmask & #__FLAG_RowClickSelect)  ; Включен выбор/переключение кликом (Toggle)
       
-      ; 1. ТРАНСФОРМАЦИЯ КООРДИНАТ МЫШИ
-      mouse_x - *this\inner_x( )
-      If *this\type = #__TYPE_ListIcon
-         mouse_x - *this\scroll_x( )
-      EndIf
-      mouse_y - *this\inner_y( ) - *this\scroll_y( )
-      
-      ; 2. ОПРЕДЕЛЕНИЕ СТРОКИ ПОД КУРСОРОМ (HOVER)
-      If Not Drag( ) Or *this\drop
+      ; ------------------------------------------------
+      ; 2. ОПРЕДЕЛЕНИЕ СТРОКИ ПОД КУРСОРОМ
+      ; ------------------------------------------------
+      If Not is_DD Or *this\drop
          If MouseEnter(*this, 2)
-            *row_hovered = hover_row(*this, *row_hovered, mouse_x, mouse_y)
+            mouse_x - *this\inner_x()
+            If *this\type = #__TYPE_ListIcon
+               mouse_x - *this\scroll_x() ; Горизонтальный скролл учитываем только для таблиц
+            EndIf
+            mouse_y - *this\inner_y() - *this\scroll_y()
+            
+            ; Проверяем, остался ли курсор на прежней строке (быстрый путь)
+            If Not (*row_hovered And is_hover(*row_hovered, mouse_x, mouse_y))
+               *row_hovered = #Null
+               
+               ; Ищем новую строку среди видимых элементов
+               If StartNextRow(*row, *this\row)
+                  If (*row\mask & #__MASK_Visible) And is_hover(*row, mouse_x, mouse_y)
+                     *row_hovered = *row
+                     Break
+                  EndIf
+                  StopNextRow(*row, *this\row)
+               EndIf
+            EndIf
          Else
+            ; Курсор вышел за пределы рабочей области виджета
             *row_hovered = #Null
          EndIf
       EndIf
       
-      ; Если строка под курсором не изменилась — выходим сразу
-      If *this\RowEntered( ) = *row_hovered : ProcedureReturn : EndIf
-      *row_leaved = *this\RowEntered( )
-      *this\RowEntered( ) = *row_hovered
+      ; Если строка под курсором не изменилась — выходим без перерисовки
+      If *this\RowEntered() = *row_hovered
+         ProcedureReturn *row_hovered
+      EndIf
       
-      
+      ; ---------------------------------------------------------------
       ; 3. ЛОГИКА LEAVE (Мышь покинула предыдущую строку)
-      If *row_leaved
-         *row_leaved\mask &~ #__MASK_Hover
+      ; ---------------------------------------------------------------
+      If *this\RowEntered() 
+         *row_leaved = *this\RowEntered()
+         *this\RowEntered() = #Null
          
-         If can_slide_press And Not MouseRelease( )
-            *row_leaved\mask &~ #__MASK_Press
-         EndIf
-         
-         If is_pressed
-            DoEvent_Status("status - press-leave-item", *this, *row_leaved\rindex, *row_leaved)
-         ElseIf *row_actived = *row_leaved
-            repaint_set(*this)
-            Post(*this, #__EVENT_StatusChange, *row_actived\rindex, *row_actived)
-         Else
-            DoEvent_Status("status - leave-item", *this, *row_leaved\rindex, *row_leaved)
+         If (*row_leaved\mask & #__MASK_Hover)
+            *row_leaved\mask &~ #__MASK_Hover
+            
+            If is_pressed
+               If Not is_multiselect
+                  ; Снимаем визуальное нажатие при уходе курсора только в обычном одиночном режиме
+                  ; (при перетаскивании DD и в ClickSelect нажатие должно оставаться на исходной строке)
+                  If Not is_clickselect And Not is_DD
+                     *row_leaved\mask &~ #__MASK_Press
+                  EndIf
+                  
+                  UpdateRowStatus("status - press-leave-item", *this, *row_leaved\rindex, *row_leaved)
+               EndIf
+            ElseIf *row_actived = *row_leaved
+               UpdateRowStatus("status - active-leave-item", *this, *row_leaved\rindex, *row_leaved)
+            Else
+               UpdateRowStatus("status - leave-item", *this, *row_leaved\rindex, *row_leaved)
+            EndIf
          EndIf
       EndIf
       
+       ; -------------------------------------------------------
       ; 4. ЛОГИКА ENTER (Мышь зашла на новую строку)
+      ; -------------------------------------------------------
       If *row_hovered
-         ; Выделение протягиванием (MultiSelect)
-         If is_dragged And is_multiselect And *row_pressed
-            Protected idx_min = *row_pressed\rindex
-            Protected idx_max = *row_hovered\rindex
-            If idx_min > idx_max : Swap idx_min, idx_max : EndIf
-            
-            PushListPosition(*this\row\__s( ))
-            ForEach *this\row\__s( )
-               *row = @*this\row\__s( )
-               If *row\mask & #__MASK_Visible
-                  If *row\rindex >= idx_min And *row\rindex <= idx_max
-                     If (*row\mask & #__MASK_Press) = 0
-                        *row\mask | #__MASK_Press
-                        DoEvent_Status("status - multiselect-add", *this, *row\rindex, *row)
-                     EndIf
-                  ElseIf *row\mask & #__MASK_Press
-                     *row\mask &~ #__MASK_Press
-                     DoEvent_Status("status - multiselect-remove", *this, *row\rindex, *row)
-                  EndIf
-               EndIf
-            Next
-            PopListPosition(*this\row\__s( ))
-         EndIf
+         *this\RowEntered() = *row_hovered
          
-         ; Обработка наведения на новую строку
          If (*row_hovered\mask & #__MASK_Hover) = 0
             *row_hovered\mask | #__MASK_Hover
             
-            If can_slide_press
-               If *row_actived And (*row_actived\mask & #__MASK_Press)
-                  *row_actived\mask &~ #__MASK_Press
-                  DoEvent_Status("status - leave-lostfocus", *this, *row_actived\rindex, *row_actived)
-               EndIf
-               *row_hovered\mask | #__MASK_Press
-            EndIf
-            
             If is_pressed
-               DoEvent_Status("status - press-enter-item", *this, *row_hovered\rindex, *row_hovered)
+               ; Выделение диапазоном (MultiSelect) срабатывает только при зажатой кнопке без системного DD
+               If is_multiselect And Not is_DD
+                  If *row_pressed
+                     Protected idx_min = *row_pressed\rindex
+                     Protected idx_max = *row_hovered\rindex
+                     If idx_min > idx_max : Swap idx_min, idx_max : EndIf
+                     
+                     PushListPosition(*this\row\__s())
+                     ForEach *this\row\__s()
+                        *row = @*this\row\__s()
+                        
+                        If *row\rindex < idx_min Or *row\rindex > idx_max Or (*row\mask & #__MASK_Visible) = 0
+                           If *row\mask & #__MASK_Press
+                              *row\mask &~ #__MASK_Press
+                              UpdateRowStatus("status - multiselect-remove", *this, *row\rindex, *row)
+                           EndIf
+                        Else
+                           If (*row\mask & #__MASK_Press) = 0
+                              *row\mask | #__MASK_Press
+                              UpdateRowStatus("status - multiselect-add", *this, *row\rindex, *row)
+                           EndIf
+                        EndIf
+                     Next
+                     PopListPosition(*this\row\__s())
+                  EndIf
+               Else
+                  ; В обычном одиночном режиме «скользящее» нажатие переходит на новую строку вслед за курсором.
+                  ; При Drag & Drop (is_DD) и в ClickSelect бит нажатия остается на исходной строке.
+                  If Not is_clickselect And Not is_DD
+                     *row_hovered\mask | #__MASK_Press
+                  EndIf
+                  
+                  UpdateRowStatus("status - press-enter-item", *this, *row_hovered\rindex, *row_hovered)
+               EndIf
+               
             ElseIf *row_actived = *row_hovered
-               repaint_set(*this)
-               Post(*this, #__EVENT_StatusChange, *row_actived\rindex, *row_actived)
+               UpdateRowStatus("status - active-enter-item", *this, *row_hovered\rindex, *row_hovered)
             Else
-               DoEvent_Status("status - enter-item", *this, *row_hovered\rindex, *row_hovered)
+               UpdateRowStatus("status - enter-item", *this, *row_hovered\rindex, *row_hovered)
             EndIf
          EndIf
       EndIf
       
-      ; Единая точка обновления состояния и перерисовки
-      
+      ProcedureReturn *row_hovered
    EndProcedure
    
    ;-
@@ -15452,668 +15474,71 @@ Module widgets
       ProcedureReturn result
    EndProcedure
    
-   
-   
-   
-   Procedure   _DoEvent_Rows( *this._s_WIDGET, event.l, mouse_x.l = - 1, mouse_y.l = - 1 )
-      Protected Repaint, dragged = Bool( MouseDrag( ) And *this\mask & #__MASK_Press ) ; 
-      Protected._s_ROW *row
-      Protected._s_ROW *row_hovered
-      Protected._s_ROW *row_visibled
-      Protected._s_ROW *row_leaved
-      Protected._s_ROW *row_pressed = *this\RowPressed( )
-      Protected._s_ROW *row_actived = *this\RowFocused( )
+   Procedure DoEvent_Rows(*this._s_WIDGET, event.l, mouse_x.l = -1, mouse_y.l = -1)
+      If Not *this\row : ProcedureReturn : EndIf
       
-      If *this\type = #__TYPE_ListIcon
-         mouse_x - *this\inner_x( ) - *this\scroll_x( )
-      Else
-         mouse_x - *this\inner_x( ) 
-      EndIf
-      mouse_y - *this\inner_y( ) - *this\scroll_y( )
+      ; 1. Сначала обновляем строку под курсором
+      GetAtPointRow(*this, mouse_x, mouse_y)
       
-      ;
-      If *this\row
-         ;Debug ""+*this\class +" "+ EventString(event)
-         
-         ;\\ search at point entered items
-         If Not Drag( ) Or *this\drop
-            If MouseEnter( *this, 2 )
-               *row_hovered = hover_row( *this, *this\RowEntered( ), mouse_x, mouse_y )
-            Else
-               
-               If dragged 
-                  ;                      If event = #__EVENT_MouseMove
-                  ;                         If Not a_index( )
-                  ;                            If is_inside_( *this\screen_x( ), *this\screen_width( ), CanvasMouseX( ) )
-                  ;                               If CanvasMouseY( ) <= mouse( )\delta\y + *this\inner_y( ) And CanvasMouseY( ) <= *this\inner_y( )
-                  ;                                  ;
-                  ;                                  If *this\row\_v_first And Not bar_in_start_( *this\scroll\v\bar )
-                  ;                                     ChangeCurrentElement( *this\row\__s( ), *this\row\_v_first)
-                  ;                                     *row_hovered = PreviousElement( *this\row\__s( ) )
-                  ;                                     
-                  ;                                     If *row_hovered
-                  ;                                        row_scroll_y_( *this, *row_hovered )
-                  ;                                     EndIf
-                  ;                                  Else
-                  ;                                     *row_hovered = *this\row\_v_first
-                  ;                                  EndIf
-                  ;                               ElseIf CanvasMouseY( ) >= mouse( )\delta\y + *this\inner_y( ) And
-                  ;                                      CanvasMouseY( ) >= *this\inner_y( ) + *this\inner_height( )
-                  ;                                  ;
-                  ;                                  If *this\row\_v_last And Not bar_in_stop_( *this\scroll\v\bar )
-                  ;                                     ChangeCurrentElement( *this\row\__s( ), *this\row\_v_last)
-                  ;                                     NextElement( *this\row\__s( ) )
-                  ;                                     ;*row_hovered = *this\row\__s( )
-                  ;                                     If *row_hovered And *this\scroll\v
-                  ;                                        Debug *row_hovered\height
-                  ; ;                                      row_scroll_y_( *this, *row_hovered )
-                  ;                                     EndIf
-                  ;                                  Else
-                  ;                                     *row_hovered = *this\row\_v_last
-                  ;                                  EndIf
-                  ;                               EndIf
-                  ;                            EndIf
-                  ;                         EndIf
-                  ;                      EndIf
-               EndIf
-            EndIf
-         EndIf
-         
-         ;\\ change enter/leave state
-         If *this\RowEntered( ) <> *row_hovered
-            If MouseDrag( ) 
-               If *this\drop
-                  ;
-               Else
-                  ProcedureReturn 0
-               EndIf
-            EndIf
-            
-            If *this\RowEntered( )
-               *row_leaved = *this\RowEntered( )
-            EndIf
-            ;
-            *this\RowEntered( ) = *row_hovered
-            ; 
-            ;\\ leave state
-            ; not mouse button up event
-            If Not MouseRelease( )
-               If *row_leaved And 
-                  *row_leaved\mask & #__MASK_Hover
-                  *row_leaved\mask &~ #__MASK_Hover
-                  
-                  Protected._s_BTN *hoverBTN = EnteredButton( )
-                  
-                  If Not *hoverBTN And 
-                     ( *this\mask & #__MASK_Press And Not Drag( ) ) And 
-                     *this\flagmask & #__FLAG_RowMultiSelect = 0 And 
-                     *this\flagmask & #__FLAG_RowClickSelect = 0
-                     ;
-                     If *row_leaved\ColorState( ) = #__s_2
-                        If *row_leaved = *this\RowFocused( )
-                           *row_leaved\ColorState( ) = #__s_3
-                        Else
-                           *row_leaved\ColorState( ) = #__s_0
-                        EndIf
-                     EndIf
-                  Else
-                     If *row_leaved\ColorState( ) = #__s_1
-                        *row_leaved\ColorState( ) = #__s_0
-                     EndIf
-                     ; 
-                     If *row_leaved\mask & #__MASK_Active
-                        If *row_leaved\ColorState( ) <> #__s_2
-                           *row_leaved\ColorState( ) = #__s_3
-                           repaint_set( *this )
-                        EndIf
-                     EndIf
-                  EndIf
-                  
-                  DoEvent_Status( "status - leave-item", *this, *row_leaved\rindex, *row_leaved )
-               EndIf
-            EndIf
-            
-            ;
-            ;\\ enter state
-            If *row_hovered
-               If *this\flagmask & #__FLAG_RowMultiSelect
-                  If *row_pressed And *row_pressed\mask & #__MASK_Press
-                     ; multi select rows
-                     PushListPosition( *this\row\__s( ))
-                     ForEach *this\row\__s( ) : *row = @*this\row\__s( )
-                        If *row\mask & #__MASK_Visible
-                           If Bool(( *row_pressed\rindex >= *row\rindex And *row_hovered\rindex <= *row\rindex ) Or ; верх
-                                   ( *row_pressed\rindex <= *row\rindex And *row_hovered\rindex >= *row\rindex ))   ; вниз
-                              
-                              If *row\ColorState( ) <> #__s_2
-                                 *row\ColorState( ) = #__s_2
-                                 repaint_set( *this )
-                              EndIf
-                              
-                           Else
-                              
-                              If Not *row\mask & #__MASK_Press
-                                 If *row\ColorState( ) <> #__s_0
-                                    *row\ColorState( ) = #__s_0
-                                    repaint_set( *this )
-                                 EndIf
-                              EndIf
-                              
-                           EndIf
-                        EndIf
-                     Next
-                     PopListPosition( *this\row\__s( ))
-                  EndIf
-               EndIf
-               
-               ;\\
-               If *row_hovered\mask & #__MASK_Hover = 0
-                  *row_hovered\mask | #__MASK_Hover
-                  
-                  If Not *hoverBTN And 
-                     ( *this\mask & #__MASK_Press And Not Drag( ) ) And 
-                     ( *this\flagmask & #__FLAG_RowClickSelect = 0 Or ( *this\flagmask & #__FLAG_RowClickSelect And *this\flagmask & #__FLAG_RowMultiSelect ))
-                     
-                     If *row_hovered\ColorState( ) <> #__s_2
-                        *row_hovered\ColorState( ) = #__s_2
-                     EndIf
-                     
-                  Else
-                     If *row_hovered\ColorState( ) = #__s_0
-                        *row_hovered\ColorState( ) = #__s_1
-                     EndIf
-                     ;
-                     If *row_hovered\mask & #__MASK_Active
-                        If *row_hovered\ColorState( ) <> #__s_2
-                           *row_hovered\ColorState( ) = #__s_1
-                        EndIf
-                     EndIf
-                  EndIf
-                  
-                  ;;; Not ( Not *this\mask & #__MASK_Press And *row_hovered = *this\RowFocused( ) )
-                  DoEvent_Status( "status - enter-item", *this, *row_hovered\rindex, *row_hovered )
-               EndIf
-            Else
-               If *this\RowFocused( ) And Not MousePress( ) 
-                  DoEvent_Status( "status - leaves", *this, *this\RowFocused( )\rindex, *this\RowFocused( ))
-               EndIf
-            EndIf
-            ;
-         EndIf
-         
-         ;
-         ;\\ DD drop state
-         If *this\drop
-            If Drag( )
-               If *this\RowEntered( ) And
-                  *this\RowEntered( )\mask & #__MASK_Hover
-                  
-                  If ( mouse_y - *this\RowEntered( )\y ) > *this\RowEntered( )\height / 2
-                     If Not *this\RowEntered( )\mask & #__MASK_Hover 
-                        *this\RowEntered( )\mask | #__MASK_Hover
-                        ; Debug "-1 (+1)"
-                        repaint_set( *this )
-                     EndIf
-                  Else
-                     If Not *this\RowEntered( )\mask & #__MASK_Hover
-                        *this\RowEntered( )\mask | #__MASK_Hover
-                        ; Debug "+1 (-1)"
-                        repaint_set( *this )
-                     EndIf
-                  EndIf
-               EndIf
-            EndIf
-         EndIf
-         
-         ;\\ ok
-         If event = #__EVENT_Focus
-            If *this\flagmask & #__FLAG_RowMultiSelect Or *this\flagmask & #__FLAG_RowClickSelect
-               PushListPosition( *this\row\__s( ) )
-               ForEach *this\row\__s( ) : *row = @*this\row\__s( )
-                  If *row <> *this\RowFocused( )
-                     If *row\ColorState( ) = #__s_3
-                       *row\ColorState( ) = #__s_2
-                        ;
-                        DoEvent_Status( "status - focus-others", *this, *row\rindex, *row)
-                     EndIf
-                  EndIf
-               Next
-               PopListPosition( *this\row\__s( ) )
-            EndIf
-            
-            ;\\
-            If *this\RowFocused( ) And 
-               *this\RowFocused( )\mask & #__MASK_Active  And
-               *this\RowFocused( )\ColorState( ) = #__s_3
-               *this\RowFocused( )\ColorState( ) = #__s_2
-               ;
-               DoEvent_Status( "status - focus-current", *this, *this\RowFocused( )\rindex, *this\RowFocused( ))
-            EndIf
-         EndIf
-         
-         ;\\ ok
-         If event = #__EVENT_LostFocus
-            ;If Not *this\mask & #__MASK_Press
-            If *this\flagmask & #__FLAG_RowMultiSelect Or *this\flagmask & #__FLAG_RowClickSelect
-               PushListPosition( *this\row\__s( ) )
-               ForEach *this\row\__s( )
-                  If *this\row\__s( ) <> *this\RowFocused( )
-                     If *this\row\__s( )\ColorState( ) = #__s_2
-                        *this\row\__s( )\ColorState( ) = #__s_3
-                        ;
-                        DoEvent_Status( "status - lostfocus-others", *this, *this\row\__s( )\rindex, *this\row\__s( ))
-                     EndIf
-                  EndIf
-               Next
-               PopListPosition( *this\row\__s( ) )
-            EndIf
-            
-            ;\\
-            If *this\RowFocused( )
-               If *this\RowFocused( )\ColorState( ) = #__s_2
-                  *this\RowFocused( )\ColorState( ) = #__s_3
-                  ;
-                  DoEvent_Status( "status - lostfocus-current", *this, *this\RowFocused( )\rindex, *this\RowFocused( ))
-               EndIf
-            EndIf
-            ;EndIf
-            
-         EndIf
-         
-         ;\\
-         If event = #__EVENT_Down
-            If MouseButtons( ) & #PB_Canvas_LeftButton
-               If *row_hovered 
-                  *hoverBTN = EnteredButton( )
-                  If *hoverBTN
-                     ; change collapsed/expanded button state
-                     If *this\flagmask & #__FLAG_nobuttons
-                        If *row_hovered\buttonbox
-                           If *row_hovered\buttonbox\mask & #__MASK_Hover
-                              If *row_hovered\buttonbox\checked
-                                 ; развернул список
-                                 If SetItemState( *this, *row_hovered\rindex, (GetItemState(*this, *row_hovered\rindex) &~ #PB_Tree_Collapsed) | #PB_Tree_Expanded )
-                                    Post( *this, #__EVENT_StatusChange, *row_hovered\rindex, *row_hovered )
-                                 EndIf
-                              Else
-                                 ; свернул список
-                                 If SetItemState( *this, *row_hovered\rindex, (GetItemState(*this, *row_hovered\rindex) &~ #PB_Tree_Expanded) | #PB_Tree_Collapsed )
-                                    Post( *this, #__EVENT_StatusChange, *row_hovered\rindex, *row_hovered )
-                                 EndIf
-                              EndIf
-                           EndIf
-                        EndIf
-                     EndIf
-                     
-                     ; change box ( option&check )
-                     If *row_hovered\checkBox
-                        If *row_hovered\checkBox\mask & #__MASK_Hover
-                           ;
-                           ; change option box state
-                           If *this\flagmask & #__FLAG_optionboxes
-                              If *row_hovered\groupRow
-                                 If *row_hovered\parent 
-                                    If *row_hovered\groupRow\parent And
-                                       *row_hovered\groupRow\checkBox\checked
-                                       *row_hovered\groupRow\checkBox\checked = #PB_Checkbox_Unchecked
-                                    EndIf
-                                 EndIf
-                                 ;
-                                 If *row_hovered\groupRow\groupRow <> *row_hovered
-                                    If *row_hovered\groupRow\groupRow
-                                       *row_hovered\groupRow\groupRow\checkBox\checked = #PB_Checkbox_Unchecked
-                                    EndIf
-                                    *row_hovered\groupRow\groupRow = *row_hovered
-                                 EndIf
-                              EndIf
-                           EndIf
-                           ;
-                           ; change checked box state
-                           set_check_state_( *row_hovered\checkBox\checked, Bool(*this\flagmask & #__FLAG_threestate) )
-                        EndIf
-                     EndIf
-                  Else
-                     ;
-                     If *this\flagmask & #__FLAG_RowClickSelect
-                        ; Инвертируем (переключаем) состояние бита: если был 0 -> станет 1, если был 1 -> станет 0
-                        *row_hovered\mask ! #__MASK_Press
-                     Else
-                        ; Принудительно включаем бит нажатия
-                        *row_hovered\mask | #__MASK_Press
-                        
-                        If *this\flagmask & #__FLAG_RowMultiSelect
-                           PushListPosition( *this\row\__s( ) )
-                           ForEach *this\row\__s( )
-                              *row = @*this\row\__s( ) 
-                              If *row\ColorState( ) <> #__s_0
-                                 *row\ColorState( ) = #__s_0
-                                 
-                                 If Not *row\mask & #__MASK_Hover
-                                    If *row\mask & #__MASK_Active
-                                       *row\mask &~ #__MASK_Active
-                                    EndIf
-                                 EndIf
-                              EndIf
-                           Next
-                           PopListPosition( *this\row\__s( ) )
-                        EndIf
-                     EndIf
-                     ;
-                     *row_pressed = *row_hovered
-                     *this\RowPressed( ) = *row_hovered
-                     ;
-                     If *row_hovered\mask & #__MASK_Press
-                        If *row_hovered\ColorState( ) <> #__s_2
-                           *row_hovered\ColorState( ) = #__s_2
-                           
-                           If *this\RowFocused( ) 
-                              If *this\RowFocused( ) <> *row_hovered  
-                                 If *this\RowFocused( )\ColorState( ) = #__s_2
-                                    *this\RowFocused( )\ColorState( ) = #__s_3
-                                    *this\RowFocused( )\mask &~ #__MASK_Active
-                                    ;
-                                    DoEvent_Status( "status - press-lostfocus", *this, *this\RowFocused( )\rindex, *this\RowFocused( ))
-                                 EndIf
-                              EndIf
-                           EndIf
-                           ;
-                           DoEvent_Status( "status - press-change", *this, *row_hovered\rindex, *row_hovered )
-                        EndIf
-                     Else
-                        *row_hovered\ColorState( ) = #__s_1
-                        DoEvent_Status( "status - press-change2", *this, *row_hovered\rindex, *row_hovered )
-                     EndIf
-                  EndIf
-               EndIf
-            EndIf
-         EndIf
-         
-         ;\\
-         If event = #__EVENT_MouseLeave 
-            ; это для того чтобы при покидании 
-            ; отобразить информацию выбранного итема
-            ; не уверен есть ли в этом польза))
-            If *this\RowFocused( )
-               If Not MousePress( ) 
-                  DoEvent_Status( "status -  MouseLeave", *this, *this\RowFocused( )\rindex, *this\RowFocused( ))
-               EndIf
-            EndIf
-         EndIf
-         
-         ;\\
-         If event = #__EVENT_DragStart 
-         EndIf
-         
-         ;\\
-         If event = #__EVENT_Drop ; Ok
-                                  ;           If *this\RowEntered( )
-                                  ;             Debug "drop e - "+*this\RowEntered( ) +" "+ *this\RowEntered( )\txt(0)\string +" "+ *this\RowEntered( )\mask & #__MASK_Press +" "+ *this\RowEntered( )\mask & #__MASK_Hover +" "+ *this\RowEntered( )\mask & #__MASK_Active
-                                  ;           endif
-                                  ;           If *row_pressed
-                                  ;             Debug "drop p - "+*row_pressed +" "+ *row_pressed\txt(0)\string +" "+ *row_pressed\mask & #__MASK_Press +" "+ *row_pressed\mask & #__MASK_Hover +" "+ *row_pressed\mask & #__MASK_Active
-                                  ;           endif 
-                                  ;           If *this\RowFocused( )
-                                  ;             Debug "drop f - "+*this\RowFocused( ) +" "+ *this\RowFocused( )\txt(0)\string +" "+ *this\RowFocused( )\mask & #__MASK_Press +" "+ *this\RowFocused( )\mask & #__MASK_Hover +" "+ *this\RowFocused( )\mask & #__MASK_Active
-                                  ;           EndIf
-         EndIf
-         
-         ;\\
-         If event = #__EVENT_Up
-            If MouseButtons( ) & #PB_Canvas_LeftButton
-               If *row_pressed
-                  If Not *this\flagmask & #__FLAG_RowClickSelect
-                     If *this\RowEntered( )
-                        If SetState( *this, *this\RowEntered( )\rindex ) 
-                           DoEvent_Status( "status - up entered", *this, *this\RowFocused( )\rindex, *this\RowFocused( ))
-                        EndIf
-                     Else
-                        If *this\RowFocused( ) And
-                           *this\RowFocused( )\ColorState( ) = #__s_3
-                           *this\RowFocused( )\ColorState( ) = #__s_2
-                           ;
-                           DoEvent_Status( "status - up focused", *this, *this\RowFocused( )\rindex, *this\RowFocused( ))
-                        EndIf
-                     EndIf
-                     ;
-                     *row_pressed\mask &~ #__MASK_Press
-                  EndIf
-               EndIf
-            EndIf
-         EndIf
-         
-         ;\\ key events
-         If event = #__EVENT_Input Or
-            event = #__EVENT_KeyDown Or
-            event = #__EVENT_KeyUp
-            
-            If *this\row
-               If *this\type = #__TYPE_listview Or
-                  *this\type = #__TYPE_Tree Or
-                  *this\type = #__TYPE_ListIcon
-                  ;
-                  DoEvent_KeyRows( *this, event )
-               EndIf
-            EndIf
-         EndIf
-      EndIf
+      Protected._s_ROW *row, *row_group
+      Protected._s_ROW *row_hovered = *this\RowEntered()
+      Protected._s_ROW *row_pressed = *this\RowPressed()
+      Protected._s_ROW *row_actived = *this\RowFocused()
+      Protected._s_BTN *hoverBTN    = EnteredButton()
       
-   EndProcedure
-   
-   Procedure _2GetAtPointRow(*this._s_WIDGET, mouse_x.l = -1, mouse_y.l = -1)
-      If Not *this\row : ProcedureReturn 0 : EndIf
-      
-      Protected._s_ROW *row, *row_leaved, *row_pressed = *this\RowPressed( ), *row_actived = *this\RowFocused( )
-      Protected._s_ROW *row_hovered = *this\RowEntered( )
-      Protected._s_BTN *hoverBTN = EnteredButton( )
-      
-      Protected is_pressed = Bool(*this\mask & #__MASK_Press)
-      Protected is_dragged = Bool(MouseDrag( ) And is_pressed)
       Protected is_multiselect = Bool(*this\flagmask & #__FLAG_RowMultiSelect)
       Protected is_clickselect = Bool(*this\flagmask & #__FLAG_RowClickSelect)
-      Protected can_slide_press = Bool(Not *hoverBTN And is_pressed And Not Drag( ) And Not is_multiselect And Not is_clickselect)
-      Protected need_repaint = #False
       
-      ; 1. ТРАНСФОРМАЦИЯ КООРДИНАТ МЫШИ
-      mouse_x - *this\inner_x( )
-      If *this\type = #__TYPE_ListIcon
-         mouse_x - *this\scroll_x( )
-      EndIf
-      mouse_y - *this\inner_y( ) - *this\scroll_y( )
-      
-      ; 2. ОПРЕДЕЛЕНИЕ СТРОКИ ПОД КУРСОРОМ (HOVER)
-      If Not Drag( ) Or *this\drop
-         If MouseEnter(*this, 2)
-            *row_hovered = hover_row(*this, *row_hovered, mouse_x, mouse_y)
-         Else
-            *row_hovered = #Null
-         EndIf
-      EndIf
-      
-      ; Если строка под курсором не изменилась — выходим сразу
-      If *this\RowEntered( ) = *row_hovered
-         ProcedureReturn
-      EndIf
-      
-      ; --- 3. ЛОГИКА LEAVE (Мышь покинула предыдущую строку) ---
-      *row_leaved = *this\RowEntered( )
-      If *row_leaved
-         *row_leaved\mask &~ #__MASK_Hover
+      ; ----------------------
+      ; FOCUS / LOSTFOCUS
+      ; -----------------------
+      If event = #__EVENT_Focus Or event = #__EVENT_LostFocus
+         Protected log_msg.s = "status - focus"
+         If event = #__EVENT_LostFocus : log_msg = "status - lostfocus" : EndIf
          
-         If can_slide_press And Not MouseRelease( )
-            *row_leaved\mask &~ #__MASK_Press
-         EndIf
-         
-         If is_pressed
-            DoEvent_Status("status - press-leave-item", *this, *row_leaved\rindex, *row_leaved)
-         ElseIf *row_actived <> *row_leaved
-            DoEvent_Status("status - leave-item", *this, *row_leaved\rindex, *row_leaved)
-         EndIf
-      EndIf
-      
-      *this\RowEntered( ) = *row_hovered
-      
-      ; --- 4. ЛОГИКА ENTER (Мышь зашла на новую строку) ---
-      If *row_hovered
-         ; Выделение протягиванием (MultiSelect)
-         If is_dragged And is_multiselect And *row_pressed
-            Protected idx_min = *row_pressed\rindex
-            Protected idx_max = *row_hovered\rindex
-            If idx_min > idx_max : Swap idx_min, idx_max : EndIf
-            
-            PushListPosition(*this\row\__s( ))
-            ForEach *this\row\__s( )
-               *row = @*this\row\__s( )
-               If *row\mask & #__MASK_Visible
-                  If *row\rindex >= idx_min And *row\rindex <= idx_max
-                     If (*row\mask & #__MASK_Press) = 0
-                        *row\mask | #__MASK_Press
-                        DoEvent_Status("status - multiselect-add", *this, *row\rindex, *row)
-                     EndIf
-                  ElseIf *row\mask & #__MASK_Press
-                     *row\mask &~ #__MASK_Press
-                     DoEvent_Status("status - multiselect-remove", *this, *row\rindex, *row)
-                  EndIf
+         If is_multiselect Or is_clickselect
+            PushListPosition(*this\row\__s())
+            ForEach *this\row\__s()
+               *row = @*this\row\__s()
+               If *row <> *row_actived And (*row\mask & #__MASK_Active)
+                  UpdateRowStatus(log_msg + "-others", *this, *row\rindex, *row)
                EndIf
             Next
-            PopListPosition(*this\row\__s( ))
+            PopListPosition(*this\row\__s())
          EndIf
          
-         ; Обработка наведения на новую строку
-         If (*row_hovered\mask & #__MASK_Hover) = 0
-            *row_hovered\mask | #__MASK_Hover
-            
-            If can_slide_press
-               If *row_actived And (*row_actived\mask & #__MASK_Press)
-                  *row_actived\mask &~ #__MASK_Press
-                  DoEvent_Status("status - leave-lostfocus", *this, *row_actived\rindex, *row_actived)
-               EndIf
-               *row_hovered\mask | #__MASK_Press
-            EndIf
-            
-            If is_pressed
-               DoEvent_Status("status - press-enter-item", *this, *row_hovered\rindex, *row_hovered)
-            ElseIf *row_actived = *row_hovered
-               need_repaint = #True
-            Else
-               DoEvent_Status("status - enter-item", *this, *row_hovered\rindex, *row_hovered)
-            EndIf
-         EndIf
-         
-         ; --- 5. КУРСОР ВЫШЕЛ ЗА ПРЕДЕЛЫ ВСЕХ СТРОК ---
-      ElseIf *row_actived And *row_actived <> *row_leaved
-         If MousePress( )
-            If (*row_actived\mask & #__MASK_Press) = 0
-               *row_actived\mask | #__MASK_Press
-               DoEvent_Status("status - leave-focus", *this, *row_actived\rindex, *row_actived)
-            EndIf
-         Else
-            need_repaint = #True
+         If *row_actived And (*row_actived\mask & #__MASK_Active)
+            UpdateRowStatus(log_msg + "-current", *this, *row_actived\rindex, *row_actived)
          EndIf
       EndIf
       
-      ; Единая точка обновления состояния и перерисовки
-      If need_repaint And *row_actived
-         repaint_set(*this)
-         Post(*this, #__EVENT_StatusChange, *row_actived\rindex, *row_actived)
-      EndIf
-   EndProcedure
-   
-   Procedure   DoEvent_Rows( *this._s_WIDGET, event.l, mouse_x.l = - 1, mouse_y.l = - 1 ) 
-      GetAtPointRow( *this, mouse_x, mouse_y)
-      
-      Protected Repaint
-      Protected dragged = Bool( MouseDrag( ) And *this\mask & #__MASK_Press ) 
-      Protected._s_ROW *row
-      Protected._s_ROW *row_leaved
-      Protected._s_ROW *row_group
-      Protected._s_ROW *row_hovered = *this\RowEntered( )
-      Protected._s_ROW *row_pressed = *this\RowPressed( )
-      Protected._s_ROW *row_actived = *this\RowFocused( )
-      Protected._s_BTN *hoverBTN = EnteredButton( )
-      
-      ;\\
-      If event = #__EVENT_Focus
-         ; Если включен мультивыбор или клик-выбор, возвращаем активность остальным выделенным строкам
-         If *this\flagmask & #__FLAG_RowMultiSelect Or *this\flagmask & #__FLAG_RowClickSelect
-            PushListPosition( *this\row\__s( ) )
-            ForEach *this\row\__s( ) 
-               *row = @*this\row\__s( )
-               If *row <> *row_actived
-                  ; Если у строки была маска активности (она была выбрана), диспетчер вернет ей яркий цвет #__s_2
-                  If *row\mask & #__MASK_Active
-                     DoEvent_Status( "status - focus-others", *this, *row\rindex, *row )
-                  EndIf
-               EndIf
-            Next
-            PopListPosition( *this\row\__s( ) )
-         EndIf
-         
-         ; Возвращаем яркую подсветку текущей сфокусированной строке
-         If *row_actived And *row_actived\mask & #__MASK_Active ;And *row_actived\ColorState( ) = #__s_3 : *row_actived\ColorState( ) = #__s_2
-              DoEvent_Status( "status - focus-current", *this, *row_actived\rindex, *row_actived )
-          ;   Post( *this, #__EVENT_StatusChange, *row_actived\rindex, *row_actived )
-         EndIf
-      EndIf
-      
-      If event = #__EVENT_LostFocus
-         ; При потере фокуса всем выделенным строкам диспетчер автоматически присвоит 
-         ; блеклый цвет неактивного выделения (#__s_3), так как маска Active сохраняется, 
-         ; но сам виджет фокус потерял.
-         If *this\flagmask & #__FLAG_RowMultiSelect Or *this\flagmask & #__FLAG_RowClickSelect
-            PushListPosition( *this\row\__s( ) )
-            ForEach *this\row\__s( )
-               *row = @*this\row\__s( )
-               If *row <> *row_actived
-                  If *row\mask & #__MASK_Active
-                     DoEvent_Status( "status - lostfocus-others", *this, *row\rindex, *row )
-                  EndIf
-               EndIf
-            Next
-            PopListPosition( *this\row\__s( ) )
-         EndIf
-         
-         ; Переводим текущую строку в состояние неактивного фокуса
-         If *row_actived And *row_actived\mask & #__MASK_Active
-           DoEvent_Status( "status - lostfocus-current", *this, *row_actived\rindex, *row_actived )
-            ;  Post( *this, #__EVENT_StatusChange, *row_actived\rindex, *row_actived )
-         EndIf
-      EndIf
-      
+      ; ----------------
+      ; MOUSE DOWN
+      ; ----------------
       If event = #__EVENT_Down
-         If MouseButtons( ) & #PB_Canvas_LeftButton
-            If *row_hovered 
+         If MouseButtons() & #PB_Canvas_LeftButton
+            If *row_hovered
                If *hoverBTN
-                  ; 1 change collapsed/expanded button state
-                  If *row_hovered\buttonbox And
-                     *this\flagmask & #__FLAG_NoButtons
+                  ; 1. Сворачивание / разворачивание ветки
+                  If *row_hovered\buttonbox And (*this\flagmask & #__FLAG_NoButtons)
                      If *row_hovered\buttonbox\mask & #__MASK_Hover
-                        If ExpandRow( *this, *row_hovered )
+                        If ExpandRow(*this, *row_hovered)
                            Post(*this, #__EVENT_StatusChange, *row_hovered\rindex, *row_hovered)
-                           ;                            *row_hovered\mask | #__MASK_Press
-                           ;                            *row_pressed = *row_hovered
-                           ;                   *this\RowPressed( ) = *row_hovered
-                           ;                   *row_pressed\mask | #__MASK_Press
-                           ;                   DoEvent_Status( "status - expand-item", *this, *row_hovered\rindex, *row_hovered )
-                           ;                          ; *row_hovered\mask &~ #__MASK_Press
                         EndIf
                      EndIf
                   EndIf
                   
-                  ; 2 change box ( option&check )
+                  ; 2. Чекбоксы и радиокнопки
                   If *row_hovered\checkBox
                      If *row_hovered\checkBox\mask & #__MASK_Hover
-                        ;
-                        ; change option box state
                         If *this\flagmask & #__FLAG_OptionBoxes
                            *row_group = *row_hovered\groupRow
                            If *row_group
-                              If *row_hovered\parent 
-                                 If *row_group\parent And
-                                    *row_group\checkBox\checked
+                              If *row_hovered\parent
+                                 If *row_group\parent And *row_group\checkBox\checked
                                     *row_group\checkBox\checked = #PB_Checkbox_Unchecked
                                  EndIf
                               EndIf
-                              ;
                               If *row_group\groupRow <> *row_hovered
                                  If *row_group\groupRow
                                     *row_group\groupRow\checkBox\checked = #PB_Checkbox_Unchecked
@@ -16122,78 +15547,110 @@ Module widgets
                               EndIf
                            EndIf
                         EndIf
-                        ;
-                        ; change checked box state
-                        set_check_state_( *row_hovered\checkBox\checked, Bool(*this\flagmask & #__FLAG_ThreeState) )
+                        set_check_state_(*row_hovered\checkBox\checked, Bool(*this\flagmask & #__FLAG_ThreeState))
                      EndIf
                   EndIf
+                  
                Else
+                  ; Клик по самой строке
                   *row_pressed = *row_hovered
-                  *this\RowPressed( ) = *row_hovered
+                  *this\RowPressed() = *row_hovered
                   *row_pressed\mask | #__MASK_Press
                   
-                  If *row_actived <> *row_pressed
-                     ; Ваша фишка: временно гасим старый фокус
-                     If *row_actived And *row_actived\mask & #__MASK_Active
-                        DoEvent_Status( "status - press-deactive-item", *this, *row_actived\rindex, *row_actived )
-                     EndIf
+                  If is_clickselect
+                     ; В режиме ClickSelect сразу переключаем состояние при нажатии
+                     SetState(*this, *row_hovered\index)
+                     UpdateRowStatus("status - clickselect-down", *this, *row_pressed\rindex, *row_pressed)
+                  ElseIf is_multiselect
+                     ; В MultiSelect при начале нового клика сбрасываем старые выделения
+                     PushListPosition(*this\row\__s())
+                     ForEach *this\row\__s() : *row = @*this\row\__s()
+                        If *row <> *row_pressed 
+                           If (*row\mask & #__MASK_Active)
+                              *row\mask &~ #__MASK_Active
+                              UpdateRowStatus("status - multiselect-reset", *this, *row\rindex, *row)
+                           EndIf
+                        EndIf
+                     Next
+                     PopListPosition(*this\row\__s())
                      
-                     DoEvent_Status( "status - press-active-item", *this, *row_pressed\rindex, *row_pressed )
+                     UpdateRowStatus("status - press-multiselect-start", *this, *row_pressed\rindex, *row_pressed)
+                  Else
+                     ; Обычный режим: временно гасим старый фокус
+                     If *row_actived <> *row_pressed
+                        If *row_actived And (*row_actived\mask & #__MASK_Active)
+                           UpdateRowStatus("status - press-deactive-item", *this, *row_actived\rindex, *row_actived)
+                        EndIf
+                        UpdateRowStatus("status - press-active-item", *this, *row_pressed\rindex, *row_pressed)
+                     EndIf
                   EndIf
                EndIf
             EndIf
          EndIf
       EndIf
       
+      ; ------------
+      ; MOUSE UP
+      ; ------------
       If event = #__EVENT_Up
-         If MouseButtons( ) & #PB_Canvas_LeftButton
+         If MouseButtons() & #PB_Canvas_LeftButton
             If *row_pressed
-               ; Снимаем маску нажатия, так как кнопка отпущена
+               ; Обнуляем указатель в виджете ДО вызова UpdateRowStatus
+               *this\RowPressed() = #Null
+               
+               ; 1. В MultiSelect переводим протянутые строки из Press в Active
+               If is_multiselect
+                  PushListPosition(*this\row\__s())
+                  ForEach *this\row\__s()
+                     *row = @*this\row\__s()
+                     If *row\mask & #__MASK_Press
+                        *row\mask &~ #__MASK_Press
+                        *row\mask | #__MASK_Active
+                        UpdateRowStatus("status - up-multiselect-commit", *this, *row\rindex, *row)
+                     EndIf
+                  Next
+                  PopListPosition(*this\row\__s())
+               EndIf
+               
+               ; 2. Снимаем маску нажатия с изначально нажатой строки
                If *row_pressed\mask & #__MASK_Press
                   *row_pressed\mask &~ #__MASK_Press
-                  
-                  If  Not *hoverBTN
-                     If *row_hovered
-                        *row_hovered\mask &~ #__MASK_Press
-                        SetState( *this, *row_hovered\index)
-                        
-                        ;                         ; Если отпустили мышь над другой строкой — окончательно переносим фокус
-                        ;                         If *row_actived <> *row_hovered 
-                        ;                            If *row_actived
-                        ;                               *this\RowFocused( ) = #Null
-                        ;                               *row_actived\mask &~ #__MASK_Active
-                        ;                               DoEvent_Status( "status - up-lostfocus-item", *this, *row_actived\rindex, *row_actived )
-                        ;                            EndIf
-                        ;                            
-                        ;                            ; Делаем новую строку активной
-                        ;                            *row_actived = *row_hovered
-                        ;                            *this\RowFocused( ) = *row_hovered
-                        ;                            *row_actived\mask | #__MASK_Active
-                        ;                            
-                        ;                            DoEvent_Status( "status - up-focus-item", *this, *row_actived\rindex, *row_actived )
-                        ;                            DoEvents( *this, #__EVENT_Change, *row_actived\rindex, *row_actived )
-                        ;                         EndIf
-                     EndIf
-                  EndIf
-               Else
-                  If  Not *hoverBTN
-                     DoEvent_Status( "status - up-press-item", *this, *row_pressed\rindex, *row_pressed )
+                  UpdateRowStatus("status - up-press-item", *this, *row_pressed\rindex, *row_pressed)
+               EndIf
+               
+               ; 3. Фиксируем выбор или фокус
+               If Not *hoverBTN And Not is_clickselect
+                  If *row_hovered
+                     *row_hovered\mask &~ #__MASK_Press
                      
-                     If *row_hovered
-                        *row_hovered\mask &~ #__MASK_Press
-                        DoEvent_Status( "status - up-hover-item", *this, *row_hovered\rindex, *row_hovered )
-                        ;  *row_hovered\mask | #__MASK_Press
+                     If is_multiselect And *row_hovered <> *row_pressed
+                        ; Был протянут диапазон: сохраняем его и ставим фокус на последнюю строку
+                        *this\RowFocused() = *row_hovered
+                        UpdateRowStatus("status - up-multiselect-focus", *this, *row_hovered\rindex, *row_hovered)
+                        DoEvents(*this, #__EVENT_Change, *row_hovered\rindex, *row_hovered)
+                     Else
+                        ; Одиночный клик (в обычном режиме или в MultiSelect без протягивания)
+                        SetState(*this, *row_hovered\index)
+                     EndIf
+                  Else
+                     ; Отпустили мышь за пределами списка — восстанавливаем яркость старой активной строке
+                     If *row_actived And (*row_actived\mask & #__MASK_Active)
+                        UpdateRowStatus("status - up-restore-active", *this, *row_actived\rindex, *row_actived)
                      EndIf
                   EndIf
                EndIf
                
-               ; Сбрасываем указатель нажатой строки
                *row_pressed = #Null
-               *this\RowPressed( ) = #Null
             EndIf
          EndIf
       EndIf
       
+      ; ---------------------
+      ; KEYBOARD EVENTS
+      ; ---------------------
+      If event = #__EVENT_Input Or event = #__EVENT_KeyDown Or event = #__EVENT_KeyUp
+         DoEvent_KeyRows(*this, event)
+      EndIf
    EndProcedure
    
    Procedure   DoEvent_BTNs( *this._s_WIDGET, event.l, *btn._s_BTN )
@@ -17291,7 +16748,7 @@ Module widgets
             If eventdata
                WheelDirection( ) = -1
                WheelData( ) = eventdata
-                If is_scrollbars_( Entered( ) )
+               If is_scrollbars_( Entered( ) )
                   DoEvents( Entered( )\parent, #__EVENT_MouseWheel, #PB_All, eventdata )
                Else
                   DoEvents( Entered( ), #__EVENT_MouseWheel, #PB_All, eventdata )
@@ -24501,7 +23958,7 @@ Module widgets
       
       ProcedureReturn #True
    EndProcedure
-  
+   
    ;-
    Procedure   PostQuit( *root._s_ROOT = #Null )
       If __GUI\event\loop = #True
@@ -26055,7 +25512,7 @@ CompilerIf #PB_Compiler_IsMainFile
    *w = Tree( 100, 30, 100, 260 - 20 + 300, #__FLAG_Borderless | #__FLAG_RowMultiSelect) ; |#__FLAG_gridlines
    SetBackgroundColor( *w, $FF07EAF6 )
    For i = 1 To 10;00000
-      AddItem(*w, i, "text-" + Str(i))
+      AddItem(*w, i, "multi_text-" + Str(i)+"")
    Next
    SetState(*w, i - 1 )
    SetItemFont(*w, 4, 6)
@@ -26065,7 +25522,7 @@ CompilerIf #PB_Compiler_IsMainFile
    *w = Tree( 180, 40, 100, 260 - 20 + 300, #__FLAG_checkBoxes|#__FLAG_RowClickSelect )
    For i = 1 To 100;0000
       If (i & 5)
-         AddItem(*w, i, "text-" + Str(i), -1, 1 )
+         AddItem(*w, i, "click_text-" + Str(i), -1, 1 )
       Else
          AddItem(*w, i, "text-" + Str(i))
       EndIf
@@ -26122,10 +25579,10 @@ CompilerIf #PB_Compiler_IsMainFile
    WaitClose( )
    
 CompilerEndIf
-; IDE Options = PureBasic 6.30 - C Backend (MacOS X - x64)
-; CursorPosition = 20737
-; FirstLine = 18820
-; Folding = ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------v-----------+f----------------------------------------------------------------------------------------------------------------v+---u8-----------------------u0--+-------4-----6-----------------------------------------------------------4--------------------------------------------------------------8--0-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+; IDE Options = PureBasic 6.40 (Windows - x64)
+; CursorPosition = 15566
+; FirstLine = 15350
+; Folding = -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------v40---------------------f----0----v------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 ; EnableXP
 ; DPIAware
 ; Executable = widgets-.app.exe

@@ -262,6 +262,7 @@ CompilerIf Not Defined( widgets, #PB_Module )
       ;-  -----------------
       ;-   GLOBALS
       ;-  -----------------
+      Global test_PressStatusChange
       Global test_StatusChange 
       Global display_mode_linux = 0
       Global test_align = 0
@@ -1957,8 +1958,8 @@ CompilerIf Not Defined( DD, #PB_Module )
    XIncludeFile "include/DD.pbi"
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 795
-; FirstLine = 636
+; CursorPosition = 264
+; FirstLine = 252
 ; Folding = --------9-----------Nw--------------------
 ; EnableXP
 ; DPIAware

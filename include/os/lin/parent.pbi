@@ -1,14 +1,14 @@
-﻿XIncludeFile "id.pbi"
+﻿XIncludeFile "../id.pbi"
 
 DeclareModule Parent
   EnableExplicit
   Declare GetWindowID( handle.i )
   Declare SetWindowID( handle.i, ParentID.i )
   Declare IsChild( hChild.i, ParentID.i )
-  Declare Window( gadget.i )
-  Declare Gadget( gadget.i )
+  Declare Window( Gadget.i )
+  Declare Gadget( Gadget.i )
   Declare Get( handle.i )
-  Declare Set( gadget.i, ParentID.i, Item.l = #PB_Default )
+  Declare Set( Gadget.i, ParentID.i, Item.l = #PB_Default )
 EndDeclareModule
 
 Module Parent
@@ -154,8 +154,8 @@ Module Parent
   EndProcedure
   
   Procedure GetWindowID( handle.i )
-      GtkWidget* = gtk_widget_get_parent ( GtkWidget* Widget)
-            GdkWindow* = gtk_widget_get_root_window ( GtkWidget* Widget )
+      Protected *widget.GtkWidget = gtk_widget_get_parent_( handle)
+            Protected *GdkWindow.GtkWidget = gtk_widget_get_root_window_( *widget )
          ;   ProcedureReturn GetWindowLongPtr_( handle, #GWL_HWNDPARENT )
    EndProcedure
    
@@ -171,12 +171,12 @@ Module Parent
       ProcedureReturn Bool( GetWindowID( hChild ) = ParentID )
    EndProcedure
    
-   Procedure Window( gadget.i ) ; Return the handle of the parent window from the gadget ident
-    ProcedureReturn IDWindow( RootWindowID( GadgetID( gadget.i ) ) )
+   Procedure Window( Gadget.i ) ; Return the handle of the parent window from the gadget ident
+    ProcedureReturn IDWindow( RootWindowID( GadgetID( Gadget.i ) ) )
   EndProcedure
   
-  Procedure Gadget( gadget.i ) ; Return the handle of the parent gadget from the gadget ident
-    ProcedureReturn IDGadget( Get( GadgetID( gadget.i ) ) )
+  Procedure Gadget( Gadget.i ) ; Return the handle of the parent gadget from the gadget ident
+    ProcedureReturn IDGadget( Get( GadgetID( Gadget.i ) ) )
   EndProcedure
   
   Procedure Get( handle.i ) ; Return the handle of the parent from the handle
@@ -206,7 +206,7 @@ Module Parent
     Wend
   EndProcedure
   
-  Procedure Set( gadget.i, ParentID.i, Item.l = #PB_Default ) ; Set a new parent for the gadget
+  Procedure Set( Gadget.i, ParentID.i, Item.l = #PB_Default ) ; Set a new parent for the gadget
     If IsGadget( Gadget )
       Protected GtkWidget,GtkWidget1
       Protected *GtkWidget.GtkWidget, GadgetX, GadgetY, GtkFixed, handle = GadgetID( Gadget )
@@ -495,7 +495,7 @@ CompilerIf #PB_Compiler_IsMainFile
                     EndSelect
                   CompilerElse
                     Select GetGadgetState( #COMBO )
-                      Case 30: InitScintilla( ): ScintillaGadget( #CHILD,30,10,150,70,0 )
+                      Case 30: ScintillaGadget( #CHILD,30,10,150,70,0 ) ; InitScintilla( ): 
                       Case 31: ShortcutGadget( #CHILD,30,10,150,70,0 )
                       Case 32: CanvasGadget( #CHILD,30,10,150,70 ) 
                     EndSelect
@@ -523,8 +523,8 @@ CompilerIf #PB_Compiler_IsMainFile
   Until Event = #PB_Event_CloseWindow
   
 CompilerEndIf
-; IDE Options = PureBasic 6.21 (Windows - x64)
-; CursorPosition = 170
-; FirstLine = 167
+; IDE Options = PureBasic 6.30 (Linux - x64)
+; CursorPosition = 497
+; FirstLine = 493
 ; Folding = ------------
 ; EnableXP

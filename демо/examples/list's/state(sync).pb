@@ -6,35 +6,55 @@ CompilerIf #PB_Compiler_IsMainFile
    EnableExplicit
    UseWidgets( )
    
-   test_focus_draw = 1
    ;test_StatusChange  = 1
    
    Global a, CountItems = 20
    Global._s_WIDGET *g, *g1, *g2
    
-   ;-
-   Procedure   PropertiesItems_StatusChange( *g2._s_WIDGET, item, state )
-      Protected._s_ROW *row = ItemID( *g2, item )
-      If *row 
-         If *row\ColorState( ) 
-            *row\ColorState( ) = state
-            StatusChange(*g1, *row)
+   Procedure  DoEvent_Status2( status$, *this._s_WIDGET, *btn = #PB_All, *data = #Null )
+      ; 1. Логирование отладки
+      If test_StatusChange 
+         Debug "[" + Str(*btn) + "] " + status$ 
+      EndIf
+      
+      Protected._s_ROW *row = *data
+      ; Защита: если данные строки не переданы, ничего не делаем
+      If Not *row : ProcedureReturn : EndIf
+      
+      ; 2. Расчет визуального состояния строки (ColorState) на основе масок
+      
+      If *row\mask & #__MASK_Press
+         *row\ColorState( ) = #__s_2 ; Цвет выделения/нажатия
+      ElseIf *row\mask & #__MASK_Active
+         ; Если строка активна (имеет фокус ввода)
+         If *row = *this\RowFocused( ) And Not MousePress( )
+            ;             If  MousePress( )
+            ;                *row\ColorState( ) = #__s_3 ; Неактивное выделение (блеклый цвет)
+            ;             Else
+            If *this\mask & #__MASK_Active 
+               *row\ColorState( ) = #__s_2 ; Активное выделение (яркий цвет)
+            EndIf
+            ;             EndIf
+         Else
+            *row\ColorState( ) = #__s_3 ; Неактивное выделение (блеклый цвет)
          EndIf
+      ElseIf *row\mask & #__MASK_Hover
+         *row\ColorState( ) = #__s_1 ; Обычный цвет наведения (подсветка)
+      Else
+         ; Дефолтное состояние (мыши нет, фокуса нет)
+         *row\ColorState( ) = #__s_0 ; Обычный цвет строки
+      EndIf
+      
+      ; 3. Инвалидация (запрос на перерисовку виджета)
+      repaint_set( *this )
+      If  ListSize(__GUI\event\binds( ))
+         Post(*this, #__EVENT_StatusChange, *btn, *data )
+      Else
+         AddEvents(*this, #__EVENT_StatusChange, *btn, *data )
       EndIf
    EndProcedure
    
    Procedure   PropertiesButton_Events( )
-      Protected._s_WIDGET *this = EventWidget( )
-      
-      Select WidgetEvent( )
-         Case #__EVENT_Focus : PropertiesItems_StatusChange( *g2, GetData(*this), #__s_2)
-            Debug " >>> "+*this\class
-         Case #__EVENT_LostFocus : PropertiesItems_StatusChange( *g2, GetData(*this), #__s_3)
-            Debug " <<< "+*this\class
-            
-      EndSelect
-      
-      ProcedureReturn #PB_Ignore
    EndProcedure
    
    Procedure   PropertiesButton_Resize( *this._s_WIDGET, *row._s_ROW )
@@ -60,7 +80,6 @@ CompilerIf #PB_Compiler_IsMainFile
       
       If *row
          If *this
-            Repaint( )
             Hide(*this, Bool(*row\mask & #__MASK_Hidden))
             PropertiesButton_Resize( *this, *row )
          EndIf
@@ -78,13 +97,12 @@ CompilerIf #PB_Compiler_IsMainFile
    EndProcedure
    
    Procedure   PropertiesButton_Create( *g2._s_WIDGET,  *row._s_ROW )
-      ; ProcedureReturn
       If *row
          Protected *this._s_WIDGET
          Protected Type = GetItemData( *g2, *row\index )
-         Protected X = DesktopUnscaledX(*row\x) + 30
+         Protected X = DesktopUnscaledX(*row\x)
          Protected Y = DesktopUnscaledY(*row\y + *g2\scroll_y( ))
-         Protected Width = DesktopUnscaledX(*g2\inner_width( )) - 60
+         Protected Width = DesktopUnscaledX(*g2\inner_width( ))
          Protected Height = DesktopUnscaledY(*row\height)
          
          PropertiesButton_Free(*g2)
@@ -92,7 +110,6 @@ CompilerIf #PB_Compiler_IsMainFile
          *this = Button(X,Y,Width,Height, *row\txt(0)\text)
          CloseList()
          If *this
-            SetActive(*this)
             SetData( *g2, *this )
             SetData( *this, *row\index )
             Bind( *this, @PropertiesButton_Events( ))
@@ -102,357 +119,199 @@ CompilerIf #PB_Compiler_IsMainFile
    EndProcedure
    
    ;-
-   Procedure   PropertiesItems_Events()
-      Protected scrollPos
+   Procedure PropertiesItems_Events()
+      Static._s_ROW *r
+      Static._s_WIDGET *this
       Protected._s_ROW *t
-      Protected._s_BTN *hoverBTN = EnteredButton( )
+      Protected._s_BTN *btn = EnteredButton( )
       Protected._s_ROW *row = WidgetEventData( )
       Protected._s_WIDGET *g = EventWidget( )
-      Protected._s_WIDGET *this = GetData( *g2 )
-      
-      Select WidgetEvent( )
-         Case #__EVENT_FOCUS
-            If *this
-               Debug "F "+*g\class
-               SetActive(*this)
-            EndIf
-            
-         Case #__EVENT_MouseWheel
-            If WheelDirection( ) > 0
-               Select *g
-                     ; Case *g2 : SetState(*g1\scroll\v, GetState( *g1\scroll\v ) - WidgetEventData( ) )
-                     ;Case *g1 : SetState(*g2\scroll\v, GetState( *g2\scroll\v ) - WidgetEventData( ) )
-               EndSelect
-               ; SetState(*g1\scroll\v, GetState( *g1\scroll\v ) - WidgetEventData( ) )
-            EndIf
-            
-         Case #__EVENT_ScrollChange
-            *row = *g2\RowFocused( )
-            scrollPos = WidgetEventData( )
-            
-            Select *g
-               Case *g2 
-                  If GetState( *g1\scroll\v ) <> scrollPos
-                     If SetState( *g1\scroll\v, scrollPos)
-                        PropertiesButton_Resize( *this, *row )
-                     EndIf
-                  EndIf
-               Case *g1 
-                  If GetState( *g2\scroll\v ) <> scrollPos
-                     If SetState( *g2\scroll\v, scrollPos)
-                        PropertiesButton_Resize( *this, *row )
-                     EndIf
-                  EndIf
-            EndSelect
-            
-            ; Debug "SCROLL ["+GetClass(*g)+"] "+GetState( *g\scroll\v ) +" "+ scrollPos
-            
-         Case #__EVENT_Resize
-            If *g = *g2
-               PropertiesButton_Resize( *this,  *g\RowFocused( ))
-            EndIf
-      EndSelect
       
       If *row
          Select WidgetEvent( )
-            Case #__EVENT_Change ;: Debug "             ["+*row\index+"] "+*g\class +" change "
-               PropertiesButton_Create(*g2, *row)
+            Case #__EVENT_LeftDown
+               If  Not *btn
+                  If *row\childrens
+                      *r = *g\RowFocused( )
+                  Else 
+                       SetState( *g, *row\index)
+                  EndIf
+               EndIf
                
             Case #__EVENT_Up
-               If Not *hoverBTN
-                  If Not *row\childrens
-                     SetState( *g, *row\index)
+               If *row\childrens
+                  If  *r 
+                     SetState( *g, *r\index)
+                  Else
+                     SetState( *g, -1 )
                   EndIf
+                  RemoveEvents( *g, #__EVENT_Change)
                EndIf
                
-            Case #__EVENT_LeftDown
-               If  Not *hoverBTN
-                  If Not *row\childrens
-                     SetState( *g, *row\index)
-                  Else 
-                     If *row\mask & #__MASK_Press
-                        *row\mask &~ #__MASK_Press
-                        If ExpandRow( *g, *row)
-                           Post(*g, #__EVENT_StatusChange, *row\rindex, *row)
-                        EndIf
-                     EndIf
-                  EndIf
-               EndIf
+             Case #__EVENT_Change
+               Debug "             ["+*row\index+"] "+*g\class +" change "
+               ;If Not *row\childrens
+                  *this = PropertiesButton_Create(*g2, *row)
+               ;EndIf
                
             Case #__EVENT_StatusChange
-               ;                               If *g\mask & #__MASK_Active
-               ;                                  If *g\RowFocused( ) And 
-               ;                                     *g\RowFocused( )\ColorState( ) = #__s_3
-               ;                                     *g\RowFocused( )\ColorState( ) = #__s_2
-               ;                                     ProcedureReturn 0
-               ;                                  EndIf
-               ;                               EndIf
-               
-               Debug "             ["+*row\index+"] "+*g\class +" status "+ *row\ColorState( ) +" "+ Bool(*row\mask & #__MASK_Press)
-               
                If *row\childrens
                   If *row\mask & #__MASK_Hover
-                     If *g\mask & #__MASK_Press
-                        If *row\mask & #__MASK_Press
-                           If MouseDrag( )
-                              *row\mask &~ #__MASK_Press
-                              If *row\ColorState( ) = #__s_2 : *row\ColorState( ) = #__s_0 : EndIf
-                           EndIf
-                        Else
-                           If *g\RowPressed( ) = *row 
-                              ;\\  Expanded/Collapsed
-                              Select *g
-                                 Case *g1 : SetItemState(*g2, *row\rindex, GetItemState(*g, *row\rindex))
-                                 Case *g2 : SetItemState(*g1, *row\rindex, GetItemState(*g, *row\rindex))
-                              EndSelect
-                              ;
-                              PropertiesButton_Display( *g2)
-                           EndIf
-                        EndIf
-                     EndIf
-                     ;
                      SetCursor( *g,  #PB_Cursor_Hand)
                   Else
                      SetCursor( *g,  #PB_Cursor_Default)
                   EndIf
-               Else
-                  ;                   If *row\mask & #__MASK_Press 
-                  ;                      SetState( *g, *row\index)
-                  ;                   EndIf
+                  
+                  If *g\mask & #__MASK_Press 
+                     Select *g
+                        Case *g1 : *t = SelectItem(*g2, *row\index) 
+                        Case *g2 : *t = SelectItem(*g1, *row\index) 
+                     EndSelect : *row\ColorState( ) = *t\ColorState( )
+                     
+;                      If *g\RowFocused( )
+;                         *t = SelectItem(*g1, *g\RowFocused( )\index) : *t\ColorState( ) = 2
+;                         *t = SelectItem(*g2, *g\RowFocused( )\index) : *t\ColorState( ) = 2
+;                      EndIf
+;                      
+                     If Not MouseDrag( )
+                        If Not *btn
+                           If *row\buttonbox\checked
+                              SetItemState( *g, *row\rindex, (GetItemState(*g, *row\rindex) &~ #PB_Tree_Collapsed) | #PB_Tree_Expanded )
+                           Else
+                              SetItemState( *g, *row\rindex, (GetItemState(*g, *row\rindex) &~ #PB_Tree_Expanded) | #PB_Tree_Collapsed )
+                           EndIf
+                        EndIf
+                     EndIf
+                     
+                     ;\\  Expanded/Collapsed
+                     Select *g
+                        Case *g1 : SetItemState(*g2, *row\rindex, GetItemState(*g, *row\rindex))
+                        Case *g2 : SetItemState(*g1, *row\rindex, GetItemState(*g, *row\rindex))
+                     EndSelect
+;                      
+                     Repaint( )
+                     PropertiesButton_Display( *g2)
+                  EndIf
                EndIf
                
-               ;\\ status change
+               ;
                Select *g
                   Case *g1  : StatusChange( *g2, *row )
                   Case *g2  : StatusChange( *g1, *row )
                EndSelect
                
-            Case #__EVENT_MouseEnter
+               ;Debug "             ["+*row\index+"] "+*g\class +" status "
                
-               ;                If SetState( *g2\scroll\v, 30)
-               ;                   Debug "SCROLL ["+GetClass(*g)+"] "+*g\scroll\v\bar\page\pos
-               ;                   PropertiesButton_Resize( *this, *g2\RowFocused( ) )
-               ;                EndIf
-               ;                
+               Case #__EVENT_ScrollChange
+               Select *g
+                  Case *g2 
+                     If GetState( *g1\scroll\v ) <> WidgetEventData( )
+                        If SetState( *g1\scroll\v, WidgetEventData( ))
+                           PropertiesButton_Resize( GetData( *g2 ), *g\RowFocused( ) )
+                        EndIf
+                     EndIf
+                     ;
+                  Case *g1 
+                     If GetState( *g2\scroll\v ) <> WidgetEventData( )
+                        SetState( *g2\scroll\v, WidgetEventData( ))
+                     EndIf
+               EndSelect
+               
+            Case #__EVENT_Resize
+               If *g = *g2
+                  PropertiesButton_Resize( GetData( *g2 ),  *g\RowFocused( ))
+               EndIf
+              
+               ;                ForEach *g\row\__s( ) : *row = @*g\row\__s( )
+               ;                   If *row\mask & #__MASK_Active
+               ;                      Debug ""+*row\index +" Active" 
+               ;                   EndIf
+               ;                   If *row\mask & #__MASK_Press
+               ;                      Debug ""+*row\index +" Press" 
+               ;                   EndIf
+               ;                Next
                
          EndSelect
       EndIf
-      
-      ProcedureReturn #PB_Ignore
    EndProcedure
    
-   ;-
-   Procedure   Properties_Events( )
-      Select WidgetEvent( )
-         Case #__EVENT_FOCUS
-            ;             If *display
-            ;                SetActive( *display )
-            ;             EndIf
-            
-      EndSelect
-   EndProcedure
-   
-   Procedure   Properties_AddItem( *splitter._s_WIDGET, item, Text.s, Type=-1, mode=0 )
-      Protected *g1._s_WIDGET = GetAttribute(*splitter, #PB_Splitter_FirstGadget)
-      Protected *g2._s_WIDGET = GetAttribute(*splitter, #PB_Splitter_SecondGadget)
+   If Open(1, 100, 50, 400, 330, "demo items status", #PB_Window_SystemMenu)
+      *g1 = Tree(10, 10, 150, 310, #__flag_nolines ) : SetClass(*g1, "*g1")
+      *g2 = Tree(170, 10, 150, 310, #__flag_nolines ) : SetClass(*g2, "*g2")
+      Splitter( 10,10, 310, 310, *g1, *g2, #PB_Splitter_Vertical)
       
-      If mode
-         AddItem( *g1, item, StringField(Text.s, 1, Chr(10)), -1, mode )
-         AddItem( *g2, item, Text.s, -1, mode )
-         ;     AddItem( *g2, item, StringField(Text.s, 2, Chr(10)), -1, mode )
-      Else
-         AddItem( *g1, item, UCase(StringField(Text.s, 1, Chr(10))), -1 )
-         AddItem( *g2, item, "", -1, mode )
-      EndIf
+      For a = 0 To CountItems
+         If a % 5 = 0
+            AddItem(*g1, a, "--- ["+Str(a) +"] ---", -1, 0)
+         EndIf
+      Next
+      For a = 0 To CountItems + 5
+         If a % 5
+            AddItem(*g1, a, "item "+Str(a), -1, 1)
+         EndIf
+      Next
+      For a = 0 To CountItems
+         If a % 5 = 0
+            AddItem(*g2, a, "--- ["+Str(a) +"] ---", -1, 0)
+         EndIf
+      Next
+      For a = 0 To CountItems + 5
+         If a % 5
+            AddItem(*g2, a, "item "+Str(a), -1, 1)
+         EndIf
+      Next
       
-      item = CountItems( *g1 ) - 1
-      If mode = 0
-         Define color_properties.q = $FFBF9CC3;$BE80817D
-         Define fcolor_properties.q = $CA2E2E2E
-         
-         
-         ;                      SetItemFont( *g1, item, font_properties)
-         ;                      SetItemFont( *g2, item, font_properties)
-         
-         SetItemColor( *g1, item, #PB_Gadget_FrontColor, fcolor_properties, 0, #PB_All )
-         SetItemColor( *g2, item, #PB_Gadget_FrontColor, fcolor_properties, 0, #PB_All )
-         
-         SetItemColor( *g1, item, #__FrameColor,  $FF00FFFF, 0, #PB_All)
-         SetItemColor( *g2, item, #__FrameColor,  $FF00FFFF, 0, #PB_All)   
-         
-         SetItemColor( *g1, item, #PB_Gadget_BackColor,  $FF00FFFF, 0, #PB_All)
-         SetItemColor( *g2, item, #PB_Gadget_BackColor,  $FF00FFFF, 0, #PB_All)   
-      Else
-         SetItemColor( *g1, item, #PB_Gadget_BackColor, $FFFEFEFE)
-         SetItemColor( *g2, item, #PB_Gadget_BackColor, $FFFEFEFE )
-      EndIf
+      ;       For a = 0 To CountItems
+      ;          AddItem(*g2, -1, "item "+Str(a), -1, 1)
+      ;       Next
+      ;       For a = 0 To CountItems
+      ;          If a % 5 = 0
+      ;             AddItem(*g2, a, "--- ["+Str(a) +"] ---", -1, 0)
+      ;          EndIf
+      ;       Next
       
-      SetItemData( *g2, item, Type )
-   EndProcedure
-   
-   Procedure   Properties_Create( X,Y,Width,Height, Flag=0 )
-      Protected position = Width/2-30
-      Protected tflag.q = #__flag_BorderLess|#PB_Tree_NoLines|#__flag_Transparent;|#__flag_gridlines
-      Protected *g._s_WIDGET
+      ;  
+      ;SetState(*g1, CountItems+4) : SetActive(*g1)
+      ; SetState(*g2, CountItems) : SetActive(*g2)
       
-      *g1 = Tree(0,0,0,0, tflag)
-      *g2 = Tree(0,0,0,0, tflag|#PB_Tree_NoButtons)
-      ;    *g1\padding\x = 10
-      ;    *g2\padding\x = 10
-      *g = *g1
-      ;*g\padding\x = DPIScaled(20)
-      ;*g\fs[1] = DPIScaled(20)
-      ;Resize(*g, #PB_Ignore, #PB_Ignore, 100, #PB_Ignore )
+      ;      Define._s_ROW *row
+      ;      ForEach *g1\row\__s( ) : *row = @*g1\row\__s( )
+      ;            Debug ""+*row\index +"  " + *row\ColorState( )
+      ;            
+      ;            If *row\mask & #__MASK_Active
+      ;            Debug ""+*row\index +" Active" 
+      ;         EndIf
+      ;         If *row\mask & #__MASK_Press
+      ;            Debug ""+*row\index +" Press" 
+      ;         EndIf
+      ;      Next
       
-      *g = *g2
-      ;*g\padding\x = DPIScaled(20)
-      ;*g\fs[1] = DPIScaled(20)
-      ;Resize(*g, #PB_Ignore, #PB_Ignore, 100, #PB_Ignore )
+      Button(330, 10, 60, 30,"multi")
+      Button(330, 50, 60, 30,"click")
+      Button(330, 90, 60, 30,"single")
       
-      Protected *splitter._s_WIDGET = Splitter(X,Y,Width,Height, *g1,*g2, Flag|#__flag_Transparent|#PB_Splitter_Vertical );|#PB_Splitter_firstFixed )
-      SetAttribute(*splitter, #PB_Splitter_FirstMinimumSize, position/2+30 )
-      SetAttribute(*splitter, #PB_Splitter_SecondMinimumSize, position/2+30 )
+      Bind(*g2, @PropertiesItems_Events(), #__EVENT_Resize)
       ;
-      *splitter\bar\btn\round = 0
-      *splitter\bar\btn\size = DPIScaled(5)
-      *splitter\bar\btn\size + Bool( *splitter\bar\btn\size % 2 )
-      SetState(*splitter, (position) ) 
+      Bind(*g1, @PropertiesItems_Events(), #__EVENT_LeftDown)
+      Bind(*g2, @PropertiesItems_Events(), #__EVENT_LeftDown)
+      Bind(*g1, @PropertiesItems_Events(), #__EVENT_Up)
+      Bind(*g2, @PropertiesItems_Events(), #__EVENT_Up)
       
-      ;
-      SetClass(*g1\scroll\v, "g1_v")
-      SetClass(*g1\scroll\h, "g1_h")
-      SetClass(*g2\scroll\v, "g2_v")
-      SetClass(*g2\scroll\h, "g2_h")
+      Bind(*g1, @PropertiesItems_Events(), #__EVENT_ScrollChange)
+      Bind(*g2, @PropertiesItems_Events(), #__EVENT_ScrollChange)
       
-      ;
-      ; Hide( *g1\scroll\v, 1 )
-      Hide( *g1\scroll\h, 1 )
-      Hide( *g2\scroll\h, 1 )
+      Bind(*g1, @PropertiesItems_Events(), #__EVENT_StatusChange)
+      Bind(*g2, @PropertiesItems_Events(), #__EVENT_StatusChange)
       
-      ; CloseList( )
-      ;  SetColor( *splitter, #PB_Gadget_BackColor, $FF00FFFF)
-      ;       SetColor( *splitter, #PB_Gadget_BackColor, -1, #PB_All )
-      ;  SetColor( *g1, #PB_Gadget_BackColor, $FF00FFFF)
-      ;  SetColor( *g2, #PB_Gadget_BackColor, $FF00FFFF)
-      ;       SetColor( *g1, #PB_Gadget_LineColor, $FFBF9CC3)
-      ;       SetColor( *g2, #PB_Gadget_LineColor, $FFBF9CC3)
+      Bind(*g1, @PropertiesItems_Events(), #__EVENT_Change)
+      Bind(*g2, @PropertiesItems_Events(), #__EVENT_Change)
       
-      ;
-      Bind(*splitter, @Properties_Events( ))
-      Bind(*g1, @PropertiesItems_Events( ))
-      Bind(*g2, @PropertiesItems_Events( ))
-      
-      Bind(*g2, @PropertiesItems_Events( ), #__EVENT_Resize)
-      ;Bind(*g2, @PropertiesItems_Events( ), #__EVENT_Draw)
-      ProcedureReturn *splitter
-   EndProcedure
-   
-   
-   ;-
-   Procedure all_events()
-      Select WidgetEvent( )
-         Case #__EVENT_FOCUS
-            Debug "FOCUS "+ GetClass(EventWidget())
-            
-         Case #__EVENT_LOSTFOCUS
-            Debug "LOSTFOCUS "+ GetClass(EventWidget())
-            ;             If *display
-            ;                SetActive( *display )
-            ;             EndIf
-            
-      EndSelect
-   EndProcedure
-   
-   
-   Open(1, 100, 50, 400, 330, "demo items status", #PB_Window_SystemMenu)
-   Properties_Create( 10, 10, 310, 310 )
-   
-   For a = 0 To CountItems
-      If a % 5 = 0
-         AddItem(*g1, a, "--- [ "+*g1\class +" "+ Str(a) +"] ---", -1, 0)
-      EndIf
-   Next
-   For a = 0 To CountItems + 5
-      If a % 5
-         AddItem(*g1, a, "item "+Str(a), -1, 1)
-      EndIf
-   Next
-   For a = 0 To CountItems
-      If a % 5 = 0
-         AddItem(*g2, a, "--- [ "+*g2\class +" "+ Str(a) +"] ---", -1, 0)
-      EndIf
-   Next
-   For a = 0 To CountItems + 5
-      If a % 5
-         AddItem(*g2, a, "item "+Str(a), -1, 1)
-      EndIf
-   Next
-   
-   ;    a = 0
-   ;    AddItem(*g1, a, "--- [] ---", -1, 0)
-   ;    AddItem(*g2, a, "--- [] ---", -1, 0)
-   
-   
-   ;       For a = 0 To CountItems
-   ;          AddItem(*g2, -1, "item "+Str(a), -1, 1)
-   ;       Next
-   ;       For a = 0 To CountItems
-   ;          If a % 5 = 0
-   ;             AddItem(*g2, a, "--- ["+Str(a) +"] ---", -1, 0)
-   ;          EndIf
-   ;       Next
-   
-   ; 
-   ;Repaint( )
-   
-   ;
-   ;SetState(*g1, CountItems+4) : SetActive(*g1)
-   SetState(*g2, CountItems+4); : SetActive(*g2)
-   
-   ;       ForEach *g1\row\__s( ) : Define._s_ROW *row = @*g1\row\__s( )
-   ;          Debug ""+*row\index +"  " + *row\ColorState( )
-   ;          
-   ;          If *row\mask & #__MASK_Active
-   ;             Debug ""+*row\index +" Active" 
-   ;          EndIf
-   ;          If *row\mask & #__MASK_Press
-   ;             Debug ""+*row\index +" Press" 
-   ;          EndIf
-   ;       Next
-   
-   Button(330, 10, 60, 30,"multi")
-   Button(330, 50, 60, 30,"click")
-   Button(330, 90, 60, 30,"single")
-   
-   Procedure event_first_item()
-      Debug"---->>>---"
-      SetState( *g1, 0)
-      ;SetActive(*g1)
-      ;Repaint( )
-      Debug"----<<<---"
-   EndProcedure
-   Bind(Button(330, 130, 20, 30,"<"), @event_first_item(), #__EVENT_Down)
-   Procedure event_reset_item()
-      Debug"---->>>---"
-      SetState( *g1,  -1)
-      ;SetActive(*g1)
-      ;Repaint( )
-      Debug"----<<<---"
-   EndProcedure
-   Bind(Button(350, 130, 20, 30,"|"), @event_reset_item(), #__EVENT_Down)
-   Procedure event_last_item()
-      Debug"---->>>---"
-      SetState( *g1, CountItems(*g1))
-      ;SetActive(*g1)
-      ;Repaint( )
-      Debug"----<<<---"
-   EndProcedure
-   Bind(Button(370, 130, 20, 30,">"), @event_last_item(), #__EVENT_Down)
-   
-   WaitClose(@all_events())
+      WaitClose()
+   EndIf
 CompilerEndIf
-; IDE Options = PureBasic 6.30 - C Backend (MacOS X - x64)
-; CursorPosition = 104
-; Folding = -3av47-Hp--
+; IDE Options = PureBasic 6.40 (Windows - x64)
+; CursorPosition = 238
+; FirstLine = 211
+; Folding = -----tu-
 ; EnableXP
 ; DPIAware

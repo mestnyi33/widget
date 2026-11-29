@@ -2721,8 +2721,7 @@ Procedure   ide_events( )
       Case #__EVENT_StatusChange
          *row = __data
          ;
-         If *g\RowEntered( )
-            If *g\RowEntered( ) = *row  ; : Debug "enter "+*row\txt(0)\text
+         If *row\mask & #__MASK_Hover
                If *g = ide_all_ELEMENTS
                   SetText( ide_help_VIEW, ide_help_VIEW_elements( GetItemText( *g, __item ) ) )
                EndIf
@@ -2744,9 +2743,8 @@ Procedure   ide_events( )
                      Case 4 : SetText( ide_help_VIEW, "all bars" )
                   EndSelect
                EndIf
-            EndIf
-         Else                                        ;  : Debug "leave "+ *row\txt(0)\text
-            If *g\RowFocused( ) And *g\RowFocused( )\ColorState( ) = #__s_2
+         Else                                         ; : Debug "leave "+ *row\txt(0)\text
+            If *g\mask & #__MASK_Active
                If *g = ide_all_ELEMENTS
                   SetText( ide_help_VIEW, ide_help_VIEW_elements( GetItemText( *g, *g\RowFocused( )\index ) ) )
                EndIf
@@ -3385,10 +3383,10 @@ DataSection
    image_group_width:      : IncludeBinary "group/group_width.png"
    image_group_height:     : IncludeBinary "group/group_height.png"
 EndDataSection
-; IDE Options = PureBasic 6.30 - C Backend (MacOS X - x64)
-; CursorPosition = 2750
-; FirstLine = 2730
-; Folding = --------------------------------------------------------fw------
+; IDE Options = PureBasic 6.40 (Windows - x64)
+; CursorPosition = 2746
+; FirstLine = 2715
+; Folding = --------------------------------------------------------P5------
 ; EnableXP
 ; DPIAware
-; Executable = ../../2_621.exe
+; Executable = ..\..\2_621.exe

@@ -432,7 +432,7 @@
       ; #__FLAG_ = 1<<13
       ; #__FLAG_ = 1<<14
       ; #__FLAG_ = 1<<15
-      #__FLAG_RowClickSelect  = 1<<16   
+      #__FLAG_RowFullSelect  = 1<<16   
       ; #__FLAG_ = 1<<17
       ; #__FLAG_ = 1<<18
       ; #__FLAG_ = 1<<19
@@ -440,7 +440,7 @@
       ; #__FLAG_ = 1<<21
       #__FLAG_RowMultiSelect  = 1<<21
       ; #__FLAG_ = 1<<22
-      #__FLAG_RowFullSelect   = 1<<22
+      #__FLAG_RowClickSelect = 1<<22
       ; #__FLAG_ = 1<<23
       ; #__FLAG_ = 1<<24
       ; #__FLAG_ = 1<<25
@@ -667,8 +667,8 @@
       EndDeclareModule : Module Constants : EndModule
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 242
-; FirstLine = 234
+; CursorPosition = 442
+; FirstLine = 421
 ; Folding = ----
 ; Optimizer
 ; EnableXP

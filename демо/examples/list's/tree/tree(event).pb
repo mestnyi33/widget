@@ -25,49 +25,54 @@ EndProcedure
 
 Procedure events_widgets()
   ;; ClearDebugOutput()
-  
-  Select WidgetEvent()
-    Case #__event_Focus
-      Debug  ""+Index(EventWidget())+" "+GetClass(EventWidget())+" - event( FOCUS ) "+GetState(EventWidget()) +" "+ WidgetEventItem()
-    Case #__event_LostFocus
-      Debug  ""+Index(EventWidget())+" "+GetClass(EventWidget())+" - event( LOSTFOCUS ) "+GetState(EventWidget()) +" "+ WidgetEventItem()
-      
-    Case #__event_Drop
-      Debug  ""+Index(EventWidget())+" "+GetClass(EventWidget())+" - event( DROP ) "+GetState(EventWidget()) +" "+ WidgetEventItem()
-      
-    Case #__event_DragStart
-      Debug  ""+Index(EventWidget())+" "+GetClass(EventWidget())+" - event( DRAGSTART ) "+GetState(EventWidget()) +" "+ WidgetEventItem()
-      
-    Case #__event_Up
-      Debug  ""+Index(EventWidget())+" "+GetClass(EventWidget())+" - event( UP ) "+GetState(EventWidget()) +" "+ WidgetEventItem()
-      
-    Case #__event_Down
-      Debug  ""+Index(EventWidget())+" "+GetClass(EventWidget())+" - event( DOWN ) "+GetState(EventWidget()) +" "+ WidgetEventItem()
-      
-    Case #__event_Change
-      Debug  ""+Index(EventWidget())+" "+GetClass(EventWidget())+" - event( CHANGE ) "+GetState(EventWidget()) +" "+ WidgetEventItem()
-      
-    Case #__event_ScrollChange
-      Debug  ""+Index(EventWidget())+" "+GetClass(EventWidget())+" - event( SCROLL ) "+GetState(EventWidget()) +" "+ WidgetEventItem() +" "+ WidgetEventData()
-      
-    Case #__event_StatusChange
-       If WidgetEventdata()
-          Debug  ""+Index(EventWidget())+" "+GetClass(EventWidget())+" - event( STATUS ) "+GetState(EventWidget()) +" "+ WidgetEventItem()
-       EndIf
-       
-    Case #__event_LeftClick
-      Debug  ""+Index(EventWidget())+" "+GetClass(EventWidget())+" - event( LEFTCLICK ) "+GetState(EventWidget()) +" "+ WidgetEventItem()
-      
-    Case #__event_Left2Click
-      Debug  ""+Index(EventWidget())+" "+GetClass(EventWidget())+" - event( LEFT2CLICK ) "+GetState(EventWidget()) +" "+ WidgetEventItem()
-      
-    Case #__event_RightClick
-      Debug  ""+Index(EventWidget())+" "+GetClass(EventWidget())+" - event( RIGHTCLICK ) "+GetState(EventWidget()) +" "+ WidgetEventItem()
-      
-    Case #__event_Right2Click
-      Debug  ""+Index(EventWidget())+" "+GetClass(EventWidget())+" - event( RIGHT2CLICK ) "+GetState(EventWidget()) +" "+ WidgetEventItem()
-      
-  EndSelect
+   Protected event = WidgetEvent()
+   Protected._s_WIDGET *g = EventWidget( )
+   Protected *data = WidgetEventData()
+   Protected item = WidgetEventItem( )
+   Protected i = Index(*g)
+   Protected class$ = GetClass(*g)
+   Protected state = GetState(*g)
+   
+  Select event
+      Case #__event_Focus
+         Debug  ""+i+" "+class$+" - event( FOCUS ) "+state +" "+ item
+      Case #__event_LostFocus
+         Debug  ""+i+" "+class$+" - event( LOSTFOCUS ) "+state +" "+ item
+         
+      Case #__event_Drop
+         Debug  ""+i+" "+class$+" - event( DROP ) "+state +" "+ item
+         
+      Case #__event_DragStart
+         Debug  ""+i+" "+class$+" - event( DRAGSTART ) "+state +" "+ item
+         
+      Case #__event_Up
+         Debug  ""+i+" "+class$+" - event( UP ) "+state +" "+ item
+         
+      Case #__event_Down
+         Debug  ""+i+" "+class$+" - event( DOWN ) "+state +" "+ item
+         
+      Case #__event_Change
+         Debug  ""+i+" "+class$+" - event( CHANGE ) "+state +" "+ item
+         
+      Case #__event_ScrollChange
+         Debug  ""+i+" "+class$+" - event( SCROLL ) "+state +" "+ item +" "+ *data
+         
+      Case #__event_StatusChange
+         Debug  ""+i+" "+class$+" - event( STATUS ) "+state +" "+ item
+         
+      Case #__event_LeftClick
+         Debug  ""+i+" "+class$+" - event( LEFTCLICK ) "+state +" "+ item
+         
+      Case #__event_Left2Click
+         Debug  ""+i+" "+class$+" - event( LEFT2CLICK ) "+state +" "+ item
+         
+      Case #__event_RightClick
+         Debug  ""+i+" "+class$+" - event( RIGHTCLICK ) "+state +" "+ item
+         
+      Case #__event_Right2Click
+         Debug  ""+i+" "+class$+" - event( RIGHT2CLICK ) "+state +" "+ item
+         
+   EndSelect
 EndProcedure
 
 #PB_Tree_ClickSelect = 0;#PB_ListView_ClickSelect
@@ -194,9 +199,9 @@ If Open(0, 0, 0, 270+260, 160+150+150, "TreeGadget", #PB_Window_SystemMenu | #PB
   
   Repeat : Until WaitWindowEvent( ) = #PB_Event_CloseWindow
 EndIf
-; IDE Options = PureBasic 6.12 LTS (Windows - x64)
-; CursorPosition = 53
-; FirstLine = 38
+; IDE Options = PureBasic 6.40 (Windows - x64)
+; CursorPosition = 36
+; FirstLine = 23
 ; Folding = ---
 ; EnableXP
 ; DPIAware
