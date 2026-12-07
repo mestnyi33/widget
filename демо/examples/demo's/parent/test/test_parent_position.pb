@@ -148,7 +148,7 @@ CompilerIf #PB_Compiler_IsMainFile
        
        
       Debug "--- enumerate all gadgets ---"
-      If StartEnum( root( ) )
+      If StartEnum( Root( ) )
          If Not is_window_( widget(  ) )
             Debug "     gadget - "+ Index( widget( ) ) +" "+ widget( )\class
          EndIf
@@ -182,9 +182,9 @@ CompilerIf #PB_Compiler_IsMainFile
       WaitClose()
    EndIf
 CompilerEndIf
-; IDE Options = PureBasic 6.20 (Windows - x64)
-; CursorPosition = 142
-; FirstLine = 141
+; IDE Options = PureBasic 6.40 (Windows - x64)
+; CursorPosition = 179
+; FirstLine = 161
 ; Folding = ---
 ; EnableXP
 ; DPIAware

@@ -1,4 +1,5 @@
 ﻿; --- ОКНО ПРИЛОЖЕНИЯ ---
+;XIncludeFile "tokken.pbi"
 XIncludeFile "tokken.pbi"
 
 If Open(0, 100, 100, 640, 480, "PureBasic 2D Grid with Header", #PB_Window_SystemMenu | #PB_Window_ScreenCentered)
@@ -51,13 +52,11 @@ If Open(0, 100, 100, 640, 480, "PureBasic 2D Grid with Header", #PB_Window_Syste
    MoveColumn(*this, 1, 3)
    MoveItem(*this, 1, 3)
    
-   Repeat
-   Until WaitWindowEvent() = #PB_Event_CloseWindow
+   WaitClose( )
 EndIf
 
-; IDE Options = PureBasic 6.30 - C Backend (MacOS X - x64)
-; CursorPosition = 51
-; FirstLine = 36
+; IDE Options = PureBasic 6.40 (Windows - x64)
+; CursorPosition = 2
 ; Folding = -
 ; EnableXP
 ; DPIAware

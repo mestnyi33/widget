@@ -560,7 +560,7 @@ Procedure   MakeID( class$, *rootParent._s_PARENT )
    Protected result
    Protected._s_WIDGET *e
    
-   If StartEnum( *rootParent ) : *e = Widget()
+   If StartEnum( *rootParent ) : *e = widget()
       If Trim(UCase(GetClass( *e)), "#") = Trim(UCase(class$), "#")
          result = *e
          Break
@@ -1617,7 +1617,7 @@ Procedure.s Generate_Code( *mdi._s_PARENT ) ;
          result$ + "UseWidgets( )" + #LF$
       EndIf
       
-      If StartEnum( *mdi ) : *w = Widget( )
+      If StartNext( *w , *mdi)
          id$ = GetClass( *w )
          Image = GetImage( *w )
          
@@ -1682,7 +1682,7 @@ Procedure.s Generate_Code( *mdi._s_PARENT ) ;
                   
             EndSelect
          EndIf
-         StopEnum( )
+         StopNext( *w , *mdi)
       EndIf
       
       result$ + #LF$
@@ -1805,20 +1805,17 @@ Procedure.s Generate_Code( *mdi._s_PARENT ) ;
       EndIf
       
       ;result$ + ";- " + #LF$
-      If StartEnum( *mdi ) : *g = Widget( )
+      If StartNext( *g , *mdi )
          ;If Not is_window_( *g )
          Events$ = GetEventsString( *g )
          If Events$
             result$ + Generate::CodeBindEventProcedure( 0, Trim( GetClass( *g ), "#" ) , Events$, "" ) 
          EndIf
          ;EndIf
-         StopEnum( )
+         StopNext( *g , *mdi)
       EndIf
       
-      If StartEnum( *mdi ) : *w = Widget( )
-         If *w\parent = *mdi
-            Continue
-         EndIf
+      If StartNext( *w , *mdi )
          If is_window_( *w )
             ;\\
             result$ + "Procedure Open_" + Trim( GetClass( *w ), "#" ) + "( )" + #LF$
@@ -1826,13 +1823,13 @@ Procedure.s Generate_Code( *mdi._s_PARENT ) ;
             ;\\ 
             result$ + Generate_CodeObject( *mdi, *w, Space(( Level(*w) - parentlevel ) * codeindent ))
             
-            If StartEnum( *w ) : *g = Widget( )
+            If StartNext( *g, *w )
                If Type( GetParent(*g)) = #__type_Splitter
                Else
                   result$ + Generate_CodeObject( *mdi, *g, Space(( Level(*g) - parentlevel ) * codeindent ))
                EndIf
                
-               StopEnum( )
+               StopNext( *g, *w )
             EndIf
             
             ; CLOSE LIST
@@ -1850,21 +1847,19 @@ Procedure.s Generate_Code( *mdi._s_PARENT ) ;
             result$ + #LF$
             
          EndIf
-         StopEnum( )
+         StopNext( *w )
       EndIf
+     ; Debug result$
       
       Protected win
-      If StartEnum( *mdi ) : *w = Widget( )
-         If *w\parent <> *mdi
-            Continue
-         EndIf
-         If is_window_( *w )
+      If StartNext( *w , *mdi)
+          If is_window_( *w )
             ;\\
                result$ + "Procedure Open_" + Trim( GetClass( *w ), "#" ) + "( )" + #LF$
                result$ + Generate_CodeObject( *mdi, *w, Space(( Level(*w) - parentlevel ) * codeindent ))
                
                ;
-               If StartEnum( *w ) : *g = Widget( )
+               If StartNext( *g, *w )
                   If is_window_( *g )
                      win = *g
                      result$ + Space$ + "Open_" + Trim( GetClass( *g ), "#" ) + "( )" + #LF$
@@ -1877,7 +1872,7 @@ Procedure.s Generate_Code( *mdi._s_PARENT ) ;
                      EndIf
                   EndIf
                   
-                  StopEnum( )
+                  StopNext( *g, *w )
                EndIf
                
                If Not win
@@ -1896,7 +1891,7 @@ Procedure.s Generate_Code( *mdi._s_PARENT ) ;
                result$ + "EndProcedure" + #LF$
                result$ + #LF$
          EndIf
-         StopEnum( )
+         StopNext( *w )
       EndIf
       
       
@@ -1904,14 +1899,14 @@ Procedure.s Generate_Code( *mdi._s_PARENT ) ;
       ; result$ + "  Open_" + Trim( GetClass( *mainWindow ), "#" ) + "( )" + #lf$
       
       Define CountWindow
-      If StartEnum( *mdi ) : *w = Widget( )
+      If StartNext( *w , *mdi)
          If is_window_( *w )
             CountWindow + 1
             If *w\parent = *mdi
                result$ + Space$ + "Open_" + Trim( GetClass( *w ), "#" ) + "( )" + #LF$
             EndIf
          EndIf
-         StopEnum( )
+         StopNext( *w )
       EndIf
       
       result$ + #LF$
@@ -1927,11 +1922,11 @@ Procedure.s Generate_Code( *mdi._s_PARENT ) ;
          result$ + Space$ + Space$ + "EVENT = WaitWindowEvent( )" + #LF$
          result$ + Space$ + Space$ + "" + #LF$
          result$ + Space$ + Space$ + "Select EventWindow( )" + #LF$
-         If StartEnum( *mdi ) : *w = Widget( )
+         If StartNext( *w , *mdi)
             If is_window_( *w )
                result$ + Space$ + Space$ + Space$ + "Case " + GetClass( *w ) + #LF$
             EndIf
-            StopEnum( )
+            StopNext( *w )
          EndIf
          result$ + Space$ + Space$ + "EndSelect" + #LF$
          result$ + Space$ + Space$ + "" + #LF$
@@ -2047,8 +2042,8 @@ CompilerIf #PB_Compiler_IsMainFile
    EndIf
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 1320
-; FirstLine = 1282
-; Folding = -f-----f-------------------9--------r+f------8fAw--8--
+; CursorPosition = 1579
+; FirstLine = 1177
+; Folding = 0f-v---f-------------------9------++r+f---------------
 ; EnableXP
 ; DPIAware

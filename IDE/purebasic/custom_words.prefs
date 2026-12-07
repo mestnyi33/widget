@@ -21,6 +21,13 @@ StartPrevRow
 StopPrevRow
 StartNextRow
 StopNextRow
+
+StartNext
+StopNext
+
+StartNextChild
+StopNextChild
+
 GetTitle
 GetColumn
 
@@ -296,7 +303,7 @@ Level
 Resize
 ResizeRootWindow
 
-Active
+// Active
 ActiveBar
 ActiveWindow
 ActiveGadget
@@ -304,6 +311,7 @@ GetActive
 SetActive
 GetFocus
 SetFocus
+DoFocus
 SetForeground
 
 AddFont

@@ -75,7 +75,7 @@ EndEnumeration
 Structure _s_POINT : X.l : Y.l : EndStructure
 Structure _s_COORDINATE Extends _s_POINT : Width.l : Height.l : EndStructure
 Structure _s_TXT Extends _s_COORDINATE
-   Text.s
+   str.s
    change.b
 EndStructure
 
@@ -136,7 +136,7 @@ Structure _s_TABS
    vertical.b
    size.l 
    
-   List _s._s_TAB()  ; Заголовки вкладок
+   List __s._s_TAB()  ; Заголовки вкладок
 EndStructure
 
 Structure _s_WIDGET Extends _s_COORDINATE
@@ -199,9 +199,9 @@ Procedure UpdateContentSize(*tab._s_TAB)
    ; 1. Замеры метрик (Пишем сразу в структуру только при изменениях)
    If *txt\change 
       *txt\change = #False
-      If *txt\Text 
-         *txt\width  = TextWidth(*txt\Text)
-         *txt\height = TextHeight(*txt\Text)
+      If *txt\str 
+         *txt\width  = TextWidth(*txt\str)
+         *txt\height = TextHeight(*txt\str)
       Else
          *txt\width  = 0 : *txt\height = 0
       EndIf
@@ -370,7 +370,7 @@ Procedure.i UpdateTotalSize(*this._s_WIDGET, gWidth, widgetChanged)
    Protected maxheight = 0
    Protected i.i, k.i, startIDx.i, endIDx.i
    Protected totalrowWidth.i, extraspace.i, addpixels.i, remainder.i
-   Protected tabcount = ListSize(*this\tab\_s())
+   Protected tabcount = ListSize(*this\tab\__s())
    
    Protected RowStep = *this\tab\size + RowSpacing
    Protected SlantOffset = *this\tab\slant * 4 / 3
@@ -394,8 +394,8 @@ Procedure.i UpdateTotalSize(*this._s_WIDGET, gWidth, widgetChanged)
    i = 0
    
    ; --- ЭТАП 1: Замер контента и расчет базовой ширины вкладок ---
-   ForEach *this\tab\_s()
-      *tab = @*this\tab\_s()
+   ForEach *this\tab\__s()
+      *tab = @*this\tab\__s()
       Protected._s_TXT *txt = *tab\txt
       Protected._s_IMG *img = *tab\img
       
@@ -698,7 +698,7 @@ Procedure DrawTAB(*tab._s_TAB, bgColor.l = $FF808080, frColor.l = $FF000000, ver
    ; 4. ОТРИСОВКА ТЕКСТА
    If *tab\txt\Width Or *tab\txt\Height
       ; Примечание: если текст рисуется поверх градиента, возможно стоит использовать DrawingMode(#PB_2DDrawing_Transparent)
-      DrawText(X + *tab\txt\x, Y + *tab\txt\y, *tab\txt\Text, txColor, bgColor)
+      DrawText(X + *tab\txt\x, Y + *tab\txt\y, *tab\txt\str, txColor, bgColor)
    EndIf
    
    ; 4.5. ОТРИСОВКА КНОПКИ ЗАКРЫТИЯ (если ширина > 0)
@@ -770,8 +770,8 @@ Procedure DrawTabs(*this._s_WIDGET, *activeTAB._s_TAB)
       If *this\tab\multirow
          UpdateTotalSize(*this, gWidth, widgetChanged)
       Else
-         ForEach *this\tab\_s()
-            *tab = @*this\tab\_s()
+         ForEach *this\tab\__s()
+            *tab = @*this\tab\__s()
             Protected._s_TXT *txt = *tab\txt
             Protected._s_IMG *img = *tab\img
             
@@ -793,7 +793,7 @@ Procedure DrawTabs(*this._s_WIDGET, *activeTAB._s_TAB)
          Next
          
          If updateSize
-            If ListSize(*this\tab\_s()) > 0
+            If ListSize(*this\tab\__s()) > 0
                TotalSize = position + localslant * 2 - *this\tab\spacing
             Else
                TotalSize = 0
@@ -808,8 +808,8 @@ Procedure DrawTabs(*this._s_WIDGET, *activeTAB._s_TAB)
       EndIf
    EndIf
    
-   ForEach *this\tab\_s()
-      *tab = @*this\tab\_s()
+   ForEach *this\tab\__s()
+      *tab = @*this\tab\__s()
       
       ; Слой 1: Статичные
       If *tab <> *activeTAB
@@ -937,7 +937,7 @@ Procedure CloseTab(*this._s_WIDGET, *tab._s_TAB, *mouse._s_MOUSE = 0)
       ProcedureReturn #False
    EndIf
    
-   ChangeCurrentElement( *this\tab\_s(), *tab)
+   ChangeCurrentElement( *this\tab\__s(), *tab)
    
    ; Сбрасываем состояния мыши, если курсор был на этой вкладке или её тащили
    If *mouse
@@ -950,12 +950,12 @@ Procedure CloseTab(*this._s_WIDGET, *tab._s_TAB, *mouse._s_MOUSE = 0)
    
    ; Определяем следующую активную вкладку (сначала правую/нижнюю, затем левую/верхнюю)
    If isActive
-      If NextElement(*this\Tab\_s())
-         *nextActive = @*this\Tab\_s()
-         PreviousElement(*this\Tab\_s())
-      ElseIf PreviousElement(*this\Tab\_s())
-         *nextActive = @*this\Tab\_s()
-         NextElement(*this\Tab\_s())
+      If NextElement(*this\tab\__s())
+         *nextActive = @*this\tab\__s()
+         PreviousElement(*this\tab\__s())
+      ElseIf PreviousElement(*this\tab\__s())
+         *nextActive = @*this\tab\__s()
+         NextElement(*this\tab\__s())
       EndIf
       
       ActivateTab( *this, *nextActive)
@@ -964,7 +964,7 @@ Procedure CloseTab(*this._s_WIDGET, *tab._s_TAB, *mouse._s_MOUSE = 0)
    
    ; Очищаем список кнопок вкладки и удаляем саму вкладку
    ClearList(*tab\btn())
-   DeleteElement(*this\Tab\_s())
+   DeleteElement(*this\tab\__s())
    
    ; Сигнализируем DrawTabs о необходимости пересчитать позиции и общую ширину
    If  *this\mask & #__MASK_UpdateTotalSize = 0
@@ -976,14 +976,14 @@ Procedure CloseTab(*this._s_WIDGET, *tab._s_TAB, *mouse._s_MOUSE = 0)
 EndProcedure
 
 Procedure AddTab(*this._s_WIDGET, ID.i, Text.s, size.i=0, Image.i = 0, align.q = #__MASK_Left, closeBtn.b = #True)
-   Protected *tab._s_TAB = AddElement(*this\tab\_s())
+   Protected *tab._s_TAB = AddElement(*this\tab\__s())
    
    *tab\ID   = ID
    *tab\mask = align
    *tab\size = DesktopScaledX(size)
    
    If Text
-      *tab\txt\text   = Text
+      *tab\txt\str   = Text
       *tab\txt\change = 1
    EndIf
    If IsImage(Image)
@@ -1005,7 +1005,7 @@ Procedure AddTab(*this._s_WIDGET, ID.i, Text.s, size.i=0, Image.i = 0, align.q =
    SetGadgetColor(*tab\containerID, #PB_Gadget_BackColor, tabcolor)
    CloseGadgetList()
    
-   If ListSize(*this\Tab\_s()) = 1
+   If ListSize(*this\tab\__s()) = 1
       *this\tab\active = *tab
       *this\tab\active\mask | #__MASK_active
       AddTabBTN( *tab, #__BTN_Close, 10)
@@ -1020,7 +1020,7 @@ EndProcedure
 
 Procedure FreeTab(*this._s_WIDGET, *tabtoclose._s_TAB)
    ; 1. Переводим список на удаляемую вкладку
-   ChangeCurrentElement(*this\tab\_s(), *tabtoclose)
+   ChangeCurrentElement(*this\tab\__s(), *tabtoclose)
    
    ; 2. Уничтожаем привязанный containergadget
    If IsGadget(*tabtoclose\containerID)
@@ -1030,14 +1030,14 @@ Procedure FreeTab(*this._s_WIDGET, *tabtoclose._s_TAB)
    ; 3. УДАЛЕНИЕ И АВТОМАТИЧЕСКИЙ ПОИСК ЗАМЕНЫ
    If *this\tab\active = *tabtoclose
       ; Флаг 1 заставляет PureBasic перешагнуть на следующую вкладку (или на предыдущую, если этой не стало)
-      If DeleteElement(*this\tab\_s(), 1)
-         *this\tab\active = @*this\tab\_s() ; Новая вкладка успешно подхвачена!
+      If DeleteElement(*this\tab\__s(), 1)
+         *this\tab\active = @*this\tab\__s() ; Новая вкладка успешно подхвачена!
       Else
          *this\tab\active = 0 ; Вкладок больше вообще не осталось
       EndIf
    Else
       ; Если закрыли неактивную вкладку, просто удаляем её без смены активности
-      DeleteElement(*this\tab\_s())
+      DeleteElement(*this\tab\__s())
    EndIf
    
    ; 4. Если нашли новый активный таб — показываем его контейнер
@@ -1130,13 +1130,13 @@ Procedure.i GetTabAtPoint(*this._s_WIDGET, mx.i, my.i)
    EndIf
    
    ; 2. Иначе проверяем остальные с конца списка (от верхнего слоя к нижнему)
-   If LastElement(*this\tab\_s())
+   If LastElement(*this\tab\__s())
       Repeat
-         *tab = @*this\tab\_s()
+         *tab = @*this\tab\__s()
          If *tab <> *this\tab\active And IsPointInTab(*tab, mx, my, vertical, localslant)
             ProcedureReturn *tab
          EndIf
-      Until PreviousElement(*this\tab\_s()) = 0
+      Until PreviousElement(*this\tab\__s()) = 0
    EndIf
    
    ProcedureReturn #Null
@@ -1174,7 +1174,7 @@ Procedure DoEventTAB(*this._s_WIDGET, *hoverTAB._s_TAB, event.i, mousePos.i)
          *current_tab = *hoverTAB
          If *current_tab = *this\tab\plus
             ; КЛИК ПО ПЛЮСУ: Добавляем новую вкладку
-            Protected NewIDx = ListSize(*this\tab\_s()) + 1
+            Protected NewIDx = ListSize(*this\tab\__s()) + 1
             AddTab(*this, -1, "Вкладка " + Str(NewIDx))
 ;                ; Пересчитываем чистые координаты \pos, \x, \y по новому порядку
 ;             *this\mask | #__MASK_UpdateTotalSize
@@ -1195,8 +1195,8 @@ Procedure DoEventTAB(*this._s_WIDGET, *hoverTAB._s_TAB, event.i, mousePos.i)
                
                stepSize = *current_tab\size + *this\tab\spacing
                
-               ForEach *this\tab\_s()
-                  *tab = @*this\tab\_s()
+               ForEach *this\tab\__s()
+                  *tab = @*this\tab\__s()
                   
                   If *tab = *current_tab
                      isBeforeDragged = #False 
@@ -1237,14 +1237,14 @@ Procedure DoEventTAB(*this._s_WIDGET, *hoverTAB._s_TAB, event.i, mousePos.i)
             *current_tab\mask &~ #__MASK_drag
             
             ; Считаем ТЕКУЩИЙ визуальный центр каждой вкладки (с учетом её сдвига offset!)
-            ForEach *this\tab\_s()
-               *tab = @*this\tab\_s()
+            ForEach *this\tab\__s()
+               *tab = @*this\tab\__s()
                *tab\pos = *tab\pos + *tab\offset + (*tab\size >> 1)
                *tab\offset = 0
             Next
             
             ; Сортируем вкладки по их текущим визуальным центрам
-            SortStructuredList(*this\tab\_s(), #PB_Sort_Ascending, OffsetOf(_s_tab\pos), TypeOf(_s_tab\pos))
+            SortStructuredList(*this\tab\__s(), #PB_Sort_Ascending, OffsetOf(_s_tab\pos), TypeOf(_s_tab\pos))
             
             PressedTAB() = #Null
             
@@ -1259,8 +1259,8 @@ Procedure DoEventTAB(*this._s_WIDGET, *hoverTAB._s_TAB, event.i, mousePos.i)
             If *current_tab\mask & #__MASK_drag
                stepSize = *current_tab\size + *this\tab\spacing
                
-               ForEach *this\tab\_s()
-                  *tab = @*this\tab\_s()
+               ForEach *this\tab\__s()
+                  *tab = @*this\tab\__s()
                   
                   If *tab = *current_tab
                      *tab\offset = mousePos - dragOffSet
@@ -1401,8 +1401,8 @@ EndProcedure
 
 ;-
 Procedure OpenList( *this._s_WIDGET, item.i)
-   If ListSize(*this\tab\_s())
-      Protected *tab._s_TAB = SelectElement(*this\tab\_s(), item)
+   If ListSize(*this\tab\__s())
+      Protected *tab._s_TAB = SelectElement(*this\tab\__s(), item)
       If IsGadget(*tab\containerID)
          OpenGadgetList(*tab\containerID)
       EndIf
@@ -1437,7 +1437,7 @@ Procedure ResizeCanvas(*this._s_WIDGET)
    ResizeGadget(*this\canvasid, #PB_Ignore, #PB_Ignore, gWidth - 20, newheight)
    
    ; 4. Сдвигаем и ресайзим контейнеры
-   ForEach *this\tab\_s() : *tab = @*this\tab\_s()
+   ForEach *this\tab\__s() : *tab = @*this\tab\__s()
       ResizeGadget(*tab\containerID, 10, newheight + 10, gWidth - 20, gHeight - newheight - 20)
    Next
    
@@ -1445,7 +1445,7 @@ Procedure ResizeCanvas(*this._s_WIDGET)
    ReDraw(*this)
 EndProcedure
 
-If OpenWindow(#Win, 0,0,500,300, "Наглядный Демо-Пример", #PB_Window_SystemMenu | #PB_Window_ScreenCentered | #PB_Window_SizeGadget)
+If OpenWindow(#Win, 0,0,620,300, "Наглядный Демо-Пример", #PB_Window_SystemMenu | #PB_Window_ScreenCentered | #PB_Window_SizeGadget)
    CanvasGadget(#Canvas, 10, 10, 0, 0)
    
    Define *this._s_WIDGET = CreateTab(#Canvas, 10,10,240,40 )
@@ -1478,7 +1478,7 @@ If OpenWindow(#Win, 0,0,500,300, "Наглядный Демо-Пример", #PB
                   HideWindow(#Win, 1)
                   *this\tab\vertical ! 1
                   Swap *this\Width, *this\Height
-                  ClearList(*this\Tab\_s())
+                  ClearList(*this\tab\__s())
                   AddTab(*this, 0, "0 - 60", 60)
                   AddTab(*this, 1, "1 - 160", 160, (1), #__MASK_Center)
                   AddTab(*this, 2, "2 - 150", 150, (1), #__MASK_Right)
@@ -1502,8 +1502,8 @@ If OpenWindow(#Win, 0,0,500,300, "Наглядный Демо-Пример", #PB
    Until Event = #PB_Event_CloseWindow
 EndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 883
-; FirstLine = 736
-; Folding = ---8-----v----f+-----------8------
+; CursorPosition = 1447
+; FirstLine = 1247
+; Folding = ---------v----f+-4t---v-----------
 ; EnableXP
 ; DPIAware

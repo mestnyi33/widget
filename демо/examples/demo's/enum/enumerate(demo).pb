@@ -47,39 +47,85 @@ If Open(0, 0, 0, 322, 600, "enumeration widgets", #PB_Window_SystemMenu | #PB_Wi
    CloseList()                                                                                         
    SetState(*parent, 1)
    
+;    Debug "--- enumerate all widgets ---"
+;    If StartEnum( Root( ) )
+;       If is_window_( widget( ) )
+;          Debug "     window "+ Index( widget( ) )
+;       Else
+;          Debug "       gadget - "+ Index( widget( ) )
+;       EndIf
+;       StopEnum( )
+;    EndIf
+;    
+;    Debug "--- enumerate all gadgets ---"
+;    If StartEnum( Root( ) )
+;       If Not is_window_( widget(  ) )
+;          Debug "     gadget - "+Index( widget( ) )
+;       EndIf
+;       StopEnum( )
+;    EndIf
+;    
+;    Debug "--- enumerate all windows ---"
+;    If StartEnum( Root( ) )
+;       If is_window_( widget(  ) )
+;          Debug "     window " + Index( widget( ) )
+;       EndIf
+;       StopEnum( )
+;    EndIf
+;    
+;    Define Index = 12
+;    *parent = ID( Index )
+;    
+;    Debug "--- enumerate all (window="+ Str(Index) +") gadgets ---"
+;    If StartEnum( *parent )
+;       Debug "     gadget - "+ Index( widget( ) )
+;       StopEnum( )
+;    EndIf
+;    
+;    Index = 13
+;    *parent = ID( Index )
+;    Define item = 1
+;    
+;    Debug "--- enumerate all (gadget="+ Str(Index) +") (item="+Str(item)+") gadgets ---"
+;    If StartEnum( *parent, item )
+;       Debug "     gadget - "+ Index( widget( ) )
+;       StopEnum( )
+;    EndIf
+   
+   Define._s_WIDGET *e
    Debug "--- enumerate all widgets ---"
-   If StartEnum( root( ) )
-      If is_window_( widget( ) )
-         Debug "     window "+ Index( widget( ) )
+   If StartNext( *e, Root( ) )
+      If is_window_( *e )
+         Debug "     window "+ Index( *e )
       Else
-         Debug "       gadget - "+ Index( widget( ) )
+         Debug "       gadget - "+ Index( *e )
       EndIf
-      StopEnum( )
+      StopNext( *e, Root( ) )
    EndIf
    
    Debug "--- enumerate all gadgets ---"
-   If StartEnum( root( ) )
-      If Not is_window_( widget(  ) )
-         Debug "     gadget - "+Index( widget( ) )
+   If StartNext( *e, Root( ) )
+      If Not is_window_( *e )
+         Debug "     gadget - "+Index( *e )
       EndIf
-      StopEnum( )
+      StopNext( *e, Root( ) )
    EndIf
    
    Debug "--- enumerate all windows ---"
-   If StartEnum( root( ) )
-      If is_window_( widget(  ) )
-         Debug "     window " + Index( widget( ) )
+   If StartNext( *e, Root( ) )
+      If is_window_( *e )
+         Debug "     window " + Index( *e )
       EndIf
-      StopEnum( )
+      StopNext( *e, Root( ) )
    EndIf
    
    Define Index = 12
    *parent = ID( Index )
    
    Debug "--- enumerate all (window="+ Str(Index) +") gadgets ---"
-   If StartEnum( *parent )
-      Debug "     gadget - "+ Index( widget( ) )
-      StopEnum( )
+   If StartNext( *e, *parent )
+      Debug "     gadget - "+ Index( *e )
+      StopNext( *e, *parent )
    EndIf
    
    Index = 13
@@ -87,22 +133,22 @@ If Open(0, 0, 0, 322, 600, "enumeration widgets", #PB_Window_SystemMenu | #PB_Wi
    Define item = 1
    
    Debug "--- enumerate all (gadget="+ Str(Index) +") (item="+Str(item)+") gadgets ---"
-   If StartEnum( *parent, item )
-      Debug "     gadget - "+ Index( widget( ) )
-      StopEnum( )
+   If StartNext( *e, *parent, item )
+      Debug "     gadget - "+ Index( *e )
+      StopNext( *e, *parent )
    EndIf
    
    Debug ""
-   Debug "root childrens - " + Children(root( ))
+   Debug "root childrens - " + Children(Root( ))
    Debug "panel childrens - " + Children(*parent)
    Debug "container childrens - " + Children(*container)
    
    
    Repeat : Until WaitWindowEvent() = #PB_Event_CloseWindow
 EndIf
-; IDE Options = PureBasic 6.12 LTS (Windows - x64)
-; CursorPosition = 29
-; FirstLine = 6
+; IDE Options = PureBasic 6.40 (Windows - x64)
+; CursorPosition = 137
+; FirstLine = 118
 ; Folding = --
 ; EnableXP
 ; DPIAware

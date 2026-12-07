@@ -145,7 +145,6 @@ Global ide_inspector_SPLITTER,
        ide_inspector_PROPERTIES, 
        ide_inspector_EVENTS
 
-
 Global ide_element_PANEL,
        ide_all_ELEMENTS
 
@@ -160,11 +159,9 @@ Global enum_image = 0
 Global enum_font = 0
 Global pb_object$ = "";"Gadget"
 
-
 Global font_properties = LoadFont( #PB_Any, "", 12 )
 Global NewMap EventsString.s( )
 Global NewMap GetObject.s( )
-;
 
 Structure _s_LINE
    type$
@@ -249,6 +246,9 @@ UsePNGImageDecoder( )
 ; test_changecursor = 1
 ; test_setcursor = 1
 ; test_delete = 1
+
+;test_focus_set = 1
+test_focus_draw = 1
 
 ;test_focus_draw = 3
 ;test_draw_area = 1
@@ -986,7 +986,7 @@ Procedure   Properties_Change( *splitter._s_WIDGET )
    *this = GetData( *g2 )
    If *this
       If *g2\RowFocused( )
-         text$ = *g2\RowFocused( )\txt(0)\string
+         text$ = *g2\RowFocused( )\txt(0)\str
          ;
          Select Type( *this )
             Case #__type_Spin     
@@ -994,9 +994,9 @@ Procedure   Properties_Change( *splitter._s_WIDGET )
                
             Case #__type_String   
                If GetData( *this ) = #_pi_class
-                  *this\text\mode | #__TEXTMASK_upper
+                  *this\txt\mode | #__TEXTMASK_upper
                Else
-                  *this\text\mode &~ #__TEXTMASK_upper
+                  *this\txt\mode &~ #__TEXTMASK_upper
                EndIf
                SetText(*this, text$ )
                
@@ -2181,6 +2181,43 @@ Procedure   ide_file_new( )
    ;    Next
    ;    Debug "---"
    
+   
+   
+    Debug ">>>>>>"
+         Protected._s_WIDGET *g, *w, *MDI = ide_design_PANEL ; ide_design_MDI ;
+         ; *MDI\first = form
+         
+         Debug *MDI\first
+          If StartNextVisible( *w , *mdi )
+;             If StartNext( *g, *w )
+;                Debug *g\class
+;                
+;                StopNext( *g, *w )
+;             EndIf
+              Debug "Visible "+*w\class +" -> ";+ *w\next[1]\class ; parent\class
+            StopNextVisible( *w, *mdi )
+         EndIf
+         
+;          If StartNext( *w , *mdi )
+; ;             If StartNext( *g, *w )
+; ;                Debug *g\class
+; ;                
+; ;                StopNext( *g, *w )
+; ;             EndIf
+;               Debug ""+*w\class +" -> "+ *w\parent\class
+;             StopNext( *w, *mdi )
+;          EndIf
+;          If StartEnum( *mdi ) : *w = widget()
+; ;             If StartNext( *g, *w )
+; ;                Debug *g\class
+; ;                
+; ;                StopNext( *g, *w )
+; ;             EndIf
+;               Debug *w\class
+;             StopEnum( )
+;          EndIf
+         Debug "<<<<<<<"
+   
 EndProcedure
 
 Procedure   ide_file_open(Path$) ; Открытие файла
@@ -2217,6 +2254,7 @@ Procedure   ide_file_open(Path$) ; Открытие файла
          ;             SetText( ide_design_CODE, Generate_Code( ide_design_MDI ) )
          ;          EndIf
          ;
+        
          
          Define code$ = Generate_Code( ide_design_MDI )
          code$ = Mid( code$, FindString( code$, "Procedure Open_" ))
@@ -2743,10 +2781,10 @@ Procedure   ide_events( )
                      Case 4 : SetText( ide_help_VIEW, "all bars" )
                   EndSelect
                EndIf
-         Else                                         ; : Debug "leave "+ *row\txt(0)\text
+         Else                                         ; : Debug "leave "+ *row\txt(0)\str
             If *g\mask & #__MASK_Active
                If *g = ide_all_ELEMENTS
-                  SetText( ide_help_VIEW, ide_help_VIEW_elements( GetItemText( *g, *g\RowFocused( )\index ) ) )
+                  SetText( ide_help_VIEW, ide_help_VIEW_elements( GetItemText( *g, GetState(*g) ) ) )
                EndIf
             Else
                SetText( ide_help_VIEW, "inspector help" )
@@ -2766,10 +2804,10 @@ Procedure   ide_events( )
       ;
       If __event = #__EVENT_Down
          If __data
-            *text = *g\text
+            *text = *g\txt
             *line._s_ROW  = __data
             *txt = *line\txt(0)
-            text$ = *txt\string
+            text$ = *txt\str
             len = *txt\len
             caret = *g\caret\start - *txt\pos
             
@@ -2849,7 +2887,7 @@ Procedure   ide_events( )
       If __event = #__EVENT_Change
          If object
             ; ReplaceArg( object, argument, *g\edit_caret( )\word ) 
-            ReplaceArg( object, argument, GetWord( *txt\string, *txt\len, *g\caret\start - *txt\pos )  )
+            ReplaceArg( object, argument, GetWord( *txt\str, *txt\len, *g\caret\start - *txt\pos )  )
          EndIf
       EndIf
    EndIf
@@ -3322,26 +3360,6 @@ CompilerIf #PB_Compiler_IsMainFile
    EndIf
    
    
-   ;    Define._S_WIDGET *this, *parent
-   ;    Debug "--- enumerate all gadgets ---"
-   ;    If StartEnum( root( ) )
-   ;       Debug "     gadget - "+ widget( )\index +" "+ GetClass(widget( )) +"               ("+ GetClass(widget( )\parent) +") " ;+" - ("+ widget( )\text\string +")"
-   ;       StopEnum( )
-   ;    EndIf
-   ;    
-   ;    Debug ""
-   ;    *parent = *container
-   ;    *this = GetPositionLast( *parent )
-   ;    Debug ""+GetClass(*this) +"           ("+ GetClass(*parent) +")" ;  +" - ("+ *this\text\string +")"
-   ;    
-   ;    
-   ;    If StartEnum( *parent )
-   ;       Debug "   *parent  gadget - "+ widget( )\index +" "+ GetClass(widget( )) +"               ("+ GetClass(widget( )\parent) +") " ;+" - ("+ widget( )\text\string +")"
-   ;       StopEnum( )
-   ;    EndIf
-   ;    
-   
-   
    ; SetActive( *form )
    
    ;ReDraw(root())
@@ -3384,9 +3402,9 @@ DataSection
    image_group_height:     : IncludeBinary "group/group_height.png"
 EndDataSection
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 2746
-; FirstLine = 2715
-; Folding = --------------------------------------------------------P5------
+; CursorPosition = 2196
+; FirstLine = 2193
+; Folding = --------------------------------------------------------fw------
 ; EnableXP
 ; DPIAware
 ; Executable = ..\..\2_621.exe

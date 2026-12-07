@@ -1,6 +1,6 @@
-IncludePath "../../../../"
+﻿IncludePath "../../../../"
 CompilerIf #PB_Compiler_OS = #PB_OS_Windows
-  XIncludeFile "include/os/win/id.pbi"
+  XIncludeFile "include/os/id.pbi"
   XIncludeFile "include/os/win/ClipGadgets.pbi"
 CompilerEndIf
 XIncludeFile "widgets.pbi"
@@ -61,7 +61,7 @@ CompilerIf #PB_Compiler_IsMainFile
     
     Debug "----panel all childrens-----"
     If StartEnum( *panel )
-      Debug Widget( )\text\Str(0)
+      Debug widget( )\txt\str
       
       StopEnum( )
     EndIf
@@ -72,15 +72,15 @@ CompilerIf #PB_Compiler_IsMainFile
       line = "  "+ widgets( )\class +" "
       
       If widgets( )\BeforeWidget( )
-        line + widgets( )\BeforeWidget( )\class+"_"+widgets( )\BeforeWidget( )\text\Str(0) +" <<  "
+        line + widgets( )\BeforeWidget( )\class+"_"+widgets( )\BeforeWidget( )\txt\str +" <<  "
       Else
         line + "-------- <<  " 
       EndIf
       
-      line + widgets( )\text\Str(0)
+      line + widgets( )\txt\str
       
       If widgets( )\AfterWidget( )
-        line +"  >> "+ widgets( )\AfterWidget( )\class+"_"+widgets( )\AfterWidget( )\text\Str(0)
+        line +"  >> "+ widgets( )\AfterWidget( )\class+"_"+widgets( )\AfterWidget( )\txt\str
       Else
         line + "  >> --------" 
       EndIf
@@ -95,8 +95,8 @@ CompilerIf #PB_Compiler_IsMainFile
     Repeat: Until WaitWindowEvent() = #PB_Event_CloseWindow
   EndIf   
 CompilerEndIf
-; IDE Options = PureBasic 6.30 - C Backend (MacOS X - x64)
-; CursorPosition = 5
-; FirstLine = 5
+; IDE Options = PureBasic 6.40 (Windows - x64)
+; CursorPosition = 82
+; FirstLine = 75
 ; Folding = --
 ; EnableXP

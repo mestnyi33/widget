@@ -146,7 +146,7 @@ CompilerIf #PB_Compiler_IsMainFile
       
       Debug "----CONT all childrens-----"
       If StartEnum( *CONT )
-         Debug widget( )\text\string
+         Debug widget( )\txt\str
          
          StopEnum( )
       EndIf
@@ -188,8 +188,8 @@ CompilerIf #PB_Compiler_IsMainFile
       WaitClose( )
    EndIf   
 CompilerEndIf
-; IDE Options = PureBasic 6.12 LTS (Windows - x64)
-; CursorPosition = 107
-; FirstLine = 99
+; IDE Options = PureBasic 6.40 (Windows - x64)
+; CursorPosition = 148
+; FirstLine = 144
 ; Folding = -
 ; EnableXP

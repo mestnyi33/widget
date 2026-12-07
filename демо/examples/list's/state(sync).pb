@@ -64,7 +64,7 @@ CompilerIf #PB_Compiler_IsMainFile
          If *this
             result = Resize( *this,
                              *row\x,
-                             *row\y + *g2\scroll_y( ),
+                             *row\y, ; + *g2\scroll_y( ),
                              *g2\inner_width( ),
                              *row\height, 0 )
          EndIf
@@ -121,20 +121,23 @@ CompilerIf #PB_Compiler_IsMainFile
    ;-
    Procedure PropertiesItems_Events()
       Static._s_ROW *r
-      Static._s_WIDGET *this
       Protected._s_ROW *t
       Protected._s_BTN *btn = EnteredButton( )
       Protected._s_ROW *row = WidgetEventData( )
       Protected._s_WIDGET *g = EventWidget( )
+      Protected._s_WIDGET *this = GetData( *g2 )
+      Protected EVENT = WidgetEvent( )
+      Protected scrollPos
       
       If *row
-         Select WidgetEvent( )
+         Select EVENT
             Case #__EVENT_LeftDown
                If  Not *btn
                   If *row\childrens
-                      *r = *g\RowFocused( )
+                     *r = *g\RowFocused( )
+                     
                   Else 
-                       SetState( *g, *row\index)
+                     SetState( *g, *row\index)
                   EndIf
                EndIf
                
@@ -148,10 +151,10 @@ CompilerIf #PB_Compiler_IsMainFile
                   RemoveEvents( *g, #__EVENT_Change)
                EndIf
                
-             Case #__EVENT_Change
+            Case #__EVENT_Change
                Debug "             ["+*row\index+"] "+*g\class +" change "
                ;If Not *row\childrens
-                  *this = PropertiesButton_Create(*g2, *row)
+               *this = PropertiesButton_Create(*g2, *row)
                ;EndIf
                
             Case #__EVENT_StatusChange
@@ -163,16 +166,18 @@ CompilerIf #PB_Compiler_IsMainFile
                   EndIf
                   
                   If *g\mask & #__MASK_Press 
-                     Select *g
-                        Case *g1 : *t = SelectItem(*g2, *row\index) 
-                        Case *g2 : *t = SelectItem(*g1, *row\index) 
-                     EndSelect : *row\ColorState( ) = *t\ColorState( )
+                     ;                      Select *g
+                     ;                         Case *g1 : *t = SelectItem(*g2, *row\index) 
+                     ;                         Case *g2 : *t = SelectItem(*g1, *row\index) 
+                     ;                      EndSelect : *row\ColorState( ) = *t\ColorState( )
                      
-;                      If *g\RowFocused( )
-;                         *t = SelectItem(*g1, *g\RowFocused( )\index) : *t\ColorState( ) = 2
-;                         *t = SelectItem(*g2, *g\RowFocused( )\index) : *t\ColorState( ) = 2
-;                      EndIf
-;                      
+                     If MousePress( ) And Not MouseDrag( )
+                        If *g\RowFocused( )
+                           *t = SelectItem(*g1, *g\RowFocused( )\index) : *t\ColorState( ) = 2
+                           *t = SelectItem(*g2, *g\RowFocused( )\index) : *t\ColorState( ) = 2
+                        EndIf
+                     EndIf
+                     ;                      
                      If Not MouseDrag( )
                         If Not *btn
                            If *row\buttonbox\checked
@@ -188,7 +193,7 @@ CompilerIf #PB_Compiler_IsMainFile
                         Case *g1 : SetItemState(*g2, *row\rindex, GetItemState(*g, *row\rindex))
                         Case *g2 : SetItemState(*g1, *row\rindex, GetItemState(*g, *row\rindex))
                      EndSelect
-;                      
+                     ;                      
                      Repaint( )
                      PropertiesButton_Display( *g2)
                   EndIf
@@ -202,37 +207,35 @@ CompilerIf #PB_Compiler_IsMainFile
                
                ;Debug "             ["+*row\index+"] "+*g\class +" status "
                
-               Case #__EVENT_ScrollChange
-               Select *g
-                  Case *g2 
-                     If GetState( *g1\scroll\v ) <> WidgetEventData( )
-                        If SetState( *g1\scroll\v, WidgetEventData( ))
-                           PropertiesButton_Resize( GetData( *g2 ), *g\RowFocused( ) )
-                        EndIf
-                     EndIf
-                     ;
-                  Case *g1 
-                     If GetState( *g2\scroll\v ) <> WidgetEventData( )
-                        SetState( *g2\scroll\v, WidgetEventData( ))
-                     EndIf
-               EndSelect
-               
-            Case #__EVENT_Resize
-               If *g = *g2
-                  PropertiesButton_Resize( GetData( *g2 ),  *g\RowFocused( ))
-               EndIf
-              
-               ;                ForEach *g\row\__s( ) : *row = @*g\row\__s( )
-               ;                   If *row\mask & #__MASK_Active
-               ;                      Debug ""+*row\index +" Active" 
-               ;                   EndIf
-               ;                   If *row\mask & #__MASK_Press
-               ;                      Debug ""+*row\index +" Press" 
-               ;                   EndIf
-               ;                Next
-               
          EndSelect
       EndIf
+      
+      Select EVENT
+         Case #__EVENT_ScrollChange
+            scrollPos = WidgetEventData( )
+            
+            Select *g
+               Case *g2 
+                  If GetState( *g1\scroll\v ) <> scrollPos
+                     If SetState( *g1\scroll\v, scrollPos)
+                      ;  PropertiesButton_Resize( *this, *g2\RowFocused( ) )
+                     EndIf
+                  EndIf
+                  
+               Case *g1 
+                  If GetState( *g2\scroll\v ) <> scrollPos
+                     If SetState( *g2\scroll\v, scrollPos)
+                     ;   PropertiesButton_Resize( *this, *g2\RowFocused( ) )
+                     EndIf
+                  EndIf
+            EndSelect
+            
+         Case #__EVENT_Resize
+            If *g = *g2
+               PropertiesButton_Resize( *this,  *g2\RowFocused( ))
+            EndIf
+            
+      EndSelect
    EndProcedure
    
    If Open(1, 100, 50, 400, 330, "demo items status", #PB_Window_SystemMenu)
@@ -310,8 +313,8 @@ CompilerIf #PB_Compiler_IsMainFile
    EndIf
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 238
-; FirstLine = 211
-; Folding = -----tu-
+; CursorPosition = 66
+; FirstLine = 59
+; Folding = ---------
 ; EnableXP
 ; DPIAware

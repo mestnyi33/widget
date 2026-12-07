@@ -472,7 +472,7 @@ CompilerIf Not Defined( widgets, #PB_Module )
       Macro TabSelected( ): Tab\active: EndMacro   ; Returns mouse focused tab
       Macro parentTabSelected( ): Tab\active: EndMacro   ; Returns mouse focused tab
                                                          ;                                             ;
-      Macro TabState( ): tabpage: EndMacro      
+                                                         ;Macro TabState( ): tab\page: EndMacro      
       
       ;-
       ;
@@ -518,8 +518,8 @@ CompilerIf Not Defined( widgets, #PB_Module )
       
       ;-
       Macro Root( ): widgets::__GUI\root: EndMacro
-      Macro NextRoot( ): Canvas\next: EndMacro
-      Macro PrevRoot( ): Canvas\prev: EndMacro
+      Macro NextRoot( ): NextRoot: EndMacro
+      Macro PrevRoot( ): PrevRoot: EndMacro
       Macro Opened( ): widgets::__GUI\opened: EndMacro ; object list opened container
       Macro Closed( ): widgets::__GUI\closed: EndMacro ; object list opened container
       
@@ -560,34 +560,32 @@ CompilerIf Not Defined( widgets, #PB_Module )
       _focus =- _state_
    EndMacro
    
-   
-   
    ;-
    Macro EnteredButton( ): mouse( )\btn[0]: EndMacro
    Macro PressedButton( ): mouse( )\btn[1]: EndMacro
    
    ;-
-   Macro TitleText( ): Text: EndMacro
+   Macro TitleText( ): txt : EndMacro
+;    Macro TitleText( ): txt\title: EndMacro
+;    Macro TitleTxt( ): txt\title: EndMacro
+;    Macro TitleTxt0( ): txt(0)\title: EndMacro
    Macro GetTitle( _window_ ): widgets::GetText( _window_ ): EndMacro
    
    ;-
-   Macro StartPrevRow(_ptr_, _object_ )
+   Macro StartPrevRow(_ptr_, _object_)
       Bool(_object_\_v_last)
-      ; Фиксируем позицию основного списка строк
       PushListPosition(_object_\__s())
-      ; Встаем строго на первый видимый элемент в основном списке
       ChangeCurrentElement(_object_\__s(), _object_\_v_last)
       
       Repeat
          _ptr_ = @_object_\__s()
          If Not (_ptr_\mask & #__MASK_visible And Not _ptr_\mask & #__MASK_hidden) : Continue : EndIf
       EndMacro
-      
-      Macro StopPrevRow(_ptr_, _object_ )
-         ; Условие выхода — дошли до последней видимой на экране строки
-         If _ptr_ = _object_\_v_last : Break : EndIf
+      Macro StopPrevRow(_ptr_, _object_)
+         ; Условие выхода — дошли до первой видимой на экране строки
+         If _ptr_ = _object_\_v_first : Break : EndIf
          
-         ; --- НАШ УМНЫЙ ПРЫЖОК ---
+         ; --- УМНЫЙ ПРЫЖОК НАЗАД ---
          If _ptr_\skip_prev
             ChangeCurrentElement(_object_\__s(), _ptr_\skip_prev)
          Else
@@ -597,7 +595,8 @@ CompilerIf Not Defined( widgets, #PB_Module )
       
       PopListPosition(_object_\__s())
    EndMacro
-   ;   ;
+   
+   ;
    Macro StartNextRow(_ptr_, _object_ )
       Bool(_object_\_v_first)
       ; Фиксируем позицию основного списка строк
@@ -621,7 +620,6 @@ CompilerIf Not Defined( widgets, #PB_Module )
             Continue
          EndIf
       EndMacro
-      
       Macro StopNextRow(_ptr_, _object_ )
          ; Условие выхода — дошли до последней видимой на экране строки
          If _ptr_ = _object_\_v_last : Break : EndIf
@@ -636,20 +634,94 @@ CompilerIf Not Defined( widgets, #PB_Module )
       
       PopListPosition(_object_\__s())
    EndMacro
+   
 
-   Macro StartNext(_ptr_, _parent_)
-      Bool(_parent_\first)
+; Macro StartNext( _ptr_, _parent_, _item_ = #PB_All )
+;    Bool( _parent_ And _parent_\first )
+;    _ptr_ = 0
+;    
+;    Repeat
+;       If _ptr_ = 0
+;          _ptr_ = _parent_\first
+;       Else
+;          If _ptr_\first
+;             _ptr_ = _ptr_\first
+;          Else
+;             While _ptr_\next[2] = 0
+;                If _ptr_\parent = _parent_
+;                   _ptr_ = 0
+;                   Break 2
+;                EndIf
+;                _ptr_ = _ptr_\parent
+;             Wend
+;             _ptr_ = _ptr_\next[2]
+;          EndIf
+;       EndIf
+;       
+;       If _item_ <> #PB_All
+;          While _ptr_\parent = _parent_ And _ptr_\tabindex <> _item_
+;             If _ptr_\next[2] = 0
+;                _ptr_ = 0
+;                Break 2
+;             EndIf
+;             _ptr_ = _ptr_\next[2]
+;          Wend
+;       EndIf
+; EndMacro
+; 
+; Macro StopNext( _ptr_, _parent_ = 0 )
+;    Until _ptr_ = 0
+; EndMacro
+   
+   
+   Macro StartNext( _ptr_, _parent_, _item_ = #PB_All )
+      Bool( _parent_ And _parent_\first )
       _ptr_ = _parent_\first
-      While _ptr_
-      EndMacro
-      Macro StopNext(_ptr_, _parent_)
-         If _ptr_\next
-            _ptr_ = _ptr_\next
-         Else
-            Break
+      
+      Repeat
+         If _item_ <> #PB_All
+            While _ptr_\parent = _parent_ And _ptr_\tabindex <> _item_
+               If _ptr_\next[2] = 0
+                  _ptr_ = 0
+                  Break 2
+               EndIf
+               _ptr_ = _ptr_\next[2]
+            Wend
          EndIf
-      Wend
+      EndMacro
+      
+      Macro StopNext( _ptr_, _parent_ = 0 )
+         If _parent_ = 0
+            _ptr_ = _ptr_\next[2]
+         Else
+            If _ptr_\first
+               _ptr_ = _ptr_\first
+            Else
+               While _ptr_\next[2] = 0
+                  If _ptr_\parent = _parent_
+                     _ptr_ = 0
+                     Break 2
+                  EndIf
+                  _ptr_ = _ptr_\parent
+               Wend
+               _ptr_ = _ptr_\next[2]
+            EndIf
+         EndIf
+      Until _ptr_ = 0
    EndMacro
+   
+   ; Прямой проход по видимым элементам
+   Macro StartNextVisible( _ptr_, _parent_ )
+      Bool( _parent_\next[1] )
+      _ptr_ = _parent_\next[1]
+      Repeat
+      EndMacro
+      Macro StopNextVisible( _ptr_, _parent_ )
+         _ptr_ = _ptr_\next[1]
+     ; Until _ptr_ = 0 Or _ptr_\parent <> _parent_
+      Until _ptr_ = 0 Or Not IsChild( _ptr_,_parent_)
+   EndMacro
+   
    ;-
    Global *before_start_enumerate_widget._s_WIDGET
    Macro StartEnum( _parent_, _item_ = #PB_All, _mode_ = 0 )
@@ -731,15 +803,15 @@ CompilerIf Not Defined( widgets, #PB_Module )
       Bool(widgets::__GUI\DrawingRoot <> _root_)
       ;
       widgets::StopDraw( )
-      If Not _root_\drawmode 
-         _root_\drawmode | 1<<2
+      If Not _root_\canvas\drawmode 
+         _root_\canvas\drawmode | 1<<2
       EndIf
-      If _root_\drawmode & 1<<1
+      If _root_\canvas\drawmode & 1<<1
          StartVectorDrawing( CanvasVectorOutput( _root_\canvas\gadget ))
          ;             VectorSourceColor($FFF0F0F0)
          ;             FillVectorOutput( )
       EndIf
-      If _root_\drawmode & 1<<2
+      If _root_\canvas\drawmode & 1<<2
          StartDrawing( CanvasOutput( _root_\canvas\gadget ))
          ;             ; Box( 0,0, OutputWidth( ), OutputHeight( ), _root_\color\back )
          ;             CompilerIf #PB_Compiler_OS = #PB_OS_MacOS
@@ -760,10 +832,10 @@ CompilerIf Not Defined( widgets, #PB_Module )
    Macro StopDraw( )
       If widgets::__GUI\DrawingRoot 
          ;Debug "StopDrawingRoot "+widgets::__GUI\DrawingRoot\class
-         If widgets::__GUI\DrawingRoot\drawmode & 1<<2 = 1<<2
+         If widgets::__GUI\Drawingroot\canvas\drawmode & 1<<2 = 1<<2
             StopDrawing( )
          EndIf
-         If widgets::__GUI\DrawingRoot\drawmode & 1<<1 = 1<<1
+         If widgets::__GUI\Drawingroot\canvas\drawmode & 1<<1 = 1<<1
             StopVectorDrawing( )  
          EndIf
          widgets::__GUI\DrawingRoot = #Null
@@ -771,14 +843,22 @@ CompilerIf Not Defined( widgets, #PB_Module )
    EndMacro
    
    ;-
+    Macro repaint_reset( _address_ )
+      _address_\root\repaint = #False ; _address_\mask &~ #__MASK_redraw ;   
+   EndMacro
+   
+   Macro repaint_is( _address_ )
+      _address_\root\repaint ; _address_\mask & #__MASK_redraw ;  
+   EndMacro
+   
    Macro repaint_set( _address_ )
-      _address_\mask | #__MASK_redraw ;  Root\Repaint = 0
+       _address_\root\repaint = #True ; _address_\mask | #__MASK_redraw ;  
    EndMacro
    
    Macro Repaint( _address_ = #PB_All )
       ReDraw( _address_ )
    EndMacro
-   Macro PostRepaint( _root_ )
+   Macro PostRepaint2( _root_ )
       If widgets::__GUI\event\loop
          widgets::ReDraw( _root_ )
       Else
@@ -787,6 +867,16 @@ CompilerIf Not Defined( widgets, #PB_Module )
             PostEvent( #PB_Event_Repaint, _root_\canvas\window, #PB_All, #PB_All, _root_\canvas\gadgetID )
          EndIf
       EndIf
+   EndMacro
+   Macro PostRepaint( _root_ )
+;       If widgets::__GUI\event\loop
+;          widgets::ReDraw( _root_ )
+;       Else
+;          If _root_\canvas\repaint = 0
+;             _root_\canvas\repaint = 1
+;             PostEvent( #PB_Event_Repaint, _root_\canvas\window, #PB_All, #PB_All, _root_\canvas\gadgetID )
+;          EndIf
+;       EndIf
    EndMacro
    Macro PostFree( _this_ )
       AddEvents( _this_, #__event_free ) 
@@ -1410,11 +1500,11 @@ CompilerIf Not Defined( widgets, #PB_Module )
       EndIf
       ;
       If Not ( _text_ptr_\width And _text_ptr_\height ) Or _update_
-         If _text_ptr_\string
+         If _text_ptr_\str
             ;                CompilerIf #PB_Compiler_OS = #PB_OS_Windows ; BUG
-            ;                   _text_ptr_\width = TextWidth( RemoveString( _text_ptr_\string, #LF$ ))
+            ;                   _text_ptr_\width = TextWidth( RemoveString( _text_ptr_\str, #LF$ ))
             ;                CompilerElse
-            _text_ptr_\width = TextWidth( _text_ptr_\string )
+            _text_ptr_\width = TextWidth( _text_ptr_\str )
             ;                CompilerEndIf
          EndIf
          
@@ -1520,7 +1610,7 @@ CompilerIf Not Defined( widgets, #PB_Module )
          Box( _x_ + _address_\x,  _y_ + _address_\y + _address_\height - _under_line_size_ - 1, _address_\width, _under_line_size_, _color_ )
       EndIf
       
-      DrawRotatedText( _x_ + _address_\x,  _y_ + _address_\y, _address_\string,  _rotate_, _color_ ) 
+      DrawRotatedText( _x_ + _address_\x,  _y_ + _address_\y, _address_\str,  _rotate_, _color_ ) 
    EndMacro
    
    Macro __draw_box( _address_, _color_type_, _mode_ = )
@@ -1785,7 +1875,7 @@ CompilerIf Not Defined( widgets, #PB_Module )
    Declare.i GetCanvasGadget( *this )
    Declare.i GetCanvasWindow( *this )
    
-   Declare.i SetFocus( *this )
+   ;Declare.i SetFocus( *this )
    Declare.i SetActive( *this )
    Declare   SetForeground( *window )
    Declare   SetTextXY( *this, X.l, Y.l )
@@ -1958,8 +2048,8 @@ CompilerIf Not Defined( DD, #PB_Module )
    XIncludeFile "include/DD.pbi"
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 264
-; FirstLine = 252
-; Folding = --------9-----------Nw--------------------
+; CursorPosition = 721
+; FirstLine = 709
+; Folding = ---------------------0--------------------
 ; EnableXP
 ; DPIAware

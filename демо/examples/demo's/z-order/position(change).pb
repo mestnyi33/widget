@@ -72,8 +72,8 @@ CompilerIf #PB_Compiler_IsMainFile
             
             Debug "--- enumerate all gadgets ---"
             If StartEnum( EventWidget( )\parent, EventWidget( )\tabindex )
-               If Not is_window_( Widget(  ) )
-                  Debug "     gadget - "+ Index( Widget( ) ) +" "+ Widget( )\class
+               If Not is_window_( widget(  ) )
+                  Debug "     gadget - "+ Index( widget( ) ) +" "+ widget( )\class
                EndIf
                StopEnum( )
             EndIf
@@ -104,8 +104,8 @@ CompilerIf #PB_Compiler_IsMainFile
             
             Debug "--- enumerate all gadgets ---"
             If StartEnum( EventWidget( )\parent, EventWidget( )\tabindex )
-               If Not is_window_( Widget(  ) )
-                  Debug "     gadget - "+ Index( Widget( ) ) +" "+ Widget( )\class
+               If Not is_window_( widget(  ) )
+                  Debug "     gadget - "+ Index( widget( ) ) +" "+ widget( )\class
                EndIf
                StopEnum( )
             EndIf
@@ -152,9 +152,9 @@ CompilerIf #PB_Compiler_IsMainFile
       WaitClose()
    EndIf
 CompilerEndIf
-; IDE Options = PureBasic 6.30 - C Backend (MacOS X - x64)
+; IDE Options = PureBasic 6.40 (Windows - x64)
 ; CursorPosition = 105
-; FirstLine = 101
+; FirstLine = 75
 ; Folding = -----
 ; EnableXP
 ; DPIAware

@@ -1,104 +1,18 @@
-XIncludeFile "../../../../widgets.pbi"
+﻿XIncludeFile "../../../../widgets.pbi"
 
 CompilerIf #PB_Compiler_IsMainFile
    UseWidgets( )
    
-   Enumeration 
-      #_tb_group_select = 1
-      
-      #_tb_group_left = 3
-      #_tb_group_right
-      #_tb_group_top
-      #_tb_group_bottom
-      #_tb_group_width
-      #_tb_group_height
-      
-      #_tb_widget_delete
-      #_tb_widget_copy
-      #_tb_widget_cut
-      #_tb_widget_paste
-      
-      #_tb_LNG
-      #_tb_lng_ENG
-      #_tb_lng_RUS
-      #_tb_lng_FRENCH
-      #_tb_lng_GERMAN
-   EndEnumeration
-   
-   Global ide_toolbar, ide_popup_lenguage, *g1._s_WIDGET, *g2._s_WIDGET
-   
-   Procedure DisableBarButtons( *this._s_WIDGET, state )
-      DisableBarButton( *this, #_tb_group_left, state )
-      DisableBarButton( *this, #_tb_group_right, state )
-      DisableBarButton( *this, #_tb_group_top, state )
-      DisableBarButton( *this, #_tb_group_bottom, state )
-      DisableBarButton( *this, #_tb_group_height, state )
-      DisableBarButton( *this, #_tb_group_width, state )
-   EndProcedure
-   
-   Procedure Copy( *g._s_WIDGET )
-      PushListPosition( widgets( ) )
-      SelectElement( widgets( ), 2 )
-      AddElement( widgets( ) )
-      widgets( )  = @*g
-      PopListPosition( widgets( ) )
-   EndProcedure
-   
-   
-   
-   Procedure ide_toolbar_events( )
-      Protected *g._s_WIDGET = EventWidget( )
-      
-      Select WidgetEventItem( )
-         Case #_tb_group_select
-            If a_anchors( )\group\show
-               a_focused( ) = 0
-            EndIf
-            
-         Case #_tb_group_left
-            a_align( a_focused( ), 1 )
-         Case #_tb_group_right 
-            a_align( a_focused( ), 3 )
-         Case #_tb_group_top 
-            a_align( a_focused( ), 2 )
-         Case #_tb_group_bottom
-            a_align( a_focused( ), 4 )
-         Case #_tb_group_width 
-            a_align( a_focused( ), 5 )
-         Case #_tb_group_height
-            a_align( a_focused( ), 6 )
-            
-            
-            
-         Case #_tb_widget_copy
-         Case #_tb_widget_paste
-            ;             If StartEnum( *g0 )
-            ;                If widgets( )\anchors\group\show 
-            ;                   
-            ;                   Debug "paste "+widgets( )\class
-            ;                   Copy( widgets( ) )
-            ;                EndIf
-            ;                StopEnum( )
-            ;             EndIf
-            
-         Case #_tb_widget_cut
-         Case #_tb_widget_delete
-            
-      EndSelect
-      
-   EndProcedure
+   test_focus_set = 1
+   test_focus_draw = 1
+
+   Global ide_toolbar, ide_popup_lenguage, *g1._s_WIDGET, *g2._s_WIDGET, *MDI._s_WIDGET
    
    Procedure ide_events( )
-      Protected *g._s_WIDGET = EventWidget( )
-      If WidgetEvent( ) = #__event_Up
-         If a_anchors( )\group\show
-            DisableBarButtons( ide_toolbar, 0 )
-         Else
-            DisableBarButtons( ide_toolbar, 1 )
-         EndIf
-      Else
-         Debug ""+#PB_Compiler_Procedure +" "+ EventString( WidgetEvent( )) +" "+ *g\class
-      EndIf
+      Protected e = WidgetEvent( )
+      Protected._s_WIDGET *e = EventWidget( )
+      
+      ;Debug ""+#PB_Compiler_Procedure +" "+ EventString( e) +" "+ *e\class
    EndProcedure
    
    If Open(0, 0, 0, 700, 320, "MDI", #PB_Window_SystemMenu | #PB_Window_ScreenCentered)
@@ -115,11 +29,12 @@ CompilerIf #PB_Compiler_IsMainFile
       ;SetItemState( *t1, 3, #PB_Tree_Selected )
       ;SetActive( *t1)
       
-      Define MDI = MDI(100, 10, 680, 275) ;, #PB_MDI_AutoSize) ; as they will be sized automatically
-      a_init( MDI )                       ;, 0 )
+      *MDI = MDI(100, 10, 680, 275) ;, #PB_MDI_AutoSize) ; as they will be sized automatically
+                                          ;a_init( *MDI )                       ;, 0 )
       
       ; FORM_1
-      *g1 = AddItem( MDI, -1, "form_0" )
+      ; *g1 = Container( 10,10,290,210, #PB_Container_Flat) : SetText(*g1, "form_0" ) : SetParent( *g1, *MDI)
+     *g1 = AddItem( *MDI, -1, "form_0" )
       Button( 15,35,100,20,"button_0" )
       Button( 30,65,100,30,"button_1" )
       Disable(Button( 45,100,100,40,"button_2" ),1)
@@ -127,9 +42,11 @@ CompilerIf #PB_Compiler_IsMainFile
       Button( 175,35,100,20,"button_3" )
       Button( 160,65,100,30,"button_4" )
       Button( 150,100,100,40,"button_5" )
+      CloseList( )
       
       ; FORM2
-      *g2 = AddItem( MDI, -1, "form_0" )
+      ;  *g2 = Container( 10,10,290,210, #PB_Container_Flat) : SetText(*g2, "form_1" ) : SetParent( *g2, *MDI)
+    *g2 = AddItem( *MDI, -1, "form_1" )
       Button( 15,35,100,20,"button_0" )
       Button( 30,65,100,30,"button_1" )
       Disable(Button( 45,100,100,40,"button_2" ),1)
@@ -139,25 +56,37 @@ CompilerIf #PB_Compiler_IsMainFile
       Button( 150,100,100,40,"button_5" )
       ; Resize( *g2, X(*g1)+Width(*g1), #PB_Ignore, #PB_Ignore, #PB_Ignore) ; BUG
       Resize( *g2, X(*g1, #__c_container)+Width(*g1, #__c_frame), Y(*g1, #__c_container), #PB_Ignore, #PB_Ignore )
-      
-      ;;test_focus_set = 1
+        ;;test_focus_set = 1
       Debug "-"
-      SetActive( MDI )
-      a_set(*g2)
+      SetActive( *MDI )
+      ;a_set(*g2)
       Debug "--"
       
-      Bind( root(), @ide_events( ), #__event_focus )
-      Bind( root(), @ide_events( ), #__event_lostfocus )
-      Bind( root(), @ide_events( ), #__event_Up )
-      
+      Bind( Root(), @ide_events( ), #__event_focus )
+      Bind( Root(), @ide_events( ), #__event_lostfocus )
+      Bind( Root(), @ide_events( ), #__event_Up )
+         
+Debug "=== ПРОВЕРКА MDI И ДОЧЕРНИХ ФОРМ ==="
+Debug "*MDI: mask=" + Bin(*MDI\mask) + " | Focus=" + Str(Bool(*MDI\mask & #__MASK_Focus)) + " | haschildren=" + Str(*MDI\haschildren) + " | container=" + Str(*MDI\container)
+Debug "*g1: mask=" + Bin(*g1\mask) + " | Focus=" + Str(Bool(*g1\mask & #__MASK_Focus)) + " | is_window=" + Str(is_window_(*g1)) + " | container=" + Str(*g1\container)
+Debug "*g2: mask=" + Bin(*g2\mask) + " | Focus=" + Str(Bool(*g2\mask & #__MASK_Focus)) + " | is_window=" + Str(is_window_(*g2)) + " | container=" + Str(*g2\container)
+
+ Debug "=== ПРОВЕРКА ВНУТРЕННЕГО ГАДЖЕТА У MDI-ФОРМ ==="
+Debug "*g1\gadget = " + Str(*g1\gadget) + " | *g1\active = " + Str(Bool(*g1\mask & #__MASK_Active))
+Debug "*g2\gadget = " + Str(*g2\gadget) + " | *g2\active = " + Str(Bool(*g2\mask & #__MASK_Active))
+
+Debug "=== СТРУКТУРА MDI И ФОРМ ==="
+Debug "*MDI: haschildren=" + Str(*MDI\haschildren) + " | first=" + Str(*MDI\FirstWidget()) + " | parent=" + *MDI\parent\class
+Debug "*g1: haschildren=" + Str(*g1\haschildren) + " | first=" + Str(*g1\FirstWidget()) + " | parent=" + *g1\parent\class
+
       Repeat : Until WaitWindowEvent( ) = #PB_Event_CloseWindow
    EndIf
    
 CompilerEndIf
 
-; IDE Options = PureBasic 6.21 (Windows - x64)
-; CursorPosition = 99
-; FirstLine = 95
-; Folding = --
+; IDE Options = PureBasic 6.40 (Windows - x64)
+; CursorPosition = 47
+; FirstLine = 31
+; Folding = -
 ; EnableXP
 ; DPIAware

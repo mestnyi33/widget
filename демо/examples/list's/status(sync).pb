@@ -42,9 +42,9 @@ CompilerIf #PB_Compiler_IsMainFile
       
       If *row
          If *this
-            result = Resize( *this,
+             result = Resize( *this,
                              *row\x,
-                             *row\y + *g2\scroll_y( ),
+                             *row\y, ; + *g2\scroll_y( ),
                              *g2\inner_width( ),
                              *row\height, 0 )
          EndIf
@@ -83,7 +83,7 @@ CompilerIf #PB_Compiler_IsMainFile
          Protected *this._s_WIDGET
          Protected Type = GetItemData( *g2, *row\index )
          Protected X = DesktopUnscaledX(*row\x) + 30
-         Protected Y = DesktopUnscaledY(*row\y + *g2\scroll_y( ))
+         Protected Y = DesktopUnscaledY(*row\y );+ *g2\scroll_y( ))
          Protected Width = DesktopUnscaledX(*g2\inner_width( )) - 60
          Protected Height = DesktopUnscaledY(*row\height)
          
@@ -109,59 +109,18 @@ CompilerIf #PB_Compiler_IsMainFile
       Protected._s_ROW *row = WidgetEventData( )
       Protected._s_WIDGET *g = EventWidget( )
       Protected._s_WIDGET *this = GetData( *g2 )
-      
-      Select WidgetEvent( )
-         Case #__EVENT_FOCUS
-            If *this
-               Debug "F "+*g\class
-               SetActive(*this)
-            EndIf
-            
-         Case #__EVENT_MouseWheel
-            If WheelDirection( ) > 0
-               Select *g
-                     ; Case *g2 : SetState(*g1\scroll\v, GetState( *g1\scroll\v ) - WidgetEventData( ) )
-                     ;Case *g1 : SetState(*g2\scroll\v, GetState( *g2\scroll\v ) - WidgetEventData( ) )
-               EndSelect
-               ; SetState(*g1\scroll\v, GetState( *g1\scroll\v ) - WidgetEventData( ) )
-            EndIf
-            
-         Case #__EVENT_ScrollChange
-            *row = *g2\RowFocused( )
-            scrollPos = WidgetEventData( )
-            
-            Select *g
-               Case *g2 
-                  If GetState( *g1\scroll\v ) <> scrollPos
-                     If SetState( *g1\scroll\v, scrollPos)
-                        PropertiesButton_Resize( *this, *row )
-                     EndIf
-                  EndIf
-               Case *g1 
-                  If GetState( *g2\scroll\v ) <> scrollPos
-                     If SetState( *g2\scroll\v, scrollPos)
-                        PropertiesButton_Resize( *this, *row )
-                     EndIf
-                  EndIf
-            EndSelect
-            
-            ; Debug "SCROLL ["+GetClass(*g)+"] "+GetState( *g\scroll\v ) +" "+ scrollPos
-            
-         Case #__EVENT_Resize
-            If *g = *g2
-               PropertiesButton_Resize( *this,  *g\RowFocused( ))
-            EndIf
-      EndSelect
+      Protected EVENT = WidgetEvent( )
       
       If *row
-         Select WidgetEvent( )
+         Select EVENT
             Case #__EVENT_Change ;: Debug "             ["+*row\index+"] "+*g\class +" change "
                PropertiesButton_Create(*g2, *row)
                
             Case #__EVENT_Up
                If Not *hoverBTN
                   If Not *row\childrens
-                     SetState( *g, *row\index)
+                  ;   Debug 555
+                   ;  SetState( *g, *row\index)
                   EndIf
                EndIf
                
@@ -188,7 +147,7 @@ CompilerIf #PB_Compiler_IsMainFile
                ;                                  EndIf
                ;                               EndIf
                
-               Debug "             ["+*row\index+"] "+*g\class +" status "+ *row\ColorState( ) +" "+ Bool(*row\mask & #__MASK_Press)
+              ; Debug "             ["+*row\index+"] "+*g\class +" status "+ *row\ColorState( ) +" "+ Bool(*row\mask & #__MASK_Press)
                
                If *row\childrens
                   If *row\mask & #__MASK_Hover
@@ -216,6 +175,14 @@ CompilerIf #PB_Compiler_IsMainFile
                      SetCursor( *g,  #PB_Cursor_Default)
                   EndIf
                Else
+                  If (*g\mask & #__MASK_Active) = 0
+                      If *this And *this\mask & #__MASK_Active
+                         If *g\RowFocused( ) And *g\RowFocused( )\ColorState( ) = #__s_3
+                           *t = SelectItem(*g1, *g\RowFocused( )\index) : *t\ColorState( ) = #__s_2
+                           *t = SelectItem(*g2, *g\RowFocused( )\index) : *t\ColorState( ) = #__s_2
+                        EndIf
+                     EndIf  
+                  EndIf
                   ;                   If *row\mask & #__MASK_Press 
                   ;                      SetState( *g, *row\index)
                   ;                   EndIf
@@ -237,6 +204,48 @@ CompilerIf #PB_Compiler_IsMainFile
                
          EndSelect
       EndIf
+      
+      Select EVENT
+         Case #__EVENT_FOCUS
+            If *this
+               Debug "F "+*g\class
+               SetActive(*this)
+            EndIf
+            
+         Case #__EVENT_MouseWheel
+            If WheelDirection( ) > 0
+               Select *g
+                     ; Case *g2 : SetState(*g1\scroll\v, GetState( *g1\scroll\v ) - WidgetEventData( ) )
+                     ;Case *g1 : SetState(*g2\scroll\v, GetState( *g2\scroll\v ) - WidgetEventData( ) )
+               EndSelect
+               ; SetState(*g1\scroll\v, GetState( *g1\scroll\v ) - WidgetEventData( ) )
+            EndIf
+            
+         Case #__EVENT_ScrollChange
+            scrollPos = WidgetEventData( )
+            
+            Select *g
+               Case *g2 
+                  If GetState( *g1\scroll\v ) <> scrollPos
+                     If SetState( *g1\scroll\v, scrollPos)
+                        ; PropertiesButton_Resize( *this, *g2\RowFocused( ) )
+                     EndIf
+                  EndIf
+               Case *g1 
+                  If GetState( *g2\scroll\v ) <> scrollPos
+                     If SetState( *g2\scroll\v, scrollPos)
+                        ; PropertiesButton_Resize( *this, *g2\RowFocused( ) )
+                     EndIf
+                  EndIf
+            EndSelect
+            
+            ; Debug "SCROLL ["+GetClass(*g)+"] "+GetState( *g\scroll\v ) +" "+ scrollPos
+            
+         Case #__EVENT_Resize
+            If *g = *g2
+               PropertiesButton_Resize( *this,  *g\RowFocused( ))
+            EndIf
+      EndSelect
       
       ProcedureReturn #PB_Ignore
    EndProcedure
@@ -452,8 +461,8 @@ CompilerIf #PB_Compiler_IsMainFile
    WaitClose(@all_events())
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 452
-; FirstLine = 428
-; Folding = -----------
+; CursorPosition = 85
+; FirstLine = 47
+; Folding = v4++-------
 ; EnableXP
 ; DPIAware

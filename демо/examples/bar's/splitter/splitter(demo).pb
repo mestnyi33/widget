@@ -40,7 +40,7 @@ If OpenWindow(0, 0, 0, 230+230, 200, "SplitterGadget", #PB_Window_SystemMenu | #
    Splitter(5, 5, 220, 120, ID(#Button0), ID(#Button1), #__flag_Transparent);, #PB_Splitter_Separator)
    Bind(ID(#Splitter2), @events_widgets())
    
-   Text(5, 135, 220, 60, "Above GUI part shows two automatically resizing buttons inside the 220x120 SplitterGadget area.",#__flag_Transparent|#__flag_TextCenter|#__flag_TextTop )
+   Text(5, 135, 220, 60, "Above GUI part shows two automatically resizing buttons inside the 220x120 SplitterGadget area.",#__flag_Transparent|#__flag_Top )
    Splitter(5, 5, 220, 190, ID(#Splitter2), ID(3), #PB_Splitter_Separator|#__flag_Transparent)
    ;Bind(ID(#Splitter4), @events_widgets())
    
@@ -66,9 +66,9 @@ If OpenWindow(0, 0, 0, 230+230, 200, "SplitterGadget", #PB_Window_SystemMenu | #
 
    ; WaitClose( )
 EndIf
-; IDE Options = PureBasic 6.21 - C Backend (MacOS X - x64)
-; CursorPosition = 24
-; FirstLine = 7
+; IDE Options = PureBasic 6.40 (Windows - x64)
+; CursorPosition = 42
+; FirstLine = 38
 ; Folding = --
 ; EnableXP
 ; DPIAware

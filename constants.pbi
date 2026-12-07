@@ -233,7 +233,7 @@
          #__EVENT_CursorChange
          #__EVENT_StatusChange
          #__EVENT_ScrollChange
-        ;
+         ;
          #__EVENT_KeyDown
          #__EVENT_Input
          #__EVENT_Return
@@ -244,7 +244,7 @@
          #__EVENT_Drop
          ;
          #__EVENT_Draw
-          ;
+         ;
          ;#__EVENT_PageDown
          ;#__EVENT_PageUp
          ;
@@ -321,7 +321,7 @@
       ; ==============================================================================
       #__MASK_None      = 0
       #__MASK_Center    = 1 << 0
-      #__MASK_Left      = 1 << #__left   ; 2   move to left
+      #__MASK_Left       = 1 << #__left   ; 2   move to left
       #__MASK_Top       = 1 << #__top    ; 4   move to top
       #__MASK_Right     = 1 << #__right  ; 8   move to right
       #__MASK_Bottom    = 1 << #__bottom ; 16  move to bottom
@@ -330,33 +330,41 @@
       #__MASK_Redraw    = 1 << 6         ; Флаг: Требуется перерисовка
       
       #__MASK_Hover     = 1 << 7
-      #__MASK_Hover_a = 1 << 25
-      #__MASK_Hover_in = 1 << 26
-      #__MASK_Visible = 1 << 27
-      
       #__MASK_Press     = 1 << 8         ; 64  button press
-      #__MASK_Active    = 1 << 9         ; Виджет в фокусе / Строка выбрана / Окно активно
-      #__MASK_Drag      = 1 << 10        ; Состояние перетаскивания Объект в процессе перетаскивания
-      #__MASK_Check     = 1 << 11
-      #__MASK_Release   = 1 << 12         ; 128 button release
+      #__MASK_Drag      = 1 << 9         ; Состояние перетаскивания Объект в процессе перетаскивания
+      #__MASK_Hide      = 1 << 10         ; Объект скрыт изначально (базовый флаг)
+      #__MASK_Disable   = 1 << 11         ; Объект заблокирован изначально (базовый флаг)
+      #__MASK_Resize    = 1 << 12
+      #__MASK_Active    = 1 << 13     ; Режим взаимодействия (активен) 
       
-      #__MASK_Hide      = 1 << 14        ; Объект скрыт изначально (базовый флаг)
-      #__MASK_Disable   = 1 << 15        ; Объект заблокирован изначально (базовый флаг)
-      #__MASK_Hidden    = 1 << 16        ; Фактическое текущее состояние скрытия
-      #__MASK_Disabled  = 1 << 17        ; Фактическое текущее состояние блокировки
       
-      #__MASK_Resize    = 1 << 18
-      #__MASK_Minimize  = 1 << 19
-      #__MASK_Maximize  = 1 << 20
+      ;#__MASK_Change    = 1 << 14           ; текст изменился, надо перепарсить токены.
+      #__MASK_TabStop  = 1 << 15 ; Разрешение на фокус
+      #__MASK_Visible = 1 << 16
+      #__MASK_Release   = 1 << 17         ; 128 button release
+      #__MASK_Minimize  = 1 << 18
+      #__MASK_Maximize  = 1 << 19
       
-      #__MASK_Status  = 1 << 30
-      #__MASK_Focus  = 1 << 31
+      #__MASK_Hover_a = 1 << 24
+      #__MASK_Hover_in = 1 << 25
+      #__MASK_Hidden    = 1 << 26        ; Фактическое текущее состояние скрытия
+      #__MASK_Disabled  = 1 << 27        ; Фактическое текущее состояние блокировки
       
-      ;#__maskrow_edit      = 1 << 21        ; Выделение (Строка)
-      ;#__maskrow_change    = 1 << 22        ; текст изменился, надо перепарсить токены.
-      ;#__maskrow_node      = 1 << 23        ; Является узлом (Строка) / Деревом (Виджет)
-      ;#__maskrow_collapsed = 1 << 24        ; Свернуто (Узел/Ветка)
+     #__maskrow_edit      = 1 << 20        ; Выделение (Строка)
+      #__maskrow_node      = 1 << 21        ; Является узлом (Строка) / Деревом (Виджет)
+      #__maskrow_collapsed = 1 << 22        ; Свернуто (Узел/Ветка)
       
+      ;#__MASK_cursor    = 1 << 23
+       ;#__maskflag_wordwrap  = 1 << 29
+      ;#__maskflag_tokken    = 1 << 28
+      #__MASK_UpdateTotalSize = 1<<26
+      
+       
+      
+      
+       ;#__MASK_Status  = 1 << 25
+      ;#__MASK_Check  = 1 << 25
+     
       ;
       ;-\\ create-type
       #__TYPE_Root          = - 1
@@ -667,8 +675,8 @@
       EndDeclareModule : Module Constants : EndModule
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 442
-; FirstLine = 421
+; CursorPosition = 353
+; FirstLine = 343
 ; Folding = ----
 ; Optimizer
 ; EnableXP

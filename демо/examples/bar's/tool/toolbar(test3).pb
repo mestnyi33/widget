@@ -69,7 +69,7 @@ CompilerIf #PB_Compiler_IsMainFile
             line + "-------- <<  " 
          EndIf
          
-         line + widgets( )\class +"_"+ widgets( )\TabIndex( ) ; TabAddIndex( ) ; TabState( )
+         line + widgets( )\class +"_"+ widgets( )\tabindex;( ) ; TabAddIndex( ) ; tab\page
          
          If widgets( )\AfterWidget( )
             line +"  >> "+ widgets( )\AfterWidget( )\class ;+"_"+widgets( )\AfterWidget( )\text\string
@@ -87,9 +87,9 @@ CompilerIf #PB_Compiler_IsMainFile
       Protected *e_widget._s_WIDGET = EventWidget( )
       Protected BarButton = WidgetEventItem( ) ; GetData( *e_widget ) 
       
-      If *e_widget\TabEntered( )
-         Debug "click " + BarButton +" "+ *e_widget\TabEntered( )\index
-      EndIf
+;       If *e_widget\TabEntered( )
+;          Debug "click " + BarButton +" "+ *e_widget\TabEntered( )\index
+;       EndIf
    EndProcedure
    
    If OpenWindow( 0, 30, 200, 800, 380, "ToolBar example")   
@@ -219,8 +219,8 @@ DataSection
    group_height:     : IncludeBinary "group/group_height.png"
 EndDataSection
 CompilerEndIf
-; IDE Options = PureBasic 6.20 (Windows - x64)
-; CursorPosition = 176
-; FirstLine = 170
+; IDE Options = PureBasic 6.40 (Windows - x64)
+; CursorPosition = 71
+; FirstLine = 67
 ; Folding = --
 ; EnableXP

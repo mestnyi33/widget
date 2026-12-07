@@ -65,7 +65,7 @@ Procedure AddTree(CountItems, X,Y,w,h, text$, Flag.q=0)
    Next
    
    SetState(*g, 0)
-   Debug "clickselect "+Bool(*g\flagmask & #__FLAG_RowClickSelect) +" multiselect "+ Bool(*g\flagmask & #__FLAG_RowMultiSelect)
+   ; Debug "clickselect "+Bool(*g\flagmask & #__FLAG_RowClickSelect) +" multiselect "+ Bool(*g\flagmask & #__FLAG_RowMultiSelect)
    ProcedureReturn *g
 EndProcedure
 
@@ -78,8 +78,8 @@ If Open(0, 0, 0, 490, 260, "TreeGadget", #PB_Window_SystemMenu | #PB_Window_Scre
    WaitClose()
 EndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 14
-; FirstLine = 3
+; CursorPosition = 67
+; FirstLine = 55
 ; Folding = --
 ; EnableXP
 ; DPIAware

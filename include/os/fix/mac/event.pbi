@@ -36,8 +36,8 @@ Module Events
    ;   #NSEventTypeSmartMagnify = 32
    ;   #NSEventTypeQuickLook   = 33
    
-   Global psn.q, mask, key.s
-   
+   Global EventTap.i, psn.q, mask.q, key.s, TapRefCount.i, lastwin.i
+    
    ImportC ""
       CFRunLoopGetCurrent( )
       CFRunLoopAddCommonMode(rl, mode)
@@ -52,102 +52,133 @@ Module Events
    EndImport
    
    ProcedureC eventTapFunction(proxy, eType, event, refcon)
-         Protected Gadget, scrollX, scrollY, NSClass, NSEvent, Window, View, Point.NSPoint
-         
-         If refcon
-           If eType = #NSScrollWheel Or
-              eType = #NSLeftMouseDown Or eType = #NSRightMouseDown 
-             
-             NSEvent = CocoaMessage(0, 0, "NSEvent eventWithCGEvent:", event)
-             If NSEvent
+      Protected Gadget, scrollX, scrollY, NSClass, NSEvent, Window, View, Point.NSPoint
+      
+      If refcon
+         If eType = #NSScrollWheel Or
+            eType = #NSLeftMouseDown Or eType = #NSRightMouseDown 
+            
+            NSEvent = CocoaMessage(0, 0, "NSEvent eventWithCGEvent:", event)
+            If NSEvent
                Window = CocoaMessage(0, NSEvent, "window")
                If Window
-                 CocoaMessage(@Point, NSEvent, "locationInWindow")
-                 ;
-                 View = CocoaMessage(0, CocoaMessage(0, Window, "contentView"), "hitTest:@", @Point)
-                 If View
-                   CocoaMessage( @NSClass, CocoaMessage( 0, View, "className" ), "UTF8String" )
-                   ;
-                   If NSClass And 
-                      PeekS( NSClass, -1, #PB_UTF8 ) = "PB_NSFlippedView"
-                     View = CocoaMessage(0, View, "superview")
-                   EndIf
-                   ;
-                   Gadget = CocoaMessage(0, View, "tag")
-                   If IsGadget( Gadget )
-                     If GetActiveGadget( ) <> Gadget 
-                       If GetActiveGadget() 
-                         SetActiveGadget( #PB_Default )
-                       EndIf
-                       ; SetActiveWindow( EventWindow( ))
-                       SetActiveGadget( Gadget )
+                  CocoaMessage(@Point, NSEvent, "locationInWindow")
+                  ;
+                  View = CocoaMessage(0, CocoaMessage(0, Window, "contentView"), "hitTest:@", @Point)
+                  If View
+                     CocoaMessage( @NSClass, CocoaMessage( 0, View, "className" ), "UTF8String" )
+                     ;
+                     If NSClass And 
+                        PeekS( NSClass, -1, #PB_UTF8 ) = "PB_NSFlippedView"
+                        View = CocoaMessage(0, View, "superview")
                      EndIf
-                     
-                     If eType = #NSScrollWheel
-                       Window = EventWindow( )
-                       scrollX = CocoaMessage(0, NSEvent, "scrollingDeltaX")
-                       scrollY = CocoaMessage(0, NSEvent, "scrollingDeltaY")
-                       
-                       If scrollX And Not scrollY
-                         ; Debug "X - scroll"
-                         CompilerIf Defined(PB_EventType_MouseWheelY, #PB_Constant) 
-                           CallCFunctionFast(refcon, Gadget, #PB_EventType_MouseWheelX, scrollX )
-                         CompilerEndIf
-                       EndIf
-                       
-                       If scrollY And Not scrollX
-                         ; Debug "Y - scroll"
-                         CompilerIf Defined(PB_EventType_MouseWheelX, #PB_Constant) 
-                           CallCFunctionFast(refcon, Gadget, #PB_EventType_MouseWheelY, scrollY )
-                         CompilerEndIf
-                       EndIf
+                     ;
+                     Gadget = CocoaMessage(0, View, "tag")
+                     If IsGadget( Gadget )
+                        If GetActiveGadget( ) <> Gadget 
+                           If GetActiveGadget() 
+                              SetActiveGadget( #PB_Default )
+                           EndIf
+                           ; SetActiveWindow( EventWindow( ))
+                           SetActiveGadget( Gadget )
+                        EndIf
+                        
+                        If eType = #NSScrollWheel
+                           Window = EventWindow( )
+                           scrollX = CocoaMessage(0, NSEvent, "scrollingDeltaX")
+                           scrollY = CocoaMessage(0, NSEvent, "scrollingDeltaY")
+                           
+                           If scrollX And Not scrollY
+                              ; Debug "X - scroll"
+                              CompilerIf Defined(PB_EventType_MouseWheelY, #PB_Constant) 
+                                 CallCFunctionFast(refcon, Gadget, #PB_EventType_MouseWheelX, scrollX )
+                              CompilerEndIf
+                           EndIf
+                           
+                           If scrollY And Not scrollX
+                              ; Debug "Y - scroll"
+                              CompilerIf Defined(PB_EventType_MouseWheelX, #PB_Constant) 
+                                 CallCFunctionFast(refcon, Gadget, #PB_EventType_MouseWheelY, scrollY )
+                              CompilerEndIf
+                           EndIf
+                        EndIf
                      EndIf
-                   EndIf
-                 EndIf
+                  EndIf
                EndIf
-             EndIf
-           EndIf
+            EndIf
          EndIf
-         
-      EndProcedure
-      
-;    Procedure.i WaitEvent( event.i, second.i = 0 )
-;      ProcedureReturn event
-;    EndProcedure
-   
-   Procedure   SetCallBack( *callback )
-      Protected mask, EventTap
-      mask = #NSMouseMovedMask | #NSScrollWheelMask
-     ; mask | #NSMouseEnteredMask | #NSMouseExitedMask  ;| #NSCursorUpdateMask
-      mask | #NSLeftMouseDownMask | #NSLeftMouseUpMask | #NSOtherMouseUpMask
-      mask | #NSRightMouseDownMask | #NSRightMouseDownMask | #NSOtherMouseDownMask
-      mask | #NSLeftMouseDraggedMask | #NSRightMouseDraggedMask | #NSOtherMouseDraggedMask 
-      mask | #NSKeyDownMask | #NSKeyUpMask
-      
-      ;mask = #kCGEventForAllEventsMask
-      
-      #cghidEventTap = 0              ; Указывает, что отвод события размещается в точке, где системные события HID поступают на оконный сервер.
-      #cgSessionEventTap = 1          ; Указывает, что отвод события размещается в точке, где события системы HID и удаленного управления входят в сеанс входа в систему.
-      #cgAnnotatedSessionEventTap = 2 ; Указывает, что отвод события размещается в точке, где события сеанса были аннотированы для передачи в приложение.
-      
-      #headInsertEventTap = 0         ; Указывает, что новое касание события должно быть вставлено перед любым ранее существовавшим касанием события в том же месте.
-      #tailAppendEventTap = 1         ; Указывает, что новое касание события должно быть вставлено после любого ранее существовавшего касания события в том же месте
-      
-      ;\\
-      GetCurrentProcess( @psn )
-      eventTap = CGEventTapCreateForPSN( @psn, #headInsertEventTap, 1, mask, @eventTapFunction( ), *callback )
-      
-      ;\\ с ним mousemove не происходит если приложение не активно
-      ; eventTap = CGEventTapCreate(2, 0, 1, mask, @eventTapFunction( ), *callback)
-      
-      ;\\
-      If eventTap
-         CocoaMessage(0, CocoaMessage(0, 0, "NSRunLoop currentRunLoop"), "addPort:", eventTap, "forMode:$", @"kCFRunLoopDefaultMode")
       EndIf
       
-      ;\\
-      ; CFRelease_(eventTap)
-    EndProcedure
+   EndProcedure
+   
+  Procedure ReleaseEventTap( )
+      If eventTap
+         CGEventTapEnable( eventTap, #False )
+         CFMachPortInvalidate( eventTap )
+         CFRelease( eventTap )
+         eventTap = 0
+      EndIf
+   EndProcedure
+
+   Procedure OnWindowClose( )
+      If TapRefCount = 1 And eventTap
+         Debug "DESTROY " + eventTap
+         UnbindEvent( #PB_Event_CloseWindow, @OnWindowClose( ) )
+         ReleaseEventTap( )
+         lastwin = 0
+      EndIf
+      TapRefCount - 1
+   EndProcedure
+   
+   ;    Procedure.i WaitEvent( event.i, second.i = 0 )
+   ;      ProcedureReturn event
+   ;    EndProcedure
+   
+   
+   Procedure   SetCallBack( Gadget, *callBack, eventtype = #PB_All  )
+      Protected win
+      Protected handle = GadgetID( Gadget )
+      win = CocoaMessage( 0, handle, "window" )
+      If lastwin <> win
+         lastwin = win
+         TapRefCount + 1
+      EndIf
+      
+      If Not eventTap
+         Protected mask.q
+         mask = #NSMouseMovedMask | #NSScrollWheelMask
+         ; mask | #NSMouseEnteredMask | #NSMouseExitedMask  ;| #NSCursorUpdateMask
+         mask | #NSLeftMouseDownMask | #NSLeftMouseUpMask | #NSOtherMouseUpMask
+         mask | #NSRightMouseDownMask | #NSRightMouseDownMask | #NSOtherMouseDownMask
+         mask | #NSLeftMouseDraggedMask | #NSRightMouseDraggedMask | #NSOtherMouseDraggedMask 
+         mask | #NSKeyDownMask | #NSKeyUpMask
+         
+         ;mask = #kCGEventForAllEventsMask
+         
+         #cghidEventTap = 0              ; Указывает, что отвод события размещается в точке, где системные события HID поступают на оконный сервер.
+         #cgSessionEventTap = 1          ; Указывает, что отвод события размещается в точке, где события системы HID и удаленного управления входят в сеанс входа в систему.
+         #cgAnnotatedSessionEventTap = 2 ; Указывает, что отвод события размещается в точке, где события сеанса были аннотированы для передачи в приложение.
+         
+         #headInsertEventTap = 0         ; Указывает, что новое касание события должно быть вставлено перед любым ранее существовавшим касанием события в том же месте.
+         #tailAppendEventTap = 1         ; Указывает, что новое касание события должно быть вставлено после любого ранее существовавшего касания события в том же месте
+         
+         ;\\
+         GetCurrentProcess( @psn )
+         eventTap = CGEventTapCreateForPSN( @psn, #headInsertEventTap, 1, mask, @eventTapFunction( ), *callback )
+         
+         ;\\ с ним mousemove не происходит если приложение не активно
+         ; eventTap = CGEventTapCreate(2, 0, 1, mask, @eventTapFunction( ), *callback)
+         
+         ;\\
+         If eventTap
+            CocoaMessage(0, CocoaMessage(0, 0, "NSRunLoop currentRunLoop"), "addPort:", eventTap, "forMode:$", @"kCFRunLoopDefaultMode")
+         EndIf
+         
+         BindEvent( #PB_Event_CloseWindow, @OnWindowClose( ))
+         ;\\
+         ; CFRelease_(eventTap)
+      EndIf
+   EndProcedure
 EndModule
 
 CompilerIf #PB_Compiler_IsMainFile
@@ -162,8 +193,8 @@ CompilerIf #PB_Compiler_IsMainFile
             
          Case #PB_Event_Gadget
             Select EventType
-;                Case #PB_EventType_MouseWheel
-;                   Debug "wheel - "+EventGadget
+                  ;                Case #PB_EventType_MouseWheel
+                  ;                   Debug "wheel - "+EventGadget
                   
                Case constants::#PB_EventType_MouseWheelX
                   Debug "wheelX - "+EventGadget +" "+ EventData
@@ -258,7 +289,8 @@ CompilerIf #PB_Compiler_IsMainFile
       
    Until event = #PB_Event_CloseWindow
 CompilerEndIf
-; IDE Options = PureBasic 5.46 LTS (MacOS X - x64)
-; CursorPosition = 2
-; Folding = 6--0-
+; IDE Options = PureBasic 6.40 (Windows - x64)
+; CursorPosition = 38
+; FirstLine = 26
+; Folding = ----0-
 ; EnableXP

@@ -79,45 +79,77 @@ CompilerIf #PB_Compiler_IsMainFile
       CloseList( )
       ;  
       
-      
+;       
+;       Debug "--- enumerate all gadgets ---"
+;       If StartEnum( Root( ) )
+;          If Not is_window_( widget(  ) )
+;             Debug "     gadget - "+ Index( widget( ) ) +" "+ widget( )\class
+;          EndIf
+;          StopEnum( )
+;       EndIf
+;       
+;       Debug "--- enumerate all gadgets PANEL ---"
+;       If StartEnum( *PARENT )
+;          Debug "     gadget - "+ Index( widget( ) ) +" "+ widget( )\class
+;          StopEnum( )
+;       EndIf
+;       
+;       Debug "--- enumerate all (item 0) PANEL ---"
+;       If StartEnum( *PARENT, 0 )
+;          Debug "     gadget - "+ Index( widget( ) ) +" "+ widget( )\class
+;          StopEnum( )
+;       EndIf
+;       
+;       Debug "--- enumerate all (item 1) PANEL ---"
+;       If StartEnum( *PARENT, 1 )
+;          Debug "     gadget - "+ Index( widget( ) ) +" "+ widget( )\class
+;          StopEnum( )
+;       EndIf
+;       
+;       Debug "--- enumerate all (item 2) PANEL ---"
+;       If StartEnum( *PARENT, 2 )
+;          Debug "     gadget - "+ Index( widget( ) ) +" "+ widget( )\class
+;          StopEnum( )
+;       EndIf
+      Define._s_WIDGET *e
       Debug "--- enumerate all gadgets ---"
-      If StartEnum( root( ) )
-         If Not is_window_( widget(  ) )
-            Debug "     gadget - "+ Index( widget( ) ) +" "+ widget( )\class
+      If StartNext( *e, Root( ) )
+         If Not is_window_( *e )
+            Debug "     gadget - "+ Index( *e ) +" "+ *e\class
          EndIf
-         StopEnum( )
+         StopNext( *e, Root( ) )
       EndIf
       
       Debug "--- enumerate all gadgets PANEL ---"
-      If StartEnum( *PARENT )
-         Debug "     gadget - "+ Index( widget( ) ) +" "+ widget( )\class
-         StopEnum( )
+      If StartNext( *e, *PARENT )
+         Debug "     gadget - "+ Index( *e ) +" "+ *e\class
+         StopNext( *e, *PARENT )
       EndIf
       
       Debug "--- enumerate all (item 0) PANEL ---"
-      If StartEnum( *PARENT, 0 )
-         Debug "     gadget - "+ Index( widget( ) ) +" "+ widget( )\class
-         StopEnum( )
+      If StartNext( *e, *PARENT, 0 )
+         Debug "     gadget - "+ Index( *e ) +" "+ *e\class
+         StopNext( *e, *PARENT )
       EndIf
       
       Debug "--- enumerate all (item 1) PANEL ---"
-      If StartEnum( *PARENT, 1 )
-         Debug "     gadget - "+ Index( widget( ) ) +" "+ widget( )\class
-         StopEnum( )
+      If StartNext( *e, *PARENT, 1 )
+         Debug "     gadget - "+ Index( *e ) +" "+ *e\class
+         StopNext( *e, *PARENT )
       EndIf
       
       Debug "--- enumerate all (item 2) PANEL ---"
-      If StartEnum( *PARENT, 2 )
-         Debug "     gadget - "+ Index( widget( ) ) +" "+ widget( )\class
-         StopEnum( )
+      If StartNext( *e, *PARENT, 2 )
+         Debug "     gadget - "+ Index( *e ) +" "+ *e\class
+         StopNext( *e, *PARENT )
       EndIf
-      
+
       WaitClose()
    EndIf
 CompilerEndIf
-; IDE Options = PureBasic 6.12 LTS (Windows - x64)
-; CursorPosition = 85
-; FirstLine = 87
+; IDE Options = PureBasic 6.40 (Windows - x64)
+; CursorPosition = 143
+; FirstLine = 129
 ; Folding = --
 ; EnableXP
 ; DPIAware

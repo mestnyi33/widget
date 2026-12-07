@@ -8,6 +8,9 @@ XIncludeFile "../events.pbi"
 Module Events
    #WM_DPICHANGED = $02E0
    
+   Global hHook.i
+   Global HookRefCount.i
+   
    Procedure.w HIWORD(Value.L)
       ProcedureReturn (((Value) >> 16) & $FFFF)
    EndProcedure
@@ -16,30 +19,64 @@ Module Events
       ProcedureReturn ((Value) & $FFFF)
    EndProcedure
    
+   Procedure.i KeyboardHook( nCode.l, wParam.i, lParam.i )
+      If nCode = #HC_ACTION And wParam = #VK_TAB
+         Protected hFocus.i = GetFocus_( )
+         If hFocus And GetProp_( hFocus, "sysProc" )
+            If ( lParam & $80000000 ) = 0
+               SendMessage_( hFocus, #WM_KEYDOWN, wParam, lParam )
+            EndIf
+            ProcedureReturn 1
+         EndIf
+      EndIf
+      ProcedureReturn CallNextHookEx_( hHook, nCode, wParam, lParam )
+   EndProcedure
+
    ; Callback для перехвата смены DPI
    Procedure WindowCallback(hWnd, uMsg, wParam, lParam)
       Select uMsg
          Case #WM_DPICHANGED
-            Debug  "DPI изменился!"
-            
+            Debug "DPI изменился!"
       EndSelect
       ProcedureReturn #PB_ProcessPureBasicEvents
    EndProcedure
    
    Procedure CallbackHandler(hWnd, uMsg, wParam, lParam) 
-      Protected gadget = GetProp_( hWnd, "PB_ID" )
+      Protected Gadget = GetProp_( hWnd, "PB_ID" )
       Protected sysProc = GetProp_(hWnd, "sysProc")
-      Protected *callBack = GetProp_(hWnd, "sysProc"+Str(GetProp_(hWnd, "sysProcType")))
-      Static focus.i, enter.b, move.b 
+      Protected eventtype = GetProp_(hWnd, "sysProcType")
+      Protected *callBack = GetProp_(hWnd, "sysProc" + Str(eventtype))
       
       Select uMsg
          Case #WM_DPICHANGED
-            Debug  "gadget DPI изменился!"
+            Debug "gadget DPI изменился!"
             
          Case #WM_NCDESTROY 
-            SetWindowLongPtr_(hwnd, #GWLP_USERDATA, sysProc)
-            RemoveProp_(hwnd, sysProc)
-            ;             
+            Debug "gadget DESTROY " + Gadget
+            
+            ; Возвращаем штатную оконную процедуру и очищаем все наши свойства
+            SetWindowLongPtr_(hWnd, #GWLP_WNDPROC, sysProc)
+            RemoveProp_(hWnd, "sysProc")
+            RemoveProp_(hWnd, "sysProcType")
+            RemoveProp_(hWnd, "sysProc" + Str(eventtype))
+            
+            ; Уменьшаем счётчик активных гаджетов и снимаем хук только на последнем
+            If HookRefCount = 1 And hHook
+               Debug "DESTROY " + hHook
+               UnhookWindowsHookEx_( hHook )
+               hHook = 0
+            EndIf
+            HookRefCount - 1
+   
+         Case #WM_MOUSEHWHEEL 
+            CallFunctionFast( *callBack, Gadget, constants::#PB_EventType_MouseWheelX, - HIWORD(wparam) )
+            ProcedureReturn 0
+            
+         Case #WM_MOUSEWHEEL 
+            CallFunctionFast( *callBack, Gadget, constants::#PB_EventType_MouseWheelY, HIWORD(wparam) )
+            ProcedureReturn 0
+            
+             ;             
             ;          Case #WM_LBUTTONDOWN : move = 0
             ;          Case #WM_LBUTTONUP : move = 0
             ;          Case #WM_MOUSEFIRST
@@ -58,51 +95,29 @@ Module Events
             ;                move = 1
             ;             EndIf
             ;             
-         Case #WM_MOUSEHWHEEL 
-            CallFunctionFast( *callBack,  gadget, constants::#PB_EventType_MouseWheelX, - HIWORD(wparam) );( delta * step / #WHEEL_DELTA )) )
-            ProcedureReturn 0
-            
-         Case #WM_MOUSEWHEEL 
-            CallFunctionFast( *callBack,  gadget, constants::#PB_EventType_MouseWheelY , HIWORD(wparam) );( delta * step / #WHEEL_DELTA ))
-            ProcedureReturn 0
-            
-            ;          Case #WM_KEYUP
-            ;             If wParam = 9
-            ;                ProcedureReturn 0
-            ;             EndIf
-            
-         Case #WM_KEYDOWN
-            If wParam = 9
-               Debug ""+wParam +" "+ lParam +" "
-            EndIf
       EndSelect
       
       ProcedureReturn CallWindowProc_(sysProc, hWnd, uMsg, wParam, lParam)
    EndProcedure 
    
-   Procedure BindGadget( gadget, *callBack, eventtype = #PB_All )
-      Protected hWnd = GadgetID( gadget )
+   Procedure SetCallBack( Gadget, *callBack, eventtype = #PB_All )
+      Protected hWnd = GadgetID( Gadget )
       Protected sysProc = SetWindowLongPtr_(hWnd, #GWL_WNDPROC, @CallbackHandler())
       SetProp_(hWnd, "sysProc", sysProc)
       SetProp_(hWnd, "sysProcType", eventtype)
-      SetProp_(hWnd, "sysProc"+Str(eventtype), *callBack)
+      SetProp_(hWnd, "sysProc" + Str(eventtype), *callBack)
+      
+      ; Увеличиваем счётчик и ставим хук при привязке первого гаджета
+      HookRefCount + 1
+      If Not hHook
+         SetWindowCallback(@WindowCallback())
+         hHook = SetWindowsHookEx_( #WH_KEYBOARD, @KeyboardHook( ), 0, GetCurrentThreadId_( ) )
+      EndIf
    EndProcedure
-   
-   ;    Procedure.i WaitEvent( event.i, second.i = 0 )
-   ;       ProcedureReturn event
-   ;    EndProcedure
-   
-   Procedure   SetCallBack(*callback)
-      Debug "call"
-      ; Устанавливаем callback
-      SetWindowCallback(@WindowCallback())
-   EndProcedure
-EndModule 
+EndModule
 
-; Events::SetCallBack(0) 
-
-; IDE Options = PureBasic 6.30 (Windows - x64)
-; CursorPosition = 101
-; FirstLine = 64
-; Folding = --
+; IDE Options = PureBasic 6.40 (Windows - x64)
+; CursorPosition = 110
+; FirstLine = 94
+; Folding = ---
 ; EnableXP

@@ -1,6 +1,6 @@
-IncludePath "../../../../"
+﻿IncludePath "../../../../"
 CompilerIf #PB_Compiler_OS = #PB_OS_Windows
-   XIncludeFile "include/os/win/id.pbi"
+   XIncludeFile "include/os/id.pbi"
    XIncludeFile "include/os/win/ClipGadgets.pbi"
 CompilerEndIf
 XIncludeFile "widgets.pbi"
@@ -41,7 +41,7 @@ CompilerIf #PB_Compiler_IsMainFile
       For i = 0 To 5 
          AddItem( *panel, i, Hex(i) ) 
          If i
-            Button( 10,5,80,35, "_"+Str(i) )  : SetClass(Widget( ), "btn"+Str(i) ) 
+            Button( 10,5,80,35, "_"+Str(i) )  : SetClass(widget( ), "btn"+Str(i) ) 
          EndIf
       Next 
       CloseList( )
@@ -50,7 +50,7 @@ CompilerIf #PB_Compiler_IsMainFile
 ;           Button( 20,25,80,35, "_0" ) : SetClass(widget( ), "btn"+Str(0) )  
 ;           CloseList( )
       
-       *butt0 = Button( 20,25,80,35, "_0" ) : SetClass(Widget( ), "btn"+Str(0) ) 
+       *butt0 = Button( 20,25,80,35, "_0" ) : SetClass(widget( ), "btn"+Str(0) ) 
        Debug " reparent "
        SetParent( *butt0, *panel, 0 )
       
@@ -64,7 +64,7 @@ CompilerIf #PB_Compiler_IsMainFile
       
       Debug "----panel all childrens-----"
       If StartEnum( *panel )
-         Debug widget( )\text\Str(0)
+         Debug widget( )\txt\str
          
          StopEnum( )
       EndIf
@@ -75,15 +75,15 @@ CompilerIf #PB_Compiler_IsMainFile
          line = "  ";+ widgets( )\class +" "
          
          If widgets( )\BeforeWidget( )
-            line + widgets( )\BeforeWidget( )\class +" <<  "    ;  +"_"+widgets( )\BeforeWidget( )\text\Str(0)
+            line + widgets( )\BeforeWidget( )\class +" <<  "    ;  +"_"+widgets( )\BeforeWidget( )\text\string
          Else
             line + "-------- <<  " 
          EndIf
          
-         line + widgets( )\class ; widgets( )\text\Str(0)
+         line + widgets( )\class ; widgets( )\text\string
          
          If widgets( )\AfterWidget( )
-            line +"  >> "+ widgets( )\AfterWidget( )\class ;+"_"+widgets( )\AfterWidget( )\text\Str(0)
+            line +"  >> "+ widgets( )\AfterWidget( )\class ;+"_"+widgets( )\AfterWidget( )\text\string
          Else
             line + "  >> --------" 
          EndIf
@@ -101,9 +101,9 @@ CompilerIf #PB_Compiler_IsMainFile
       Repeat: Until WaitWindowEvent() = #PB_Event_CloseWindow
    EndIf   
 CompilerEndIf
-; IDE Options = PureBasic 6.30 - C Backend (MacOS X - x64)
+; IDE Options = PureBasic 6.40 (Windows - x64)
 ; CursorPosition = 66
-; FirstLine = 61
+; FirstLine = 62
 ; Folding = --
 ; EnableXP
 ; DPIAware

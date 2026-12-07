@@ -30,7 +30,7 @@ Structure _s_IMG Extends _s_COORDINATE
 EndStructure
 Structure _s_TXT Extends _s_COORDINATE
    change.b
-   Text.s
+   str.s
 EndStructure
 
 Structure _s_BOX Extends _s_COORDINATE
@@ -152,7 +152,7 @@ Protected currentx = indent
       i = 0
       ForEach *this\tab\_s()
          *rowtabs(i) = @*this\tab\_s()
-         Protected baseWidth = TextWidth(*rowtabs(i)\txt\text) + (*this\tab\padding * 2) + (*this\tab\slant * 2)
+         Protected baseWidth = TextWidth(*rowtabs(i)\txt\str) + (*this\tab\padding * 2) + (*this\tab\slant * 2)
          If *rowtabs(i)\img\image <> 0
             baseWidth + DesktopScaledX(20)
          EndIf
@@ -258,7 +258,7 @@ Procedure AddTab(*this._s_WIDGET, position.i, title$,  size.i=0, Image.i = 0, ta
    
    *tab\btn = AddBTN( #__BTN_Close, DesktopScaledX(7))
    
-   *tab\txt\text = title$
+   *tab\txt\str = title$
    *tab\img\image = Image ; записываем ID картинки
    
    If Not tabcolor
@@ -480,7 +480,7 @@ Procedure draw_TabButton(*tab._s_TAB, bgcolor.l)
    Protected textBgcolor = MakeColor( pluscolor, -8)
    Protected plus_x = *tab\x + (*tab\Width - TextWidth("+")) / 2
    
-   DrawText(plus_x, *tab\y + 6, *tab\txt\Text, textcolor, textBgcolor)
+   DrawText(plus_x, *tab\y + 6, *tab\txt\str, textcolor, textBgcolor)
 EndProcedure
 
 Procedure draw_tab(isactive, *tab._s_TAB, bgcolor.l, max_row_index.i, slant)
@@ -502,7 +502,7 @@ Procedure draw_tab(isactive, *tab._s_TAB, bgcolor.l, max_row_index.i, slant)
       ChromeBox(0, *tab\x, *tab\y, *tab\Width, h, 0, bgcolor, slant)
    EndIf
    
-   Protected txtw = TextWidth(*tab\txt\text)
+   Protected txtw = TextWidth(*tab\txt\str)
    Protected contentw = txtw + 16
    If *tab\img\image <> 0 : contentw + 20 : EndIf
    
@@ -515,7 +515,7 @@ Procedure draw_tab(isactive, *tab._s_TAB, bgcolor.l, max_row_index.i, slant)
    EndIf
    
    ; DrawingMode(#PB_2DDrawing_Transparent)
-   DrawText(startx, *tab\y + 6, *tab\txt\text, textcolor, textBgcolor)
+   DrawText(startx, *tab\y + 6, *tab\txt\str, textcolor, textBgcolor)
    
    If *tab\btn
       draw_closeButton( *tab, RGBA(240, 70, 70, 255), slant )
@@ -735,7 +735,7 @@ Procedure Create( *this._s_WIDGET, X.l, Y.l, Width.l, Height.l, Text.s, flags.l 
       \tab\padding  = DesktopScaledX(6)
       \change = 1
       \bgcolor     = RGBA(180, 195, 215, 160) ; RGB(Random(255), Random(255), Random(255)) ; твой любимый цвет. сделай его зеленым или серым — и весь интерфейс сам перестроится!
-      \tab\plus\txt\text = "+"
+      \tab\plus\txt\str = "+"
    EndWith
 EndProcedure
 
@@ -818,8 +818,8 @@ If OpenWindow(0, 0, 0, windoww, windowh, "chrome tabs with container logic", #PB
    ForEver
 EndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 532
-; FirstLine = 269
-; Folding = --4---8--8--------
+; CursorPosition = 27
+; FirstLine = 24
+; Folding = ------8--8--------
 ; EnableXP
 ; DPIAware

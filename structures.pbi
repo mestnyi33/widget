@@ -103,10 +103,8 @@ CompilerIf Not Defined(Structures, #PB_Module)
       ;--     KEYBOARD
       Structure _s_KEYBOARD  ; Ok
          *window._S_WIDGET   ; active window element ; FocusedWindow( )\
-         *widget._S_WIDGET   
-         
+         ;*widget._S_WIDGET   
          *active._S_WIDGET ; keyboard focus element ; GetActive( )\
-         *deactive._S_WIDGET ;
          
          change.b
          input.c
@@ -128,17 +126,13 @@ CompilerIf Not Defined(Structures, #PB_Module)
       EndStructure
       Structure _s_SEL Extends _s_CARET 
       EndStructure
-      ;--     TEXT
-      Structure _s_TEXTINFO Extends _s_COORDINATE
+      ;--     TXT
+      Structure _s_STRINFO Extends _s_COORDINATE
          pos.l
          len.l
-         StructureUnion 
-            String.s
-            Text.s
-            title.s
-         EndStructureUnion
+         str.s
       EndStructure
-      Structure _s_TXT Extends _s_TEXTINFO
+      Structure _s_TXT Extends _s_STRINFO
          change.b
          multiline.b
          vertical.b
@@ -317,36 +311,50 @@ CompilerIf Not Defined(Structures, #PB_Module)
          *data  ; set/get item data
       EndStructure
       
-      Structure _s_TAB Extends _s_BOX
-         ID.i
+      ;--     TAB
+      Structure _s_TAB  Extends _s_BOX
+         ID.i          ; Номер элемента в списке данных строки (0, 1, 2...) 
+         pos.l
+         
+         ; Поля для идеальной математики плавного сдвига
+         offset.l        ; Динамический визуальный сдвиг
+         minOffset.l     ; Левый ограничитель хода
+         maxOffset.l     ; Правый ограничитель хода
+         
+         txt._s_TXT    ; Имя поля заголовка
+         img._s_IMG
+         List btn._s_BTN()
+         StructureUnion
+            *data 
+            ContainerID.i  ; id контейнера, привязанного к этой вкладке
+         EndStructureUnion
          
          font.i
          fontID.i
+         
+         padding.b
          _focus.b  
          childrens.w ; Row( )\ ; rows( )\ ; row\
-         
-         txt._s_TXT
-         img._s_IMG
-         color._s_color
-         
          *popupbar._s_WIDGET
-         *data  ; set/get item data
+         color._s_color
       EndStructure
       Structure _s_TABS
+         page.l ; Активная страница (используется если у родителя есть таб бар)
+         
          align.a               ; Выравнивание (0-лево, 1-центр, 2-право)
          indent.a              ; ОТСТУП ВКЛАДОК
          spacing.a             ; РАССТОЯНИЕ МЕЖДУ ВКЛАДКАМИ
                                ;
          totalwidth.l          ; Общая ширина всех вкладок (уже считаем в update_tab)
                                ;
-         *pressed2._s_ITEMS
-         *active2._s_ITEMS
-         *entered2._s_ITEMS
+         ;*pressed2._s_ITEMS
+         ;*active2._s_ITEMS
+         ;*entered2._s_ITEMS
          
          *active._s_TAB 
          *entered._s_TAB
          List __s._s_TAB()  ; Заголовки вкладок
-      EndStructure
+       EndStructure
       
       ;--     ROW
       Structure _s_STR Extends _s_COORDINATE
@@ -370,9 +378,9 @@ CompilerIf Not Defined(Structures, #PB_Module)
       Structure _s_ROW Extends _s_ITEMS
          wrap._s_WRAPS
          List tokens._s_TOKEN()    ; Список раскрашенных сегментов
-         edit._s_TEXTINFO[3]
+         edit._s_STRINFO[3]
          ; edit
-         margin._s_TEXTINFO
+         margin._s_STRINFO
          
          
          
@@ -503,17 +511,9 @@ CompilerIf Not Defined(Structures, #PB_Module)
       Structure _s_WIDGET 
          font.i
          fontID.i
-         
-         ColumnsHeight.i : RowHeight.i : ScrollSize.i
-         ScrollV.i : ScrollH.i : State.i
-         
-         ; Окошко видимости (Указатели)
-         *FirstVisibleItem._s_ITEM
-         *LastVisibleItem._s_ITEM
-         
-         ; Наведение
-         *HoverItem._s_ITEM
-         *HoverColumn._s_COLUMN
+        
+         ColumnsHeight.i 
+         RowHeight.i
          
          ChangeColor.b
          StructureUnion
@@ -559,6 +559,7 @@ CompilerIf Not Defined(Structures, #PB_Module)
          notify.l                   ; оповестить об изменении
          lineColor.l
          haschildren.l            ; if the has children
+         tabindex.l ; Номер страницы родителя к которому будеть привязан          
          CountItems.l             ; count items
          Y.l[constants::#__c]
          X.l[constants::#__c]
@@ -578,18 +579,18 @@ CompilerIf Not Defined(Structures, #PB_Module)
          eventmask.q
          
          
-         caret._s_CARET
+         *caret._s_CARET
          tt._s_tt                 ; notification = уведомление
          menu._s_POPUP
          bounds._s_BOUNDS
          area_align._s_align
          Scroll._s_SCROLL            ; vertical & horizontal scrollbars
          
-         edit._s_TEXTINFO[3]
-         Text._s_TXT
          
          color._s_COLOR
          padding._s_POINT
+         edit._s_STRINFO[3]
+         txt._s_TXT
          img._s_IMG[4]
          ; \image[0] - draw image
          ; \image[1] - released image
@@ -605,8 +606,6 @@ CompilerIf Not Defined(Structures, #PB_Module)
          EndStructureUnion
          *row._s_ROWS              ; multi-text; buttons; lists; - gadgets
          Tab._s_TABS
-         tabindex.l;[2]          ; [1] - это в лист будем переносить так как он нужен только для родителя
-         tabpage.l ; Активная страница (используется если у родителя есть таб бар)
          List *__tabs._s_ITEMS()  ; Заголовки вкладок
          
          *bar._s_BAR
@@ -674,8 +673,10 @@ CompilerIf Not Defined(Structures, #PB_Module)
          img.i[2]
          *active._s_WIDGET
       EndStructure
+      
       ;--     CANVAS
       Structure _s_CANVAS
+         drawmode.b
          Repaint.b
          enter.b
          
@@ -683,19 +684,19 @@ CompilerIf Not Defined(Structures, #PB_Module)
          Gadget.i                 ; canvas gadget
          *gadgetID                ; canvas handle
          
-         *next._s_ROOT
-         *prev._s_ROOT
          snap._s_SNAP
       EndStructure
       
       ;--     ROOT
-      Structure _s_ROOT Extends _s_PARENT
+      Structure _s_ROOT Extends _s_WINDOW
          Repaint.b
-         drawmode.b
-         Canvas._s_canvas
-         *active._s_WIDGET
+         Canvas._s_CANVAS  
+         
+         ; TEMP
+         *nextRoot._s_ROOT        ; Следующий Root в Z-порядке на этом холсте
+         *prevRoot._s_ROOT        ; Предыдущий Root в Z-порядке на этом холсте
       EndStructure
-      
+
       ;--     STICKY
       Structure _s_STICKY
          *box._s_ROOT                  ; popup root element
@@ -749,8 +750,8 @@ CompilerIf Not Defined(Structures, #PB_Module)
    EndModule
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 222
-; FirstLine = 214
-; Folding = ------------
+; CursorPosition = 513
+; FirstLine = 503
+; Folding = ---------n--
 ; Optimizer
 ; EnableXP

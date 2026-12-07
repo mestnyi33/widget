@@ -75,7 +75,7 @@ EndEnumeration
 Structure _s_POINT : X.l : Y.l : EndStructure
 Structure _s_COORDINATE Extends _s_POINT : Width.l : Height.l : EndStructure
 Structure _s_TXT Extends _s_COORDINATE
-   Text.s
+   str.s
    change.b
 EndStructure
 
@@ -199,9 +199,9 @@ Procedure UpdateContentSize(*tab._s_TAB)
    ; 1. Замеры метрик (Пишем сразу в структуру только при изменениях)
    If *txt\change 
       *txt\change = #False
-      If *txt\Text 
-         *txt\width  = TextWidth(*txt\Text)
-         *txt\height = TextHeight(*txt\Text)
+      If *txt\str 
+         *txt\width  = TextWidth(*txt\str)
+         *txt\height = TextHeight(*txt\str)
       Else
          *txt\width  = 0 : *txt\height = 0
       EndIf
@@ -743,7 +743,7 @@ Procedure DrawTAB(*tab._s_TAB, bgColor.l = $FF808080, frColor.l = $FF000000, ver
    ; 4. ОТРИСОВКА ТЕКСТА
    If *tab\txt\Width Or *tab\txt\Height
       ; Примечание: если текст рисуется поверх градиента, возможно стоит использовать DrawingMode(#PB_2DDrawing_Transparent)
-      DrawText(X + *tab\txt\x, Y + *tab\txt\y, *tab\txt\Text, txColor, bgColor)
+      DrawText(X + *tab\txt\x, Y + *tab\txt\y, *tab\txt\str, txColor, bgColor)
    EndIf
    
    ; 4.5. ОТРИСОВКА КНОПКИ ЗАКРЫТИЯ (если ширина > 0)
@@ -1039,7 +1039,7 @@ Procedure AddTab(*this._s_WIDGET, ID.i, Text.s, size.i=0, Image.i = 0, align.q =
    ;*tab\size = DesktopScaledX(size)
    
    If Text
-      *tab\txt\text   = Text
+      *tab\txt\str   = Text
       *tab\txt\change = 1
    EndIf
    If IsImage(Image)
@@ -1127,7 +1127,7 @@ Procedure CreateTab( Canvas, X.l,Y.l,Width.l,Height.l )
    *this\tab\slant = DesktopScaledX(20) : *this\tab\spacing = *this\tab\slant - DesktopScaledX(2)
    
    *this\tab\plus\txt\change = 1
-   *this\tab\plus\txt\text = "+"
+   *this\tab\plus\txt\str = "+"
    *this\tab\plus\mask = #__MASK_center
    *this\tab\plus\Width = DesktopScaledX(24) ; *this\tab\slant*2 ; 
    *this\tab\plus\Height = *this\tab\size - bottomSpacing
@@ -1571,8 +1571,8 @@ If OpenWindow(#Win, 0,0,400,300, "Наглядный Демо-Пример", #PB
    Until Event = #PB_Event_CloseWindow
 EndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 871
-; FirstLine = 861
+; CursorPosition = 77
+; FirstLine = 69
 ; Folding = ---------------------------n-------
 ; EnableXP
 ; DPIAware

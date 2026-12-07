@@ -201,14 +201,14 @@ Module widgets
          If *txt\vertical
             Width = *this\padding\x * 2
             Height = *this\padding\y * 2
-            If *txt\string
+            If *txt\str
                Width + *txt\height
                Height + *txt\width 
             EndIf
          Else
             Width = *this\padding\x * 2
             Height = *this\padding\y * 2
-            If *txt\string
+            If *txt\str
                Width + *txt\width 
                Height + *txt\height
             EndIf
@@ -223,7 +223,7 @@ Module widgets
             If *img\width
                If *this\area_align\left Or *this\area_align\right 
                   Width + *img\width
-                  If *txt\string
+                  If *txt\str
                      Width + indent
                   EndIf
                Else
@@ -237,7 +237,7 @@ Module widgets
             If *img\height
                If *this\area_align\top Or *this\area_align\bottom 
                   Height + *img\height
-                  If *txt\string
+                  If *txt\str
                      Height + indent
                   EndIf
                Else
@@ -249,7 +249,7 @@ Module widgets
             
          Else
             ;
-            If *txt\string And *img\height And *img\width
+            If *txt\str And *img\height And *img\width
                If *this\flagmask & #__FLAG_Vertical
                   Height + *img\height + indent
                Else
@@ -338,7 +338,7 @@ Module widgets
    EndMacro
    
    Procedure   make_content_align( *this._s_WIDGET, *txt._s_TXT, *img._s_IMG, Width, Height, indent )
-      Protected *text._s_TXT = *this\text
+      Protected *text._s_TXT = *this\txt
       ;
       If *txt\multiLine
          
@@ -389,7 +389,7 @@ Module widgets
                
             Else 
                ; center image and text
-               If *txt\string And *img\width And *img\height
+               If *txt\str And *img\width And *img\height
                   If *this\flagmask & #__FLAG_Vertical
                      If *this\flagmask & #__FLAG_Invert
                         *img\y = *this\padding\y
@@ -428,34 +428,30 @@ Module widgets
    EndProcedure
    
    ;-
-   Procedure   make_mdi_area( *this._s_PARENT, X.l, Y.l, Width.l, Height.l ) ; Ok
+   Procedure make_mdi_area( *this._s_PARENT, X.l, Y.l, Width.l, Height.l )
       Protected._s_WIDGET *e
-      *this\scroll_x( )      = 0
-      *this\scroll_y( )      = 0
-      *this\scroll_width( )  = Width
-      *this\scroll_height( ) = Height
+      Protected.l sx = 0, sy = 0, sw = Width, sh = Height
+      Protected.l ex, ey, right, bottom
       
-      ;\\
-      If StartNext( *e, *this ) 
-         If *this = *e\parent
-            If *this\scroll_x( ) > *e\container_x( )
-               *this\scroll_x( ) = *e\container_x( )
-            EndIf
-            If *this\scroll_y( ) > *e\container_y( )
-               *this\scroll_y( ) = *e\container_y( )
-            EndIf
-            If *this\scroll_width( ) < *e\container_x( ) + *e\frame_width( )
-               *this\scroll_width( ) = *e\container_x( ) + *e\frame_width( )
-            EndIf
-            If *this\scroll_height( ) < *e\container_y( ) + *e\frame_height( )
-               *this\scroll_height( ) = *e\container_y( ) + *e\frame_height( )
-            EndIf
+      If StartNext( *e, *this )
+         If Not ( *e\mask & #__MASK_Hidden ) ; Пропускаем скрытые окна
+            ex = *e\container_x( )
+            ey = *e\container_y( )
+            right = ex + *e\frame_width( )
+            bottom = ey + *e\frame_height( )
+            
+            If sx > ex : sx = ex : EndIf
+            If sy > ey : sy = ey : EndIf
+            If sw < right : sw = right : EndIf
+            If sh < bottom : sh = bottom : EndIf
          EndIf
-         StopNext( *e, *this )
+         StopNext( *e )
       EndIf
       
-      *this\scroll_width( ) - *this\scroll_x( )
-      *this\scroll_height( ) - *this\scroll_y( )
+      *this\scroll_x( )      = sx
+      *this\scroll_y( )      = sy
+      *this\scroll_width( )  = sw - sx
+      *this\scroll_height( ) = sh - sy
    EndProcedure
    
    Procedure   make_mdi_max( *this._s_WIDGET, X.l, Y.l, Width.l, Height.l ) ; Ok
@@ -1621,8 +1617,9 @@ Module widgets
                         
                   EndSelect
                EndIf
-               StopNext( *e, *parent )
+               StopNext( *e )
             EndIf
+            
             
             a_update( *parent )
          EndIf
@@ -1766,7 +1763,7 @@ Module widgets
                a_anchors( )\group\y = *e\y[#__c_frame] 
             EndIf
          EndIf
-         StopNext( *e, *this )
+         StopNext( *e )
       EndIf
       ;
       If StartNext( *e, *this )
@@ -1778,7 +1775,7 @@ Module widgets
                a_anchors( )\group\height = (*e\y[#__c_frame] + *e\height[#__c_frame]) - a_anchors( )\group\y
             EndIf
          EndIf
-         StopNext( *e, *this )
+         StopNext( *e )
       EndIf
       
       ;
@@ -1811,7 +1808,7 @@ Module widgets
             Resize( *e, #PB_Ignore, #PB_Ignore, #PB_Ignore, #PB_Ignore )
             
          EndIf
-         StopNext( *e, *this )
+         StopNext( *e )
       EndIf
       
    EndProcedure
@@ -1887,7 +1884,7 @@ Module widgets
                            
                         EndIf
                      EndIf
-                     StopNext( *e, *this )
+                     StopNext( *e )
                   EndIf
                EndIf
             EndIf
@@ -1911,7 +1908,7 @@ Module widgets
                            a_group_show( *e, #__EVENT_free )
                            
                         EndIf
-                        StopNext( *e, *this )
+                        StopNext( *e )
                      EndIf
                   EndIf
                EndIf
@@ -1942,7 +1939,7 @@ Module widgets
                               EndIf
                            EndIf
                         EndIf
-                        StopNext( *e, *this )
+                        StopNext( *e )
                      EndIf
                   EndIf
                   
@@ -1963,7 +1960,7 @@ Module widgets
                            a_group_show( *e, #__EVENT_free )
                            
                         EndIf
-                        StopNext( *e, *this )
+                        StopNext( *e )
                      EndIf
                   EndIf
                EndIf
@@ -2116,7 +2113,7 @@ Module widgets
                      ;
                      Resize( *e, mx1, my1, mw1, mh1, 0 )
                   EndIf
-                  StopNext( *e, *this\parent )
+                  StopNext( *e )
                   ;
                   a_update( *this\parent )
                EndIf
@@ -2187,7 +2184,7 @@ Module widgets
          EndIf
       EndIf
       
-      ProcedureReturn *this\root\repaint
+      ProcedureReturn *this\root\canvas\repaint
    EndProcedure
    
    ;-
@@ -2216,6 +2213,573 @@ Module widgets
    Macro bar_thumb_pos_( _bar_, _scroll_pos_ )
       ( Round((( _scroll_pos_ ) - _bar_\min ) * _bar_\percent, #PB_Round_Nearest ))
    EndMacro
+   
+   ;-
+   Macro add_image( _address_, _img_, _size_ = 0 )
+      ;
+      If IsImage( _img_ )
+         _address_\width  = ImageWidth( _img_ )
+         _address_\height = ImageHeight( _img_ )
+         If _size_ And 
+            ( _address_\width <> _size_ Or 
+              _address_\height <> _size_ )
+            
+            _address_\width  = _size_
+            _address_\height = _size_
+            ResizeImage( _img_, _size_, _size_, #PB_Image_Raw )
+         EndIf
+         
+         _address_\change  = 1
+         _address_\image   = _img_
+         _address_\imageID = ImageID( _img_ )
+      Else
+         _address_\change  = - 1
+         _address_\image   = - 1
+         _address_\imageID = 0
+         _address_\width   = 0
+         _address_\height  = 0
+      EndIf
+   EndMacro
+   
+   Procedure Update_Views( *this._s_PARENT, *parent._s_PARENT )
+      ; Вызывается при входе мыши в виджет. Без лишних флагов и масок.
+      If Not *this Or Not *parent : ProcedureReturn : EndIf
+      
+      Protected._s_PARENT *current
+      
+      ; Координаты нашего проверяемого виджета
+      Protected.i x1 = *this\x
+      Protected.i y1 = *this\y
+      Protected.i r1 = *this\x + *this\width
+      Protected.i b1 = *this\y + *this\height
+      
+      Protected.i x2, y2, r2, b2
+      
+      ; =========================================================================
+      ; ШАГ 1: БЫСТРЫЙ ПОИСК ПЕРЕСЕЧЕНИЙ С БРАТЬЯМИ
+      ; =========================================================================
+      *current = *parent\first
+      While *current
+         If *current <> *this And Not (*current\mask & #__MASK_Hide)
+            
+            x2 = *current\x
+            y2 = *current\y
+            r2 = *current\x + *current\width
+            b2 = *current\y + *current\height
+            
+            ; Проверка геометрии (AABB)
+            If x1 < r2 And r1 > x2 And y1 < b2 And b1 > y2
+               ; Найдено пересечение! Ничего не трогаем и сразу выходим.
+               ProcedureReturn 
+            EndIf
+            
+         EndIf
+         *current = *current\next[2] ; Обходим строго локальных братьев
+      Wend
+      
+      ;    ; =========================================================================
+      ;    ; ШАГ 2: ПЕРЕСЕЧЕНИЙ НЕТ — ПЕРЕСТРАИВАЕМ ВИДИМЫЙ Z-ORDER [1]
+      ;    ; =========================================================================
+      ;    ; Находим крайнюю точку вставки для текущего уровня.
+      ;    ; Нам нужен самый последний видимый Z-потомок последнего брата.
+      ;    Protected._s_PARENT *lastVisibleBrother = *parent\last
+      ;    Protected._s_PARENT *insertAfterZ = #Null
+      ;    
+      ;    If *lastVisibleBrother
+      ;       *insertAfterZ = GetLast( *lastVisibleBrother, 1 ) ; Ищем по видимому Z-Order [1]
+      ;    EndIf
+      ;    
+      ;    ; Если мы и так уже стоим в самом конце или точка вставки совпадает с нами, выходим
+      ;    If *insertAfterZ And *insertAfterZ <> *this
+      ;       
+      ;       ; А) ИЗОЛЯЦИЯ: Вырезаем *this из текущего места видимой цепочки [1]
+      ;       If *this\prev[1] : *this\prev[1]\next[1] = *this\next[1] : EndIf
+      ;       If *this\next[1] : *this\next[1]\prev[1] = *this\prev[1] : EndIf
+      ;       
+      ;       ; Б) ВСТРОЙКА: Переносим *this в самый конец видимого Z-Order [1] после *insertAfterZ
+      ;       Protected._s_PARENT *oldNext1 = *insertAfterZ\next[1]
+      ;       
+      ;       *insertAfterZ\next[1] = *this
+      ;       *this\prev[1]         = *insertAfterZ
+      ;       
+      ;       *this\next[1]         = *oldNext1
+      ;       If *oldNext1
+      ;          *oldNext1\prev[1]  = *this
+      ;       EndIf
+      ;       
+      ;    EndIf
+   EndProcedure
+   
+   Procedure Views( *this._s_WIDGET, *parent._s_PARENT )
+      Protected._s_WIDGET *v_prev = #Null, *v_next = #Null, *v = #Null
+      
+      ; 1. ОБЩИЙ ПОИСК: Находим реальных видимых соседей слева и справа по Z-порядку [0]
+      *v = *this\prev[0]
+      While *v
+         If Not (*v\mask & #__MASK_Hidden) : *v_prev = *v : Break : EndIf
+         *v = *v\prev[0]
+      Wend
+      
+      *v = *this\next[0]
+      While *v
+         If Not (*v\mask & #__MASK_Hidden) : *v_next = *v : Break : EndIf
+         *v = *v\next[0]
+      Wend
+      
+      ; 2. РАСПРЕДЕЛЕНИЕ ЛОГИКИ: Скрытие или Показ
+      If *this\mask & #__MASK_Hidden
+         ; --- ВЕТКА СКРЫТИЯ ---
+         ; Связываем внешнее живое окружение напрямую в обход нас
+         If *v_prev : *v_prev\next[1] = *v_next : EndIf
+         If *v_next : *v_next\prev[1] = *v_prev : EndIf
+         
+         ; Изолируем видимые ссылки удаляемого виджета
+         *this\prev[1] = #Null : *this\next[1] = #Null
+      Else
+         ; --- ВЕТКА ПОКАЗА ---
+         ; Проверяем, нарушен ли замок связей [1]
+         If *this\prev[1] <> *v_prev Or *this\next[1] <> *v_next Or 
+            ( *v_prev And *v_prev\next[1] <> *this ) Or ( *v_next And *v_next\prev[1] <> *this )
+            
+            *this\prev[1] = *v_prev : *this\next[1] = *v_next
+            If *v_prev : *v_prev\next[1] = *this : EndIf
+            If *v_next : *v_next\prev[1] = *this : EndIf
+         EndIf
+      EndIf
+   EndProcedure
+   
+   Macro HideState( _this_, _parent_ )
+      ; 1. Расчет финального скрытия с учетом родителя и вкладок (Tabbar) в одно выражение
+      If Bool( ( _this_\mask & #__MASK_Hide ) Or 
+               ( _parent_ And (( _parent_\mask & #__MASK_Hidden ) Or ( _this_\tabindex <> #PB_Ignore And _parent_\tabbar And _parent_\tabbar\type = #__TYPE_TabBar And _parent_\tabbar\tab\page <> _this_\tabindex ) ) ) )
+         _this_\mask | #__MASK_Hidden
+      Else
+         _this_\mask & ~#__MASK_Hidden
+      EndIf
+      
+      ; 2. Обновление дочернего элемента Tabbar
+      If _this_\tabbar
+         If _this_\mask & #__MASK_Hidden
+            _this_\tabbar\mask | #__MASK_Hidden
+         Else
+            If _this_\tabbar\mask & #__MASK_Hide
+               _this_\tabbar\mask | #__MASK_Hidden
+            Else
+               _this_\tabbar\mask & ~#__MASK_Hidden
+            EndIf
+         EndIf
+      EndIf
+      
+      ; 3. Обновление дочернего элемента Stringbar
+      If _this_\stringbar
+         If _this_\mask & #__MASK_Hidden
+            _this_\stringbar\mask | #__MASK_Hidden
+         Else
+            If _this_\stringbar\mask & #__MASK_Hide
+               _this_\stringbar\mask | #__MASK_Hidden
+            Else
+               _this_\stringbar\mask & ~#__MASK_Hidden
+            EndIf
+         EndIf
+      EndIf
+      
+      ; 4. Обновление дочерних скроллбаров (v и h)
+      If _this_\scroll
+         If _this_\scroll\v
+            If Bool( ( _this_\mask & #__MASK_Hidden ) Or _this_\scroll\v\bar\max <= _this_\scroll\v\bar\page\len )
+               _this_\scroll\v\mask | #__MASK_Hidden
+            Else
+               If _this_\scroll\v\mask & #__MASK_Hide
+                  _this_\scroll\v\mask | #__MASK_Hidden
+               Else
+                  _this_\scroll\v\mask & ~#__MASK_Hidden
+               EndIf
+            EndIf
+         EndIf
+         
+         If _this_\scroll\h
+            If Bool( ( _this_\mask & #__MASK_Hidden ) Or _this_\scroll\h\bar\max <= _this_\scroll\h\bar\page\len )
+               _this_\scroll\h\mask | #__MASK_Hidden
+            Else
+               If _this_\scroll\h\mask & #__MASK_Hide
+                  _this_\scroll\h\mask | #__MASK_Hidden
+               Else
+                  _this_\scroll\h\mask & ~#__MASK_Hidden
+               EndIf
+            EndIf
+         EndIf
+      EndIf
+      
+      ; --- 5. ЧИСТЫЙ ВЫЗОВ СИНХРОНИЗАЦИИ УКАЗАТЕЛЕЙ ---
+      Views( _this_, _parent_ )
+   EndMacro
+   
+   Macro DisableState( _this_, _parent_ )
+      ; 1. Расчет финального состояния на основе базовой маски и маски родителя
+      If Bool( ( _this_\mask & #__MASK_Disable ) Or ( _parent_ And ( _parent_\mask & #__MASK_Disabled ) ) )
+         _this_\mask | #__MASK_Disabled
+      Else
+         _this_\mask & ~#__MASK_Disabled
+      EndIf
+      
+      ; reset color state
+      If _this_\mask & #__MASK_Hover
+         If _this_\mask & #__MASK_Disabled
+            If _this_\ColorState( ) <> #__s_0
+               _this_\ColorState( ) = #__s_0
+            EndIf
+         Else
+            If _this_\ColorState( ) <> #__s_1
+               _this_\ColorState( ) = #__s_1
+            EndIf
+         EndIf
+      EndIf
+      
+      ; 2. Обновление дочернего элемента Tabbar
+      If _this_\tabbar
+         If _this_\mask & #__MASK_Disabled
+            _this_\tabbar\mask | #__MASK_Disabled
+         Else
+            ; Если родитель активен, состояние зависит от личной маски таббара
+            If _this_\tabbar\mask & #__MASK_Disable
+               _this_\tabbar\mask | #__MASK_Disabled
+            Else
+               _this_\tabbar\mask & ~#__MASK_Disabled
+            EndIf
+         EndIf
+      EndIf
+      
+      ; 3. Обновление дочернего элемента Stringbar
+      If _this_\stringbar
+         If _this_\mask & #__MASK_Disabled
+            _this_\stringbar\mask | #__MASK_Disabled
+         Else
+            If _this_\stringbar\mask & #__MASK_Disable
+               _this_\stringbar\mask | #__MASK_Disabled
+            Else
+               _this_\stringbar\mask & ~#__MASK_Disabled
+            EndIf
+         EndIf
+      EndIf
+      
+      ; 4. Обновление дочерних скроллбаров (v и h)
+      If _this_\scroll
+         If _this_\scroll\v
+            If _this_\mask & #__MASK_Disabled
+               _this_\scroll\v\mask | #__MASK_Disabled
+            Else
+               If _this_\scroll\v\mask & #__MASK_Disable
+                  _this_\scroll\v\mask | #__MASK_Disabled
+               Else
+                  _this_\scroll\v\mask & ~#__MASK_Disabled
+               EndIf
+            EndIf
+         EndIf
+         If _this_\scroll\h
+            If _this_\mask & #__MASK_Disabled
+               _this_\scroll\h\mask | #__MASK_Disabled
+            Else
+               If _this_\scroll\h\mask & #__MASK_Disable
+                  _this_\scroll\h\mask | #__MASK_Disabled
+               Else
+                  _this_\scroll\h\mask & ~#__MASK_Disabled
+               EndIf
+            EndIf
+         EndIf
+      EndIf
+   EndMacro
+   
+   
+   ;-
+   Procedure RemoveTabBTN(*tab._s_TAB, *btn._s_BTN = 0)
+      Protected size
+      If Not *tab
+         ProcedureReturn #False
+      EndIf
+      
+      If ListSize(*tab\btn())
+         If *btn
+            size = *btn\Width
+            ChangeCurrentElement(*tab\btn(), *btn)
+            DeleteElement(*tab\btn())
+         Else
+            size = *tab\btn()\Width
+            ClearList(*tab\btn())
+         EndIf
+         
+         ;  Debug ""+ *tab\Width +" "+ *tab\size
+         *tab\size - size
+         ;*tab\txt\change = 1 ; Сигнал для DrawTabs пересчитать ширину вкладки
+      EndIf
+      
+      ProcedureReturn #True
+   EndProcedure
+   
+   Procedure.i AddTabBTN(*tab._s_TAB, btnType.l = #__BTN_Close, round.a = 1)
+      Protected *btn._s_BTN
+      If *tab
+         *btn = AddElement(*tab\btn())
+         If *btn
+            *btn\Type   = btnType
+            *btn\round  = round
+            *btn\Width  = DesktopScaledX(16)
+            *btn\Height = *btn\Width
+            ; *tab\txt\change = 1 ; Сигнал для DrawTabs пересчитать ширину вкладки
+         EndIf
+         ProcedureReturn *btn
+      EndIf
+      ProcedureReturn #Null
+   EndProcedure
+   
+   ;-
+   Procedure ActivateTab(*this._s_WIDGET, *NewActive._s_TAB)
+      If *this\tab\active <> *NewActive
+         ; Прячем старый контейнер
+         If *this\tab\active
+            *this\tab\active\mask &~ #__MASK_active
+            ;          If IsGadget(*this\tab\active\ContainerID)
+            ;             HideGadget(*this\tab\active\ContainerID, #True)
+            ;          EndIf
+            RemoveTabBTN( *this\tab\active)
+         EndIf
+         
+         ; Переключаем простой указатель
+         *this\tab\active = *NewActive
+         If *NewActive
+            *Newactive\mask | #__MASK_active
+            
+            ; Показываем новый контейнер
+            ;          If IsGadget(*Newactive\ContainerID)
+            ;             HideGadget(*Newactive\ContainerID, #False)
+            ;          EndIf
+            AddTabBTN( *NewActive, #__BTN_Close, 10)
+            ProcedureReturn #True
+         EndIf
+      EndIf
+   EndProcedure
+   
+   Procedure CloseTab(*this._s_WIDGET, *tab._s_TAB, *mouse._s_MOUSE = 0)
+      If Not *this Or Not *tab
+         ProcedureReturn #False
+      EndIf
+      
+      ChangeCurrentElement( *this\tab\__s(), *tab)
+      
+      ;    ; Сбрасываем состояния мыши, если курсор был на этой вкладке или её тащили
+      ;    If *mouse
+      ;       If *mouse\press = *tab : *mouse\press = 0 : EndIf
+      ;       If *mouse\enter = *tab : *mouse\enter = 0 : EndIf
+      ;    EndIf
+      
+      Protected isActive.b = Bool(*this\Tab\active = *tab)
+      Protected *nextActive._s_TAB = 0
+      
+      ; Определяем следующую активную вкладку (сначала правую/нижнюю, затем левую/верхнюю)
+      If isActive
+         If NextElement(*this\tab\__s())
+            *nextActive = @*this\tab\__s()
+            PreviousElement(*this\tab\__s())
+         ElseIf PreviousElement(*this\tab\__s())
+            *nextActive = @*this\tab\__s()
+            NextElement(*this\tab\__s())
+         EndIf
+         
+         ActivateTab( *this, *nextActive)
+      EndIf
+      
+      
+      ; Очищаем список кнопок вкладки и удаляем саму вкладку
+      ClearList(*tab\btn())
+      DeleteElement(*this\tab\__s())
+      
+      ; Сигнализируем DrawTabs о необходимости пересчитать позиции и общую ширину
+      If  *this\mask & #__MASK_UpdateTotalSize = 0
+         *this\mask | #__MASK_UpdateTotalSize
+         ReDraw(*this)
+      EndIf
+      repaint_set( *this )
+      ProcedureReturn #True
+   EndProcedure
+   
+   Procedure AddTab(*this._s_WIDGET, ID.i, Text.s, size.i=0, Image.i = 0, align.q = #__MASK_Left, closeBtn.b = #True)
+      ;    Protected *tab._s_TAB = AddElement(*this\tab\__s())
+      ;    
+      ;    *tab\ID   = ID
+      ;    *tab\mask = align
+      ;    *tab\size = DesktopScaledX(size)
+      ;    
+      ;    If Text
+      ;       *tab\txt\str   = Text
+      ;       *tab\txt\change = 1
+      ;    EndIf
+      ;    If IsImage(Image)
+      ;       *tab\img\image  = Image 
+      ;       *tab\img\change = 1
+      ;    EndIf
+      ;    
+      ;    ; Добавляем кнопку закрытия (крестик), если closeBtn = #True
+      ;    If closeBtn
+      ;       ; AddTabBTN( *tab, #__BTN_Close, 10)
+      ;    EndIf
+      ;    
+      ;    Protected tabcolor = RGB(Random(50)+200, Random(50)+200, Random(50)+200) : tabcolor & $FFFFFF | 238 << 24
+      ;    ; создаем скрытый контейнер под размеры окна (ниже холста)
+      ;    ; внутри него ты сможешь создавать любые кнопки, строки ввода и т.д.
+      ;    ;*tab\data = RGBA(Random(50)+200, Random(50)+200, Random(50)+200, 255)
+      ;    *tab\containerID = ContainerGadget(#PB_Any, 0, 0, 0, 0, #PB_Container_BorderLess)
+      ;    ; для наглядности покрасим фоны контейнеров в разные случайные цвета
+      ;    SetGadgetColor(*tab\containerID, #PB_Gadget_BackColor, tabcolor)
+      ;    CloseGadgetList()
+      ;    
+      ;    If ListSize(*this\tab\__s()) = 1
+      ;       *this\tab\active = *tab
+      ;       *this\tab\active\mask | #__MASK_active
+      ;       AddTabBTN( *tab, #__BTN_Close, 10)
+      ;    Else
+      ;       ; по умолчанию скрываем все контейнеры
+      ;       HideGadget(*tab\containerID, #True)
+      ;    EndIf
+      ;    
+      ;    *this\mask | #__MASK_UpdateTotalSize
+      ;    
+      ;    
+      
+      Protected *tab._s_TAB
+      ; add tabs
+      If *this\type = #__TYPE_MenuBar Or 
+         *this\type = #__TYPE_PopupBar Or
+         *this\type = #__TYPE_ToolBar
+         
+         LastElement( *this\__tabs( ))
+         *tab = AddElement( *this\__tabs( ))
+         
+         *tab\ID = ID
+         
+      ElseIf *this\type = #__TYPE_TabBar
+         If ID < 0 Or ID > *this\countitems - 1
+            LastElement( *this\__tabs( ))
+            *tab = AddElement( *this\__tabs( ))
+            ID = ListIndex( *this\__tabs( ))
+         Else
+            If SelectElement( *this\__tabs( ), ID )
+               If *this\tab\page >= ID
+                  *this\tab\page + 1
+               EndIf
+               
+               *tab =  InsertElement( *this\__tabs( ))
+               ; Обновляем ID у всех последующих вкладок после вставленной
+               PushListPosition( *this\__tabs( ) )
+               While NextElement( *this\__tabs( ) )
+                  *this\__tabs( )\ID + 1
+               Wend
+               PopListPosition( *this\__tabs( ) )
+               
+               ; перемещаем индекс детей на один вперед
+               ; (начиная с выбранного индекса)
+               If is_integral_( *this )
+                  Protected._s_WIDGET *e
+                  If StartNext( *e, *this\parent )
+                     If *e\parent = *this\parent And *e\tabindex >= ID
+                        *e\tabindex + 1
+                     EndIf
+                     HideState( *e, *e\parent )
+                     DisableState( *e, *e\parent )
+                     StopNext( *e, *this\parent )
+                  EndIf
+               EndIf
+            EndIf
+         EndIf
+      EndIf
+      
+      ;\\ TabBar last opened item
+      *this\TabChange( )      = #True
+      *this\countitems + 1
+      
+      ;\\
+      ;Debug ""+*this\class +" "+ item
+      *tab\ID     = ID
+      *tab\color       = colors::_get_colors_( )
+      *tab\txt\str = Text.s
+      
+      ;\\ set default selected tab
+      If ID = 0 
+         If Not *this\parentTabSelected( )
+            *this\tab\page         = 0
+            ;
+            If *this\type = #__TYPE_TabBar
+               *tab\ScrollToActive( - 1 ) ; scroll to active tab
+               *tab\mask | #__MASK_Active
+               *this\parentTabSelected( )       = *tab
+            EndIf
+         EndIf
+      EndIf
+      
+      ;
+      add_image( *tab\img, Image, *this\picturesize )
+      
+      ;         
+      If is_integral_( *this )
+         OpenList( *this\parent, ID )
+      EndIf
+      
+      ProcedureReturn *tab
+   EndProcedure
+   
+   Procedure FreeTab(*this._s_WIDGET, *tabtoclose._s_TAB)
+      ; 1. Переводим список на удаляемую вкладку
+      ChangeCurrentElement(*this\tab\__s(), *tabtoclose)
+      
+      ; 2. Уничтожаем привязанный containergadget
+      If IsGadget(*tabtoclose\containerID)
+         FreeGadget(*tabtoclose\containerID)
+      EndIf
+      
+      ; 3. УДАЛЕНИЕ И АВТОМАТИЧЕСКИЙ ПОИСК ЗАМЕНЫ
+      If *this\tab\active = *tabtoclose
+         ; Флаг 1 заставляет PureBasic перешагнуть на следующую вкладку (или на предыдущую, если этой не стало)
+         If DeleteElement(*this\tab\__s(), 1)
+            *this\tab\active = @*this\tab\__s() ; Новая вкладка успешно подхвачена!
+         Else
+            *this\tab\active = 0 ; Вкладок больше вообще не осталось
+         EndIf
+      Else
+         ; Если закрыли неактивную вкладку, просто удаляем её без смены активности
+         DeleteElement(*this\tab\__s())
+      EndIf
+      
+      ; 4. Если нашли новый активный таб — показываем его контейнер
+      If *this\tab\active <> 0
+         HideGadget(*this\tab\active\containerID, #False)
+      EndIf
+   EndProcedure
+   
+   Procedure CreateTab( Canvas, X.l,Y.l,Width.l,Height.l )
+      Protected *this._s_WIDGET = AllocateStructure(_s_WIDGET)
+      *this\fontID  = LoadFont(0, "tahoma", 12)
+      ;    *this\bgcolor = RGBA(180, 195, 215, 160)
+      ;    *this\canvasid  = Canvas
+      *this\X = DesktopScaledX(X)
+      *this\y = DesktopScaledY(Y)
+      *this\Width = DesktopScaledX(Width)
+      *this\Height = DesktopScaledY(Height)
+      ;    ; *this\change = 1
+      
+      ;   ; *this\tab\multirow = 1
+      ; ;    *this\tab\vertical = 0
+      ;    *this\tab\size = *this\Height 
+      ;    
+      ;    If *this\tab\multirow
+      ;       *this\tab\size = DesktopScaledY(29)
+      ;    EndIf
+      ;    
+      ;    *this\tab\padding = DesktopScaledX(5) ; Отступ контента
+      ;    *this\tab\indent = DesktopScaledX(10) ; Отступ панели
+      ;    *this\tab\spacing = DesktopScaledX(2) ; Растояние между вкладками
+      ;    *this\tab\slant = DesktopScaledX(20) : *this\tab\spacing = *this\tab\slant - DesktopScaledX(2)
+      ;    
+      ProcedureReturn *this
+   EndProcedure
+   
    
    ;-
    Procedure.b bar_UpdateDraw_TabItems( *this._s_WIDGET )
@@ -2500,9 +3064,9 @@ Module widgets
       EndIf
       ;
       ; Draw items text
-      If _text_ptr_\string
+      If _text_ptr_\str
          draw_mode_alpha_( #PB_2DDrawing_Transparent )
-         DrawRotatedText( _x_ + _address_\x + _text_ptr_\x, _y_ + _address_\y + _text_ptr_\y, _text_ptr_\string, *this\text\rotate, _address_\color\front[_state_] & AlphaState(_address_\color\_alpha ) )
+         DrawRotatedText( _x_ + _address_\x + _text_ptr_\x, _y_ + _address_\y + _text_ptr_\y, _text_ptr_\str, *this\txt\rotate, _address_\color\front[_state_] & AlphaState(_address_\color\_alpha ) )
       EndIf
       
       If _vertical_ > 0
@@ -2586,26 +3150,13 @@ Module widgets
                   bar_draw_item_( *this\bar\vertical, *tab, *tab\txt, X, Y, 2, round )
                Else
                   If *tab <> *hoverTAB
-                     ; And Not (*tab <> *this\TabSelected( ) And *tab\mask & #__MASK_Active) 
-                     
-                     ; Debug *this\parent\class
-                     ;                     ;
-                     ;Debug ""+*BB1\mask & #__MASK_Hidden +" "+ Str( *BB1\x ) +" "+ Str( x + *tab\x ) +" - "+ *SB\width
-                     ;Debug ""+*BB2\mask & #__MASK_Hidden +" "+ Str( *BB2\x ) +" "+ Str( x + *tab\x )
-                     ;                         
-                     ;                         If (( *BB2\x + *BB2\width < x + *tab\x ) Or ( *BB2\mask & #__MASK_Hidden And *BB2\x + *BB2\width > x + *tab\x )) Or
-                     ;                            (( *BB1\x > x + *tab\x + *tab\width ) Or ( *BB1\mask & #__MASK_Hidden And *BB1\x < x + *tab\x + *tab\width )) 
                      bar_draw_item_( *this\bar\vertical, *tab, *tab\txt, X, Y, 0, round, Bool( Not( is_bar_( *this ) And Not constants::BinaryFlag( *this\flagmask, #__BAR_Buttons ))) )
-                     ;                         EndIf
                   EndIf
                EndIf
             EndIf
          EndIf
       Next
-      ;          draw_mode_(#PB_2DDrawing_Outlined)
-      ;          draw_box_( *this\x,*this\y,*this\width,*this\height,0)
-      ;          ProcedureReturn
-      ;
+      
       ; draw mouse-enter visible item
       If *hoverTAB
          If *hoverTAB\mask & #__MASK_Active = 0 And
@@ -2621,31 +3172,13 @@ Module widgets
       
       ;
       ; draw key-focus visible item
-      If *activeTAB And
-         *activeTAB\mask & #__MASK_Active And 
-         *activeTAB\mask & #__MASK_Visible
-         ;   
+      If *activeTAB And *activeTAB\mask & #__MASK_Active And *activeTAB\mask & #__MASK_Visible
          If *activeTAB\ID <> #PB_Ignore
             draw_font( *activeTAB, *activetab\txt, GetFontID( *this ), *activetab\txt\change)
             ;
             If is_integral_( *this )
-               ;                   If *this\parent
-               ;                      If Not *activeTAB\mask & #__MASK_Press
-               ;                         draw_mode_alpha_( #PB_2DDrawing_Default )
-               ;                         draw_roundbox_( X + *activeTAB\x,
-               ;                                         Y + *activeTAB\y,
-               ;                                         *activeTAB\width,
-               ;                                         *activeTAB\height,
-               ;                                         *this\round, *this\round,
-               ;                                         *this\parent\color\back )
-               ;                      EndIf
-               ;                   EndIf
-               ;                   
-               ;                   bar_draw_item_( *this\bar\vertical, *activeTAB, *activetab\txt, X, Y, 0, round, 0 )
                bar_draw_item_( *this\bar\vertical, *activeTAB, *activetab\txt, X, Y, 0, round )
-               
             Else
-               
                bar_draw_item_( *this\bar\vertical, *activeTAB, *activetab\txt, X, Y, 2, round )
             EndIf
          EndIf
@@ -3116,7 +3649,7 @@ Module widgets
       EndIf
       
       ; Draw string
-      If *this\text\string
+      If *this\txt\str
          Draw_Content( *this, 0 )
       EndIf
    EndProcedure
@@ -3600,83 +4133,70 @@ Module widgets
          ;
          If *bar\PageChange( )
             ;\\
-            If *this\parent And 
-               *this\parent\scroll
+            If *this\parent And *this\parent\scroll
                Protected._s_WIDGET *e
+               Protected._s_PARENT *p = *this\parent
+               Protected.l pageChange = *bar\PageChange( )
                ;
                If *bar\vertical
-                  If *this\parent\scroll\v = *this
-                     If Not *this\parent\text\mode & #__TEXTMASK_editable
-                        ; *this\parent\WidgetChange( ) = - 1
-                        If *this\parent\type = #__TYPE_Tree Or 
-                           *this\parent\type = #__TYPE_ListIcon Or 
-                           *this\parent\type = #__TYPE_ListView
-                           *this\parent\text\change = - 1
+                  If *p\scroll\v = *this
+                     If Not *p\txt\mode & #__TEXTMASK_editable
+                        If *p\type = #__TYPE_Tree Or *p\type = #__TYPE_ListIcon Or *p\type = #__TYPE_ListView
+                           *p\txt\change = -1
                         EndIf
                      EndIf
                      
-                     If *this\parent\scroll_y( ) <> - *bar\page\pos
-                        *this\parent\scroll_y( ) = - *bar\page\pos
+                     If *p\scroll_y( ) <> - *bar\page\pos
+                        *p\scroll_y( ) = - *bar\page\pos
                      EndIf
                      
                      ;\\ Area children's x&y auto move
-                     If *this\parent\type = #__TYPE_ScrollArea And IsGadget(*this\parent\scroll\gadget[2])
-                        ResizeGadget(*this\parent\scroll\gadget[2], #PB_Ignore, DPIUnscaledY(*this\parent\scroll_y( )), #PB_Ignore, #PB_Ignore)
+                     If *p\type = #__TYPE_ScrollArea And IsGadget(*p\scroll\gadget[2])
+                        ResizeGadget(*p\scroll\gadget[2], #PB_Ignore, DPIUnscaledY(*p\scroll_y( )), #PB_Ignore, #PB_Ignore)
                         CompilerIf #PB_Compiler_OS = #PB_OS_Windows
-                           UpdateWindow_(GadgetID(*this\parent\scroll\gadget[2]))
+                           UpdateWindow_(GadgetID(*p\scroll\gadget[2]))
                         CompilerEndIf
                      Else
-                        If StartEnum( *this\parent ) : *e = widget( )
-                           If *this\parent = *e\parent 
-                              If *this\parent\scroll\v <> *e And
-                                 *this\parent\scroll\h <> *e And Not *e\align
-                                 ;
-                                 If *e\child =- 1
-                                    Resize( *e, #PB_Ignore, ( *e\container_y( ) + *bar\PageChange( )), #PB_Ignore, #PB_Ignore, 0 )
-                                 Else
-                                    Resize( *e, #PB_Ignore, ( *e\container_y( ) + *bar\PageChange( )) - *this\parent\scroll_y( ), #PB_Ignore, #PB_Ignore, 0 )
-                                 EndIf
+                        If StartNext( *e, *p )
+                           If *p\scroll\v <> *e And *p\scroll\h <> *e And Not *e\align
+                              If *e\child = -1
+                                 Resize( *e, #PB_Ignore, ( *e\container_y( ) + pageChange ), #PB_Ignore, #PB_Ignore, 0 )
+                              Else
+                                 Resize( *e, #PB_Ignore, ( *e\container_y( ) + pageChange ) - *p\scroll_y( ), #PB_Ignore, #PB_Ignore, 0 )
                               EndIf
                            EndIf
-                           StopEnum( )
+                           StopNext( *e )
                         EndIf
                      EndIf
                   EndIf
                Else
-                  If *this\parent\scroll\h = *this
-                     If Not *this\parent\text\mode & #__TEXTMASK_editable
-                        ; *this\parent\WidgetChange( ) = - 2
-                        If *this\parent\type = #__TYPE_Tree Or 
-                           *this\parent\type = #__TYPE_ListIcon Or 
-                           *this\parent\type = #__TYPE_ListView
-                           *this\parent\text\change = - 2
+                  If *p\scroll\h = *this
+                     If Not *p\txt\mode & #__TEXTMASK_editable
+                        If *p\type = #__TYPE_Tree Or *p\type = #__TYPE_ListIcon Or *p\type = #__TYPE_ListView
+                           *p\txt\change = -2
                         EndIf
                      EndIf
                      
-                     If *this\parent\scroll_x( ) <> - *bar\page\pos
-                        *this\parent\scroll_x( ) = - *bar\page\pos
+                     If *p\scroll_x( ) <> - *bar\page\pos
+                        *p\scroll_x( ) = - *bar\page\pos
                      EndIf
-                     ;
+                     
                      ;\\ Area children's x&y auto move
-                     If *this\parent\type = #__TYPE_ScrollArea And IsGadget(*this\parent\scroll\gadget[2])
-                        ResizeGadget(*this\parent\scroll\gadget[2], DPIUnscaledX(*this\parent\scroll_x( )), #PB_Ignore, #PB_Ignore, #PB_Ignore)
+                     If *p\type = #__TYPE_ScrollArea And IsGadget(*p\scroll\gadget[2])
+                        ResizeGadget(*p\scroll\gadget[2], DPIUnscaledX(*p\scroll_x( )), #PB_Ignore, #PB_Ignore, #PB_Ignore)
                         CompilerIf #PB_Compiler_OS = #PB_OS_Windows
-                           UpdateWindow_(GadgetID(*this\parent\scroll\gadget[2]))
+                           UpdateWindow_(GadgetID(*p\scroll\gadget[2]))
                         CompilerEndIf
                      Else
-                        If StartEnum( *this\parent ) : *e = widget( )
-                           If *this\parent = *e\parent 
-                              If *this\parent\scroll\v <> *e And
-                                 *this\parent\scroll\h <> *e And Not *e\align
-                                 ;
-                                 If *e\child =- 1
-                                    Resize( *e, ( *e\container_x( ) + *bar\PageChange( ) ), #PB_Ignore, #PB_Ignore, #PB_Ignore, 0 )
-                                 Else
-                                    Resize( *e, ( *e\container_x( ) + *bar\PageChange( ) ) - *this\parent\scroll_x( ), #PB_Ignore, #PB_Ignore, #PB_Ignore, 0 )
-                                 EndIf
+                        If StartNext( *e, *p )
+                           If *p\scroll\v <> *e And *p\scroll\h <> *e And Not *e\align
+                              If *e\child = -1
+                                 Resize( *e, ( *e\container_x( ) + pageChange ), #PB_Ignore, #PB_Ignore, #PB_Ignore, 0 )
+                              Else
+                                 Resize( *e, ( *e\container_x( ) + pageChange ) - *p\scroll_x( ), #PB_Ignore, #PB_Ignore, #PB_Ignore, 0 )
                               EndIf
-                           EndIf    
-                           StopEnum( )
+                           EndIf
+                           StopNext( *e )
                         EndIf
                      EndIf
                   EndIf
@@ -3689,7 +4209,7 @@ Module widgets
                   Post( *this\parent, #__EVENT_ScrollChange, *this, *bar\page\pos ) 
                EndIf
             Else
-               DoEvents( *this, #__EVENT_Change, *this\Stringbar, *bar\PageChange( ) )
+               DoEvents( *this, #__EVENT_Change, *this\stringbar, *bar\PageChange( ) )
             EndIf  
             
             *bar\PageChange( ) = 0
@@ -4080,12 +4600,12 @@ Module widgets
       ;\\
       If *this\type = #__TYPE_Progress
          If *bar\PageChange( )
-            If *this\text\string <> "%" + Str( *bar\page\pos )
-               *this\text\string = "%" + Str( *bar\page\pos )
-               *this\text\change = 1
+            If *this\txt\str <> "%" + Str( *bar\page\pos )
+               *this\txt\str = "%" + Str( *bar\page\pos )
+               *this\txt\change = 1
             EndIf
             
-            DoEvents( *this, #__EVENT_Change, *this\Stringbar, *bar\PageChange( ))
+            DoEvents( *this, #__EVENT_Change, *this\stringbar, *bar\PageChange( ))
             *bar\PageChange( ) = 0
             ProcedureReturn #True   
          EndIf
@@ -4256,7 +4776,7 @@ Module widgets
          EndIf
          
          If *bar\PageChange( )
-            DoEvents( *this, #__EVENT_Change, *this\Stringbar, *bar\PageChange( ) )
+            DoEvents( *this, #__EVENT_Change, *this\stringbar, *bar\PageChange( ) )
             *bar\PageChange( ) = 0
             ProcedureReturn #True   
          EndIf
@@ -4387,20 +4907,20 @@ Module widgets
          
          ;\\
          If *bar\PageChange( )
-            If *this\Stringbar
+            If *this\stringbar
                Protected i
                For i = 0 To 3
                   If *this\scroll\increment = ValF( StrF( *this\scroll\increment, i ) )
-                     SetText( *this\Stringbar, StrF( *bar\page\pos, i ) )
+                     SetText( *this\stringbar, StrF( *bar\page\pos, i ) )
                      Break
                   EndIf
                Next
             EndIf
             
             ; Debug "["+*this\class+"] update post "
-            ; DoEvents( *this, #__EVENT_Change, *this\Stringbar, *bar\PageChange( ) )
-            ; AddEvents( *this, #__EVENT_Change, *this\Stringbar, *bar\PageChange( ) )
-            DoEvents( *this, #__EVENT_Change, *this\Stringbar, *bar\PageChange( ) )
+            ; DoEvents( *this, #__EVENT_Change, *this\stringbar, *bar\PageChange( ) )
+            ; AddEvents( *this, #__EVENT_Change, *this\stringbar, *bar\PageChange( ) )
+            DoEvents( *this, #__EVENT_Change, *this\stringbar, *bar\PageChange( ) )
             ;
             *bar\PageChange( ) = 0
             ProcedureReturn #True   
@@ -4752,7 +5272,7 @@ Module widgets
                *this\type = #__TYPE_Spin
                ; Debug "bar_PageChange spin "+*this\class
             Else
-               DoEvents( *this, #__EVENT_Change, *this\Stringbar, result )
+               DoEvents( *this, #__EVENT_Change, *this\stringbar, result )
             EndIf   
          EndIf
       EndIf
@@ -4921,8 +5441,8 @@ Module widgets
             *box\mask &~ #__MASK_Hidden
          EndIf
          ;
-         *box\text\invert = 0
-         *box\text\vertical = 0
+         *box\txt\invert = 0
+         *box\txt\vertical = 0
          ;  
          *box\area_align\left = 0
          *box\area_align\top = 0
@@ -4935,7 +5455,7 @@ Module widgets
             
             If *box\bar\vertical
                *box\area_align\bottom = 1
-               *box\text\vertical = 1
+               *box\txt\vertical = 1
             Else
                *box\area_align\top = 1
                *box\bar\vertical = - 1
@@ -4947,8 +5467,8 @@ Module widgets
             ;
             *box\area_align\top = 1
             If *box\bar\vertical
-               *box\text\invert = 1
-               *box\text\vertical = 1
+               *box\txt\invert = 1
+               *box\txt\vertical = 1
             Else
                *box\bar\vertical = - 1
             EndIf
@@ -4969,7 +5489,7 @@ Module widgets
          EndIf
          
          ;
-         *box\text\rotate = Bool( *box\text\invert ) * 180 + Bool( *box\text\vertical ) * 90
+         *box\txt\rotate = Bool( *box\txt\invert ) * 180 + Bool( *box\txt\vertical ) * 90
          
          ;SetFlag( *box, *box\flagmask )
          
@@ -5162,14 +5682,15 @@ Module widgets
    EndProcedure
    
    Procedure   SetBarItemText( *this._s_WIDGET, _baritem_, _text_.s )
+      Protected._s_TAB *tab
       If *this\type = #__TYPE_toolbar
-         ForEach *this\__tabs( )
-            If *this\__tabs( )\ID = _baritem_
+         ForEach *this\__tabs( ) : *tab = @*this\__tabs( )
+            If *tab\ID = _baritem_
                ; SetItemText( *this, ListIndex(*this\__tabs( )), _text_.s )
                
-               *this\__tabs( )\Txt\Change = #True
-               *this\__tabs( )\txt\string = _text_
-               *this\text\change         = #True
+               *tab\txt\change = #True
+               *tab\txt\str = _text_
+               *this\txt\change         = #True
                *this\TabChange( )          = #True
                
                Break
@@ -5177,29 +5698,26 @@ Module widgets
          Next
       EndIf
       If *this\type = #__TYPE_popupbar Or *this\type = #__TYPE_menubar
-         ForEach *this\__tabs( )
-            ; Debug ""+*this\__tabs( )\txt(0)\string +" "+ *this\__tabs( )\ID +" "+ *this\__tabs( )\popupbar
-            If *this\__tabs( )\popupbar
-               ForEach *this\__tabs( )\popupbar\__tabs( )
-                  If *this\__tabs( )\popupbar\__tabs( )\ID = _baritem_
-                     ; Debug ""+*this\__tabs( )\popupbar\__tabs( )\txt(0)\string +" "+ *this\__tabs( )\popupbar\__tabs( )\ID +" "+ *this\__tabs( )\popupbar\__tabs( )\popupbar
-                     ; SetItemText( *this\__tabs( )\popupbar, ListIndex(*this\__tabs( )\popupbar\__tabs( )), _text_.s )
-                     
-                     *this\__tabs( )\popupbar\__tabs( )\Txt\Change = #True
-                     *this\__tabs( )\popupbar\__tabs( )\txt\string = _text_
-                     *this\__tabs( )\popupbar\text\change       = #True
-                     *this\__tabs( )\popupbar\TabChange( )          = #True
+         Protected._s_TAB *tab_popup
+         ForEach *this\__tabs( ) : *tab = @*this\__tabs( )
+            If *tab\popupbar
+               ForEach *tab\popupbar\__tabs( ) : *tab_popup = @*tab\popupbar\__tabs( )
+                  If *tab_popup\ID = _baritem_
+                     *tab_popup\txt\change = #True
+                     *tab_popup\txt\str = _text_
+                     *tab\popupbar\txt\change       = #True
+                     *tab\popupbar\TabChange( )          = #True
                      
                      Break 2
                   EndIf
                Next
             Else
-               If *this\__tabs( )\ID = _baritem_
+               If *tab\ID = _baritem_
                   ; SetItemText( *this, ListIndex(*this\__tabs( )), _text_.s )
                   
-                  *this\__tabs( )\Txt\Change = #True
-                  *this\__tabs( )\txt\string = _text_
-                  *this\text\change       = #True
+                  *tab\txt\change = #True
+                  *tab\txt\str = _text_
+                  *this\txt\change       = #True
                   *this\TabChange( )          = #True
                   
                   
@@ -5428,7 +5946,7 @@ Module widgets
             ;\\ 
             If StartDraw( *this\root )
                ;\\ init drawing font
-               draw_font( *this, *this\text, GetFontID( *this\root ), *this\text\change, 1 )
+               draw_font( *this, *this\txt, GetFontID( *this\root ), *this\txt\change, 1 )
                ;
                If *this\type = #__TYPE_MenuBar Or
                   *this\type = #__TYPE_PopupBar Or
@@ -5729,7 +6247,7 @@ Module widgets
    Macro edit_change_text_( _address_, _char_len_ = 0, _position_ = )
       _address_\txt(0)\edit#_position_\len + _char_len_
       _address_\txt(0)\len = _address_\edit_text_1( )\len + _address_\edit_text_3( )\len
-      _address_\txt(0)\string = Left( _address_\txt(0)\string, _address_\edit_text_1( )\len ) + Right( _address_\txt(0)\string, _address_\edit_text_3( )\len )
+      _address_\txt(0)\str = Left( _address_\txt(0)\str, _address_\edit_text_1( )\len ) + Right( _address_\txt(0)\str, _address_\edit_text_3( )\len )
    EndMacro
    
    ;-
@@ -5748,11 +6266,11 @@ Module widgets
    Macro edit_sel_reset_( _this_, _lines_)
       If _this_\edit_text_2( )\width <> 0
          ; вызывать если только строки выделени
-         If _this_\text\multiLine
+         If _this_\txt\multiLine
             PushListPosition( _lines_ )
             ForEach _lines_
                If _lines_\edit_text_2( )\width <> 0
-                  ; Debug " remove - " +" "+ _lines_\txt(0)\string
+                  ; Debug " remove - " +" "+ _lines_\txt(0)\str
                   edit_sel_string_( _this_, @_lines_, #__sel_to_remove )
                EndIf
             Next
@@ -5776,7 +6294,7 @@ Module widgets
       
    EndMacro
    
-   Macro edit_redraw_font( _this_ )
+   Macro edit_redraw_start( _this_ )
       CompilerIf #PB_Compiler_OS <> #PB_OS_MacOS
          If StartDraw( _this_\root ) 
             If test_edit_text
@@ -5788,46 +6306,54 @@ Module widgets
          EndIf
       CompilerEndIf
    EndMacro
+   Macro edit_redraw_stop( _this_ )
+      CompilerIf #PB_Compiler_OS <> #PB_OS_MacOS
+         StopDraw(  ) 
+      CompilerEndIf
+   EndMacro
    
    Procedure.i edit_sel_start_word( *this._s_WIDGET, caret, *rowLine._s_ROW )
+      Protected *txt._s_TXT = *rowLine\txt(0)
       Protected result.i = 0, i.i, char.i
-      caret - *rowLine\txt(0)\pos 
+      caret - *txt\pos 
       If caret > 0 
          ; Цикл идет от позиции курсора (в терминах 1-индексации) назад до первого символа
          For i = caret To 1 Step - 1
-            char = Asc( Mid( *rowLine\txt(0)\string, i, 1 ))
+            char = Asc( Mid( *txt\str, i, 1 ))
             If edit_sel_end_( char )
                result = i
                Break
             EndIf
          Next
-         ProcedureReturn *rowLine\txt(0)\pos + result
+         ProcedureReturn *txt\pos + result
       Else
          ; Если кликнули в самое начало строки, сразу возвращаем эту позицию
-         ProcedureReturn *rowLine\txt(0)\pos 
+         ProcedureReturn *txt\pos 
       EndIf
    EndProcedure
    
    Procedure.i edit_sel_stop_word( *this._s_WIDGET, caret, *rowLine._s_ROW )
-      Protected result.i = *rowLine\txt(0)\len, i.i, char.i
-      caret - *rowLine\txt(0)\pos
-      If caret < *rowLine\txt(0)\len 
+      Protected *txt._s_TXT = *rowLine\txt(0)
+      Protected result.i = *txt\len, i.i, char.i
+      caret - *txt\pos
+      If caret < *txt\len 
          ; Начинаем поиск с символа, на который указывает курсор (caret + 1 для Mid)
-         For i = ( caret + 1 ) To *rowLine\txt(0)\len
-            char = Asc( Mid( *rowLine\txt(0)\string, i, 1 ))
+         For i = ( caret + 1 ) To *txt\len
+            char = Asc( Mid( *txt\str, i, 1 ))
             If edit_sel_end_( char )
                result = ( i - 1 )
                Break
             EndIf
          Next
-         ProcedureReturn *rowLine\txt(0)\pos + result
+         ProcedureReturn *txt\pos + result
       Else
          ; Если курсор уже в самом конце, дальше искать не нужно
-         ProcedureReturn *rowLine\txt(0)\pos + *rowLine\txt(0)\len 
+         ProcedureReturn *txt\pos + *txt\len 
       EndIf
    EndProcedure
    
    Procedure   edit_sel_string_( *this._s_WIDGET, *rowLine._s_ROW, mode.l = #__sel_to_line )
+      Protected *txt._s_TXT = *rowLine\txt(0)
       Protected CaretLeftPos, CaretRightPos, lastselectlen = *this\row\sellastsize
       If test_edit_text
          Debug "edit_sel_row_text - " + *rowLine\lindex + " " + mode
@@ -5837,7 +6363,7 @@ Module widgets
       EndIf
       
       ;\\
-      edit_redraw_font( *this )
+      edit_redraw_start( *this )
       
       repaint_set( *this )
       ;\\ *rowLine\ColorState( ) = #__s_2
@@ -5854,50 +6380,50 @@ Module widgets
       ElseIf mode = #__sel_to_set
          
          CaretLeftPos  = 0
-         CaretRightPos = *rowLine\txt(0)\len
+         CaretRightPos = *txt\len
          *rowLine\selector  = lastselectlen
          
       ElseIf mode = #__sel_to_first
          
          CaretLeftPos = 0
          If *rowLine = *this\row\active[1]
-            CaretRightPos = *this\caret\stop - *rowLine\txt(0)\pos
+            CaretRightPos = *this\caret\stop - *txt\pos
          Else
-            CaretRightPos = *rowLine\txt(0)\len
+            CaretRightPos = *txt\len
             *rowLine\selector  = lastselectlen
          EndIf
-         ;\\ *this\caret\start = *rowLine\txt(0)\pos
+         ;\\ *this\caret\start = *txt\pos
          
       ElseIf mode = #__sel_to_last
          
          If *rowLine = *this\row\active[1]
-            CaretLeftPos = *this\caret\stop - *rowLine\txt(0)\pos
+            CaretLeftPos = *this\caret\stop - *txt\pos
          Else
             CaretLeftPos = 0
          EndIf
-         CaretRightPos = *rowLine\txt(0)\len
+         CaretRightPos = *txt\len
          
          If *rowLine\lindex <> *this\countitems - 1
             *rowLine\selector = lastselectlen
          EndIf
-         ;\\ *this\caret\start = *rowLine\txt(0)\pos + *rowLine\txt(0)\len
+         ;\\ *this\caret\start = *txt\pos + *txt\len
          
       ElseIf mode = #__sel_to_line
          
          If *this\caret\start >= *this\caret\stop
-            If *rowLine\txt(0)\pos <= *this\caret\stop
-               CaretLeftPos = *this\caret\stop - *rowLine\txt(0)\pos
+            If *txt\pos <= *this\caret\stop
+               CaretLeftPos = *this\caret\stop - *txt\pos
             EndIf
-            CaretRightPos = *this\caret\start - *rowLine\txt(0)\pos
+            CaretRightPos = *this\caret\start - *txt\pos
          Else
-            CaretLeftPos = *this\caret\start - *rowLine\txt(0)\pos
-            If *this\caret\stop > ( *rowLine\txt(0)\pos + *rowLine\txt(0)\len )
+            CaretLeftPos = *this\caret\start - *txt\pos
+            If *this\caret\stop > ( *txt\pos + *txt\len )
                If *rowLine <> *this\row\active[1]
                   *rowLine\selector = lastselectlen
                EndIf
-               CaretRightPos = *rowLine\txt(0)\len
+               CaretRightPos = *txt\len
             Else
-               CaretRightPos = *this\caret\stop - *rowLine\txt(0)\pos
+               CaretRightPos = *this\caret\stop - *txt\pos
             EndIf
          EndIf
          
@@ -5908,51 +6434,51 @@ Module widgets
       EndIf
       
       *rowLine\edit_text_1( )\pos = 0
-      *rowLine\edit_text_2( )\pos = CaretLeftPos  ; - *rowLine\txt(0)\pos
-      *rowLine\edit_text_3( )\pos = CaretRightPos ; - *rowLine\txt(0)\pos
+      *rowLine\edit_text_2( )\pos = CaretLeftPos  ; - *txt\pos
+      *rowLine\edit_text_3( )\pos = CaretRightPos ; - *txt\pos
       
       *rowLine\edit_text_1( )\len = *rowLine\edit_text_2( )\pos
       *rowLine\edit_text_2( )\len = *rowLine\edit_text_3( )\pos - *rowLine\edit_text_2( )\pos
-      *rowLine\edit_text_3( )\len = *rowLine\txt(0)\len - *rowLine\edit_text_3( )\pos
+      *rowLine\edit_text_3( )\len = *txt\len - *rowLine\edit_text_3( )\pos
       
       ; item left text
       If *rowLine\edit_text_1( )\len > 0
-         *rowLine\edit_text_1( )\string = Left( *rowLine\txt(0)\string, *rowLine\edit_text_1( )\len )
-         *rowLine\edit_text_1( )\width  = TextWidth( *rowLine\edit_text_1( )\string )
-         *rowLine\edit_text_1( )\y      = *rowLine\txt(0)\y
-         *rowLine\edit_text_1( )\height = *rowLine\txt(0)\height
+         *rowLine\edit_text_1( )\str = Left( *txt\str, *rowLine\edit_text_1( )\len )
+         *rowLine\edit_text_1( )\width  = TextWidth( *rowLine\edit_text_1( )\str )
+         *rowLine\edit_text_1( )\y      = *txt\y
+         *rowLine\edit_text_1( )\height = *txt\height
       Else
-         *rowLine\edit_text_1( )\string = ""
+         *rowLine\edit_text_1( )\str = ""
          *rowLine\edit_text_1( )\width  = 0
       EndIf
       ; item right text
       If *rowLine\edit_text_3( )\len       > 0
-         *rowLine\edit_text_3( )\y         = *rowLine\txt(0)\y
-         *rowLine\edit_text_3( )\height    = *rowLine\txt(0)\height
-         If *rowLine\edit_text_3( )\len    = *rowLine\txt(0)\len
-            *rowLine\edit_text_3( )\string = *rowLine\txt(0)\string
-            *rowLine\edit_text_3( )\width  = *rowLine\txt(0)\width
+         *rowLine\edit_text_3( )\y         = *txt\y
+         *rowLine\edit_text_3( )\height    = *txt\height
+         If *rowLine\edit_text_3( )\len    = *txt\len
+            *rowLine\edit_text_3( )\str = *txt\str
+            *rowLine\edit_text_3( )\width  = *txt\width
          Else
-            *rowLine\edit_text_3( )\string = Right( *rowLine\txt(0)\string, *rowLine\edit_text_3( )\len )
-            *rowLine\edit_text_3( )\width  = TextWidth( *rowLine\edit_text_3( )\string )
+            *rowLine\edit_text_3( )\str = Right( *txt\str, *rowLine\edit_text_3( )\len )
+            *rowLine\edit_text_3( )\width  = TextWidth( *rowLine\edit_text_3( )\str )
          EndIf
       Else
-         *rowLine\edit_text_3( )\string = ""
+         *rowLine\edit_text_3( )\str = ""
          *rowLine\edit_text_3( )\width  = 0
       EndIf
       ; item edit text
       If *rowLine\edit_text_2( )\len       > 0
-         If *rowLine\edit_text_2( )\len    = *rowLine\txt(0)\len
-            *rowLine\edit_text_2( )\string = *rowLine\txt(0)\string
-            *rowLine\edit_text_2( )\width  = *rowLine\txt(0)\width
+         If *rowLine\edit_text_2( )\len    = *txt\len
+            *rowLine\edit_text_2( )\str = *txt\str
+            *rowLine\edit_text_2( )\width  = *txt\width
          Else
-            *rowLine\edit_text_2( )\string = Mid( *rowLine\txt(0)\string, 1 + *rowLine\edit_text_2( )\pos, *rowLine\edit_text_2( )\len )
-            *rowLine\edit_text_2( )\width  = *rowLine\txt(0)\width - ( *rowLine\edit_text_1( )\width + *rowLine\edit_text_3( )\width )
+            *rowLine\edit_text_2( )\str = Mid( *txt\str, 1 + *rowLine\edit_text_2( )\pos, *rowLine\edit_text_2( )\len )
+            *rowLine\edit_text_2( )\width  = *txt\width - ( *rowLine\edit_text_1( )\width + *rowLine\edit_text_3( )\width )
          EndIf
-         *rowLine\edit_text_2( )\y      = *rowLine\txt(0)\y
-         *rowLine\edit_text_2( )\height = *rowLine\txt(0)\height
+         *rowLine\edit_text_2( )\y      = *txt\y
+         *rowLine\edit_text_2( )\height = *txt\height
       Else
-         *rowLine\edit_text_2( )\string = ""
+         *rowLine\edit_text_2( )\str = ""
          *rowLine\edit_text_2( )\width  = 0
       EndIf
       
@@ -5967,14 +6493,15 @@ Module widgets
       EndIf
       
       ; set text position
-      *rowLine\edit_text_1( )\x = *rowLine\txt(0)\x
-      *rowLine\edit_text_2( )\x = *rowLine\txt(0)\x + *rowLine\edit_text_1( )\width
-      *rowLine\edit_text_3( )\x = *rowLine\txt(0)\x + *rowLine\edit_text_1( )\width + *rowLine\edit_text_2( )\width
+      *rowLine\edit_text_1( )\x = *txt\x
+      *rowLine\edit_text_2( )\x = *txt\x + *rowLine\edit_text_1( )\width
+      *rowLine\edit_text_3( )\x = *txt\x + *rowLine\edit_text_1( )\width + *rowLine\edit_text_2( )\width
       
       ProcedureReturn #True
    EndProcedure
    
    Procedure   edit_sel_text_( *this._s_WIDGET, *rowLine._s_ROW )
+      Protected *txt._s_TXT = *rowLine\txt(0)
       ; edit sel all items
       If *rowLine = #PB_All
          *rowLine                 = *this\row\active[0]
@@ -5988,7 +6515,7 @@ Module widgets
          ;*this\row\active[1] = *this\__lines( )
          PopListPosition( *this\__lines( ) )
          *this\caret\start = 0
-         *this\caret\stop = *this\text\len
+         *this\caret\stop = *this\txt\len
          *this\row\active[1]  = *this\row\active[0]
       EndIf
       
@@ -6004,39 +6531,39 @@ Module widgets
          EndIf
          
          *this\caret\x + *rowLine\x ;+ *this\padding\x  ; мешает при выделении текста коретка 
-         *this\caret\height = *rowLine\txt(0)\height
+         *this\caret\height = *txt\height
          *this\caret\y      = *rowLine\y
          
          ;       ;*this\caret\x = 13
-         ;       ;Debug ""+*this\padding\x +" "+ *this\caret\x +" "+ *this\caret\start +" "+ *rowLine\edit_text_1( )\string
+         ;       ;Debug ""+*this\padding\x +" "+ *this\caret\x +" "+ *this\caret\start +" "+ *rowLine\edit_text_1( )\str
          ;       ;Debug TextWidth("W")
          
          ;
          *this\edit_text_1( )\len = *this\edit_text_2( )\pos
-         *this\edit_text_3( )\len = ( *this\text\len - *this\edit_text_3( )\pos )
+         *this\edit_text_3( )\len = ( *this\txt\len - *this\edit_text_3( )\pos )
          
          If *this\edit_text_2( )\len <> ( *this\edit_text_3( )\pos - *this\edit_text_2( )\pos )
             *this\edit_text_2( )\len = ( *this\edit_text_3( )\pos - *this\edit_text_2( )\pos )
          EndIf
-         ;;Debug ""+*this\caret\start +" "+ *this\edit_text_3( )\pos;*this\edit_text_2( )\len;*this\edit_text_2( )\string
+         ;;Debug ""+*this\caret\start +" "+ *this\edit_text_3( )\pos;*this\edit_text_2( )\len;*this\edit_text_2( )\str
          
          ; left text
          If *this\edit_text_1( )\len > 0
-            *this\edit_text_1( )\string = Left( *this\text\string, *this\edit_text_1( )\len )
+            *this\edit_text_1( )\str = Left( *this\txt\str, *this\edit_text_1( )\len )
          Else
-            *this\edit_text_1( )\string = ""
+            *this\edit_text_1( )\str = ""
          EndIf
          ; right text
          If *this\edit_text_3( )\len > 0
-            *this\edit_text_3( )\string = Right( *this\text\string, *this\edit_text_3( )\len )
+            *this\edit_text_3( )\str = Right( *this\txt\str, *this\edit_text_3( )\len )
          Else
-            *this\edit_text_3( )\string = ""
+            *this\edit_text_3( )\str = ""
          EndIf
          ; edit text
          If *this\edit_text_2( )\len > 0
-            *this\edit_text_2( )\string = Mid( *this\text\string, 1 + *this\edit_text_2( )\pos, *this\edit_text_2( )\len )
+            *this\edit_text_2( )\str = Mid( *this\txt\str, 1 + *this\edit_text_2( )\pos, *this\edit_text_2( )\len )
          Else
-            *this\edit_text_2( )\string = ""
+            *this\edit_text_2( )\str = ""
          EndIf
          
          ProcedureReturn 1
@@ -6052,16 +6579,16 @@ Module widgets
    
    Procedure edit_sel_update_(*this._s_WIDGET, *row._s_ROW, mode, Index=0)
       If *row = *this\row\active[1]
-         ;Debug " le top remove - Pressed  " +" "+ *this\row\active[0]\txt(0)\string
+         ;Debug " le top remove - Pressed  " +" "+ *this\row\active[0]\txt(0)\str
          edit_sel_( *this, *row, mode )
       ElseIf *row\lindex > *this\row\active[1]\lindex
-         ;Debug "  le top remove - " +" "+ *this\row\active[0]\txt(0)\string
+         ;Debug "  le top remove - " +" "+ *this\row\active[0]\txt(0)\str
          edit_sel_( *this, *row, #__sel_to_remove )
          If Index
             edit_sel_text_( *this, SelectElement(*this\__lines( ), *row\lindex + Index))
          EndIf
       Else
-         ;Debug " ^le bottom  set - " +" "+ *this\row\active[0]\txt(0)\string
+         ;Debug " ^le bottom  set - " +" "+ *this\row\active[0]\txt(0)\str
          edit_sel_( *this, *row, #__sel_to_set )
       EndIf
    EndProcedure
@@ -6069,16 +6596,17 @@ Module widgets
    ;-
    Procedure.l edit_make_caret_position( *this._s_WIDGET, *rowLine._s_ROW )
       ; Get caret position
+      Protected *txt._s_TXT = *rowLine\txt(0)
       Protected i.l, mouse_x.l, caret_x.l, caret.l = - 1
       Protected Distance.d, MinDistance.d = Infinity( )
       
       If *rowLine 
-         edit_redraw_font( *this )
+         edit_redraw_start( *this )
          
-         mouse_x = CanvasMouseX( ) - row_x_( *this, *rowLine ) - *rowLine\txt(0)\x - *this\scroll_x( ) - Bool( #PB_Compiler_OS = #PB_OS_MacOS ) ; надо узнать, думаю это связано с DrawRotateText( )
+         mouse_x = CanvasMouseX( ) - row_x_( *this, *rowLine ) - *txt\x - *this\scroll_x( ) - Bool( #PB_Compiler_OS = #PB_OS_MacOS ) ; надо узнать, думаю это связано с DrawRotateText( )
          
-         For i = 0 To *rowLine\txt(0)\len
-            caret_x = TextWidth( Left( *rowLine\txt(0)\string, i ))
+         For i = 0 To *txt\len
+            caret_x = TextWidth( Left( *txt\str, i ))
             Distance = ( mouse_x - caret_x ) * ( mouse_x - caret_x )
             
             If MinDistance >= Distance
@@ -6089,7 +6617,7 @@ Module widgets
             EndIf
          Next
          
-         ProcedureReturn *rowLine\txt(0)\pos + caret
+         ProcedureReturn *txt\pos + caret
       EndIf
    EndProcedure
    
@@ -6097,7 +6625,7 @@ Module widgets
       Protected String.s, i.i, Len.i
       
       With *this
-         If *this\text\mode & #__TEXTMASK_numeric And Text.s <> #LF$
+         If *this\txt\mode & #__TEXTMASK_numeric And Text.s <> #LF$
             Static Dot, Minus
             Protected Chr.s, Input.i, left.s, count.i
             
@@ -6116,22 +6644,22 @@ Module widgets
                
                If Input
                   If *this\type = #__TYPE_IPAddress
-                     left.s = Left( *this\text\string, *this\caret\start )
+                     left.s = Left( *this\txt\str, *this\caret\start )
                      Select CountString( left.s, "." )
                         Case 0 : left.s = StringField( left.s, 1, "." )
                         Case 1 : left.s = StringField( left.s, 2, "." )
                         Case 2 : left.s = StringField( left.s, 3, "." )
                         Case 3 : left.s = StringField( left.s, 4, "." )
                      EndSelect
-                     count = Len( left.s + Trim( StringField( Mid( *this\text\string, *this\caret\start + 1 ), 1, "." ), #LF$ ))
+                     count = Len( left.s + Trim( StringField( Mid( *this\txt\str, *this\caret\start + 1 ), 1, "." ), #LF$ ))
                      If count < 3 And ( Val( left.s ) > 25 Or Val( left.s + Chr.s ) > 255 )
                         Continue
-                        ;               ElseIf Mid( *this\text\string, *this\caret\start + 1, 1 ) = "."
+                        ;               ElseIf Mid( *this\txt\str, *this\caret\start + 1, 1 ) = "."
                         ;                 *this\caret\start + 1 : *this\caret\stop = *this\caret\start
                      EndIf
                   EndIf
                   
-                  If Not Dot And Input = '.' And Mid( *this\text\string, *this\caret\start + 1, 1 ) <> "."
+                  If Not Dot And Input = '.' And Mid( *this\txt\str, *this\caret\start + 1, 1 ) <> "."
                      Dot = 1
                   ElseIf Input <> '.' And count < 3
                      Dot = 0
@@ -6140,7 +6668,7 @@ Module widgets
                   EndIf
                   
                   If Not ( *this\parent And *this\parent\type = #__TYPE_Spin )
-                     If Not Minus And Input = '-' And Mid( *this\text\string, *this\caret\start + 1, 1 ) <> "-"
+                     If Not Minus And Input = '-' And Mid( *this\txt\str, *this\caret\start + 1, 1 ) <> "-"
                         Minus = 1
                      ElseIf Input <> '-'
                         Minus = 0
@@ -6154,7 +6682,7 @@ Module widgets
             Next
             
             
-         ElseIf *this\text\mode & #__TEXTMASK_pass
+         ElseIf *this\txt\mode & #__TEXTMASK_pass
             Len = Len( Text.s )
             CompilerIf #PB_Compiler_Version =< 546
                For i = 1 To Len : String.s + "*" : Next
@@ -6179,8 +6707,8 @@ Module widgets
             
          Else
             Select #True
-               Case *this\text\mode & #__TEXTMASK_lower : String.s = LCase( Text.s )
-               Case *this\text\mode & #__TEXTMASK_upper : String.s = UCase( Text.s )
+               Case *this\txt\mode & #__TEXTMASK_lower : String.s = LCase( Text.s )
+               Case *this\txt\mode & #__TEXTMASK_upper : String.s = UCase( Text.s )
                Default
                   String.s = Text.s
             EndSelect
@@ -6194,7 +6722,7 @@ Module widgets
    Procedure   edit_key_change_text( *this._s_WIDGET, Chr.s = "" ) ; Ok
       Protected key = keyboard( )\key
       
-      If Not *this\text\mode & #__TEXTMASK_editable
+      If Not *this\txt\mode & #__TEXTMASK_editable
          ProcedureReturn 0
       EndIf
       If Not *this\row\active[0]
@@ -6216,7 +6744,7 @@ Module widgets
                If *this\edit_text_2( )\len
                   If *this\caret\stop > *this\row\active[0]\txt(0)\pos
                      Debug "edit_key_change_text( ) bug insert "
-                     *this\LineIndex( ) - CountString( *this\edit_text_2( )\string, #LF$) 
+                     *this\LineIndex( ) - CountString( *this\edit_text_2( )\str, #LF$) 
                   EndIf
                EndIf
                ;
@@ -6231,19 +6759,19 @@ Module widgets
                ;  Debug ""+ *this\LineState( ) +" "+ *this\LineIndex( ) +" "+ *this\row\active[0]\lindex
                
                ;                *this\edit_text_2( )\len = 0
-               ;                *this\edit_text_2( )\string = ""
+               ;                *this\edit_text_2( )\str = ""
                
                ;                *this\edit_text_1( )\len + Len( Chr.s )
-               ;                *this\edit_text_1( )\string + Chr.s
+               ;                *this\edit_text_1( )\str + Chr.s
                ;                               
-               ;                *this\text\len = *this\edit_text_1( )\len + *this\edit_text_3( )\len
-               ;                *this\text\string = *this\edit_text_1( )\string + *this\edit_text_3( )\string
+               ;                *this\txt\len = *this\edit_text_1( )\len + *this\edit_text_3( )\len
+               ;                *this\txt\str = *this\edit_text_1( )\str + *this\edit_text_3( )\str
                
-               *this\text\string = *this\edit_text_1( )\string + Chr.s + *this\edit_text_3( )\string
+               *this\txt\str = *this\edit_text_1( )\str + Chr.s + *this\edit_text_3( )\str
                
                ;result             = 1
                
-               *this\text\change =- 99
+               *this\txt\change =- 99
                
                *this\row\active[0] = 0
                *this\row\active[1] = 0
@@ -6269,12 +6797,12 @@ Module widgets
          
          ; key_backup
          If key = #PB_Shortcut_Back
-            If *this\edit_text_1( )\string
+            If *this\edit_text_1( )\str
                If *this\caret\start > *this\caret\stop
                   *this\caret\start = *this\caret\stop
                EndIf
                If Not *this\edit_text_2( )\len
-                  *this\edit_text_1( )\string = Left( *this\edit_text_1( )\string, *this\edit_text_1( )\len - 1 )
+                  *this\edit_text_1( )\str = Left( *this\edit_text_1( )\str, *this\edit_text_1( )\len - 1 )
                   *this\caret\start - 1
                EndIf
                *this\caret\stop    = *this\caret\start
@@ -6285,9 +6813,9 @@ Module widgets
          
          ; key_delete
          If key = #PB_Shortcut_Delete
-            If *this\edit_text_3( )\string
+            If *this\edit_text_3( )\str
                If Not *this\edit_text_2( )\len
-                  *this\edit_text_3( )\string = Right( *this\edit_text_3( )\string, *this\edit_text_3( )\len - 1 )
+                  *this\edit_text_3( )\str = Right( *this\edit_text_3( )\str, *this\edit_text_3( )\len - 1 )
                EndIf
                ;
                If *this\caret\start > *this\caret\stop
@@ -6301,7 +6829,7 @@ Module widgets
          EndIf
          
          If key = #PB_Shortcut_Return
-            If *this\text\multiline
+            If *this\txt\multiline
                If *this\caret\start > *this\caret\stop
                   *this\caret\start = *this\caret\stop
                EndIf
@@ -6315,7 +6843,7 @@ Module widgets
          ;
          If Not *this\notify
             If key = #PB_Shortcut_Return
-               *this\text\string = *this\edit_text_1( )\string + #LF$ + *this\edit_text_3( )\string
+               *this\txt\str = *this\edit_text_1( )\str + #LF$ + *this\edit_text_3( )\str
                ;
                If *this\LineIndex( ) > *this\row\active[0]\lindex
                   *this\LineIndex( ) = *this\row\active[0]\lindex + 1
@@ -6323,7 +6851,7 @@ Module widgets
                   *this\LineIndex( ) + 1
                EndIf
             Else
-               *this\text\string = *this\edit_text_1( )\string + *this\edit_text_3( )\string
+               *this\txt\str = *this\edit_text_1( )\str + *this\edit_text_3( )\str
                ;
                If *this\edit_text_2( )\len
                   If *this\LineIndex( ) > *this\row\active[0]\lindex
@@ -6338,7 +6866,7 @@ Module widgets
             ;
             *this\LineState( ) = *this\LineIndex( )
             ;
-            *this\text\change =- 99
+            *this\txt\change =- 99
             ;
             *this\LineEntered( ) = 0
             *this\row\active[1] = 0
@@ -6391,7 +6919,7 @@ Module widgets
                edit_select_line_( *this, *this\__lines( ), *this\row\active[0], select_index )
                
                If select_index = last_index
-                  *this\caret\start = *this\text\len
+                  *this\caret\start = *this\txt\len
                Else
                   *this\caret\start = *this\row\active[0]\txt(0)\pos
                EndIf
@@ -6458,8 +6986,8 @@ Module widgets
       Protected result
       
       If keyboard( )\key[1] & #PB_Canvas_Control
-         If *this\caret\start <> *this\text\len
-            *this\caret\start     = *this\text\len
+         If *this\caret\start <> *this\txt\len
+            *this\caret\start     = *this\txt\len
             *this\LineIndex( ) = *this\countitems - 1
             
             If test_edit_text
@@ -6519,7 +7047,7 @@ Module widgets
       *lines( )\lindex      = position
       *lines( )\txt(0)\len    = string_len
       If *text
-         *lines( )\txt(0)\string = PeekS ( *text, string_len )
+         *lines( )\txt(0)\str = PeekS ( *text, string_len )
       EndIf
       
       *lines( )\height = *lines( )\txt(0)\height
@@ -6530,8 +7058,8 @@ Module widgets
       If add_index >= 0
          *lines( )\txt(0)\pos = add_pos
       Else
-         If *this\text\len
-            *lines( )\txt(0)\pos = *this\text\len 
+         If *this\txt\len
+            *lines( )\txt(0)\pos = *this\txt\len 
             If position > count
                *lines( )\txt(0)\pos + 1
             EndIf
@@ -6539,19 +7067,19 @@ Module widgets
       EndIf
       
       ;          ; make line position
-      ;          If *this\text\vertical
+      ;          If *this\txt\vertical
       ;          Else ; horizontal
       ;             If *this\scroll_width( ) < *lines( )\txt(0)\width + *this\padding\x * 2
       ;                *this\scroll_width( ) = *lines( )\txt(0)\width + *this\padding\x * 2
       ;             EndIf
       ;             
-      ;             If *this\text\rotate = 0
+      ;             If *this\txt\rotate = 0
       ;                If add_index >= 0
       ;                   *lines( )\y        = add_y - *this\padding\y
       ;                Else
       ;                   *lines( )\y        = *this\scroll_height( ) - *this\padding\y
       ;                EndIf
-      ;             ElseIf *this\text\rotate = 180
+      ;             ElseIf *this\txt\rotate = 180
       ;                *lines( )\y = ( *this\inner_height( ) - *this\scroll_height( ) - *lines( )\txt(0)\height ) + *this\padding\y
       ;             EndIf
       ;             
@@ -6559,11 +7087,11 @@ Module widgets
       ;          EndIf
       
       *this\countitems + 1
-      *this\text\len + string_len + Len( #LF$ )
+      *this\txt\len + string_len + Len( #LF$ )
    EndProcedure
    
    Procedure   edit_AddItem( *this._s_WIDGET, position, *text.Character, string_len )
-      ; edit_AddLine(*this, *this\__lines( ), position, *text, string_len, 0);CountString( *this\text\string, #LF$ ) )
+      ; edit_AddLine(*this, *this\__lines( ), position, *text, string_len, 0);CountString( *this\txt\str, #LF$ ) )
       
       Protected._s_ROW *line
       Protected add_index = - 1, add_pos
@@ -6593,37 +7121,37 @@ Module widgets
       *line\lindex      = position
       *line\txt(0)\len    = string_len
       If *text
-         *line\txt(0)\string = PeekS ( *text, string_len )
+         *line\txt(0)\str = PeekS ( *text, string_len )
       EndIf
       
       If add_index >= 0
          *line\txt(0)\pos = add_pos
       Else
-         *line\txt(0)\pos = *this\text\len 
+         *line\txt(0)\pos = *this\txt\len 
          If position > 0
             *line\txt(0)\pos + 1
          EndIf
       EndIf
       
       *this\countitems + 1
-      *this\text\len + string_len + Len( #LF$ )
+      *this\txt\len + string_len + Len( #LF$ )
       
       
       ; Debug ""+*line\lindex +" "+ *line\txt(0)\pos
       
       ; insert line 
       If *line\txt(0)\pos = 0
-         If *this\text\string
-            *this\text\string = InsertString( *this\text\string, *line\txt(0)\string + #LF$, 1)
+         If *this\txt\str
+            *this\txt\str = InsertString( *this\txt\str, *line\txt(0)\str + #LF$, 1)
          Else
-            *this\text\string = InsertString( *this\text\string, *line\txt(0)\string, 1)
+            *this\txt\str = InsertString( *this\txt\str, *line\txt(0)\str, 1)
          EndIf
       Else
-         *this\text\string = InsertString( *this\text\string, #LF$ + *line\txt(0)\string, *line\txt(0)\pos )
+         *this\txt\str = InsertString( *this\txt\str, #LF$ + *line\txt(0)\str, *line\txt(0)\pos )
       EndIf
       
       ;
-      *this\text\change      = 1
+      *this\txt\change      = 1
       ; *this\WidgetChange( )    = 1
    EndProcedure
    
@@ -6670,8 +7198,8 @@ Module widgets
    
    Procedure   edit_SetState( *this._s_WIDGET, State.i )
       If state < 0 Or
-         state > *this\text\len
-         state = *this\text\len
+         state > *this\txt\len
+         state = *this\txt\len
       EndIf
       
       If *this\caret\start <> State
@@ -6717,254 +7245,6 @@ Module widgets
    
    
    ;-
-   Procedure Update_Views( *this._s_PARENT, *parent._s_PARENT )
-      ; Вызывается при входе мыши в виджет. Без лишних флагов и масок.
-      If Not *this Or Not *parent : ProcedureReturn : EndIf
-      
-      Protected._s_PARENT *current
-      
-      ; Координаты нашего проверяемого виджета
-      Protected.i x1 = *this\x
-      Protected.i y1 = *this\y
-      Protected.i r1 = *this\x + *this\width
-      Protected.i b1 = *this\y + *this\height
-      
-      Protected.i x2, y2, r2, b2
-      
-      ; =========================================================================
-      ; ШАГ 1: БЫСТРЫЙ ПОИСК ПЕРЕСЕЧЕНИЙ С БРАТЬЯМИ
-      ; =========================================================================
-      *current = *parent\first
-      While *current
-         If *current <> *this And Not (*current\mask & #__MASK_Hide)
-            
-            x2 = *current\x
-            y2 = *current\y
-            r2 = *current\x + *current\width
-            b2 = *current\y + *current\height
-            
-            ; Проверка геометрии (AABB)
-            If x1 < r2 And r1 > x2 And y1 < b2 And b1 > y2
-               ; Найдено пересечение! Ничего не трогаем и сразу выходим.
-               ProcedureReturn 
-            EndIf
-            
-         EndIf
-         *current = *current\next[2] ; Обходим строго локальных братьев
-      Wend
-      
-      ;    ; =========================================================================
-      ;    ; ШАГ 2: ПЕРЕСЕЧЕНИЙ НЕТ — ПЕРЕСТРАИВАЕМ ВИДИМЫЙ Z-ORDER [1]
-      ;    ; =========================================================================
-      ;    ; Находим крайнюю точку вставки для текущего уровня.
-      ;    ; Нам нужен самый последний видимый Z-потомок последнего брата.
-      ;    Protected._s_PARENT *lastVisibleBrother = *parent\last
-      ;    Protected._s_PARENT *insertAfterZ = #Null
-      ;    
-      ;    If *lastVisibleBrother
-      ;       *insertAfterZ = GetLast( *lastVisibleBrother, 1 ) ; Ищем по видимому Z-Order [1]
-      ;    EndIf
-      ;    
-      ;    ; Если мы и так уже стоим в самом конце или точка вставки совпадает с нами, выходим
-      ;    If *insertAfterZ And *insertAfterZ <> *this
-      ;       
-      ;       ; А) ИЗОЛЯЦИЯ: Вырезаем *this из текущего места видимой цепочки [1]
-      ;       If *this\prev[1] : *this\prev[1]\next[1] = *this\next[1] : EndIf
-      ;       If *this\next[1] : *this\next[1]\prev[1] = *this\prev[1] : EndIf
-      ;       
-      ;       ; Б) ВСТРОЙКА: Переносим *this в самый конец видимого Z-Order [1] после *insertAfterZ
-      ;       Protected._s_PARENT *oldNext1 = *insertAfterZ\next[1]
-      ;       
-      ;       *insertAfterZ\next[1] = *this
-      ;       *this\prev[1]         = *insertAfterZ
-      ;       
-      ;       *this\next[1]         = *oldNext1
-      ;       If *oldNext1
-      ;          *oldNext1\prev[1]  = *this
-      ;       EndIf
-      ;       
-      ;    EndIf
-   EndProcedure
-   
-   Procedure Views( *this._s_WIDGET, *parent._s_PARENT )
-      Protected._s_WIDGET *v_prev = #Null, *v_next = #Null, *v = #Null
-      
-      ; 1. ОБЩИЙ ПОИСК: Находим реальных видимых соседей слева и справа по Z-порядку [0]
-      *v = *this\prev[0]
-      While *v
-         If Not (*v\mask & #__MASK_Hidden) : *v_prev = *v : Break : EndIf
-         *v = *v\prev[0]
-      Wend
-      
-      *v = *this\next[0]
-      While *v
-         If Not (*v\mask & #__MASK_Hidden) : *v_next = *v : Break : EndIf
-         *v = *v\next[0]
-      Wend
-      
-      ; 2. РАСПРЕДЕЛЕНИЕ ЛОГИКИ: Скрытие или Показ
-      If *this\mask & #__MASK_Hidden
-         ; --- ВЕТКА СКРЫТИЯ ---
-         ; Связываем внешнее живое окружение напрямую в обход нас
-         If *v_prev : *v_prev\next[1] = *v_next : EndIf
-         If *v_next : *v_next\prev[1] = *v_prev : EndIf
-         
-         ; Изолируем видимые ссылки удаляемого виджета
-         *this\prev[1] = #Null : *this\next[1] = #Null
-      Else
-         ; --- ВЕТКА ПОКАЗА ---
-         ; Проверяем, нарушен ли замок связей [1]
-         If *this\prev[1] <> *v_prev Or *this\next[1] <> *v_next Or 
-            ( *v_prev And *v_prev\next[1] <> *this ) Or ( *v_next And *v_next\prev[1] <> *this )
-            
-            *this\prev[1] = *v_prev : *this\next[1] = *v_next
-            If *v_prev : *v_prev\next[1] = *this : EndIf
-            If *v_next : *v_next\prev[1] = *this : EndIf
-         EndIf
-      EndIf
-   EndProcedure
-   
-   Macro HideState( _this_, _parent_ )
-      ; 1. Расчет финального скрытия с учетом родителя и вкладок (Tabbar) в одно выражение
-      If Bool( ( _this_\mask & #__MASK_Hide ) Or 
-               ( _parent_ And (( _parent_\mask & #__MASK_Hidden ) Or ( _this_\tabindex <> #PB_Ignore And _parent_\tabbar And _parent_\tabbar\type = #__TYPE_TabBar And _parent_\tabbar\TabState( ) <> _this_\tabindex ) ) ) )
-         _this_\mask | #__MASK_Hidden
-      Else
-         _this_\mask & ~#__MASK_Hidden
-      EndIf
-      
-      ; 2. Обновление дочернего элемента Tabbar
-      If _this_\tabbar
-         If _this_\mask & #__MASK_Hidden
-            _this_\tabbar\mask | #__MASK_Hidden
-         Else
-            If _this_\tabbar\mask & #__MASK_Hide
-               _this_\tabbar\mask | #__MASK_Hidden
-            Else
-               _this_\tabbar\mask & ~#__MASK_Hidden
-            EndIf
-         EndIf
-      EndIf
-      
-      ; 3. Обновление дочернего элемента Stringbar
-      If _this_\Stringbar
-         If _this_\mask & #__MASK_Hidden
-            _this_\Stringbar\mask | #__MASK_Hidden
-         Else
-            If _this_\Stringbar\mask & #__MASK_Hide
-               _this_\Stringbar\mask | #__MASK_Hidden
-            Else
-               _this_\Stringbar\mask & ~#__MASK_Hidden
-            EndIf
-         EndIf
-      EndIf
-      
-      ; 4. Обновление дочерних скроллбаров (v и h)
-      If _this_\scroll
-         If _this_\scroll\v
-            If Bool( ( _this_\mask & #__MASK_Hidden ) Or _this_\scroll\v\bar\max <= _this_\scroll\v\bar\page\len )
-               _this_\scroll\v\mask | #__MASK_Hidden
-            Else
-               If _this_\scroll\v\mask & #__MASK_Hide
-                  _this_\scroll\v\mask | #__MASK_Hidden
-               Else
-                  _this_\scroll\v\mask & ~#__MASK_Hidden
-               EndIf
-            EndIf
-         EndIf
-         
-         If _this_\scroll\h
-            If Bool( ( _this_\mask & #__MASK_Hidden ) Or _this_\scroll\h\bar\max <= _this_\scroll\h\bar\page\len )
-               _this_\scroll\h\mask | #__MASK_Hidden
-            Else
-               If _this_\scroll\h\mask & #__MASK_Hide
-                  _this_\scroll\h\mask | #__MASK_Hidden
-               Else
-                  _this_\scroll\h\mask & ~#__MASK_Hidden
-               EndIf
-            EndIf
-         EndIf
-      EndIf
-      
-      ; --- 5. ЧИСТЫЙ ВЫЗОВ СИНХРОНИЗАЦИИ УКАЗАТЕЛЕЙ ---
-      Views( _this_, _parent_ )
-   EndMacro
-   
-   Macro DisableState( _this_, _parent_ )
-      ; 1. Расчет финального состояния на основе базовой маски и маски родителя
-      If Bool( ( _this_\mask & #__MASK_Disable ) Or ( _parent_ And ( _parent_\mask & #__MASK_Disabled ) ) )
-         _this_\mask | #__MASK_Disabled
-      Else
-         _this_\mask & ~#__MASK_Disabled
-      EndIf
-      
-      ; reset color state
-      If _this_\mask & #__MASK_Hover
-         If _this_\mask & #__MASK_Disabled
-            If _this_\ColorState( ) <> #__s_0
-               _this_\ColorState( ) = #__s_0
-            EndIf
-         Else
-            If _this_\ColorState( ) <> #__s_1
-               _this_\ColorState( ) = #__s_1
-            EndIf
-         EndIf
-      EndIf
-      
-      ; 2. Обновление дочернего элемента Tabbar
-      If _this_\tabbar
-         If _this_\mask & #__MASK_Disabled
-            _this_\tabbar\mask | #__MASK_Disabled
-         Else
-            ; Если родитель активен, состояние зависит от личной маски таббара
-            If _this_\tabbar\mask & #__MASK_Disable
-               _this_\tabbar\mask | #__MASK_Disabled
-            Else
-               _this_\tabbar\mask & ~#__MASK_Disabled
-            EndIf
-         EndIf
-      EndIf
-      
-      ; 3. Обновление дочернего элемента Stringbar
-      If _this_\Stringbar
-         If _this_\mask & #__MASK_Disabled
-            _this_\Stringbar\mask | #__MASK_Disabled
-         Else
-            If _this_\Stringbar\mask & #__MASK_Disable
-               _this_\Stringbar\mask | #__MASK_Disabled
-            Else
-               _this_\Stringbar\mask & ~#__MASK_Disabled
-            EndIf
-         EndIf
-      EndIf
-      
-      ; 4. Обновление дочерних скроллбаров (v и h)
-      If _this_\scroll
-         If _this_\scroll\v
-            If _this_\mask & #__MASK_Disabled
-               _this_\scroll\v\mask | #__MASK_Disabled
-            Else
-               If _this_\scroll\v\mask & #__MASK_Disable
-                  _this_\scroll\v\mask | #__MASK_Disabled
-               Else
-                  _this_\scroll\v\mask & ~#__MASK_Disabled
-               EndIf
-            EndIf
-         EndIf
-         If _this_\scroll\h
-            If _this_\mask & #__MASK_Disabled
-               _this_\scroll\h\mask | #__MASK_Disabled
-            Else
-               If _this_\scroll\h\mask & #__MASK_Disable
-                  _this_\scroll\h\mask | #__MASK_Disabled
-               Else
-                  _this_\scroll\h\mask & ~#__MASK_Disabled
-               EndIf
-            EndIf
-         EndIf
-      EndIf
-   EndMacro
-   
    ;-
    Procedure.i ExpandRow(*this._s_WIDGET, *row._s_ROW, mode.b = #PB_Default )
       ; mode = #PB_Default — переключить по состоянию buttonbox.
@@ -7074,7 +7354,7 @@ Module widgets
          EndIf
          
          ; *this\WidgetChange( ) = 1
-         *this\text\change = - 6
+         *this\txt\change = - 6
       EndIf
    EndProcedure
    
@@ -7120,34 +7400,35 @@ Module widgets
    
    Procedure.b Hide( *this._s_PARENT, state.b = #PB_Default, flags.q = 0 )
       Protected._s_WIDGET *e
+      
       ; 1. Если состояние не передано — возвращаем 1 или 0 (был ли скрыт изначально)
       If state = #PB_Default 
-         If *this\mask & #__MASK_Hide
-            ProcedureReturn 1
-         Else
-            ProcedureReturn 0
-         EndIf
+         ProcedureReturn Bool( *this\mask & #__MASK_Hide )
       EndIf
       
-      ; 2. Получаем текущее базовое состояние для проверки изменений
-      If state <> Bool(*this\mask & #__MASK_Hide)
+      ; 2. Проверяем, изменилось ли базовое состояние
+      If state <> Bool( *this\mask & #__MASK_Hide )
          ; Изменяем базовый флаг скрытия в маске
-         If state : *this\mask | #__MASK_Hide : Else : *this\mask & ~#__MASK_Hide : EndIf
+         If state 
+            *this\mask | #__MASK_Hide 
+         Else 
+            *this\mask & ~#__MASK_Hide 
+         EndIf
          
          ; Пересчитываем фактическую видимость текущего элемента
          HideState( *this, *this\parent )
          
-         ; 3. Если есть дочерние элементы — каскадно обновляем их видимость
-         If *this\haschildren
-            If StartEnum( *this ) : *e = widget( )
-               HideState( *e, *e\parent )
-               StopEnum( )
-            EndIf
+         ; 3. Каскадно обновляем видимость всех потомков в глубину
+         If StartNext( *e, *this )
+            HideState( *e, *e\parent )
+            StopNext( *e, *this )
          EndIf
          
          PostRepaint( *this\root )
          ProcedureReturn 1
       EndIf
+      
+      ProcedureReturn 0
    EndProcedure
    
    Procedure.b Disable( *this._s_PARENT, State.b = #PB_Default )
@@ -7174,11 +7455,9 @@ Module widgets
          DisableState( *this, *this\parent )
          
          ; Если есть дочерние элементы — каскадно обновляем их
-         If *this\haschildren
-            If StartEnum( *this ) : *e = widget( )
-               DisableState( *e, *e\parent )
-               StopEnum( )
-            EndIf
+         If StartNext( *e, *this )
+            DisableState( *e, *e\parent )
+            StopNext( *e, *this )
          EndIf
          
          ProcedureReturn 1
@@ -7250,8 +7529,8 @@ Module widgets
          EndIf
       EndIf
       If mode = #__c_Required
-         If *this\mask & #__MASK_Redraw
-            *this\mask &~ #__MASK_Redraw
+         If repaint_is( *this )
+            repaint_reset( *this )
             Repaint( *this )
          EndIf
          ProcedureReturn DPIUnscaledY( *this\width[mode] + *this\fs * 2 )
@@ -7269,8 +7548,8 @@ Module widgets
          EndIf
       EndIf
       If mode = #__c_Required
-         If *this\mask & #__MASK_Redraw
-            *this\mask &~ #__MASK_Redraw
+         If repaint_is( *this )
+            repaint_reset( *this )
             Repaint( *this )
          EndIf
          ProcedureReturn DPIUnscaledY( *this\height[mode] + *this\fs * 2 )
@@ -7279,27 +7558,19 @@ Module widgets
       EndIf
    EndProcedure
    
-   Procedure   IsChild( *this._s_WIDGET, *parent._s_WIDGET )
-      Protected result
-      ;
-      If *this And 
-         *this <> *parent And 
-         *parent\haschildren
-         ;
-         Repeat
-            *this = *this\parent
-            If *this
-               If *parent = *this
-                  result = *this
-                  Break
+   Procedure IsChild( *this._s_WIDGET, *parent._s_WIDGET )
+      If *this And *parent And *parent\haschildren
+         ; Учитываем, что *parent сам может быть корнем (*parent\root = 0)
+         If *this\level > *parent\level And ( *this\root = *parent\root Or *this\root = *parent )
+            Repeat
+               *this = *this\parent
+               If *this = *parent
+                  ProcedureReturn *this
                EndIf
-            Else
-               Break
-            EndIf
-         Until is_root_( *this )
+            Until *this\level <= *parent\level
+         EndIf
       EndIf
-      ;
-      ProcedureReturn result
+      ProcedureReturn 0
    EndProcedure
    
    Procedure IsPopupChild( *this._s_WIDGET, *parent._s_WIDGET )
@@ -7338,7 +7609,7 @@ Module widgets
    EndProcedure
    
    Procedure   ToolTip( *this._s_WIDGET, Text.s, item = - 1 )
-      ;*this\tt\txt(0)\string = Text
+      ;*this\tt\txt(0)\str = Text
    EndProcedure
    
    
@@ -7458,11 +7729,11 @@ Module widgets
          EndIf
       EndIf
       If *this\type = #__TYPE_ComboBox
-         If *this\Stringbar
+         If *this\stringbar
             If vertical
-               *this\Stringbar\padding\y = padding
+               *this\stringbar\padding\y = padding
             Else
-               *this\Stringbar\padding\x = padding
+               *this\stringbar\padding\x = padding
             EndIf
          Else
             If vertical
@@ -7864,39 +8135,13 @@ Module widgets
    
    
    ;-
-   Macro add_image( _address_, _img_, _size_ = 0 )
-      ;
-      If IsImage( _img_ )
-         _address_\width  = ImageWidth( _img_ )
-         _address_\height = ImageHeight( _img_ )
-         If _size_ And 
-            ( _address_\width <> _size_ Or 
-              _address_\height <> _size_ )
-            
-            _address_\width  = _size_
-            _address_\height = _size_
-            ResizeImage( _img_, _size_, _size_, #PB_Image_Raw )
-         EndIf
-         
-         _address_\change  = 1
-         _address_\image   = _img_
-         _address_\imageID = ImageID( _img_ )
-      Else
-         _address_\change  = - 1
-         _address_\image   = - 1
-         _address_\imageID = 0
-         _address_\width   = 0
-         _address_\height  = 0
-      EndIf
-   EndMacro
-   
    Procedure.i GetImage( *this._s_WIDGET )
       ProcedureReturn *this\img\image
    EndProcedure
    
    Procedure   SetImage( *this._s_WIDGET, img );, mode.a = 0 )
-      If *this\Stringbar
-         *this = *this\Stringbar
+      If *this\stringbar
+         *this = *this\stringbar
       EndIf
       
       ;          
@@ -8220,13 +8465,13 @@ Module widgets
                      If is_integral_(*this)
                         If is_root_(*this\parent)
                            If *this\parent\parent\type = #__TYPE_ComboBox
-                              SetText(*this\parent\parent, *row\txt(0)\string)
+                              SetText(*this\parent\parent, *row\txt(0)\str)
                               SetImage(*this\parent\parent, *row\img\image)
                            EndIf
                            DoEvents(*this\parent\parent, #__EVENT_Change, *row\rindex, *row)
                         Else
                            If *this\parent\type = #__TYPE_ComboBox
-                              SetText(*this\parent, *row\txt(0)\string)
+                              SetText(*this\parent, *row\txt(0)\str)
                               SetImage(*this\parent, *row\img\image)
                            EndIf
                            DoEvents(*this\parent, #__EVENT_Change, *row\rindex, *row)
@@ -8379,7 +8624,7 @@ Module widgets
       EndIf
       
       If *tabBox
-         ProcedureReturn *tabBox\TabState( )
+         ProcedureReturn *tabBox\tab\page
       EndIf
       
       ;
@@ -8628,6 +8873,7 @@ Module widgets
          ProcedureReturn SetRowState( *this, state  )
       EndIf
       ;
+      Protected._s_TAB *tab
       Protected *tabBox._s_WIDGET
       If *this\type = #__TYPE_Panel
          *tabBox = *this\tabbar
@@ -8649,8 +8895,8 @@ Module widgets
             state = *this\countitems - 1
          EndIf
          
-         If *this\TabState( ) <> state
-            *this\TabState( ) = state
+         If *this\tab\page <> state
+            *this\tab\page = state
             *this\TabChange( ) = #True
             
             If *this\parentTabSelected( )
@@ -8660,23 +8906,38 @@ Module widgets
             
             If state >= 0
                ;PushListPosition( *this\__tabs( ) )
-               SelectElement( *this\__tabs( ), state )
-               *this\parentTabSelected( )       = *this\__tabs( )
-               *this\parentTabSelected( )\ScrollToActive( - 1 ) ; scroll to active tab
-                                                                ;PopListPosition( *this\__tabs( ) )
+               *tab = SelectElement( *this\__tabs( ), state )
+               *this\parentTabSelected( )       = *tab
+               *tab\mask | #__MASK_Active
+               *tab\ScrollToActive( - 1 ) ; scroll to active tab
+                                          ;PopListPosition( *this\__tabs( ) )
             EndIf
             
             If is_integral_( *this )
-               If *this\parent\haschildren
-                  If StartEnum( *this\parent ) : *e = widget( )
-                     ; hide all children's except those whose parent-item is selected
-                     HideState( *e, *e\parent )
-                     DisableState( *e, *e\parent )
-                     StopEnum( )
-                  EndIf
+               ; Debug "=== Tab click on parent: " + *this\parent\class + " (level=" + *this\parent\level + ")"
+               If StartNext( *e, *this\parent )
+                  ;   Debug "   child: " + *e\class + " tabindex=" + *e\tabindex + " level=" + *e\level
+                  ; hide all children's except those whose parent-item is selected
+                  HideState( *e, *e\parent )
+                  DisableState( *e, *e\parent )
+                  StopNext( *e, *this\parent )
                EndIf
                *this = *this\parent
             EndIf
+            ;             If is_integral_( *this )
+            ;                If *this\parent\haschildren
+            ;                     Debug "=== Tab click on parent: " + *this\parent\class + " (level=" + *this\parent\level + ")"
+            ;                   If StartEnum( *this\parent ) : *e = widget( )
+            ;                       Debug "   child: " + *e\class + " tabindex=" + *e\tabindex + " level=" + *e\level
+            ;                      ; hide all children's except those whose parent-item is selected
+            ;                      HideState( *e, *e\parent )
+            ;                      DisableState( *e, *e\parent )
+            ;                      StopEnum( )
+            ;                   EndIf
+            ;                EndIf
+            ;                *this = *this\parent
+            ;             EndIf
+            
             ;
             ;\\ tab items focus change
             DoEvents( *this, #__EVENT_Change, state, *this\parentTabSelected( ) )
@@ -8812,8 +9073,8 @@ Module widgets
             If *row_sel\childrens 
                If State & #PB_Tree_Expanded Or State & #PB_Tree_Collapsed 
                   *row_sel\buttonbox\checked = Bool( State & #PB_Tree_Collapsed )
-                  *this\text\change = - 4 ; collapse & expanded
-                                          ;
+                  *this\txt\change = - 4 ; collapse & expanded
+                                         ;
                   PushListPosition( *this\row\__s( ))
                   While NextElement( *this\row\__s( )) : *row = @*this\row\__s( )
                      If *row\sublevel <= *row_sel\sublevel
@@ -8827,7 +9088,7 @@ Module widgets
                            *row\mask &~ #__MASK_Hidden 
                         EndIf
                         
-                        ;  Debug "SetItemState: " + *this\class +" "+ *row\txt(0)\text + " | Hidden: " + Bool( *row\mask & #__MASK_Hidden)
+                        ;  Debug "SetItemState: " + *this\class +" "+ *row\txt(0)\str + " | Hidden: " + Bool( *row\mask & #__MASK_Hidden)
                      EndIf
                   Wend
                   PopListPosition( *this\row\__s( ))
@@ -8896,10 +9157,10 @@ Module widgets
    ;-
    Procedure   SetTextXY( *this._s_WIDGET, X.l, Y.l )
       If Not X < 0
-         *this\text\x = DPIScaledX(X)
+         *this\txt\x = DPIScaledX(X)
       EndIf
       If Not Y < 0
-         *this\text\y = DPIScaledY(Y)
+         *this\txt\y = DPIScaledY(Y)
       EndIf
    EndProcedure
    
@@ -8927,18 +9188,18 @@ Module widgets
    Procedure.s GetText( *this._s_WIDGET );, column.l = 0 )
       If *this\type = #__TYPE_Tree
          If *this\RowFocused( )
-            ProcedureReturn *this\RowFocused( )\txt(0)\string
+            ProcedureReturn *this\RowFocused( )\txt(0)\str
          EndIf
       EndIf
       
       If *this\type = #__TYPE_Window
-         ProcedureReturn *this\TitleText( )\string
+         ProcedureReturn *this\TitleText( )\str
       EndIf
       
-      If *this\text\mode & #__TEXTMASK_pass
-         ProcedureReturn *this\text\datastr
+      If *this\txt\mode & #__TEXTMASK_pass
+         ProcedureReturn *this\txt\datastr
       Else
-         ProcedureReturn *this\text\string
+         ProcedureReturn *this\txt\str
       EndIf
    EndProcedure
    
@@ -8946,7 +9207,7 @@ Module widgets
       Protected result.i, i.i
       
       If *this\type = #__TYPE_Window
-         *this\TitleText( )\string = Text
+         *this\TitleText( )\str = Text
       EndIf
       
       If *this\type = #__TYPE_Tree Or
@@ -8955,18 +9216,18 @@ Module widgets
          *this\type = #__TYPE_ExplorerTree ;*this\type = #__TYPE_ExplorerListIcon Or *this\type = #__TYPE_ExplorerListView
          
          If *this\RowFocused( )
-            *this\RowFocused( )\txt(0)\string = Text
+            *this\RowFocused( )\txt(0)\str = Text
          EndIf
       EndIf
       
       If *this\type = #__TYPE_Spin
-         ;             If *this\Stringbar
+         ;             If *this\stringbar
          ;                ; Debug " update spin-change " + *this\bar\PageChange( ) + " " + Str( *this\bar\thumb\pos - *this\bar\area\pos )
          ;                ;Protected i ; *bar\page\pos
          ;                For i = 0 To 3
          ;                   If *this\scroll\increment = ValF( StrF( *this\scroll\increment, i ) )
-         ;                      SetText( *this\Stringbar, StrF( Val(Text), i ) )
-         ;                      ;SetText( *this\Stringbar, StrF( ( *this\bar\thumb\pos - *this\bar\area\pos ), i ) )
+         ;                      SetText( *this\stringbar, StrF( Val(Text), i ) )
+         ;                      ;SetText( *this\stringbar, StrF( ( *this\bar\thumb\pos - *this\bar\area\pos ), i ) )
          ;                      Break
          ;                   EndIf
          ;                Next
@@ -8974,8 +9235,8 @@ Module widgets
       EndIf
       
       If *this\type = #__TYPE_ComboBox
-         If *this\Stringbar
-            ProcedureReturn SetText( *this\Stringbar, Text )
+         If *this\stringbar
+            ProcedureReturn SetText( *this\stringbar, Text )
          EndIf
       EndIf
       
@@ -8999,9 +9260,9 @@ Module widgets
             Text.s = ReplaceString( Text.s, #CR$, #LF$ )
          EndIf
          ;
-         If *this\text\multiline = 0
+         If *this\txt\multiline = 0
             If CountString( Text.s, #LF$ )
-               *this\text\multistr = Text.s
+               *this\txt\multistr = Text.s
                Text.s = RemoveString( Text.s, #LF$ )
             EndIf
             Text.s = edit_make_insert_text( *this, Text.s )
@@ -9009,19 +9270,19 @@ Module widgets
       EndIf
       
       ;
-      If *this\text\string <> Text.s
-         *this\text\string = Text.s
-         *this\text\change = 1
+      If *this\txt\str <> Text.s
+         *this\txt\str = Text.s
+         *this\txt\change = 1
          *this\mask | #__MASK_Update
          ;
          If *this\row
             ;                ;\\ editor example set and add
             ;                CompilerIf #PB_Compiler_OS = #PB_OS_MacOS
-            ;                   draw_font( *this, *this\text, GetFontID( *this\root ), 1 )
+            ;                   draw_font( *this, *this\str, GetFontID( *this\root ), 1 )
             ;                   UpdateDraw_Content( *this )
             ;                CompilerElse
             ;                   If StartDraw( *this\root ) 
-            ;                      draw_font( *this, *this\text, GetFontID( *this\root ), 1, 1 )
+            ;                      draw_font( *this, *this\str, GetFontID( *this\root ), 1, 1 )
             ;                      UpdateDraw_Content( *this )
             ;                      StopDraw( )
             ;                   EndIf
@@ -9034,9 +9295,9 @@ Module widgets
             ;                         If *this\mask & #__MASK_Active
             ;                            *this\caret\stop = 0
             ;                         Else
-            ;                            *this\caret\stop = *this\text\len
+            ;                            *this\caret\stop = *this\txt\len
             ;                         EndIf
-            ;                         *this\caret\start = *this\text\len 
+            ;                         *this\caret\start = *this\txt\len 
             ;                      EndIf
             ;                   EndIf
             ;                   
@@ -9061,7 +9322,7 @@ Module widgets
             ProcedureReturn ""
          EndIf
          
-         result = *this\__lines( )\txt(0)\string
+         result = *this\__lines( )\txt(0)\str
       EndIf
       
       ;
@@ -9073,7 +9334,7 @@ Module widgets
             ProcedureReturn ""
          EndIf
          
-         result = *this\row\__s( )\txt(0)\string
+         result = *this\row\__s( )\txt(0)\str
       EndIf
       
       ;
@@ -9086,7 +9347,7 @@ Module widgets
             ProcedureReturn ""
          EndIf
          
-         result = *this\__tabs( )\txt\string
+         result = *this\__tabs( )\txt\str
       EndIf
       
       ;
@@ -9116,9 +9377,9 @@ Module widgets
             ProcedureReturn #False
          EndIf
          
-         If *this\__lines( )\txt(0)\string <> Text
-            *this\__lines( )\txt(0)\string = Text
-            *this\text\change         = 1
+         If *this\__lines( )\txt(0)\str <> Text
+            *this\__lines( )\txt(0)\str = Text
+            *this\txt\change         = 1
             result                      = 1
          EndIf
       EndIf
@@ -9132,9 +9393,9 @@ Module widgets
             ProcedureReturn #False
          EndIf
          
-         If *this\row\__s( )\txt(0)\string <> Text
-            *this\row\__s( )\txt(0)\string = Text
-            *this\text\change         = 1
+         If *this\row\__s( )\txt(0)\str <> Text
+            *this\row\__s( )\txt(0)\str = Text
+            *this\txt\change         = 1
             result                      = 1
          EndIf
       EndIf
@@ -9149,10 +9410,10 @@ Module widgets
             ProcedureReturn #False
          EndIf
          
-         If *this\__tabs( )\txt\string <> Text.s
-            *this\__tabs( )\txt\string = Text.s
-            *this\__tabs( )\Txt\Change = 1
-            *this\text\change = 1
+         If *this\__tabs( )\txt\str <> Text.s
+            *this\__tabs( )\txt\str = Text.s
+            *this\__tabs( )\txt\change = 1
+            *this\txt\change = 1
             *this\TabChange( )          = 1
             result                      = 1
          EndIf
@@ -9187,8 +9448,7 @@ Module widgets
       If FontID
          If ChangeFontID( *this, FontID )
             *this\font = Font
-            ;*this\text\change = 1
-            *this\mask | #__MASK_Redraw
+            repaint_set( *this )
             result = #True
          EndIf
       EndIf
@@ -9263,7 +9523,7 @@ Module widgets
       
       If *this\type = #__TYPE_Editor 
          If Attribute = #PB_Editor_WordWrap
-            If *this\text\multiline = 1
+            If *this\txt\multiline = 1
                ProcedureReturn #True
             EndIf
          EndIf
@@ -9331,17 +9591,17 @@ Module widgets
       If *this\type = #__TYPE_Editor 
          If Attribute = #PB_Editor_WordWrap
             If value > 0
-               If *this\text\multiline <> 1
-                  *this\text\multiline = 1
-                  *this\text\change = 1
+               If *this\txt\multiline <> 1
+                  *this\txt\multiline = 1
+                  *this\txt\change = 1
                EndIf
             Else
-               If *this\text\multiline <> - 1
-                  *this\text\multiline = - 1
-                  *this\text\change = 1
+               If *this\txt\multiline <> - 1
+                  *this\txt\multiline = - 1
+                  *this\txt\change = 1
                EndIf
             EndIf
-            If *this\text\change
+            If *this\txt\change
                PostEventsRepaint( *this\root )
                ProcedureReturn #True
             EndIf
@@ -9757,290 +10017,300 @@ Module widgets
    
    ;-
    Procedure.i SetFocus( *this._s_WIDGET )
-      Protected._s_WIDGET *active, *deactive, *deactiveWindow, *deactiveGadget
-      ;
-      If *this
-         If keyboard( )\active
-            If keyboard( )\active\gadget <> *this
-               If keyboard( )\active\gadget
-                  ;
-               EndIf
-               ;
-               keyboard( )\active\gadget = *this
-               ;
-            EndIf 
-         EndIf 
-      EndIf
+      Protected._s_WIDGET *p
+      ; --------------------------------------------------------------------------
+      ; ВНУТРЕННИЕ МАКРОСЫ УПРАВЛЕНИЯ СОСТОЯНИЕМ АКТИВНОСТИ (#__MASK_Active)
+      ; --------------------------------------------------------------------------
       
-   EndProcedure
-   
-   Procedure.i SetActive( *this._s_WIDGET )
+      ; Включает бит активности у виджета и связанных с ним составных частей
       Macro DoActivate( _this_ )
-         ; Проверяем, свободен ли еще бит фокуса (чтобы не активировать повторно)
+         ; Проверяем, свободен ли еще бит активности (защита от повторной активации)
          If Not ( _this_\mask & #__MASK_Active )
             If test_focus_set
                Debug "   ["+ Bool(_this_\mask & #__MASK_Active) +"] DoActivate "+_this_\class
             EndIf
             
-            ; Включаем (взводим) бит активности у текущего виджета
+            ; Взводим бит активности у текущего виджета
             _this_\mask | #__MASK_Active
             
-            ; Передаем фокус дочернему Stringbar
-            If _this_\Stringbar
-               ; Принудительно включаем бит активности у Stringbar
-               _this_\Stringbar\mask | #__MASK_Active
-               DoEvents( _this_\Stringbar, #__EVENT_Focus )
+            ; Если у виджета есть встроенная строка ввода (Stringbar), активируем и её
+            If _this_\stringbar
+               _this_\stringbar\mask | #__MASK_Active
+               DoEvents( _this_\stringbar, #__EVENT_Focus )
             EndIf
             
-            ; Проверяем интеграцию с родителем
+            ; Если виджет является интегральной частью родителя (например, вкладка панели),
+            ; активируем также сам родительский контейнер
             If is_integral_( _this_ )
-               ; Если у родителя бит активности еще не включен — включаем его
                If Not ( _this_\parent\mask & #__MASK_Active )
                   _this_\parent\mask | #__MASK_Active
                   DoEvents( _this_\parent, #__EVENT_Focus )
                EndIf
             EndIf
             
-            ; Отправляем событие активации самому виджету
+            ; Генерируем событие получения фокуса для самого виджета
             DoEvents( _this_, #__EVENT_Focus )
          EndIf
       EndMacro
+      
+      ; Выключает бит активности у виджета и связанных с ним составных частей
       Macro DoDeactivate( _this_ )
-         ; Проверяем, активен ли сейчас бит фокуса у виджета
+         ; Проверяем, активен ли сейчас виджет
          If _this_\mask & #__MASK_Active
             If test_focus_set
-               ; Выведет 1, если бит установлен
                Debug "   ["+ Bool(_this_\mask & #__MASK_Active) +"] DoDeactivate "+_this_\class
             EndIf
             
-            ; Сбрасываем (выключаем) бит активности у текущего виджета
+            ; Сбрасываем бит активности у текущего виджета
             _this_\mask & ~#__MASK_Active
             
-            ; Отправляем событие дочернему Stringbar
-            If _this_\Stringbar
-               ; Гарантированно выключаем бит активности у Stringbar, так как родитель деактивирован
-               _this_\Stringbar\mask & ~#__MASK_Active
-               DoEvents( _this_\Stringbar, #__EVENT_LostFocus )
+            ; Если есть встроенный Stringbar, деактивируем его и шлём событие потери фокуса
+            If _this_\stringbar
+               _this_\stringbar\mask & ~#__MASK_Active
+               DoEvents( _this_\stringbar, #__EVENT_LostFocus )
             EndIf
             
-            ; Проверяем интеграцию с родителем
+            ; Если виджет интегральный, снимаем активность и с его родителя
             If is_integral_( _this_ )
-               ; Если у родителя бит активности все еще включен — выключаем его
                If _this_\parent\mask & #__MASK_Active
                   _this_\parent\mask & ~#__MASK_Active
                   DoEvents( _this_\parent, #__EVENT_LostFocus )
                EndIf
             EndIf
             
-            ; Отправляем событие деактивации самому виджету
+            ; Генерируем событие потери фокуса для самого виджета
             DoEvents( _this_, #__EVENT_LostFocus )
          EndIf
       EndMacro
+      
+      ; Проходит вверх по списку виджетов и активирует все родительские окна,
+      ; внутри которых находится переданный виджет (сейчас закомментировано)
       Macro DoActivateWindows( _this_ )
-         If Not is_root_( _this_ ) And _this_\address And Not _this_\anchors
-            PushListPosition( widgets( ) )
-            ChangeCurrentElement( widgets( ), _this_\address )
-            While PreviousElement( widgets( ) )
-               If is_window_( widgets( ) )
-                  If IsChild( _this_, widgets( ) )
-                     ;DoActivate( widgets( ) )
-                  EndIf
+         If Not is_root_( _this_ ) And Not _this_\anchors
+            *p = _this_\parent
+            While *p
+               If is_window_( *p )
+                  ;  DoActivate( *p )
                EndIf
+               *p = *p\parent
             Wend
-            PopListPosition( widgets( ) )
-         EndIf
-      EndMacro
-      Macro DoDeactiveWindows( _this_ )
-         If Not is_root_( _this_ ) And _this_\address And Not _this_\anchors
-            PushListPosition( widgets( ) )
-            ChangeCurrentElement( widgets( ), _this_\address )
-            While PreviousElement( widgets( ) )
-               If is_window_( widgets( ) )
-                  If Not IsChild( _this_, widgets( ) )
-                     ;DoDeactivate( widgets( ) )
-                  EndIf
-               EndIf
-            Wend
-            PopListPosition( widgets( ) )
          EndIf
       EndMacro
       
+      ; Проходит вверх по списку и деактивирует все окна, которые НЕ являются
+      ; родителями для нового активного виджета (сейчас закомментировано)
+      Macro DoDeactiveWindows( _this_ )
+         If Not is_root_( _this_ ) And Not _this_\anchors
+            *p = _this_\parent
+            While *p
+               If is_window_( *p )
+                  ; DoDeactivate( *p )
+               EndIf
+               *p = *p\parent
+            Wend
+         EndIf
+      EndMacro
+      
+      ; --------------------------------------------------------------------------
+      ; ОСНОВНАЯ ЛОГИКА ПЕРЕКЛЮЧЕНИЯ ФОКУСА
+      ; --------------------------------------------------------------------------
       Protected result.i 
       Protected._s_WIDGET *active, *deactive, *deactiveWindow, *deactiveGadget
-      ;
-      If *this
-         If is_integral_( *this )
-            If *this\type = #__TYPE_String
-               *active = *this
-            Else
-               *active = *this\parent
-            EndIf
-         Else
+      
+      ; 1. ОПРЕДЕЛЕНИЕ ЦЕЛЕВОГО ВИДЖЕТА ДЛЯ АКТИВАЦИИ
+      ; Интегральные элементы (скроллбары, кнопки спиннера и т.д.) передают фокус родителю,
+      ; за исключением поля ввода String, которое принимает фокус само
+      If is_integral_( *this )
+         If *this\type = #__TYPE_String
             *active = *this
+         Else
+            *active = *this\parent
          EndIf
-         
-         If keyboard( )\active <> *active
-            keyboard( )\deactive = keyboard( )\active
-            *deactive = keyboard( )\active
-            If ActiveWindow( )
-               *deactiveWindow = ActiveWindow( )
+      Else
+         *active = *this
+      EndIf
+      
+      ; 2. ПРОВЕРКА: ПЕРЕХОДИМ ЛИ МЫ НА ДРУГОЙ ЭЛЕМЕНТ
+      If keyboard( )\active <> *active
+         ; Локально сохраняем предыдущий активный элемент, его окно и его гаджет
+         *deactive = keyboard( )\active
+         If *deactive
+            *deactiveWindow = ActiveWindow( )
+            If *deactiveWindow
                *deactiveGadget = ActiveGadget( )
             EndIf
+         EndIf
+         
+         ; 3. ПРОВЕРКА ОГРАНИЧЕНИЙ И БЛОКИРОВОК НОВОГО ВИДЖЕТА
+         If *active
+            ; Если элемент находится внутри Splitter, поднимаемся по иерархии к контейнеру с якорями
+            If *active\parent And *active\parent\type = #__TYPE_Splitter
+               Protected *parent._s_WIDGET = *active\parent
+               While *parent And Not *parent\anchors
+                  *parent = *parent\parent
+               Wend
+               If *parent And *parent\anchors
+                  *active = *parent
+               EndIf
+            EndIf
             
-            If *active
-               If *active\parent And 
-                  *active\parent\type = #__TYPE_Splitter
-                  ;
-                  Protected *parent._s_WIDGET = *active\parent
-                  While *parent And Not *parent\anchors
-                     *parent = *parent\parent
-                  Wend
-                  ;
-                  If *parent And *parent\anchors
-                     *active = *parent
-                  EndIf
-               EndIf
-               ;
-               If Not *active\anchors
-                  If *active\mask & #__MASK_Disabled 
-                     If *active\window And 
-                        *active\window\mask & #__MASK_Disabled 
-                        ProcedureReturn 0
-                     Else
-                        ; 
-                        *active = *active\window 
-                     EndIf
-                  EndIf 
-               EndIf
-               
-               If Not *active 
+            ; Смотрим только на наличие #__MASK_TabStop
+            If Not ( *active\mask & #__MASK_TabStop )
+               If *active\window And ( *active\window\mask & #__MASK_TabStop )
+                  *active = *active\window
+               Else
                   ProcedureReturn 0
                EndIf
             EndIf
             
-            
-            *active\root\active = *active
-            If is_Window_( *active )
-               ActiveWindow( ) = *active
-            Else
-               ActiveWindow( ) = *active\window
-               If ActiveWindow( ) 
-                  If is_gadget_( *active )
-                     ActiveGadget( ) = *active
-                  EndIf
-               EndIf
+            If Not *active 
+               ProcedureReturn 0
             EndIf
-            
-            ; это чтобы при активации окна, если есть активный гаджет
-            ; чтобы он получил фокус клавиатуры
-            If ActiveGadget( ) 
+         EndIf
+         
+         ; 4. ОБНОВЛЕНИЕ ГЛОБАЛЬНЫХ УКАЗАТЕЛЕЙ ОКНА И ГАДЖЕТА
+         ; Запоминаем в корневом контейнере последний выбранный виджет (для возврата по Alt+Tab)
+         ; *active\root\gadget = *active
+         ; Сохраняем последний активный гаджет для корня только если это прямой элемент корня (не внутри дочернего окна)
+         If *active\window = 0 Or is_root_( *active\window )
+          ;  *active\root\gadget = *active
+         EndIf
+
+         If is_Window_( *active )
+            ActiveWindow( ) = *active
+            ; При клике или переходе на само окно восстанавливаем фокус на его последнем гаджете
+            If ActiveGadget( )
                keyboard( )\active = ActiveGadget( )
             Else
                keyboard( )\active = *active
             EndIf
-            
-            ; 
-            If *deactive
-               ; Debug "*deactive "+*deactive\class
-               If is_integral_( *deactive )
-                  *deactive = *deactive\parent
-                  ; ProcedureReturn 0
-               EndIf
-               ;
-               If *deactiveWindow And
-                  *deactiveWindow <> *active  
-                  
-                  ;
-                  If Not IsChild( *active, *deactiveWindow )
-                     ;\\ set deactive all parents
-                     If *deactive\address 
-                        PushListPosition( widgets( ) )
-                        ChangeCurrentElement( widgets( ), *deactive\address )
-                        While PreviousElement( widgets( ) )
-                           If is_window_( widgets( ) )
-                              If Not IsChild( *active, widgets( ) )
-                                 DoDeactivate( widgets( ) )
-                              EndIf
-                           EndIf
-                        Wend
-                        PopListPosition( widgets( ) )
-                     EndIf
-                     
-                     ;
-                     DoDeactivate( *deactiveWindow )
-                  EndIf
-                  
-                  If *deactiveGadget   
-                     If *deactiveGadget <> *active And Not ( is_integral_( *deactiveGadget ) And *deactiveGadget\parent = *active )
-                        DoDeactivate( *deactiveGadget )
-                     EndIf
-                  EndIf
-               EndIf
-            EndIf
-            
-            ;
-            If ActiveWindow( )
-               If ActiveWindow( )
-                  ;\\ set active all parents
-                  DoActivateWindows( *active )
-                  DoActivate( ActiveWindow( ))
-               EndIf
-               
-               If ActiveGadget( )
-                  ; Debug " DoActivate "+ActiveGadget( )\class
-                  DoActivate( ActiveGadget( ))
-               EndIf
-            EndIf
-            ;                EndIf
          Else
-            If test_focus_set > 1
-               Debug "setactive( )-------"+ *this\class +" "+ *Active\class +"-------"
+            ActiveWindow( ) = *active\window
+            If ActiveWindow( )
+               If is_gadget_( *active )
+                  ; Запоминаем текущий гаджет как последний активный внутри этого окна
+                  ActiveGadget( ) = *active
+               Else
+                  ; Сбрасываем запомненный гаджет при переходе на контейнер (Panel и т.д.),
+                  ; чтобы фокус не вернулся обратно на старый контрол
+                  ActiveGadget( ) = 0
+               EndIf
             EndIf
-            If *this = *Active
-               ; activate canvas
-               If ActiveWindow( ) 
-                  If ActiveWindow( )\root = *active\root
-                     DoActivate( ActiveWindow( ) )
-                     
-                     If *active\address
-                        ;\\ set active all parents
-                        DoActivateWindows( *active )
+            keyboard( )\active = *active
+         EndIf
+         
+         ; 5. ДЕАКТИВАЦИЯ ПРЕДЫДУЩЕГО ОКНА И ГАДЖЕТА
+         If *deactive
+            If is_integral_( *deactive )
+               *deactive = *deactive\parent
+            EndIf
+            
+            ; Снимаем активность со старого окна, только если мы перешли не на это же окно
+            ; (клик по пустому месту окна сохраняет активность его текущего гаджета)
+            If *deactiveWindow And *deactiveWindow <> *active  
+               If Not IsChild( *active, *deactiveWindow )
+                  *p = *deactive\parent
+                  While *p
+                     If is_window_( *p )
+                        ; Как только дошли до общего окна-родителя — дальше идти не нужно, выходим!
+                        If IsChild( *active, *p )
+                           Break
+                        EndIf
+                        DoDeactivate( *p )
                      EndIf
-                     
-                     If ActiveWindow( )\root
-                        DoActivate( ActiveWindow( )\root )
-                     EndIf
-                     
-                     If ActiveGadget( ) 
-                        DoActivate( ActiveGadget( ) )
-                     EndIf
+                     *p = *p\parent
+                  Wend
+               EndIf
+               
+               ; Снимаем активность со старого гаджета, если он не совпадает с новым
+               If *deactiveGadget   
+                  If *deactiveGadget <> *active And Not ( is_integral_( *deactiveGadget ) And *deactiveGadget\parent = *active )
+                     DoDeactivate( *deactiveGadget )
                   EndIf
                EndIf
-               
-               DoActivate( *active )
-               
-               ; set active canvas
-               If GetActiveGadget( ) <> *active\root\canvas\gadget
-                  SetActiveGadget( *active\root\canvas\gadget )
+            EndIf
+         EndIf
+         
+         ; 6. АКТИВАЦИЯ НОВОГО ОКНА И НОВОГО ГАДЖЕТА
+         If ActiveWindow( )
+            DoActivateWindows( *active )
+            DoActivate( ActiveWindow( ) )
+            
+            If ActiveGadget( )
+               DoActivate( ActiveGadget( ) )
+            EndIf
+         EndIf
+         
+      Else
+         ; 7. ВЕТКА ПОВТОРНОЙ АКТИВАЦИИ (когда keyboard()\active уже указывает на *active,
+         ; например, при возврате фокуса в окно после Alt+Tab)
+         If test_focus_set > 1
+            Debug "setactive( )-------"+ *this\class +" "+ *active\class +"-------"
+         EndIf
+         
+         If *this = *Active
+            ; Повторно взводим маски активности у окна, корня и гаджета
+            If ActiveWindow( ) 
+               If ActiveWindow( )\root = *active\root
+                  DoActivate( ActiveWindow( ) )
+                  
+                  If *active\address
+                     DoActivateWindows( *active )
+                  EndIf
+                  
+                  If ActiveWindow( )\root
+                     DoActivate( ActiveWindow( )\root )
+                  EndIf
+                  
+                  If ActiveGadget( ) 
+                     DoActivate( ActiveGadget( ) )
+                  EndIf
                EndIf
             EndIf
-            ProcedureReturn 0
-         EndIf 
-      Else
-         ; deactivate canvas
+            
+            DoActivate( *active )
+            
+            ; Передаём системный фокус ОС на CanvasGadget этого корневого окна
+            If GetActiveGadget( ) <> *active\root\canvas\gadget
+               SetActiveGadget( *active\root\canvas\gadget )
+            EndIf
+         EndIf
+         ProcedureReturn 0
+      EndIf
+      ProcedureReturn #True
+   EndProcedure
+   
+   Procedure.i SetActive( *this._s_WIDGET )
+      If *this
+         ; Если передан реальный виджет — выполняем его фокусировку и активацию
+         Protected.i result = SetFocus( *this )
+       
+          If is_window_( *this )
+            SetForeground( *this )
+         Else
+            SetForeground( *this\window )
+         EndIf
+       
+      ProcedureReturn result
+        
+    Else
+         ; Если передан 0 (событие LostFocus у CanvasGadget) — деактивируем весь активный стек
+         Protected._s_WIDGET *p,  *deactive
+         
          If keyboard( )\active
             *deactive = keyboard( )\active
             If is_integral_( *deactive )
                *deactive = *deactive\parent
             EndIf
-            ;
+            
+            ; Снимаем активность с корня, родительских окон, текущего окна и его гаджета
+            ; (сам указатель keyboard()\active сохраняется для восстановления при возврате в окно)
             If ActiveWindow( ) 
                If ActiveWindow( )\root
                   DoDeactivate( ActiveWindow( )\root )
                EndIf
                
                If *deactive\address
-                  ;\\ set deactive all parents
                   DoDeactiveWindows( *deactive )
                EndIf
                
@@ -10053,19 +10323,123 @@ Module widgets
                EndIf
             EndIf
             
-            ; reset active canvas
+            ; Снимаем системный фокус с CanvasGadget (на Windows/Linux)
             CompilerIf #PB_Compiler_OS <> #PB_OS_MacOS
                If GetActiveGadget( ) = *deactive\root\canvas\gadget
                   SetActiveGadget( - 1 )
                EndIf
             CompilerEndIf
+            
             ProcedureReturn 0   
          EndIf
       EndIf
-      
-      ProcedureReturn #True
    EndProcedure
    
+ Procedure.i DoFocus( *start._s_WIDGET, modifiers )
+   Protected reverse.b = Bool( modifiers & #PB_Canvas_Shift )
+   
+   If *start = 0 Or is_root_( *start ) : ProcedureReturn 0 : EndIf
+   
+   Protected._s_WIDGET *curr, *curr_zone, *target = 0, *root_win = *start\root
+   If *root_win = 0 : ProcedureReturn 0 : EndIf
+   
+   ; 1. Определяем текущую зону (*zone) напрямую через поле \window
+   Protected._s_WIDGET *zone = *start
+   If Not is_window_( *zone )
+      *zone = *zone\window
+   EndIf
+   If *zone = 0 : *zone = *root_win : EndIf
+   
+   ; В режиме Ctrl+Tab начинаем шаг от самой зоны, а не от кнопки внутри неё
+   If modifiers & #PB_Canvas_Control
+      *curr = *zone
+      If *zone = *root_win : *curr = *start : EndIf
+   Else
+      *curr = *start
+   EndIf
+   
+   Protected._s_WIDGET *stop_node = *curr
+   
+   Repeat
+      If Not reverse
+         *curr = *curr\next[1]
+         If *curr = 0 : *curr = *root_win\next[1] : EndIf
+      Else
+         *curr = *curr\prev[1]
+         If *curr = 0 Or *curr = *root_win
+            *curr = *root_win
+            While *curr\next[1] : *curr = *curr\next[1] : Wend
+         EndIf
+      EndIf
+      
+      If *curr = 0 Or *curr = *root_win Or *curr = *stop_node
+         Break
+      EndIf
+      
+      ; Определяем зону текущего узла *curr через поле \window
+      *curr_zone = *curr
+      If Not is_window_( *curr_zone )
+         *curr_zone = *curr_zone\window
+      EndIf
+      If *curr_zone = 0 : *curr_zone = *root_win : EndIf
+      
+      ; =========================================================================
+      ; РЕЖИМ 1: Ctrl + Tab — переключение между окнами и корневым уровнем
+      ; =========================================================================
+      If modifiers & #PB_Canvas_Control
+         ; 1. Встретили другое видимое окно (WINDOW_0, WINDOW_1 и т.д.)
+         If is_window_( *curr ) And *curr <> *zone
+            If *curr\gadget[0] And 
+               Not ( *curr\gadget[0]\mask & #__MASK_Hidden ) And
+               ( *curr\gadget[0]\mask & #__MASK_TabStop )
+               *target = *curr\gadget[0]
+            Else
+               *target = *curr
+            EndIf
+            Break
+         EndIf
+         
+         ; 2. Встретили корневой виджет (TREE_0, TREE_1), придя из окна (*zone <> *root_win)
+         If Not is_window_( *curr ) And *zone <> *root_win And *curr_zone = *root_win
+            If *curr\mask & #__MASK_TabStop
+               If *root_win\gadget[0] And
+                  Not ( *root_win\gadget[0]\mask & #__MASK_Hidden ) And
+                  ( *root_win\gadget[0]\mask & #__MASK_TabStop ) And 
+                  Not is_window_( *root_win\gadget[0] ) And 
+                  ( *root_win\gadget[0]\window = 0 Or is_root_( *root_win\gadget[0]\window ) )
+                  *target = *root_win\gadget[0]
+               Else
+                  *target = *curr
+               EndIf
+               Break
+            EndIf
+         EndIf
+         
+      ; =========================================================================
+      ; РЕЖИМ 2: Tab / Shift + Tab — навигация строго внутри своей *zone
+      ; =========================================================================
+      Else
+         If is_window_( *curr ) Or *curr_zone <> *zone
+            Continue
+         EndIf
+         
+         If *curr\mask & #__MASK_TabStop
+            *target = *curr
+            Break
+         EndIf
+      EndIf
+      
+   ForEver
+   
+   ; Единая точка активации и возврата результата
+   If *target
+      SetFocus( *target )
+      ProcedureReturn *target
+   EndIf
+   
+   ProcedureReturn 0
+EndProcedure
+
    Procedure   SetForeground( *window._s_WIDGET )
       Protected last
       ;
@@ -10100,7 +10474,7 @@ Module widgets
          *last = *this
          
          ; Спускаемся по иерархии самых последних детей до самого упора
-         While *last\LastWidget( ) And *last\LastWidget( ) <> *last
+         While *last\LastWidget( ) ;And *last\LastWidget( ) <> *last ; TEST LAST
             *last = *last\LastWidget( )
          Wend
          
@@ -10113,7 +10487,7 @@ Module widgets
          ; Начинаем поиск с самого последнего ребенка контейнера
          *v = *this\LastWidget( )
          
-         While *v And *v <> *this
+         While *v ; And *v <> *this ; TEST LAST
             ; Идем НАЗАД строго по цепочке локальных братьев [Индекс 2]
             If *v\tabindex = tabindex Or ( *v\tabindex = #PB_Ignore And tabindex <= 0 )
                ; Как только нашли последнего ребенка на этой вкладке, 
@@ -10141,10 +10515,14 @@ Module widgets
       
       If tabindex = #PB_Default
          Select position
-            Case #PB_List_First    : ProcedureReturn *this\FirstWidget( )
-            Case #PB_List_Before   : ProcedureReturn *this\prev[2]
-            Case #PB_List_After    : ProcedureReturn *this\next[2]
-            Case #PB_List_Last     : ProcedureReturn *this\LastWidget( )
+            Case #PB_List_First  : ProcedureReturn *this\FirstWidget( )
+            Case #PB_List_Before : ProcedureReturn *this\prev[2]
+            Case #PB_List_After  : ProcedureReturn *this\next[2]
+            Case #PB_List_Last
+               ;If *this\LastWidget( ) <> *this ; TEST LAST
+                  ProcedureReturn *this\LastWidget( )
+              ; EndIf
+               ProcedureReturn #Null
          EndSelect
       Else
          ; Ищем ПЕРВЫЙ элемент на указанной вкладке
@@ -10163,8 +10541,9 @@ Module widgets
          ; Ищем ПОСЛЕДНИЙ элемент на указанной вкладке
          If position = #PB_List_Last
             *element = *this\LastWidget( ) 
+            If *element = *this : ProcedureReturn #Null : EndIf
             If *this\tabbar And *this\haschildren And *element And *element\tabindex > tabindex
-               While *element
+               While *element ;And *element <> *this ; TEST LAST
                   If *element\tabindex <= tabindex : ProcedureReturn *element : EndIf
                   *element = *element\prev[2]
                Wend
@@ -10176,10 +10555,12 @@ Module widgets
       
       ProcedureReturn #Null
    EndProcedure
-   
-   Procedure   SetPosition( *this._s_WIDGET, position.l, *widget._s_WIDGET = #Null ) ; Ok
+
+   Procedure SetPosition( *this._s_WIDGET, position.l, *widget._s_WIDGET = #Null ) ; Ok
       Protected *last._s_WIDGET
-      ;
+      Protected *thisLast._s_WIDGET, *targetPos._s_WIDGET
+      Protected *prevVis._s_WIDGET, *curr._s_WIDGET
+      
       If *widget = #Null
          Select Position
             Case #PB_List_Before : *widget = *this\prev[2]
@@ -10194,9 +10575,13 @@ Module widgets
                EndIf
          EndSelect
       EndIf
-      ;
-      If *widget
+      
+      If *widget And *widget <> *this
          If is_level_( *this, *widget )
+            
+            ; =====================================================================
+            ; 1. ВАШ ИСХОДНЫЙ БЛОК РАБОТЫ СО СПИСКОМ widgets() (Оставлен без изменений)
+            ; =====================================================================
             If Position = #PB_List_First Or
                Position = #PB_List_Before
                
@@ -10252,7 +10637,9 @@ Module widgets
                EndIf
             EndIf
             
-            ;
+            ; =====================================================================
+            ; 2. ВАШ ИСХОДНЫЙ БЛОК ЦЕПОЧКИ БРАТЬЕВ [2] (Оставлен без изменений)
+            ; =====================================================================
             If *this\prev[2]
                *this\prev[2]\next[2] = *this\next[2]
             EndIf
@@ -10266,7 +10653,6 @@ Module widgets
                *this\parent\LastWidget( ) = *this\prev[2]
             EndIf
             
-            ;
             If Position = #PB_List_First Or
                Position = #PB_List_Before
                
@@ -10301,7 +10687,55 @@ Module widgets
                EndIf
             EndIf
             
-            ;
+            ; =====================================================================
+            ; 3. НОВЫЙ БЛОК СИНХРОНИЗАЦИИ ЦЕПОЧЕК Z-ORDER [0] и [1]
+            ; =====================================================================
+            *thisLast = GetLast( *this )
+            If *thisLast
+               ; Вырезаем матрёшку [*this ... *thisLast] из общей цепочки [0]
+               If *this\prev[0] : *this\prev[0]\next[0] = *thisLast\next[0] : EndIf
+               If *thisLast\next[0] : *thisLast\next[0]\prev[0] = *this\prev[0] : EndIf
+               
+               ; Вставляем матрёшку в новое место цепочки [0]
+               If Position = #PB_List_First Or Position = #PB_List_Before
+                  *this\prev[0]     = *widget\prev[0]
+                  *thisLast\next[0] = *widget
+                  If *widget\prev[0] : *widget\prev[0]\next[0] = *this : EndIf
+                  *widget\prev[0]   = *thisLast
+                  
+               ElseIf Position = #PB_List_Last Or Position = #PB_List_After
+                  *targetPos = GetLast( *widget )
+                  If *targetPos
+                     *thisLast\next[0] = *targetPos\next[0]
+                     *this\prev[0]     = *targetPos
+                     If *targetPos\next[0] : *targetPos\next[0]\prev[0] = *thisLast : EndIf
+                     *targetPos\next[0] = *this
+                  EndIf
+               EndIf
+               
+               ; Пересобираем видимую цепочку [1] для этого окна
+               If *this\root
+                  *prevVis = *this\root
+                  *curr    = *this\root\next[0]
+                  
+                  While *curr And *curr\root = *this\root
+                     If Not ( *curr\mask & #__MASK_Hidden )
+                        *prevVis\next[1] = *curr
+                        *curr\prev[1]    = *prevVis
+                        *prevVis         = *curr
+                     Else
+                        *curr\next[1] = #Null
+                        *curr\prev[1] = #Null
+                     EndIf
+                     *curr = *curr\next[0]
+                  Wend
+                  *prevVis\next[1] = #Null
+               EndIf
+            EndIf
+            
+            ; =====================================================================
+            ; 4. ВАШ ИСХОДНЫЙ БЛОК ОБНОВЛЕНИЯ СЛОЁВ (Оставлен без изменений)
+            ; =====================================================================
             If Position = #PB_List_First Or
                Position = #PB_List_Last 
                PushListPosition( widgets( ) )
@@ -10317,6 +10751,7 @@ Module widgets
                   *this\prev[2]\layer = *this\layer - 1 - *this\haschildren
                EndIf
             EndIf
+            
             ProcedureReturn #True
          EndIf
       EndIf
@@ -10386,9 +10821,9 @@ Module widgets
       EndIf
       
       ;\\ is integrall string bar
-      If *this\Stringbar
-         *this\Stringbar\root   = *this\root
-         *this\Stringbar\window = *this\window
+      If *this\stringbar
+         *this\stringbar\root   = *this\root
+         *this\stringbar\window = *this\window
       EndIf
       
       ;\\
@@ -10599,6 +11034,8 @@ Module widgets
                      Else
                         *D( )\root = *parent
                      EndIf
+                     *D()\level = *D()\parent\level + 1
+                     
                      ;; Debug " children's - "+ *D( )\data +" - "+ *this\data
                      
                      ;\\ integrall children's
@@ -10997,7 +11434,7 @@ Module widgets
                         EndIf
                      EndIf
                   EndIf
-                  StopNext( *e, *this\parent )
+                  StopNext( *e )
                EndIf
             EndIf
          EndIf
@@ -11259,7 +11696,7 @@ Module widgets
          If *ptr\c = 10 ; Если встретили Chr(10)
                         ; Записываем текст колонки в массив
                         ; *this\row\__s( )\title(i) = PeekS(*start, (*ptr - *start) / SizeOf(Character))
-            *this\row\__s( )\txt(i)\string = PeekS(*start, (*ptr - *start) >> 1)
+            *this\row\__s( )\txt(i)\str = PeekS(*start, (*ptr - *start) >> 1)
             
             *start = *ptr + 2 ; SizeOf(Character) ; Сдвигаем начало следующей колонки
             i + 1
@@ -11269,7 +11706,7 @@ Module widgets
       
       ; Добавляем последнюю колонку (хвост строки)
       If i <= TotalCols
-         *this\row\__s( )\txt(i)\string = PeekS(*start)
+         *this\row\__s( )\txt(i)\str = PeekS(*start)
       EndIf
       
       ;*this\row\__s( )\Level = Level 
@@ -11302,7 +11739,7 @@ Module widgets
       
       ;\\
       ;*columns\title = Text.s
-      *columns\txt\title = Text.s
+      *columns\txt\str = Text.s
       *columns\size = DPIScaled( Width )
       ;\\
       If *this\type = #__TYPE_listicon
@@ -11514,7 +11951,7 @@ Module widgets
          
          ; 
          *row\TextChange( ) = 1
-         *row\txt(0)\string   = Text 
+         *row\txt(0)\str   = Text 
          
          
          ;\\
@@ -11610,91 +12047,14 @@ Module widgets
          EndIf
       EndIf
       
-      Protected *tabBox._s_WIDGET
       If *this\type = #__TYPE_Panel
-         *tabBox = *this\tabbar
+         ProcedureReturn AddTab( *this\tabbar, Item, Text, 0, img)
       ElseIf *this\type = #__TYPE_MenuBar Or
              *this\type = #__TYPE_PopupBar Or
              *this\type = #__TYPE_ToolBar Or
              *this\type = #__TYPE_TabBar
-         *tabBox = *this
+         ProcedureReturn AddTab( *this, Item, Text, 0, img)
       EndIf
-      
-      If *tabBox
-         Protected *tab._s_TAB
-         ; add tabs
-         If *tabBox\type = #__TYPE_MenuBar Or 
-            *tabBox\type = #__TYPE_PopupBar Or
-            *tabBox\type = #__TYPE_ToolBar
-            
-            LastElement( *tabBox\__tabs( ))
-            *tab = AddElement( *tabBox\__tabs( ))
-            
-            *tab\ID = Item
-            
-         ElseIf *tabBox\type = #__TYPE_TabBar
-            If Item < 0 Or Item > *tabBox\countitems - 1
-               LastElement( *tabBox\__tabs( ))
-               *tab = AddElement( *tabBox\__tabs( ))
-               item = ListIndex( *tabBox\__tabs( ))
-            Else
-               If SelectElement( *tabBox\__tabs( ), Item )
-                  If *tabBox\TabState( ) >= Item
-                     *tabBox\TabState( ) + 1
-                  EndIf
-                  
-                  *tab =  InsertElement( *tabBox\__tabs( ))
-                  
-                  ; перемещаем индекс детей на один вперед
-                  ; (начиная с выбранного индекса)
-                  If is_integral_( *tabBox )
-                     Protected._s_WIDGET *e
-                     If StartEnum( *tabBox\parent ) : *e = widget( )
-                        If *e\parent = *tabBox\parent 
-                           If *e\tabindex >= Item
-                              *e\tabindex + 1
-                           EndIf
-                        EndIf
-                        StopEnum( )
-                     EndIf
-                  EndIf
-               EndIf
-            EndIf
-         EndIf
-         
-         ;\\ TabBar last opened item
-         *tabBox\TabChange( )      = #True
-         *tabBox\countitems + 1
-         
-         ;\\
-         ;Debug ""+*this\class +" "+ item
-         *tab\ID     = item
-         *tab\color       = colors::_get_colors_( )
-         *tab\txt\string = Text.s
-         
-         ;\\ set default selected tab
-         If item = 0 
-            If Not *tabBox\parentTabSelected( )
-               *tabBox\TabState( )         = 0
-               ;
-               If *tabBox\type = #__TYPE_TabBar
-                  *tabBox\parentTabSelected( )       = *tab
-                  *tabBox\parentTabSelected( )\ScrollToActive( - 1 ) ; scroll to active tab
-               EndIf
-            EndIf
-         EndIf
-         
-         ;
-         add_image( *tab\img, img, *tabBox\picturesize )
-         
-         ;         
-         If is_integral_( *tabBox )
-            OpenList( *tabBox\parent, Item )
-         EndIf
-         
-         ProcedureReturn *tab 
-      EndIf
-      
    EndProcedure
    
    Procedure   AddButtons( *this._s_WIDGET, *g._s_WIDGET, Flag.q = 0 )
@@ -11735,11 +12095,11 @@ Module widgets
             
             *this\parent\align = 0 
             
-            If StartEnum( *this\parent ) : *e = widget( )
+            If StartNext( *e, *this\parent )
                If *e\tabindex = #PB_Ignore
                   SetAlign( *e, 0, 0,1,#__FLAG_AutoSize,0, 0 )          
                EndIf
-               StopEnum( )
+               StopNext( *e )
             EndIf
          EndIf
       EndIf
@@ -11784,14 +12144,14 @@ Module widgets
       
       If *this\type = #__TYPE_Editor
          If IsItem(*this, item)
-            Protected String.s = StringField(*this\text\string, 1 + item, #LF$)
+            Protected String.s = StringField(*this\txt\str, 1 + item, #LF$)
             If String
-               *this\text\string = RemoveString(*this\text\string, String + #LF$)
-               If StringField(*this\text\string, *this\countitems, #LF$)
-                  *this\text\string = RemoveString(*this\text\string, #LF$ + String)
+               *this\txt\str = RemoveString(*this\txt\str, String + #LF$)
+               If StringField(*this\txt\str, *this\countitems, #LF$)
+                  *this\txt\str = RemoveString(*this\txt\str, #LF$ + String)
                EndIf
                *this\countitems - 1
-               *this\text\change = 1
+               *this\txt\change = 1
                ProcedureReturn 1
             EndIf
          EndIf
@@ -11810,7 +12170,7 @@ Module widgets
          Protected._s_ROW *childRow
          
          If test_delete
-            Debug " " + Item + " remove [" + *row\txt(0)\string + "]"
+            Debug " " + Item + " remove [" + *row\txt(0)\str + "]"
          EndIf
          
          *this\countitems - 1
@@ -11943,7 +12303,7 @@ Module widgets
          
          ; Удаляем элемент из памяти и заказываем перерисовку
          DeleteElement(*this\row\__s())
-         *this\text\change = 1
+         *this\txt\change = 1
          repaint_set(*this)
          result = #True
       EndIf
@@ -11959,23 +12319,66 @@ Module widgets
       If *tabBox
          If SelectElement(*tabBox\__tabs(), item)
             *tabBox\TabChange() = #True
+            
+            ; Сбрасываем указатель выбранной вкладки, если удаляем её
+            If *tabBox\parentTabSelected() = *tabBox\__tabs()
+               *tabBox\parentTabSelected() = #Null
+            EndIf
+            
             DeleteElement(*tabBox\__tabs(), 1)
             *tabBox\countitems - 1
+            
+            ; 1. Уменьшаем ID у всех последующих вкладок в списке
+            If *tabBox\type = #__TYPE_TabBar
+               PushListPosition(*tabBox\__tabs())
+               While NextElement(*tabBox\__tabs())
+                  *tabBox\__tabs()\ID - 1
+               Wend
+               PopListPosition(*tabBox\__tabs())
+               
+               ; 2. Сдвигаем tabindex у дочерних виджетов панели
+               If is_integral_(*tabBox)
+                  Protected._s_WIDGET *e
+                  If StartNext(*e, *tabBox\parent)
+                     If *e\tabindex = item
+                        ; Скрываем или помечаем осиротевших детей удалённой вкладки
+                        *e\tabindex = -2
+                     ElseIf *e\tabindex > item
+                        *e\tabindex - 1
+                     EndIf
+                     StopNext(*e)
+                  EndIf
+               EndIf
+               
+               ; 3. Корректируем активную вкладку tabpage
+               If *tabBox\countitems = 0
+                  *tabBox\tab\page = -1
+               ElseIf *tabBox\tab\page >= *tabBox\countitems
+                  SetState(*tabBox, *tabBox\countitems - 1)
+               ElseIf *tabBox\tab\page >= item
+                  ; Принудительно обновляем состояние новой вкладки на месте удалённой
+                  Protected.l curState = *tabBox\tab\page
+                  *tabBox\tab\page = -1
+                  SetState(*tabBox, curState)
+               EndIf
+            EndIf
+            
             result = #True
          EndIf
       EndIf
       
+      
       ProcedureReturn result
    EndProcedure
-
+   
    Procedure.l ClearItems(*this._s_WIDGET)
       Protected result
       
       ; 1. Редактор текста
       If *this\type = #__TYPE_Editor
          If *this\countitems <> 0
-            *this\text\change  = -1
-            *this\text\string  = ""
+            *this\txt\change  = -1
+            *this\txt\str  = ""
             *this\caret\start  = 0
             *this\caret\stop   = 0
             *this\LineIndex()  = 0
@@ -11988,7 +12391,7 @@ Module widgets
       ; 2. Деревья и списки (Tree, ListIcon, ListView)
       If *this\type = #__TYPE_Tree Or *this\type = #__TYPE_ListIcon Or *this\type = #__TYPE_ListView
          If *this\countitems <> 0
-            *this\text\change = -1
+            *this\txt\change = -1
             
             ; Сбрасываем ВСЕ указатели на элементы списка до очистки памяти (защита от IMA)
             *this\RowFocused() = #Null
@@ -12010,8 +12413,8 @@ Module widgets
       ; 3. Выпадающий список ComboBox
       If *this\type = #__TYPE_ComboBox
          If *this\ComboBar()
-            If *this\Stringbar
-               SetText(*this\Stringbar, "")
+            If *this\stringbar
+               SetText(*this\stringbar, "")
             EndIf
             
             If *this\ComboBar()\countitems <> 0
@@ -12042,7 +12445,7 @@ Module widgets
       
       If *tabBox
          If *tabBox\countitems <> 0
-            *tabBox\text\change = -1
+            *tabBox\txt\change = -1
             *tabBox\TabChange() = #True
             ClearList(*tabBox\__tabs())
             *tabBox\countitems = 0
@@ -12053,7 +12456,7 @@ Module widgets
       
       ProcedureReturn result
    EndProcedure
-
+   
    Procedure.l CountItems( *this._s_WIDGET )
       If *this\tabbar
          ProcedureReturn *this\tabbar\countitems
@@ -13538,46 +13941,46 @@ Module widgets
          EndIf
          
          If Flag & #__FLAG_TextLowerCase 
-            If *this\text\mode & #__TEXTMASK_lower
-               *this\text\mode &~ #__TEXTMASK_lower
+            If *this\txt\mode & #__TEXTMASK_lower
+               *this\txt\mode &~ #__TEXTMASK_lower
             EndIf
          EndIf
          If Flag & #__FLAG_TextUpperCase 
-            If *this\text\mode & #__TEXTMASK_upper
-               *this\text\mode &~ #__TEXTMASK_upper
+            If *this\txt\mode & #__TEXTMASK_upper
+               *this\txt\mode &~ #__TEXTMASK_upper
             EndIf
          EndIf
          If Flag & #__FLAG_TextNumeric 
-            If *this\text\mode & #__TEXTMASK_numeric
-               *this\text\mode &~ #__TEXTMASK_numeric
+            If *this\txt\mode & #__TEXTMASK_numeric
+               *this\txt\mode &~ #__TEXTMASK_numeric
             EndIf
          EndIf
          If Flag & #__FLAG_TextPassWord 
-            If *this\text\mode & #__TEXTMASK_pass
-               *this\text\mode &~ #__TEXTMASK_pass
+            If *this\txt\mode & #__TEXTMASK_pass
+               *this\txt\mode &~ #__TEXTMASK_pass
             EndIf
          EndIf
          
-         If Flag & #__FLAG_TextReadOnly : *this\text\mode | #__TEXTMASK_editable : EndIf
-         If Flag & #__FLAG_Invert   : *this\text\invert = 0 : EndIf
-         If Flag & #__FLAG_Vertical : *this\text\vertical = 0 : EndIf
+         If Flag & #__FLAG_TextReadOnly : *this\txt\mode | #__TEXTMASK_editable : EndIf
+         If Flag & #__FLAG_Invert   : *this\txt\invert = 0 : EndIf
+         If Flag & #__FLAG_Vertical : *this\txt\vertical = 0 : EndIf
          If Flag & #__FLAG_TextWordWrap 
-            If *this\text\multiLine = 1
+            If *this\txt\multiLine = 1
                If Not *this\flagmask & #__FLAG_TextMultiLine 
-                  *this\text\multiLine = 0 
+                  *this\txt\multiLine = 0 
                EndIf
             EndIf
          EndIf
          If Flag & #__FLAG_TextMultiLine 
-            If *this\text\multiLine = - 1
+            If *this\txt\multiLine = - 1
                If Not *this\flagmask & #__FLAG_TextWordWrap 
-                  *this\text\multiLine = 0 
+                  *this\txt\multiLine = 0 
                EndIf
             EndIf
          EndIf
          
-         *this\text\rotate   = Bool( *this\text\invert ) * 180 + 
-                               Bool( *this\text\vertical ) * 90
+         *this\txt\rotate   = Bool( *this\txt\invert ) * 180 + 
+                              Bool( *this\txt\vertical ) * 90
          
          ;
          SetPadding( *this )
@@ -13602,30 +14005,30 @@ Module widgets
          
          
          ; CompilerIf #PB_Compiler_OS = #PB_OS_MacOS
-         If *this\text\multistr = ""
-            If Not *this\text\multiLine
-               If *this\text\string
-                  *this\text\multistr = *this\text\string
-                  If CountString( *this\text\string, #LF$ )
-                     *this\text\string = RemoveString( *this\text\string, #LF$ )
+         If *this\txt\multistr = ""
+            If Not *this\txt\multiLine
+               If *this\txt\str
+                  *this\txt\multistr = *this\txt\str
+                  If CountString( *this\txt\str, #LF$ )
+                     *this\txt\str = RemoveString( *this\txt\str, #LF$ )
                   EndIf
                EndIf
             EndIf
          EndIf
-         If *this\text\datastr
+         If *this\txt\datastr
             If *this\flagmask & #__FLAG_TextPassWord Or 
                *this\flagmask & #__FLAG_TextUpperCase Or 
                *this\flagmask & #__FLAG_TextLowerCase Or 
                *this\flagmask & #__FLAG_TextNumeric
-               *this\text\string = edit_make_insert_text( *this, *this\text\datastr )
+               *this\txt\str = edit_make_insert_text( *this, *this\txt\datastr )
             Else
-               *this\text\string = *this\text\datastr
-               *this\text\datastr = ""
+               *this\txt\str = *this\txt\datastr
+               *this\txt\datastr = ""
             EndIf
          EndIf
          
          ; CompilerEndIf
-         *this\text\change = 1
+         *this\txt\change = 1
          
          ProcedureReturn #True
       EndIf
@@ -13682,26 +14085,26 @@ Module widgets
          *this\type = #__TYPE_HyperLink Or 
          *this\type = #__TYPE_Frame
          
-         If *this\text
+         If *this\txt
             If Bool( Not constants::BinaryFlag( *this\flagmask, #__FLAG_TextReadOnly ))
-               *this\text\mode | #__TEXTMASK_editable 
+               *this\txt\mode | #__TEXTMASK_editable 
             EndIf
             If constants::BinaryFlag( *this\flagmask, #__FLAG_TextNumeric )
-               *this\text\mode | #__TEXTMASK_numeric
+               *this\txt\mode | #__TEXTMASK_numeric
             EndIf
             If constants::BinaryFlag( *this\flagmask, #__FLAG_TextLowerCase )
-               *this\text\mode | #__TEXTMASK_lower
+               *this\txt\mode | #__TEXTMASK_lower
             EndIf
             If constants::BinaryFlag( *this\flagmask, #__FLAG_TextUpperCase )
-               *this\text\mode | #__TEXTMASK_upper
+               *this\txt\mode | #__TEXTMASK_upper
             EndIf
             If constants::BinaryFlag( *this\flagmask, #__FLAG_TextPassword )
-               *this\text\mode | #__TEXTMASK_pass 
+               *this\txt\mode | #__TEXTMASK_pass 
             EndIf
-            *this\text\invert   = constants::BinaryFlag( *this\flagmask, #__FLAG_Invert )
-            *this\text\vertical = constants::BinaryFlag( *this\flagmask, #__FLAG_Vertical )
-            *this\text\rotate   = Bool( *this\text\invert ) * 180 + 
-                                  Bool( *this\text\vertical ) * 90
+            *this\txt\invert   = constants::BinaryFlag( *this\flagmask, #__FLAG_Invert )
+            *this\txt\vertical = constants::BinaryFlag( *this\flagmask, #__FLAG_Vertical )
+            *this\txt\rotate   = Bool( *this\txt\invert ) * 180 + 
+                                 Bool( *this\txt\vertical ) * 90
             
             ; remove flag
             If Flag & #__FLAG_TextLowerCase
@@ -13742,40 +14145,40 @@ Module widgets
             ;
             ; set flag
             If Flag & #__FLAG_TextInLine
-               *this\text\multiLine = 0
+               *this\txt\multiLine = 0
             Else
                If Flag & #__FLAG_TextMultiLine
-                  *this\text\multiLine = - 1
+                  *this\txt\multiLine = - 1
                EndIf 
                If Flag & #__FLAG_TextWordWrap 
-                  *this\text\multiLine = 1
+                  *this\txt\multiLine = 1
                EndIf
                If *this\flagmask & #__FLAG_TextMultiLine Or 
                   *this\flagmask & #__FLAG_TextWordWrap
                   ;
-                  If *this\text\multistr
-                     *this\text\string = *this\text\multistr 
-                     *this\text\multistr = ""
+                  If *this\txt\multistr
+                     *this\txt\str = *this\txt\multistr 
+                     *this\txt\multistr = ""
                   EndIf
                Else
-                  *this\text\multiLine = 0
+                  *this\txt\multiLine = 0
                   *this\flagmask | #__FLAG_TextInLine
                EndIf
             EndIf
             
             ;
-            If *this\text\mode & #__TEXTMASK_pass Or
-               *this\text\mode & #__TEXTMASK_upper Or 
-               *this\text\mode & #__TEXTMASK_lower Or
-               *this\text\mode & #__TEXTMASK_numeric
+            If *this\txt\mode & #__TEXTMASK_pass Or
+               *this\txt\mode & #__TEXTMASK_upper Or 
+               *this\txt\mode & #__TEXTMASK_lower Or
+               *this\txt\mode & #__TEXTMASK_numeric
                ;
-               If *this\text\datastr = ""
-                  *this\text\datastr = *this\text\string
+               If *this\txt\datastr = ""
+                  *this\txt\datastr = *this\txt\str
                EndIf
-               *this\text\string = edit_make_insert_text( *this, *this\text\string )
+               *this\txt\str = edit_make_insert_text( *this, *this\txt\str )
             EndIf
             ;
-            *this\text\change = 1
+            *this\txt\change = 1
             ; ProcedureReturn #True
          EndIf
       EndIf   
@@ -14135,10 +14538,10 @@ Module widgets
       ;\\ is integral
       If *this
          ;\\ is integral string bar
-         If *this\Stringbar And Not *this\Stringbar\mask & #__MASK_Hidden And
-            is_hover( *this\Stringbar, mouse_x, mouse_y, [#__c_frame] ) And
-            is_hover( *this\Stringbar, mouse_x, mouse_y, [#__c_draw] )
-            *this = *this\Stringbar
+         If *this\stringbar And Not *this\stringbar\mask & #__MASK_Hidden And
+            is_hover( *this\stringbar, mouse_x, mouse_y, [#__c_frame] ) And
+            is_hover( *this\stringbar, mouse_x, mouse_y, [#__c_draw] )
+            *this = *this\stringbar
          EndIf
          ;\\ is integral tab bar
          If *this\tabbar And Not *this\tabbar\mask & #__MASK_Hidden And
@@ -14504,7 +14907,7 @@ Module widgets
                
                ; Ищем новую строку среди видимых элементов
                If StartNextRow(*row, *this\row)
-                  If (*row\mask & #__MASK_Visible) And is_hover(*row, mouse_x, mouse_y)
+                  If is_hover(*row, mouse_x, mouse_y)
                      *row_hovered = *row
                      Break
                   EndIf
@@ -14550,7 +14953,7 @@ Module widgets
          EndIf
       EndIf
       
-       ; -------------------------------------------------------
+      ; -------------------------------------------------------
       ; 4. ЛОГИКА ENTER (Мышь зашла на новую строку)
       ; -------------------------------------------------------
       If *row_hovered
@@ -14607,9 +15010,641 @@ Module widgets
    EndProcedure
    
    ;-
-   ;- EVENTs
+   ;- UPDATEs
    ;-
-   Procedure.i Update_Snap( *this._s_PARENT )
+   Procedure   UpdateDraw_MultiLineText( *this._s_WIDGET, indent )
+      Protected textchange.b = 1
+      Protected *str.Character
+      Protected *end.Character
+      Protected String.s, String1.s, CountString
+      Protected IT, len.l, Position.l, Width, gridlines
+      Protected ColorFont = *this\color\front[*this\ColorState( )]
+      ; 
+      
+      ; *this\max
+      If *this\txt\vertical
+         If *this\scroll_height( ) > *this\inner_height( )
+            textchange = 1
+         EndIf
+         Width = *this\inner_height( ) - *this\padding\x * 2
+         
+      Else
+         If *this\scroll_width( ) > *this\inner_width( )
+            textchange = 1
+         EndIf
+         
+         Width = *this\inner_width( ) - *this\padding\x * 2
+      EndIf
+      
+      If *this\txt\multiLine
+         ; make multiline text
+         Protected text$ = *this\txt\str + #LF$
+         
+         ;     text$ = ReplaceString( text$, #LFCR$, #LF$ )
+         ;     text$ = ReplaceString( text$, #CRLF$, #LF$ )
+         ;     text$ = ReplaceString( text$, #CR$, #LF$ )
+         
+         If *this\txt\multiLine < 0
+            String = text$
+         Else
+            ; text wordwrap
+            ; <http://www.purebasic.fr/english/viewtopic.php?f = 12&t = 53800>
+            Protected.i i, start, found, length
+            Protected$ line$, DelimList$ = " " + Chr( 9 ), nl$ = #LF$
+            
+            *str.Character = @text$
+            *end.Character = @text$
+            
+            ; make word wrap
+            While *end\c
+               If *end\c = #LF
+                  start  = ( *end - *str ) >> #PB_Compiler_Unicode
+                  line$  = PeekS ( *str, start )
+                  length = start
+                  
+                  ; Get text len
+                  While length > 1
+                     If Width > TextWidth( RTrim( Left( line$, length ) ))
+                        Break 
+                     Else
+                        length - 1
+                     EndIf
+                  Wend
+                  
+                  While start > length
+                     For found = length To 1 Step - 1
+                        If FindString( " ", Mid( line$, found, 1 ))
+                           If Width - *this\padding\x * 2 < TextWidth( RTrim( Left( line$, found )))
+                              *this\countitems = 0
+                           EndIf
+                           start = found
+                           Break
+                        EndIf
+                     Next
+                     
+                     If Not found
+                        start = length
+                     EndIf
+                     
+                     String + Left( line$, start ) + nl$
+                     line$ = LTrim( Mid( line$, start + 1 ))
+                     start = Len( line$ )
+                     
+                     ; If length <> start
+                     length = start
+                     
+                     ; Get text len
+                     While length > 1
+                        If Width > TextWidth( RTrim( Left( line$, length ) ))
+                           Break
+                        Else
+                           length - 1
+                        EndIf
+                     Wend
+                     ; EndIf
+                  Wend
+                  
+                  String + line$ + nl$
+                  *str = *end + #__sOC
+               EndIf
+               
+               *end + #__sOC
+            Wend
+         EndIf
+         
+         CountString = CountString( String, #LF$ )
+      Else
+         String.s    = RemoveString( *this\txt\str, #LF$ ) + #LF$
+         CountString = 1
+      EndIf
+      
+      ;
+      If *this\countitems <> CountString
+         *this\countitems = CountString
+         textchange = 1
+      EndIf
+      
+      If textchange
+         *str.Character = @String
+         *end.Character = @String
+         
+         *this\txt\pos = 0
+         *this\txt\len = Len( *this\txt\str )
+         
+         ;\\
+         *this\scroll_width( )  = *this\padding\x * 2 
+         *this\scroll_height( ) =  *this\padding\y * 2 
+         
+         ;
+         If Not *this\txt\vertical And *this\img\width And *this\txt\str = ""
+            *this\scroll_width( )  = *this\img\width + *this\padding\x * 2 
+         EndIf
+         
+         ; Перед циклом создания линий
+         Protected CurrentTotalPos.l = 0 
+         Protected._s_ROW *line
+         ;
+         ClearList( *this\__lines( ))
+         While *end\c
+            If *end\c = #LF
+               AddElement( *this\__lines( ))
+               *line = @*this\__lines( )
+               
+               *line\txt(0)\len    = ( *end - *str ) >> #PB_Compiler_Unicode
+               *line\txt(0)\str = PeekS ( *str, *line\txt(0)\len )
+               
+               ; drawing item font
+               draw_font( *line, *line\txt(0), 0, *line\TextChange( ));, GetFontID( *this ) )
+               
+               
+               
+               ;; editor
+               *line\lindex = ListIndex( *this\__lines( ))
+               ; --- ВОТ ЭТО НУЖНО ДОБАВИТЬ ---
+               *line\txt(0)\pos = CurrentTotalPos ; Устанавливаем начало строки
+               CurrentTotalPos + *line\txt(0)\len + 1 ; Прибавляем длину строки и 1 (для #LF$)
+                                                      ; ------------------------------
+                                                      ;                                     ;
+                                                      ;                                     If *this\LineState( ) = *line\lindex
+                                                      ;                                        *this\row\active[0] = *line
+                                                      ;                                     EndIf
+                                                      ; Сделай так:
+                                                      ; Проверяем, попадает ли глобальная каретка в диапазон этой строки
+               If *this\caret
+                  Protected current_pos = *this\caret\start
+               If current_pos>= 0
+                  
+                  If current_pos >= *line\txt(0)\pos And current_pos <= (*line\txt(0)\pos + *line\txt(0)\len)
+                     ;  Debug ""+current_pos +" "+ *line\txt(0)\pos +" "+ Str(*line\txt(0)\pos + *line\txt(0)\len)
+                     *this\row\active[0] = *line
+                     *this\LineState( ) = *line\lindex ; Обновляем индекс для порядка, но не базируемся на нем
+                  EndIf
+               EndIf
+               EndIf
+               
+               *line\height = *line\txt(0)\height
+               *line\width  = *this\inner_width( )
+               *line\color  = colors::_get_colors_( )
+               ;
+               If *line\lindex <> *this\countitems - 1 
+                  gridlines = Bool(*this\flagmask & #__FLAG_gridLines)
+               EndIf
+               
+               ; make line position
+               If *this\txt\vertical
+                  If *this\scroll_height( ) < *line\txt(0)\width + *this\padding\y * 2 ;+ *this\row\sellastsize
+                     *this\scroll_height( ) = *line\txt(0)\width + *this\padding\y * 2 ;+ *this\row\sellastsize
+                  EndIf
+                  
+                  If *this\txt\rotate = 90
+                     *line\x = *this\scroll_width( ) - *this\padding\x
+                  ElseIf *this\txt\rotate = 270
+                     *line\x = ( *this\inner_width( ) - *this\scroll_width( ) - *line\txt(0)\width ) + *this\padding\x
+                  EndIf
+                  
+                  *this\scroll_width( ) + *this\txt\height + gridlines
+               Else ; horizontal
+                  If *this\scroll_width( ) < *line\txt(0)\width + *this\padding\x * 2 ;+ *this\row\sellastsize
+                     *this\scroll_width( ) = *line\txt(0)\width + *this\padding\x * 2 ;+ *this\row\sellastsize
+                  EndIf
+                  
+                  If *this\txt\rotate = 0
+                     *line\y = *this\scroll_height( ) - *this\padding\y
+                  ElseIf *this\txt\rotate = 180
+                     *line\y = ( *this\inner_height( ) - *this\scroll_height( ) - *line\txt(0)\height ) + *this\padding\y
+                  EndIf
+                  
+                  *this\scroll_height( ) + *this\txt\height + gridlines
+               EndIf
+               
+               *str = *end + #__sOC
+            EndIf
+            
+            *end + #__sOC
+         Wend
+         
+         ;          If *this\row\active[0]
+         ;             Debug *this\row\active[0]\txt(0)\str
+         ;          EndIf
+         ;
+         Protected *txt._s_TXT
+         ;
+         ForEach *this\__lines( )
+            *line = @*this\__lines( )
+            *txt = *line\txt(0)
+            *txt\pos = *this\txt\pos
+            *this\txt\pos + *txt\len + 1 ; Len( #LF$ )
+            
+            If *this\txt\vertical
+               If *this\txt\rotate = 270
+                  *line\x - ( *this\inner_width( ) - *this\scroll_width( ))
+                  *txt\x = *txt\width
+               Else
+                  *txt\x = 0
+               EndIf
+               make_content_align_y( *txt, *this\scroll_height( ), *txt\width, *this\txt\rotate, *this\area_align, *this\padding\y )
+            Else
+               If *this\txt\rotate = 180
+                  *line\y - ( *this\inner_height( ) - *this\scroll_height( ))
+                  *txt\y = *txt\height
+               Else
+                  *txt\y = 0
+               EndIf
+               make_content_align_x( *txt, *this\scroll_width( ), *txt\width, *this\txt\rotate, *this\area_align, *this\padding\x )
+            EndIf
+            
+            ;pb bug
+            CompilerIf #PB_Compiler_OS = #PB_OS_MacOS
+               If *this\txt\rotate = 0   : *txt\y - 1 : EndIf
+               If *this\txt\rotate = 90  : *txt\x - 2 : EndIf
+               If *this\txt\rotate = 180 : *txt\y + 3 : EndIf
+               If *this\txt\rotate = 270 : *txt\x + 2 : EndIf
+            CompilerEndIf
+            CompilerIf #PB_Compiler_OS = #PB_OS_Windows
+               If *this\txt\rotate = 0   : *txt\y - 1 : EndIf
+               If *this\txt\rotate = 90  : *txt\x - 3 : EndIf
+               If *this\txt\rotate = 180 : *txt\y + 2 : EndIf
+               If *this\txt\rotate = 270 : *txt\x + 3 : EndIf
+            CompilerEndIf
+            
+            ;
+            If *this\area_align\left Or 
+               *this\area_align\top Or 
+               *this\area_align\right Or 
+               *this\area_align\bottom 
+               ;
+               If *this\area_align
+                  If *this\img\width
+                     If *this\area_align\left
+                        *txt\x + indent + *this\img\width
+                     EndIf
+                  EndIf
+                  If *this\area_align\top
+                     If *this\img\height
+                        *txt\y + indent + *this\img\height
+                     EndIf
+                  EndIf
+               EndIf
+            Else
+               ; center image and text
+               If *txt\str And *this\img\width And *this\img\height
+                  If *this\flagmask & #__FLAG_Vertical
+                     If *this\flagmask & #__FLAG_Invert
+                        *txt\y  + *this\img\height + indent 
+                     EndIf
+                  Else
+                     If Not *this\flagmask & #__FLAG_Invert
+                        *txt\x + *this\img\width + indent 
+                     EndIf
+                  EndIf
+               EndIf
+            EndIf
+            
+         Next
+      EndIf
+      
+      ;
+      If *this\area_align\left Or 
+         *this\area_align\top Or 
+         *this\area_align\right Or 
+         *this\area_align\bottom 
+         ;
+         ; make area size
+         If *this\area_align
+            If *this\txt\str
+               If *this\img\width
+                  If *this\area_align\left Or *this\area_align\right
+                     *this\scroll_width( ) + indent + *this\img\width
+                  EndIf
+               EndIf
+               If *this\img\height
+                  If *this\area_align\top Or *this\area_align\bottom 
+                     *this\scroll_height( ) + indent + *this\img\height
+                  EndIf
+               EndIf
+            EndIf
+         EndIf
+         
+         ; make img align
+         If *this\img
+            make_content_align_x( *this\img, *this\scroll_width( ), *this\img\width, *this\img\rotate, *this\area_align, *this\padding\x )
+            make_content_align_y( *this\img, *this\scroll_height( ), *this\img\height, *this\img\rotate, *this\area_align, *this\padding\y )
+         EndIf
+      Else
+         ;
+         If *this\txt\str And *this\img\height And *this\img\width
+            ; make area size
+            If *this\flagmask & #__FLAG_Vertical
+               *this\scroll_height( ) + *this\img\height + indent
+            Else
+               *this\scroll_width( ) + *this\img\width + indent
+            EndIf
+            
+            ; make img align
+            If *this\img
+               If *this\flagmask & #__FLAG_Vertical
+                  make_content_align_x( *this\img, *this\scroll_width( ), *this\img\width, *this\img\rotate, *this\area_align, *this\padding\x )
+                  If *this\flagmask & #__FLAG_Invert
+                     *this\img\y = *this\padding\y 
+                  Else
+                     *this\img\y + *this\scroll_height( ) - *this\img\height - *this\padding\y 
+                  EndIf
+               Else
+                  make_content_align_y( *this\img, *this\scroll_height( ), *this\img\height, *this\img\rotate, *this\area_align, *this\padding\y )
+                  If *this\flagmask & #__FLAG_Invert
+                     *this\img\x + *this\scroll_width( ) - *this\img\width - *this\padding\x
+                  Else
+                     *this\img\x = *this\padding\x 
+                  EndIf
+               EndIf
+            EndIf
+         EndIf
+      EndIf
+      
+      ;\\
+      make_scrollbar_max( *this )
+      
+      ; make horizontal scroll x
+      make_content_area_x( *this, *this\scroll_width( ))
+      
+      ; make vertical scroll y
+      make_content_area_y( *this, *this\scroll_height( ))
+      
+   EndProcedure
+   
+   Procedure   UpdateDraw_Content( *this._s_WIDGET )
+      Protected indent = DPIScaled(6)
+      ;
+      If *this\txt\multiLine Or ( *this\type = #__TYPE_Editor Or *this\type = #__TYPE_String )
+         If *this\row
+            UpdateDraw_MultiLineText( *this, indent )
+         EndIf
+      Else
+         If make_content_area( *this, *this\txt, *this\img, indent )
+            make_content_align( *this, *this\txt, *this\img, *this\scroll_width( ), *this\scroll_height( ), indent )
+         EndIf
+      EndIf
+   EndProcedure
+   
+   Procedure.l UpdateDraw_Rows(*this._s_WIDGET)
+      Protected state.b, X.l, Y.l
+      Protected *row._s_ROW
+      Protected *skip._s_ROW = #Null ; Обязательно объявляем переменную!
+      
+      If Not *this\mask & #__MASK_Hidden ;\\ if the item list has changed
+         If ListSize(*this\__columns( ))
+            *this\scroll_height( ) = *this\ColumnsHeight
+         Else
+            *this\scroll_width( ) = 0
+            *this\scroll_height( ) = 0
+         EndIf
+         
+         Protected padding_size = *this\padding\x
+         Protected button_size = DPIScaled(9)
+         Protected box_size = DPIScaled(13)
+         Protected bs = Bool(*this\fs)
+         Protected scroll_width
+         Protected button_pos = (*this\row\sublevelsize - DPIScaled(11))
+         
+         PushListPosition(*this\row\__s( ))
+         
+         ForEach *this\row\__s( )
+            *row = @*this\row\__s( )
+            
+            ; Сбрасываем карту прыжков перед расчетом
+            *row\skip_next = #Null
+            *row\skip_prev = #Null ; Тоже сбрасываем для чистоты
+            
+            ; Если элемент принудительно скрыт внешним флагом (не схлопыванием)
+            If *row\mask & #__MASK_Hidden
+               *row\mask & ~#__MASK_Visible
+               Continue
+            EndIf
+            
+            ; ====================================================================
+            ; ИДЕАЛЬНАЯ ОДНОПРОХОДНАЯ ЛОГИКА СХЛОПЫВАНИЯ
+            ; ====================================================================
+            If *skip
+               If *row\sublevel > *skip\sublevel
+                  ; Мы все еще внутри свернутой ветки — мгновенно обнуляем и скрываем строку
+                  *row\mask & ~#__MASK_Visible
+                  Continue
+               Else
+                  ; ВЕТКА ЗАКОНЧИЛАСЬ! Связываем края идеальным сквозным прыжком
+                  *skip\skip_next = *row
+                  *row\skip_prev = *skip
+                  *skip = #Null ; Черная дыра закрылась, текущий элемент обрабатывается штатно
+               EndIf
+            EndIf
+            
+            ; Элемент гарантированно ВИДИМЫЙ
+            *row\mask | #__MASK_Visible
+            
+            ; Если встретили свернутую папку — открываем под неё зону исключения ДЛЯ СЛЕДУЮЩИХ элементов
+            ; Предполагается, что checked = #True означает "свернуто"
+            If *row\buttonbox And *row\buttonbox\checked
+               *skip = *row
+            EndIf
+            
+            ;\\ init drawing item font
+            draw_font( *row, *row\txt(0), GetFontID( *this ), *row\TextChange( ))
+            
+            ;\\ draw items height
+            CompilerSelect #PB_Compiler_OS
+               CompilerCase #PB_OS_MacOS
+                  *row\height = *row\txt(0)\height + 4
+               CompilerCase #PB_OS_Linux
+                  CompilerIf Subsystem("qt")
+                     *row\height = *row\txt(0)\height - 1
+                  CompilerElse
+                     *row\height = *row\txt(0)\height + 3
+                  CompilerEndIf
+               CompilerCase #PB_OS_Windows
+                  If *this\type = #__TYPE_ListView
+                     *row\height = *row\txt(0)\height
+                  Else
+                     *row\height = *row\txt(0)\height + 2
+                  EndIf
+            CompilerEndSelect
+            
+            *row\y = *this\scroll_height( )
+            
+            ; [ ВЕСЬ ВАШ ГЕОМЕТРИЧЕСКИЙ РАСЧЕТ ИКОНОК, ЧЕКБОКСОВ И ТЕКСТА ОСТАЕТСЯ БЕЗ ИЗМЕНЕНИЙ ]
+            ; Расчет ширины *row\width пока оставляем здесь, чтобы ничего не сломать,
+            ; но перенесем в отрисовку на следующем шаге.
+            If *row\columnindex = 0
+               If ListSize( *this\__columns( ) ) = 1
+                  *this\__columns( )\size = *this\inner_width( ) - *this\__columns( )\pos
+                  *row\width  = *this\__columns( )\size
+               Else
+                  *row\width = *this\__columns( )\size + (*this\picturesize+*this\row\sublevelpos+*this\MarginLine( )\width)
+               EndIf
+            ElseIf *row\width <> *this\__columns( )\size
+               *row\width = *this\__columns( )\size
+            EndIf
+            
+            If *row\columnindex = 0
+               If *this\row\sublevelsize
+                  If *this\flagmask & #__FLAG_optionboxes
+                     *this\row\sublevelpos = ( *row\sublevel * *this\row\sublevelsize ) + padding_size
+                  Else
+                     *this\row\sublevelpos = ( *row\sublevel * *this\row\sublevelsize ) 
+                     *this\row\sublevelpos + ( *this\row\sublevelsize / 2 )
+                  EndIf
+               Else
+                  *this\row\sublevelpos = padding_size
+               EndIf
+               
+               If *this\flagmask & #__FLAG_optionboxes 
+                  If *row\checkBox
+                     *row\checkBox\width = box_size
+                     *row\checkBox\height = box_size
+                     If *row\parent
+                        *this\row\sublevelpos - *this\row\sublevelsize
+                     EndIf
+                     *row\checkBox\x = *this\row\sublevelpos 
+                     *row\checkBox\y = *row\height - ( *row\height + *row\checkBox\height ) / 2
+                     *this\row\sublevelpos + box_size
+                  EndIf
+                  If *row\buttonbox 
+                     *row\buttonbox\width = button_size
+                     *row\buttonbox\height = button_size
+                     *row\buttonbox\x = *this\row\sublevelpos
+                     *row\buttonbox\y = *row\height - ( *row\height + *row\buttonbox\height ) / 2
+                     *this\row\sublevelpos + (button_pos + button_size)
+                  EndIf
+               Else
+                  If *row\buttonbox 
+                     *row\buttonbox\width = button_size
+                     *row\buttonbox\height = button_size
+                     *row\buttonbox\x = *this\row\sublevelpos
+                     *row\buttonbox\y = *row\height - ( *row\height + *row\buttonbox\height ) / 2
+                     *this\row\sublevelpos + (button_pos + button_size)
+                  EndIf
+                  If *this\flagmask & #__FLAG_checkBoxes
+                     If *row\checkBox
+                        *row\checkBox\width = box_size
+                        *row\checkBox\height = box_size
+                        *row\checkBox\x = *this\row\sublevelpos
+                        *row\checkBox\y = *row\height - ( *row\height + *row\checkBox\height ) / 2
+                        *this\row\sublevelpos + box_size
+                     EndIf
+                  EndIf
+               EndIf
+               
+               If *row\img\imageID
+                  If *this\flagmask & #__FLAG_checkBoxes Or *this\flagmask & #__FLAG_optionboxes
+                     *this\row\sublevelpos + padding_size
+                  EndIf
+                  *row\img\x = *this\row\sublevelpos 
+                  *row\img\y = ( *row\height - *row\img\height ) / 2
+               EndIf
+               *row\x = 0   
+            Else
+               *row\x = *this\__columns( )\pos + (*this\picturesize+*this\row\sublevelpos+*this\MarginLine( )\width)
+            EndIf
+            
+            If *row\txt(0)\str
+               *row\txt(0)\x = padding_size
+               If *row\columnindex = 0
+                  *row\txt(0)\x + *this\row\sublevelpos
+                  If *this\picturesize : *row\txt(0)\x + *this\picturesize : EndIf
+               EndIf
+               *row\txt(0)\y = ( *row\height - *row\txt(0)\height ) / 2
+            EndIf
+            
+            ;\\ Накопление высоты только для РЕАЛЬНО ВИДИМЫХ строк
+            *this\scroll_height( ) + *row\height + Bool(*row\rindex <> *this\countitems - 1) * Bool(*this\flagmask & #__FLAG_gridLines)
+            
+            ;\\ Расчет ширины скролла
+            If *this\type = #__TYPE_ListIcon
+               *row\img\x - DPIScaled(8)
+               If *row\checkBox : *row\checkBox\x - box_size : EndIf
+               scroll_width = ( *this\__columns( )\pos + *this\__columns( )\size + *this\row\sublevelpos + padding_size + *this\MarginLine( )\width )
+            Else
+               scroll_width = ( *row\x + *row\txt(0)\x + *row\txt(0)\width + *this\row\sellastsize + padding_size )
+            EndIf
+            If *this\scroll_width( ) < scroll_width 
+               *this\scroll_width( ) = scroll_width
+            EndIf
+         Next
+         
+         ; ВТОРОЙ ПРОХОД ДЛЯ КАРТЫ СКИПОВ (skip_next): Связываем свернутые ветки с их концом
+         ; Это гарантирует, что макрос StartNextRow мгновенно «пролетит» закрытые папки
+         Protected._s_ROW *tmp_row, *next_valid
+         ForEach *this\row\__s( )
+            *tmp_row = @*this\row\__s( )
+            If *tmp_row\buttonbox And *tmp_row\buttonbox\checked ; Если папка свернута
+               PushListPosition(*this\row\__s( ))
+               *next_valid = #Null
+               While NextElement(*this\row\__s( ))
+                  *row = @*this\row\__s( )
+                  If *row\sublevel <= *tmp_row\sublevel
+                     *next_valid = *row
+                     Break
+                  EndIf
+               Wend
+               PopListPosition(*this\row\__s( ))
+               If *next_valid
+                  *tmp_row\skip_next = *next_valid ; Запоминаем точку прыжка
+               EndIf
+            EndIf
+         Next
+         
+         PopListPosition( *this\row\__s( ))
+      EndIf
+      ProcedureReturn #True
+   EndProcedure
+   
+   Procedure.l UpdateDraw_VisibleRows( *this._s_WIDGET )
+      Protected i
+      Protected result
+      Protected *row._s_ROW
+      Protected visible_height.l 
+      Protected visible_y.l = *this\scroll\v\bar\page\pos
+      
+      If *this\clip_height( ) > *this\inner_height( )
+         visible_height = *this\inner_height( ) 
+      Else
+         visible_height = *this\clip_height( )
+      EndIf
+      
+      ; Сбрасываем старые указатели перед каждым перерасчетом видимости
+      *this\row\_v_first = #Null
+      *this\row\_v_last  = #Null
+      
+      PushListPosition( *this\row\__s( ))
+      ForEach *this\row\__s( ) : *row = @*this\row\__s( )
+         
+         ; Выставляем маску видимости на основе координат Y и скролла
+         *row\mask = ( *row\mask & ~#__MASK_Visible ) | 
+                     ( Bool( Not ( *row\mask & #__MASK_Hidden ) And
+                             (*row\y < ( visible_y + visible_height )) And 
+                             ( *row\y + *row\height) > visible_y ) * #__MASK_Visible )
+         
+         ; ЕСЛИ СТРОКА ПОПАЛА НА ЭКРАН:
+         If *row\mask & #__MASK_Visible 
+            
+            ; Фиксируем первую и последнюю видимую строку для макросов
+            If Not *this\row\_v_first
+               *this\row\_v_first = *row
+               ;  Debug *row\txt(0)\str
+            EndIf
+            *this\row\_v_last = *row
+            
+            result = #True
+         EndIf
+      Next
+      PopListPosition( *this\row\__s( ))
+      
+      ; Страховка: если скролл улетел в пустоту, ставим базовые границы
+      If Not *this\row\_v_first : *this\row\_v_first = *this\row\first : EndIf
+      If Not *this\row\_v_last  : *this\row\_v_last  = *this\row\last  : EndIf
+      
+      ProcedureReturn result
+   EndProcedure
+   
+   Procedure.i UpdateDraw_Snap( *this._s_PARENT )
       If Not *this : ProcedureReturn #False : EndIf
       
       Protected._s_ROOT *root
@@ -14680,57 +15715,8 @@ Module widgets
       
    EndProcedure
    
-   Procedure   DoTabFocus( *this._s_PARENT, recursion.b = 0 )
-      If *this\anchors And
-         Not *this\anchors\mode & #__a_zoom
-         ;
-         If a_main( )\next[2]
-            SetActive( a_main( )\next[2] )
-         Else
-            If a_main( )\parent\FirstWidget( )
-               SetActive( a_main( )\parent\FirstWidget( ) )
-            EndIf
-         EndIf
-         ;
-      Else
-         If *this\FirstWidget( ) And Not recursion
-            ; SetActive( *this\FirstWidget( ) )
-            SetActive( GetPosition( *this, #PB_List_First, GetState( *this )))
-            ;
-         Else
-            If *this\next[2] And 
-               *this\next[2]\tabindex = *this\tabindex
-               ;
-               SetActive( *this\next[2] )
-               ;
-            ElseIf *this\parent
-               If *this\parent\root = *this\root
-                  If *this\window = *this\parent
-                     If *this\window\gadget
-                        DoDeactivate( *this\window\gadget )
-                        *this\window\gadget = #Null
-                     EndIf
-                  EndIf
-                  DoTabFocus( *this\parent, #True )
-               Else
-                  DoTabFocus( *this\FirstWidget( ), #True )
-               EndIf
-               ;
-            Else
-               If *this\root
-                  If *this\root\FirstWidget( )
-                     If *this\window\gadget
-                        DoDeactivate( *this\window\gadget )
-                        *this\window\gadget = #Null
-                     EndIf
-                     SetActive( *this\root\FirstWidget( ) )
-                  EndIf
-               EndIf
-            EndIf
-         EndIf
-      EndIf
-   EndProcedure
-   
+   ;-
+   ;- EVENTs
    ;-
    Procedure   DoEvent_Timer( *root._s_ROOT )
       ; Debug "  timer"
@@ -14759,7 +15745,7 @@ Module widgets
                If Not bar_in_stop_( *this\scroll\v\bar )
                   scroll_y = 400;CanvasMouseY( ) - ( *this\inner_y( ) + *this\inner_height( ) )
                                 ;bar_PageChange( *this\scroll\v, *this\scroll\v\bar\page\pos + scroll_y )
-                                ;UpdateDraw_Content( *this, *this\text\change )
+                                ;UpdateDraw_Content( *this, *this\txt\change )
                   
                   Debug "timer scroll v bottom " + scroll_y + " " + *this\row\_v_last\rindex
                   
@@ -14955,7 +15941,7 @@ Module widgets
                      EndIf
                      
                   Case #PB_Shortcut_Right    ; Ok
-                     If *row And *this\caret\start < *this\text\len
+                     If *row And *this\caret\start < *this\txt\len
                         If *this\caret\start > *row\txt(0)\pos+*row\txt(0)\len
                            *this\caret\start = *row\txt(0)\pos+*row\txt(0)\len
                         EndIf
@@ -15046,7 +16032,7 @@ Module widgets
                         edit_select_line_( *this, *this\__lines( ), *row, last_index )
                         
                         If last_index = (*this\countitems - 1)
-                           *this\caret\start = *this\text\len
+                           *this\caret\start = *this\txt\len
                         Else
                            *this\caret\start = 0
                         EndIf
@@ -15074,7 +16060,7 @@ Module widgets
                      
                   Case #PB_Shortcut_A        ; Ok
                      If keyboard( )\key[1] & #PB_Canvas_Control
-                        If *this\edit_text_2( )\len <> *this\text\len
+                        If *this\edit_text_2( )\len <> *this\txt\len
                            
                            ; select first and last items
                            *this\row\active[0]      = SelectElement( *this\__lines( ), 0 )
@@ -15087,7 +16073,7 @@ Module widgets
                   Case #PB_Shortcut_C, #PB_Shortcut_X
                      If keyboard( )\key[1] & #PB_Canvas_Control
                         If *this\edit_text_2( )\len
-                           SetClipboardText( *this\edit_text_2( )\string )
+                           SetClipboardText( *this\edit_text_2( )\str )
                         EndIf
                         
                         If keyboard( )\key = #PB_Shortcut_X
@@ -15096,11 +16082,11 @@ Module widgets
                      EndIf
                      
                   Case #PB_Shortcut_V
-                     If *this\text\mode & #__TEXTMASK_editable
+                     If *this\txt\mode & #__TEXTMASK_editable
                         If keyboard( )\key[1] & #PB_Canvas_Control
                            Protected Text.s = GetClipboardText( )
                            
-                           If Not *this\text\multiLine
+                           If Not *this\txt\multiLine
                               Text = ReplaceString( Text, #LFCR$, #LF$ )
                               Text = ReplaceString( Text, #CRLF$, #LF$ )
                               Text = ReplaceString( Text, #CR$, #LF$ )
@@ -15197,7 +16183,7 @@ Module widgets
                   *this\caret\start = caret
                   ; это на тот случай если резко выделили строки
                   ; чтобы не пропустить некоторые из них
-                  If *this\text\multiLine 
+                  If *this\txt\multiLine 
                      If *this\row\active[1]
                         PushListPosition( *this\__lines( ) )
                         ForEach *this\__lines( ) 
@@ -15246,8 +16232,8 @@ Module widgets
          If event = #__EVENT_Down
             If MouseButtons( ) & #PB_Canvas_LeftButton
                ; windows type
-               If Not *this\text\multiline
-                  If *this\text\len <> *this\edit_text_2( )\len
+               If Not *this\txt\multiline
+                  If *this\txt\len <> *this\edit_text_2( )\len
                      *hover_line      = SelectElement( *this\__lines( ), 0 )
                   EndIf
                EndIf
@@ -15291,7 +16277,7 @@ Module widgets
                         *this\LineIndex( )            = *hover_line\lindex ;????
                         
                         ;
-                        ;*this\caret\word = GetWord( *hover_line\txt(0)\string, *hover_line\txt(0)\len, *this\caret\pos )
+                        ;*this\caret\word = GetWord( *hover_line\txt(0)\str, *hover_line\txt(0)\len, *this\caret\pos )
                         ;
                         edit_sel_reset_( *this, *this\__lines( ))
                         
@@ -15354,123 +16340,279 @@ Module widgets
       
    EndProcedure
    
-   Procedure   DoEvent_KeyRows( *this._s_WIDGET, event.l )
-      Protected result, from = - 1
-      Static cursor_change, Down, *row_sel._s_ROW
+   Procedure DoEvent_KeyRows(*this._s_WIDGET, event.l)
+      If Not *this\row Or *this\countitems = 0 : ProcedureReturn 0 : EndIf
       
-      With *this
-         Select event
-            Case #__EVENT_KeyDown
-               If *this\text\mode & #__TEXTMASK_editable
-                  Select keyboard( )\key
-                     Case #PB_Shortcut_PageUp
-                        If bar_PageChange( *this\scroll\v, 0 )
-                           ; *this\WidgetChange( ) = 1
-                           result                = 1
-                        EndIf
-                        
-                     Case #PB_Shortcut_PageDown
-                        If bar_PageChange( *this\scroll\v, *this\scroll\v\bar\page\end )
-                           ; *this\WidgetChange( ) = 1
-                           result                = 1
-                        EndIf
-                        
-                     Case #PB_Shortcut_Up,
-                          #PB_Shortcut_Home
-                        If *this\RowFocused( )
-                           If ( keyboard( )\key[1] & #PB_Canvas_Alt ) And
-                              ( keyboard( )\key[1] & #PB_Canvas_Control )
-                              If bar_PageChange( *this\scroll\v, *this\scroll\v\bar\page\pos - DPIScaled(18) )
-                                 ; *this\WidgetChange( ) = 1
-                                 result                = 1
-                              EndIf
-                              
-                           ElseIf *this\RowFocused( )\rindex > 0
-                              ; select modifiers key
-                              If ( keyboard( )\key = #PB_Shortcut_Home Or
-                                   ( keyboard( )\key[1] & #PB_Canvas_Alt ))
-                                 *row_sel = SelectElement( *this\row\__s( ), 0 )
-                              Else
-                                 ; select prev rows
-                                 *row_sel = SelectElement( *this\row\__s( ), *this\RowFocused( )\rindex - 1 )
-                                 If *row_sel
-                                    If *row_sel\mask & #__MASK_Hidden
-                                       While PreviousElement( *this\row\__s( ) )
-                                          If Not *this\row\__s( )\mask & #__MASK_Hidden
-                                             Break
-                                          EndIf
-                                       Wend
-                                    EndIf
-                                 EndIf
-                              EndIf
-                              
-                              ;
-                              result = SetState( *this, *row_sel\rindex )
-                           EndIf
-                        EndIf
-                        
-                     Case #PB_Shortcut_Down,
-                          #PB_Shortcut_End
-                        If *this\RowFocused( )
-                           If ( keyboard( )\key[1] & #PB_Canvas_Alt ) And
-                              ( keyboard( )\key[1] & #PB_Canvas_Control )
-                              
-                              If bar_PageChange( *this\scroll\v, *this\scroll\v\bar\page\pos + DPIScaled(18) )
-                                 ; *this\WidgetChange( ) = 1
-                                 result                = 1
-                              EndIf
-                              
-                           ElseIf *this\RowFocused( )\rindex < ( *this\countitems - 1 )
-                              ; select modifiers key
-                              If ( keyboard( )\key = #PB_Shortcut_End Or
-                                   ( keyboard( )\key[1] & #PB_Canvas_Alt ))
-                                 *row_sel = SelectElement( *this\row\__s( ), ( *this\countitems - 1 ))
-                              Else
-                                 ; select next rows
-                                 *row_sel = SelectElement( *this\row\__s( ), *this\RowFocused( )\rindex + 1 )
-                                 If *row_sel
-                                    If *row_sel\mask & #__MASK_Hidden
-                                       While NextElement( *this\row\__s( ) )
-                                          If Not *this\row\__s( )\mask & #__MASK_Hidden
-                                             Break
-                                          EndIf
-                                       Wend
-                                    EndIf
-                                 EndIf
-                              EndIf
-                              
-                              ;
-                              result = SetState( *this, *row_sel\rindex )
-                           EndIf
-                        EndIf
-                        
-                     Case #PB_Shortcut_Left
-                        If ( keyboard( )\key[1] & #PB_Canvas_Alt ) And
-                           ( keyboard( )\key[1] & #PB_Canvas_Control )
-                           
-                           If bar_PageChange( *this\scroll\h, *this\scroll\h\bar\page\pos - ( *this\scroll\h\bar\page\end / DPIScaled(10) ))
-                              ; *this\WidgetChange( ) = 1
-                           EndIf
-                           result = 1
-                        EndIf
-                        
-                     Case #PB_Shortcut_Right
-                        If ( keyboard( )\key[1] & #PB_Canvas_Alt ) And
-                           ( keyboard( )\key[1] & #PB_Canvas_Control )
-                           
-                           If bar_PageChange( *this\scroll\h, *this\scroll\h\bar\page\pos + ( *this\scroll\h\bar\page\end / DPIScaled(10) ))
-                              ; *this\WidgetChange( ) = 1
-                           EndIf
-                           result = 1
-                        EndIf
-                        
-                  EndSelect
+      Protected result
+      Protected *row._s_ROW
+      Protected *row_sel._s_ROW
+      Protected *row_focused._s_ROW = *this\RowFocused()
+      
+      Protected is_multiselect = Bool(*this\flagmask & #__FLAG_RowMultiSelect)
+      Protected is_clickselect = Bool(*this\flagmask & #__FLAG_RowClickSelect)
+      Protected is_shift       = Bool(keyboard()\key[1] & #PB_Canvas_Shift)
+      Protected is_ctrl        = Bool(keyboard()\key[1] & #PB_Canvas_Control)
+      Protected is_alt         = Bool(keyboard()\key[1] & #PB_Canvas_Alt)
+      
+      Select event
+         Case #__EVENT_KeyDown
+            Select keyboard()\key
                   
+                  ; -------------------------------------------------------------
+                  ; 1. ПРОКРУТКА СТРАНИЦАМИ (PageUp / PageDown)
+                  ; -------------------------------------------------------------
+               Case #PB_Shortcut_PageUp
+                  If bar_PageChange(*this\scroll\v, 0) : result = 1 : EndIf
+                  
+               Case #PB_Shortcut_PageDown
+                  If bar_PageChange(*this\scroll\v, *this\scroll\v\bar\page\end) : result = 1 : EndIf
+                  
+                  ; -------------------------------------------------------------
+                  ; 2. ВЫДЕЛИТЬ ВСЁ (Ctrl + A) с прыжком \skip_next
+                  ; -------------------------------------------------------------
+               Case #PB_Shortcut_A
+                  If is_ctrl And (is_multiselect Or is_clickselect)
+                     PushListPosition(*this\row\__s())
+                     If FirstElement(*this\row\__s())
+                        Repeat
+                           *row = @*this\row\__s()
+                           If (*row\mask & #__MASK_Visible) And Not (*row\mask & #__MASK_Hidden)
+                              If (*row\mask & #__MASK_Active) = 0
+                                 *row\mask | #__MASK_Active
+                                 UpdateRowStatus("status - key-select-all", *this, *row\rindex, *row)
+                              EndIf
+                           EndIf
+                           
+                           If *row\skip_next
+                              ChangeCurrentElement(*this\row\__s(), *row\skip_next)
+                           Else
+                              If Not NextElement(*this\row\__s()) : Break : EndIf
+                           EndIf
+                        ForEver
+                     EndIf
+                     PopListPosition(*this\row\__s())
+                     result = 1
+                  EndIf
+                  
+                  ; -------------------------------------------------------------
+                  ; 3. ПЕРЕКЛЮЧЕНИЕ ВЫДЕЛЕНИЯ (Space)
+                  ; -------------------------------------------------------------
+               Case #PB_Shortcut_Space
+                  If *row_focused
+                     If is_clickselect
+                        result = SetState(*this, *row_focused\rindex)
+                     ElseIf is_multiselect
+                        If *row_focused\mask & #__MASK_Active
+                           *row_focused\mask &~ #__MASK_Active
+                           UpdateRowStatus("status - key-space-off", *this, *row_focused\rindex, *row_focused)
+                        Else
+                           *row_focused\mask | #__MASK_Active
+                           UpdateRowStatus("status - key-space-on", *this, *row_focused\rindex, *row_focused)
+                        EndIf
+                        DoEvents(*this, #__EVENT_Change, *row_focused\rindex, *row_focused)
+                        result = 1
+                     EndIf
+                  EndIf
+                  
+                  ; -------------------------------------------------------------
+                  ; 4. НАВИГАЦИЯ ПО ВЕТКАМ (Стрелка ВЛЕВО)
+                  ; -------------------------------------------------------------
+               Case #PB_Shortcut_Left
+                  If is_alt And is_ctrl
+                     bar_PageChange(*this\scroll\h, *this\scroll\h\bar\page\pos - (*this\scroll\h\bar\page\end / DPIScaled(10)))
+                     result = 1
+                  ElseIf *row_focused
+                     If *row_focused\childrens And *row_focused\buttonbox And Not (*row_focused\buttonbox\checked)
+                        ; Ветка развернута — сворачиваем её
+                        If ExpandRow(*this, *row_focused)
+                           Post(*this, #__EVENT_StatusChange, *row_focused\rindex, *row_focused)
+                           result = 1
+                        EndIf
+                        ;                      ElseIf *row_focused\parent
+                        ;                         ; Ветка свернута или нет детей — переходим к родителю
+                        ;                         *row_sel = *row_focused\parent
+                     EndIf
+                  EndIf
+                  
+                  ; -------------------------------------------------------------
+                  ; 5. НАВИГАЦИЯ ПО ВЕТКАМ (Стрелка ВПРАВО)
+                  ; -------------------------------------------------------------
+               Case #PB_Shortcut_Right
+                  If is_alt And is_ctrl
+                     bar_PageChange(*this\scroll\h, *this\scroll\h\bar\page\pos + (*this\scroll\h\bar\page\end / DPIScaled(10)))
+                     result = 1
+                  ElseIf *row_focused And *row_focused\childrens
+                     If *row_focused\buttonbox And *row_focused\buttonbox\checked
+                        ; Ветка свернута — разворачиваем её
+                        If ExpandRow(*this, *row_focused)
+                           Post(*this, #__EVENT_StatusChange, *row_focused\rindex, *row_focused)
+                           result = 1
+                        EndIf
+                        ;                      Else
+                        ;                         ; Ветка развернута — переходим к первому видимому ребенку
+                        ;                         *row_sel = SelectElement(*this\row\__s(), *row_focused\rindex + 1)
+                        ;                         If *row_sel And Not ((*row_sel\mask & #__MASK_Visible) And Not (*row_sel\mask & #__MASK_Hidden))
+                        ;                            *row_sel = #Null
+                        ;                         EndIf
+                     EndIf
+                  EndIf
+                  
+                  
+                  ; -------------------------------------------------------------
+                  ; 6. НАВИГАЦИЯ ВВЕРХ / В НАЧАЛО (Up / Home) с прыжком \skip_prev
+                  ; -------------------------------------------------------------
+               Case #PB_Shortcut_Up, #PB_Shortcut_Home
+                  If is_alt And is_ctrl
+                     If bar_PageChange(*this\scroll\v, *this\scroll\v\bar\page\pos - DPIScaled(18)) : result = 1 : EndIf
+                     
+                  ElseIf Not *row_focused Or keyboard()\key = #PB_Shortcut_Home Or is_alt
+                     If FirstElement(*this\row\__s())
+                        Repeat
+                           *row = @*this\row\__s()
+                           If (*row\mask & #__MASK_Visible) And Not (*row\mask & #__MASK_Hidden)
+                              *row_sel = *row
+                              Break
+                           EndIf
+                           If *row\skip_next
+                              ChangeCurrentElement(*this\row\__s(), *row\skip_next)
+                           Else
+                              If Not NextElement(*this\row\__s()) : Break : EndIf
+                           EndIf
+                        ForEver
+                     EndIf
+                     
+                  ElseIf *row_focused\rindex > 0
+                     ; Быстрый прыжок вверх через свернутые ветки
+                     If *row_focused\skip_prev
+                        *row_sel = *row_focused\skip_prev
+                     Else
+                        *row_sel = SelectElement(*this\row\__s(), *row_focused\rindex - 1)
+                     EndIf
+                     
+                     If *row_sel
+                        ChangeCurrentElement(*this\row\__s(), *row_sel)
+                        Repeat
+                           *row = @*this\row\__s()
+                           If (*row\mask & #__MASK_Visible) And Not (*row\mask & #__MASK_Hidden)
+                              *row_sel = *row
+                              Break
+                           EndIf
+                           If *row\skip_prev
+                              ChangeCurrentElement(*this\row\__s(), *row\skip_prev)
+                           Else
+                              If Not PreviousElement(*this\row\__s()) : *row_sel = #Null : Break : EndIf
+                           EndIf
+                        ForEver
+                     EndIf
+                  EndIf
+                  
+                  ; -------------------------------------------------------------
+                  ; 7. НАВИГАЦИЯ ВНИЗ / В КОНЕЦ (Down / End) с прыжками
+                  ; -------------------------------------------------------------
+               Case #PB_Shortcut_Down, #PB_Shortcut_End
+                  If is_alt And is_ctrl
+                     If bar_PageChange(*this\scroll\v, *this\scroll\v\bar\page\pos + DPIScaled(18)) : result = 1 : EndIf
+                     
+                  ElseIf Not *row_focused
+                     If FirstElement(*this\row\__s())
+                        Repeat
+                           *row = @*this\row\__s()
+                           If (*row\mask & #__MASK_Visible) And Not (*row\mask & #__MASK_Hidden)
+                              *row_sel = *row
+                              Break
+                           EndIf
+                           If *row\skip_next
+                              ChangeCurrentElement(*this\row\__s(), *row\skip_next)
+                           Else
+                              If Not NextElement(*this\row\__s()) : Break : EndIf
+                           EndIf
+                        ForEver
+                     EndIf
+                     
+                  ElseIf *row_focused\rindex < (*this\countitems - 1)
+                     If keyboard()\key = #PB_Shortcut_End Or is_alt
+                        ; Поиск последней видимой строки с конца списка с прыжком \skip_prev
+                        If LastElement(*this\row\__s())
+                           Repeat
+                              *row = @*this\row\__s()
+                              If (*row\mask & #__MASK_Visible) And Not (*row\mask & #__MASK_Hidden)
+                                 *row_sel = *row
+                                 Break
+                              EndIf
+                              If *row\skip_prev
+                                 ChangeCurrentElement(*this\row\__s(), *row\skip_prev)
+                              Else
+                                 If Not PreviousElement(*this\row\__s()) : Break : EndIf
+                              EndIf
+                           ForEver
+                        EndIf
+                     Else
+                        ; Быстрый прыжок вниз через свернутые ветки
+                        If *row_focused\skip_next
+                           *row_sel = *row_focused\skip_next
+                        Else
+                           *row_sel = SelectElement(*this\row\__s(), *row_focused\rindex + 1)
+                        EndIf
+                        If *row_sel
+                           ChangeCurrentElement(*this\row\__s(), *row_sel)
+                           Repeat
+                              *row = @*this\row\__s()
+                              If (*row\mask & #__MASK_Visible) And Not (*row\mask & #__MASK_Hidden)
+                                 *row_sel = *row
+                                 Break
+                              EndIf
+                              If *row\skip_next
+                                 ChangeCurrentElement(*this\row\__s(), *row\skip_next)
+                              Else
+                                 If Not NextElement(*this\row\__s()) : *row_sel = #Null : Break : EndIf
+                              EndIf
+                           ForEver
+                        EndIf
+                     EndIf
+                  EndIf
+            EndSelect
+            ; ---------------------------------------------------------------
+            ; 8. ПРИМЕНЕНИЕ ПЕРЕХОДА НА НОВУЮ СТРОКУ (*row_sel)
+            ; ---------------------------------------------------------------
+            If *row_sel
+               If is_multiselect And is_shift And *row_focused
+                  Protected idx_min = *row_focused\rindex
+                  Protected idx_max = *row_sel\rindex
+                  If idx_min > idx_max : Swap idx_min, idx_max : EndIf
+                  PushListPosition(*this\row\__s())
+                  SelectElement(*this\row\__s(), idx_min)
+                  Repeat
+                     *row = @*this\row\__s()
+                     If *row\rindex > idx_max : Break : EndIf
+                     If (*row\mask & #__MASK_Visible) And Not (*row\mask & #__MASK_Hidden)
+                        If (*row\mask & #__MASK_Active) = 0
+                           *row\mask | #__MASK_Active
+                           UpdateRowStatus("status - key-shift-add", *this, *row\rindex, *row)
+                        EndIf
+                     EndIf
+                     If *row\skip_next
+                        ChangeCurrentElement(*this\row\__s(), *row\skip_next)
+                     Else
+                        If Not NextElement(*this\row\__s()) : Break : EndIf
+                     EndIf
+                  ForEver
+                  PopListPosition(*this\row\__s())
+                  *this\RowFocused() = *row_sel
+                  UpdateRowStatus("status - key-shift-focus", *this, *row_sel\rindex, *row_sel)
+                  DoEvents(*this, #__EVENT_Change, *row_sel\rindex, *row_sel)
+                  result = 1
+               ElseIf is_clickselect
+                  *this\RowFocused() = *row_sel
+                  repaint_set(*this)
+                  result = 1
+               Else
+                  result = SetState(*this, *row_sel\rindex)
                EndIf
-               
-         EndSelect
-      EndWith
-      
+               If *row_sel\y < -*this\scroll_y() Or (*row_sel\y + *row_sel\height > *this\inner_height())
+                  *this\WidgetChange() = -5
+               EndIf
+            EndIf
+      EndSelect
       ProcedureReturn result
    EndProcedure
    
@@ -16234,18 +17376,18 @@ Module widgets
       EndIf
       
       ;
-      ;\\
-      If event = #__EVENT_Focus
-         If MousePress( )
-            SetForeground( *this )
-         EndIf
-      EndIf
-      
+;       ;\\
+;       If event = #__EVENT_Focus
+;          If is_window_( *this )
+;             SetForeground( *this )
+;          EndIf
+;       EndIf
+;       
       ;
       ;\\ combobox button state
       If event = #__EVENT_MouseEnter
          If *this\parent
-            If *this\parent\Stringbar
+            If *this\parent\stringbar
                If *this\parent\Combo( )
                   If *this\parent\Combo( )\mask & #__MASK_Hover
                      *this\parent\Combo( )\mask &~ #__MASK_Hover
@@ -16648,15 +17790,43 @@ Module widgets
             EndIf
          EndIf
          ;             EndIf
-         ;\\ post repaint canvas
-         If *this\mask & #__MASK_Redraw 
-            If test_snap
-               Update_Snap( *this )
-            EndIf
-            PostRepaint( *this\root )
-            *this\mask &~ #__MASK_Redraw
-         EndIf
       EndIf
+         ;\\ post repaint canvas
+         If repaint_is( *this ) 
+            If test_snap
+               UpdateDraw_Snap( *this )
+               PostRepaint( *this\root )
+               repaint_reset( *this )
+            Else
+               If MousePress( ) And Not MouseDrag( )
+                  If event = #__EVENT_LeftDown Or 
+                     event = #__EVENT_RightDown Or 
+                     event = #__EVENT_MiddleDown
+                      edit_redraw_stop(*this)
+                        
+                     PostRepaint2( *this\root )
+                     repaint_reset( *this )
+                  EndIf
+               Else
+                  If event <> #__EVENT_Up
+                     PostRepaint2( *this\root )
+                     repaint_reset( *this )
+                     
+                     If event = #__EVENT_LeftUp Or 
+                        event = #__EVENT_RightUp Or 
+                        event = #__EVENT_MiddleUp
+                        edit_redraw_stop(*this)
+                       ;widgets::__GUI\DrawingRoot = 0
+;                        Debug ">>>>>"
+;                         ReDraw( *this\root )
+;                         Debug "<<<<<"
+                     EndIf
+                     
+                  EndIf
+               EndIf
+            EndIf
+            
+         EndIf
       
    EndProcedure
    
@@ -16688,13 +17858,13 @@ Module widgets
                EndIf
             Else
                *r = key::GetData( GadgetID(eventgadget))
-               If *r\active 
+               If *r\gadget 
                   If test_focus_set
                      Debug "CANVAS - Focus " + GetActive( )\root\canvas\gadget + " " + eventgadget
                   EndIf
                   CanvasMouseX( ) = mouse::GadgetMouseX( eventgadget )
                   CanvasMouseY( ) = mouse::GadgetMouseY( eventgadget )
-                  SetActive( *r\active )
+                  SetActive( *r\gadget )
                EndIf
             EndIf
          EndIf
@@ -16964,21 +18134,10 @@ Module widgets
          If test_canvas_events
             Debug " " + PBEventString(eventtype) +" "+ eventgadget
          EndIf
-         Protected *keywidget._s_PARENT
-         
-         *keywidget = GetActive( )
-         
-         If *keywidget\anchors 
-            keyboard( )\widget = a_focused( )
-            If a_focused( )
-               *keywidget = a_focused( )
-            EndIf
-         EndIf
-         
+          
          ;\\
+         Protected._s_WIDGET *keywidget = GetActive( )
          If *keywidget
-            ;
-            ;\\
             keyboard( )\key[1] = GetGadgetAttribute( *keywidget\root\canvas\gadget, #PB_Canvas_Modifiers )
             CompilerIf #PB_Compiler_OS = #PB_OS_MacOS
                If keyboard( )\key[1] & #PB_Canvas_Command
@@ -16991,6 +18150,138 @@ Module widgets
             ;\\
             If eventtype = #PB_EventType_Input
                keyboard( )\input = GetGadgetAttribute( *keywidget\root\canvas\gadget, #PB_Canvas_Input )
+               ;{  shortcut to key
+               ;                Select keyboard( )\input
+               ;                  Case #PB_Shortcut_0 : keyboard( )\key = #PB_Key_0
+               ;                  Case #PB_Shortcut_1 : keyboard( )\key = #PB_Key_1
+               ;                  Case #PB_Shortcut_2 : keyboard( )\key = #PB_Key_2
+               ;                  Case #PB_Shortcut_3 : keyboard( )\key = #PB_Key_3
+               ;                  Case #PB_Shortcut_4 : keyboard( )\key = #PB_Key_4
+               ;                  Case #PB_Shortcut_5 : keyboard( )\key = #PB_Key_5
+               ;                  Case #PB_Shortcut_6 : keyboard( )\key = #PB_Key_6
+               ;                  Case #PB_Shortcut_7 : keyboard( )\key = #PB_Key_7
+               ;                  Case #PB_Shortcut_8 : keyboard( )\key = #PB_Key_8
+               ;                  Case #PB_Shortcut_9 : keyboard( )\key = #PB_Key_9
+               ;                  Case #PB_Shortcut_A : keyboard( )\key = #PB_Key_A
+               ;                  Case #PB_Shortcut_Add : keyboard( )\key = #PB_Key_Add
+               ;                  Case #PB_Shortcut_All : keyboard( )\key = #PB_Key_All
+               ;                  ;Case #PB_Shortcut_Alt : keyboard( )\key = #PB_Key_Alt
+               ;                  Case #PB_Shortcut_Apps : keyboard( )\key = #PB_Key_Apostrophe        ;
+               ;                  Case #PB_Shortcut_B : keyboard( )\key = #PB_Key_B
+               ;                  Case #PB_Shortcut_Back : keyboard( )\key = #PB_Key_Back
+               ;                  ;Case #PB_Shortcut_BackSlash : keyboard( )\key = #PB_Key_BackSlash
+               ;                  Case #PB_Shortcut_C : keyboard( )\key = #PB_Key_C
+               ;                  Case #PB_Shortcut_Capital : keyboard( )\key = #PB_Key_Capital
+               ;                  ;Case #PB_Shortcut_Clear : keyboard( )\key = #PB_Key_CLear
+               ;                  ;Case #PB_Shortcut_Control : keyboard( )\key = #PB_Key_Control
+               ;                  Case #PB_Shortcut_Command : keyboard( )\key = #PB_Key_Comma          ;       
+               ;                  Case #PB_Shortcut_D : keyboard( )\key = #PB_Key_D
+               ;                  Case #PB_Shortcut_Decimal : keyboard( )\key = #PB_Key_Decimal
+               ;                  Case #PB_Shortcut_Delete : keyboard( )\key = #PB_Key_Delete
+               ;                  Case #PB_Shortcut_Divide : keyboard( )\key = #PB_Key_Divide
+               ;                  Case #PB_Shortcut_Down : keyboard( )\key = #PB_Key_Down
+               ;                  Case #PB_Shortcut_E : keyboard( )\key = #PB_Key_E
+               ;                  Case #PB_Shortcut_End : keyboard( )\key = #PB_Key_End
+               ;                  Case #PB_Shortcut_Execute : keyboard( )\key = #PB_Key_Equals         ;
+               ;                  Case #PB_Shortcut_Escape : keyboard( )\key = #PB_Key_Escape
+               ;                  Case #PB_Shortcut_F : keyboard( )\key = #PB_Key_F
+               ;                  Case #PB_Shortcut_F1 : keyboard( )\key = #PB_Key_F1
+               ;                  Case #PB_Shortcut_F10 : keyboard( )\key = #PB_Key_F10
+               ;                  Case #PB_Shortcut_F12 : keyboard( )\key = #PB_Key_F12
+               ; ;                  Case #PB_Shortcut_F13 : keyboard( )\key = #PB_Key_F3
+               ; ;                  Case #PB_Shortcut_F14 : keyboard( )\key = #PB_Key_F4
+               ; ;                  Case #PB_Shortcut_F15 : keyboard( )\key = #PB_Key_F5
+               ; ;                  Case #PB_Shortcut_F16 : keyboard( )\key = #PB_Key_F6
+               ; ;                  Case #PB_Shortcut_F17 : keyboard( )\key = #PB_Key_F7
+               ; ;                  Case #PB_Shortcut_F18 : keyboard( )\key = #PB_Key_F8
+               ; ;                  Case #PB_Shortcut_F19 : keyboard( )\key = #PB_Key_F9
+               ;                  Case #PB_Shortcut_F2 : keyboard( )\key = #PB_Key_F2
+               ; ;                  Case #PB_Shortcut_F20 : keyboard( )\key = #PB_Key_F2
+               ; ;                  Case #PB_Shortcut_F21 : keyboard( )\key = #PB_Key_F2
+               ; ;                  Case #PB_Shortcut_F22 : keyboard( )\key = #PB_Key_F2
+               ; ;                  Case #PB_Shortcut_F23 : keyboard( )\key = #PB_Key_F2
+               ; ;                  Case #PB_Shortcut_F24 : keyboard( )\key = #PB_Key_F2
+               ;                  Case #PB_Shortcut_F3 : keyboard( )\key = #PB_Key_F3
+               ;                  Case #PB_Shortcut_F4 : keyboard( )\key = #PB_Key_F4
+               ;                  Case #PB_Shortcut_F5 : keyboard( )\key = #PB_Key_F5
+               ;                  Case #PB_Shortcut_F6 : keyboard( )\key = #PB_Key_F6
+               ;                  Case #PB_Shortcut_F7 : keyboard( )\key = #PB_Key_F7
+               ;                  Case #PB_Shortcut_F8 : keyboard( )\key = #PB_Key_F8
+               ;                  Case #PB_Shortcut_F9 : keyboard( )\key = #PB_Key_F9
+               ;                  Case #PB_Shortcut_G : keyboard( )\key = #PB_Key_G
+               ; ;                  Case #PB_Shortcut_ : keyboard( )\key = #PB_Key_Grave
+               ;                  Case #PB_Shortcut_H : keyboard( )\key = #PB_Key_H
+               ;                  Case #PB_Shortcut_Home : keyboard( )\key = #PB_Key_Home
+               ;                  ; Case #PB_Shortcut_Help : keyboard( )\key = #PB_Key_Help
+               ;                  Case #PB_Shortcut_I : keyboard( )\key = #PB_Key_I
+               ;                  Case #PB_Shortcut_Insert : keyboard( )\key = #PB_Key_Insert
+               ;                  Case #PB_Shortcut_J : keyboard( )\key = #PB_Key_J
+               ;                  Case #PB_Shortcut_K : keyboard( )\key = #PB_Key_K
+               ;                  Case #PB_Shortcut_L : keyboard( )\key = #PB_Key_L
+               ;                  Case #PB_Shortcut_Left : keyboard( )\key = #PB_Key_Left
+               ;                  ;Case #PB_Shortcut_LeftWindows : keyboard( )\key = #PB_Key_
+               ; ;                  Case #PB_Shortcut_0 : keyboard( )\key = #PB_Key_LeftAlt
+               ; ;                  Case #PB_Shortcut_0 : keyboard( )\key = #PB_Key_LeftBracket
+               ; ;                  Case #PB_Shortcut_0 : keyboard( )\key = #PB_Key_LeftControl
+               ; ;                  Case #PB_Shortcut_0 : keyboard( )\key = #PB_Key_LeftShift
+               ;                  Case #PB_Shortcut_M : keyboard( )\key = #PB_Key_M
+               ;                  Case #PB_Shortcut_Menu : keyboard( )\key = #PB_Key_Minus                ; 
+               ;                  Case #PB_Shortcut_Multiply : keyboard( )\key = #PB_Key_Multiply
+               ;                  Case #PB_Shortcut_N : keyboard( )\key = #PB_Key_N
+               ;                  Case #PB_Shortcut_Numlock : keyboard( )\key = #PB_Key_NumLock
+               ;                  Case #PB_Shortcut_O : keyboard( )\key = #PB_Key_O
+               ;                  Case #PB_Shortcut_P : keyboard( )\key = #PB_Key_P
+               ;                  Case #PB_Shortcut_Pad0 : keyboard( )\key = #PB_Key_Pad0
+               ;                  Case #PB_Shortcut_Pad1 : keyboard( )\key = #PB_Key_Pad1
+               ;                  Case #PB_Shortcut_Pad2 : keyboard( )\key = #PB_Key_Pad2
+               ;                  Case #PB_Shortcut_Pad3 : keyboard( )\key = #PB_Key_Pad3
+               ;                  Case #PB_Shortcut_Pad4 : keyboard( )\key = #PB_Key_Pad4
+               ;                  Case #PB_Shortcut_Pad5 : keyboard( )\key = #PB_Key_Pad5
+               ;                  Case #PB_Shortcut_Pad6 : keyboard( )\key = #PB_Key_Pad6
+               ;                  Case #PB_Shortcut_Pad7 : keyboard( )\key = #PB_Key_Pad7
+               ;                  Case #PB_Shortcut_Pad8 : keyboard( )\key = #PB_Key_Pad8
+               ;                  Case #PB_Shortcut_Pad9 : keyboard( )\key = #PB_Key_Pad9
+               ;                  Case #PB_Shortcut_PageDown : keyboard( )\key = #PB_Key_PageDown
+               ;                  Case #PB_Shortcut_PageUp : keyboard( )\key = #PB_Key_PageUp
+               ;                  Case #PB_Shortcut_Pause : keyboard( )\key = #PB_Key_Pause
+               ; ;                  Case #PB_Shortcut_ : keyboard( )\key = #PB_Key_PadComma
+               ; ;                  Case #PB_Shortcut_ : keyboard( )\key = #PB_Key_PadEnter
+               ; ;                  Case #PB_Shortcut_ : keyboard( )\key = #PB_Key_Period
+               ;                  Case #PB_Shortcut_Q : keyboard( )\key = #PB_Key_Q
+               ;                  Case #PB_Shortcut_R : keyboard( )\key = #PB_Key_R
+               ;                  Case #PB_Shortcut_Return : keyboard( )\key = #PB_Key_Return
+               ;                  Case #PB_Shortcut_Right : keyboard( )\key = #PB_Key_Right
+               ; ;                  Case #PB_Shortcut_RightWindows : keyboard( )\key = #PB_Key_
+               ; ;                  Case #PB_Shortcut_ : keyboard( )\key = #PB_Key_RightAlt
+               ; ;                  Case #PB_Shortcut_ : keyboard( )\key = #PB_Key_RightBracket
+               ; ;                  Case #PB_Shortcut_ : keyboard( )\key = #PB_Key_RightControl
+               ; ;                  Case #PB_Shortcut_ : keyboard( )\key = #PB_Key_RightShift
+               ;                  Case #PB_Shortcut_S : keyboard( )\key = #PB_Key_S
+               ;                  Case #PB_Shortcut_Scroll : keyboard( )\key = #PB_Key_Scroll
+               ;                  Case #PB_Shortcut_Space : keyboard( )\key = #PB_Key_Space
+               ;                  Case #PB_Shortcut_Subtract : keyboard( )\key = #PB_Key_Subtract
+               ; ;                  Case #PB_Shortcut_ : keyboard( )\key = #PB_Key_SemiColon
+               ; ;                  Case #PB_Shortcut_ : keyboard( )\key = #PB_Key_Slash
+               ; ;                  Case #PB_Shortcut_Select : keyboard( )\key = #PB_Key_
+               ; ;                  Case #PB_Shortcut_Separator : keyboard( )\key = #PB_Key_
+               ; ;                  Case #PB_Shortcut_Shift : keyboard( )\key = #PB_Key_
+               ; ;                  Case #PB_Shortcut_Snapshot : keyboard( )\key = #PB_Key_
+               ;                  Case #PB_Shortcut_T : keyboard( )\key = #PB_Key_T
+               ;                  Case #PB_Shortcut_Tab : keyboard( )\key = #PB_Key_Tab
+               ;                  Case #PB_Shortcut_U : keyboard( )\key = #PB_Key_U
+               ;                  Case #PB_Shortcut_Up : keyboard( )\key = #PB_Key_Up
+               ;                  Case #PB_Shortcut_V : keyboard( )\key = #PB_Key_V
+               ;                  Case #PB_Shortcut_W : keyboard( )\key = #PB_Key_W
+               ;                  Case #PB_Shortcut_X : keyboard( )\key = #PB_Key_X
+               ;                  Case #PB_Shortcut_Y : keyboard( )\key = #PB_Key_Y
+               ;                  Case #PB_Shortcut_Z : keyboard( )\key = #PB_Key_Z
+               ;               EndSelect
+               ;               
+               ; ;                If keyboard( )\key[1] & #PB_Canvas_Alt
+               ; ;                   keyboard( )\key = #PB_key_Alt
+               ; ;                EndIf
+               ;                
+               ;}
             Else
                Protected key = GetGadgetAttribute( *keywidget\root\canvas\gadget, #PB_Canvas_Key )
                If key
@@ -16998,154 +18289,16 @@ Module widgets
                EndIf
             EndIf
             
-            ;{  shortcut to key
-            ;                Select keyboard( )\input
-            ;                  Case #PB_Shortcut_0 : keyboard( )\key = #PB_Key_0
-            ;                  Case #PB_Shortcut_1 : keyboard( )\key = #PB_Key_1
-            ;                  Case #PB_Shortcut_2 : keyboard( )\key = #PB_Key_2
-            ;                  Case #PB_Shortcut_3 : keyboard( )\key = #PB_Key_3
-            ;                  Case #PB_Shortcut_4 : keyboard( )\key = #PB_Key_4
-            ;                  Case #PB_Shortcut_5 : keyboard( )\key = #PB_Key_5
-            ;                  Case #PB_Shortcut_6 : keyboard( )\key = #PB_Key_6
-            ;                  Case #PB_Shortcut_7 : keyboard( )\key = #PB_Key_7
-            ;                  Case #PB_Shortcut_8 : keyboard( )\key = #PB_Key_8
-            ;                  Case #PB_Shortcut_9 : keyboard( )\key = #PB_Key_9
-            ;                  Case #PB_Shortcut_A : keyboard( )\key = #PB_Key_A
-            ;                  Case #PB_Shortcut_Add : keyboard( )\key = #PB_Key_Add
-            ;                  Case #PB_Shortcut_All : keyboard( )\key = #PB_Key_All
-            ;                  ;Case #PB_Shortcut_Alt : keyboard( )\key = #PB_Key_Alt
-            ;                  Case #PB_Shortcut_Apps : keyboard( )\key = #PB_Key_Apostrophe        ;
-            ;                  Case #PB_Shortcut_B : keyboard( )\key = #PB_Key_B
-            ;                  Case #PB_Shortcut_Back : keyboard( )\key = #PB_Key_Back
-            ;                  ;Case #PB_Shortcut_BackSlash : keyboard( )\key = #PB_Key_BackSlash
-            ;                  Case #PB_Shortcut_C : keyboard( )\key = #PB_Key_C
-            ;                  Case #PB_Shortcut_Capital : keyboard( )\key = #PB_Key_Capital
-            ;                  ;Case #PB_Shortcut_Clear : keyboard( )\key = #PB_Key_CLear
-            ;                  ;Case #PB_Shortcut_Control : keyboard( )\key = #PB_Key_Control
-            ;                  Case #PB_Shortcut_Command : keyboard( )\key = #PB_Key_Comma          ;       
-            ;                  Case #PB_Shortcut_D : keyboard( )\key = #PB_Key_D
-            ;                  Case #PB_Shortcut_Decimal : keyboard( )\key = #PB_Key_Decimal
-            ;                  Case #PB_Shortcut_Delete : keyboard( )\key = #PB_Key_Delete
-            ;                  Case #PB_Shortcut_Divide : keyboard( )\key = #PB_Key_Divide
-            ;                  Case #PB_Shortcut_Down : keyboard( )\key = #PB_Key_Down
-            ;                  Case #PB_Shortcut_E : keyboard( )\key = #PB_Key_E
-            ;                  Case #PB_Shortcut_End : keyboard( )\key = #PB_Key_End
-            ;                  Case #PB_Shortcut_Execute : keyboard( )\key = #PB_Key_Equals         ;
-            ;                  Case #PB_Shortcut_Escape : keyboard( )\key = #PB_Key_Escape
-            ;                  Case #PB_Shortcut_F : keyboard( )\key = #PB_Key_F
-            ;                  Case #PB_Shortcut_F1 : keyboard( )\key = #PB_Key_F1
-            ;                  Case #PB_Shortcut_F10 : keyboard( )\key = #PB_Key_F10
-            ;                  Case #PB_Shortcut_F12 : keyboard( )\key = #PB_Key_F12
-            ; ;                  Case #PB_Shortcut_F13 : keyboard( )\key = #PB_Key_F3
-            ; ;                  Case #PB_Shortcut_F14 : keyboard( )\key = #PB_Key_F4
-            ; ;                  Case #PB_Shortcut_F15 : keyboard( )\key = #PB_Key_F5
-            ; ;                  Case #PB_Shortcut_F16 : keyboard( )\key = #PB_Key_F6
-            ; ;                  Case #PB_Shortcut_F17 : keyboard( )\key = #PB_Key_F7
-            ; ;                  Case #PB_Shortcut_F18 : keyboard( )\key = #PB_Key_F8
-            ; ;                  Case #PB_Shortcut_F19 : keyboard( )\key = #PB_Key_F9
-            ;                  Case #PB_Shortcut_F2 : keyboard( )\key = #PB_Key_F2
-            ; ;                  Case #PB_Shortcut_F20 : keyboard( )\key = #PB_Key_F2
-            ; ;                  Case #PB_Shortcut_F21 : keyboard( )\key = #PB_Key_F2
-            ; ;                  Case #PB_Shortcut_F22 : keyboard( )\key = #PB_Key_F2
-            ; ;                  Case #PB_Shortcut_F23 : keyboard( )\key = #PB_Key_F2
-            ; ;                  Case #PB_Shortcut_F24 : keyboard( )\key = #PB_Key_F2
-            ;                  Case #PB_Shortcut_F3 : keyboard( )\key = #PB_Key_F3
-            ;                  Case #PB_Shortcut_F4 : keyboard( )\key = #PB_Key_F4
-            ;                  Case #PB_Shortcut_F5 : keyboard( )\key = #PB_Key_F5
-            ;                  Case #PB_Shortcut_F6 : keyboard( )\key = #PB_Key_F6
-            ;                  Case #PB_Shortcut_F7 : keyboard( )\key = #PB_Key_F7
-            ;                  Case #PB_Shortcut_F8 : keyboard( )\key = #PB_Key_F8
-            ;                  Case #PB_Shortcut_F9 : keyboard( )\key = #PB_Key_F9
-            ;                  Case #PB_Shortcut_G : keyboard( )\key = #PB_Key_G
-            ; ;                  Case #PB_Shortcut_ : keyboard( )\key = #PB_Key_Grave
-            ;                  Case #PB_Shortcut_H : keyboard( )\key = #PB_Key_H
-            ;                  Case #PB_Shortcut_Home : keyboard( )\key = #PB_Key_Home
-            ;                  ; Case #PB_Shortcut_Help : keyboard( )\key = #PB_Key_Help
-            ;                  Case #PB_Shortcut_I : keyboard( )\key = #PB_Key_I
-            ;                  Case #PB_Shortcut_Insert : keyboard( )\key = #PB_Key_Insert
-            ;                  Case #PB_Shortcut_J : keyboard( )\key = #PB_Key_J
-            ;                  Case #PB_Shortcut_K : keyboard( )\key = #PB_Key_K
-            ;                  Case #PB_Shortcut_L : keyboard( )\key = #PB_Key_L
-            ;                  Case #PB_Shortcut_Left : keyboard( )\key = #PB_Key_Left
-            ;                  ;Case #PB_Shortcut_LeftWindows : keyboard( )\key = #PB_Key_
-            ; ;                  Case #PB_Shortcut_0 : keyboard( )\key = #PB_Key_LeftAlt
-            ; ;                  Case #PB_Shortcut_0 : keyboard( )\key = #PB_Key_LeftBracket
-            ; ;                  Case #PB_Shortcut_0 : keyboard( )\key = #PB_Key_LeftControl
-            ; ;                  Case #PB_Shortcut_0 : keyboard( )\key = #PB_Key_LeftShift
-            ;                  Case #PB_Shortcut_M : keyboard( )\key = #PB_Key_M
-            ;                  Case #PB_Shortcut_Menu : keyboard( )\key = #PB_Key_Minus                ; 
-            ;                  Case #PB_Shortcut_Multiply : keyboard( )\key = #PB_Key_Multiply
-            ;                  Case #PB_Shortcut_N : keyboard( )\key = #PB_Key_N
-            ;                  Case #PB_Shortcut_Numlock : keyboard( )\key = #PB_Key_NumLock
-            ;                  Case #PB_Shortcut_O : keyboard( )\key = #PB_Key_O
-            ;                  Case #PB_Shortcut_P : keyboard( )\key = #PB_Key_P
-            ;                  Case #PB_Shortcut_Pad0 : keyboard( )\key = #PB_Key_Pad0
-            ;                  Case #PB_Shortcut_Pad1 : keyboard( )\key = #PB_Key_Pad1
-            ;                  Case #PB_Shortcut_Pad2 : keyboard( )\key = #PB_Key_Pad2
-            ;                  Case #PB_Shortcut_Pad3 : keyboard( )\key = #PB_Key_Pad3
-            ;                  Case #PB_Shortcut_Pad4 : keyboard( )\key = #PB_Key_Pad4
-            ;                  Case #PB_Shortcut_Pad5 : keyboard( )\key = #PB_Key_Pad5
-            ;                  Case #PB_Shortcut_Pad6 : keyboard( )\key = #PB_Key_Pad6
-            ;                  Case #PB_Shortcut_Pad7 : keyboard( )\key = #PB_Key_Pad7
-            ;                  Case #PB_Shortcut_Pad8 : keyboard( )\key = #PB_Key_Pad8
-            ;                  Case #PB_Shortcut_Pad9 : keyboard( )\key = #PB_Key_Pad9
-            ;                  Case #PB_Shortcut_PageDown : keyboard( )\key = #PB_Key_PageDown
-            ;                  Case #PB_Shortcut_PageUp : keyboard( )\key = #PB_Key_PageUp
-            ;                  Case #PB_Shortcut_Pause : keyboard( )\key = #PB_Key_Pause
-            ; ;                  Case #PB_Shortcut_ : keyboard( )\key = #PB_Key_PadComma
-            ; ;                  Case #PB_Shortcut_ : keyboard( )\key = #PB_Key_PadEnter
-            ; ;                  Case #PB_Shortcut_ : keyboard( )\key = #PB_Key_Period
-            ;                  Case #PB_Shortcut_Q : keyboard( )\key = #PB_Key_Q
-            ;                  Case #PB_Shortcut_R : keyboard( )\key = #PB_Key_R
-            ;                  Case #PB_Shortcut_Return : keyboard( )\key = #PB_Key_Return
-            ;                  Case #PB_Shortcut_Right : keyboard( )\key = #PB_Key_Right
-            ; ;                  Case #PB_Shortcut_RightWindows : keyboard( )\key = #PB_Key_
-            ; ;                  Case #PB_Shortcut_ : keyboard( )\key = #PB_Key_RightAlt
-            ; ;                  Case #PB_Shortcut_ : keyboard( )\key = #PB_Key_RightBracket
-            ; ;                  Case #PB_Shortcut_ : keyboard( )\key = #PB_Key_RightControl
-            ; ;                  Case #PB_Shortcut_ : keyboard( )\key = #PB_Key_RightShift
-            ;                  Case #PB_Shortcut_S : keyboard( )\key = #PB_Key_S
-            ;                  Case #PB_Shortcut_Scroll : keyboard( )\key = #PB_Key_Scroll
-            ;                  Case #PB_Shortcut_Space : keyboard( )\key = #PB_Key_Space
-            ;                  Case #PB_Shortcut_Subtract : keyboard( )\key = #PB_Key_Subtract
-            ; ;                  Case #PB_Shortcut_ : keyboard( )\key = #PB_Key_SemiColon
-            ; ;                  Case #PB_Shortcut_ : keyboard( )\key = #PB_Key_Slash
-            ; ;                  Case #PB_Shortcut_Select : keyboard( )\key = #PB_Key_
-            ; ;                  Case #PB_Shortcut_Separator : keyboard( )\key = #PB_Key_
-            ; ;                  Case #PB_Shortcut_Shift : keyboard( )\key = #PB_Key_
-            ; ;                  Case #PB_Shortcut_Snapshot : keyboard( )\key = #PB_Key_
-            ;                  Case #PB_Shortcut_T : keyboard( )\key = #PB_Key_T
-            ;                  Case #PB_Shortcut_Tab : keyboard( )\key = #PB_Key_Tab
-            ;                  Case #PB_Shortcut_U : keyboard( )\key = #PB_Key_U
-            ;                  Case #PB_Shortcut_Up : keyboard( )\key = #PB_Key_Up
-            ;                  Case #PB_Shortcut_V : keyboard( )\key = #PB_Key_V
-            ;                  Case #PB_Shortcut_W : keyboard( )\key = #PB_Key_W
-            ;                  Case #PB_Shortcut_X : keyboard( )\key = #PB_Key_X
-            ;                  Case #PB_Shortcut_Y : keyboard( )\key = #PB_Key_Y
-            ;                  Case #PB_Shortcut_Z : keyboard( )\key = #PB_Key_Z
-            ;               EndSelect
-            ;               
-            ; ;                If keyboard( )\key[1] & #PB_Canvas_Alt
-            ; ;                   keyboard( )\key = #PB_key_Alt
-            ; ;                EndIf
-            ;                
-            ;}
-            
             ;
             ;\\ keyboard events
-            If eventtype = #PB_EventType_KeyDown Or
-               ( eventtype = #PB_EventType_KeyUp And #PB_Compiler_OS = #PB_OS_Windows ) ; BUG in windows
-                                                                                        ;
-                                                                                        ;\\ tab focus
+            If eventtype = #PB_EventType_KeyDown 
+               ;
+               ;\\ tab focus
                Select keyboard( )\Key
                   Case #PB_Shortcut_Tab
-                     DoTabFocus( *keywidget )
-                     ; Debug ""+GetActive( )\class+" - [tab-key]"
-                     ;
-               EndSelect
-            EndIf
-            ;
-            If eventtype = #PB_EventType_KeyDown 
+                     DoFocus( *keywidget, keyboard( )\Key[1] )
+                     
+              EndSelect
                ;
                ;\\ anchor key focus
                If *keywidget\anchors And Not *keywidget\anchors\mode & #__a_zoom
@@ -17554,25 +18707,19 @@ Module widgets
          
          ;\\ reset mouse states
          mouse( )\selector = 0
+         MouseMask( ) &~ (#__MASK_Release|#__MASK_Drag) 
          MouseButtons( ) = 0
          MousePressX( ) = 0
          MousePressY( ) = 0
          Pressed( ) = 0
       EndIf
       
-      ;       ;
-      ;       ;\\ do reset data
-      ;       ;
-      ;       MouseMask( ) &~ (#__MASK_Update) 
-      ;       If Not MouseButtons( )
-      ;          If MouseRelease( )
-      ;             Debug "MouseRelease"
-      ;          EndIf
-      ;          MouseMask( ) &~ (#__MASK_Release|#__MASK_Drag) 
-      ;       EndIf
-      ;       
-      ProcedureReturn #PB_Event_Gadget
+      ;
+      ;\\ do reset data
+      ;
+      MouseMask( ) &~ (#__MASK_Update) 
       
+      ProcedureReturn #PB_Event_Gadget
    EndProcedure
    
    Procedure   EventClose( )
@@ -17676,13 +18823,13 @@ Module widgets
          If *r\canvas\repaint = 1
             *r\canvas\repaint = 0
             
-            ;                ;If test_draw_repaint
-            ;                If *r\mask & #__MASK_Active
-            ;                   Debug " [+]  REPAINT " + *r\class ;+" "+ Bool(*r\mask & #__MASK_Hidden)
-            ;                Else
-            ;                   Debug " [-]  REPAINT " + *r\class ;+" "+ Bool(*r\mask & #__MASK_Hidden)
-            ;                EndIf
-            ;                ;EndIf
+            If test_draw_repaint
+               If *r\mask & #__MASK_Active
+                  Debug " [+]  REPAINT " + *r\class ;+" "+ Bool(*r\mask & #__MASK_Hidden)
+               Else
+                  Debug " [-]  REPAINT " + *r\class ;+" "+ Bool(*r\mask & #__MASK_Hidden)
+               EndIf
+            EndIf
             
             ReDraw(*r)
          EndIf
@@ -17904,639 +19051,6 @@ Module widgets
    
    
    ;-
-   ;- UPDATEs
-   ;-
-   Procedure   UpdateDraw_MultiLineText( *this._s_WIDGET, indent )
-      Protected textchange.b = 1
-      Protected *str.Character
-      Protected *end.Character
-      Protected String.s, String1.s, CountString
-      Protected IT, len.l, Position.l, Width, gridlines
-      Protected ColorFont = *this\color\front[*this\ColorState( )]
-      ; 
-      
-      ; *this\max
-      If *this\text\vertical
-         If *this\scroll_height( ) > *this\inner_height( )
-            textchange = 1
-         EndIf
-         Width = *this\inner_height( ) - *this\padding\x * 2
-         
-      Else
-         If *this\scroll_width( ) > *this\inner_width( )
-            textchange = 1
-         EndIf
-         
-         Width = *this\inner_width( ) - *this\padding\x * 2
-      EndIf
-      
-      If *this\text\multiLine
-         ; make multiline text
-         Protected text$ = *this\text\string + #LF$
-         
-         ;     text$ = ReplaceString( text$, #LFCR$, #LF$ )
-         ;     text$ = ReplaceString( text$, #CRLF$, #LF$ )
-         ;     text$ = ReplaceString( text$, #CR$, #LF$ )
-         
-         If *this\text\multiLine < 0
-            String = text$
-         Else
-            ; text wordwrap
-            ; <http://www.purebasic.fr/english/viewtopic.php?f = 12&t = 53800>
-            Protected.i i, start, found, length
-            Protected$ line$, DelimList$ = " " + Chr( 9 ), nl$ = #LF$
-            
-            *str.Character = @text$
-            *end.Character = @text$
-            
-            ; make word wrap
-            While *end\c
-               If *end\c = #LF
-                  start  = ( *end - *str ) >> #PB_Compiler_Unicode
-                  line$  = PeekS ( *str, start )
-                  length = start
-                  
-                  ; Get text len
-                  While length > 1
-                     If Width > TextWidth( RTrim( Left( line$, length ) ))
-                        Break 
-                     Else
-                        length - 1
-                     EndIf
-                  Wend
-                  
-                  While start > length
-                     For found = length To 1 Step - 1
-                        If FindString( " ", Mid( line$, found, 1 ))
-                           If Width - *this\padding\x * 2 < TextWidth( RTrim( Left( line$, found )))
-                              *this\countitems = 0
-                           EndIf
-                           start = found
-                           Break
-                        EndIf
-                     Next
-                     
-                     If Not found
-                        start = length
-                     EndIf
-                     
-                     String + Left( line$, start ) + nl$
-                     line$ = LTrim( Mid( line$, start + 1 ))
-                     start = Len( line$ )
-                     
-                     ; If length <> start
-                     length = start
-                     
-                     ; Get text len
-                     While length > 1
-                        If Width > TextWidth( RTrim( Left( line$, length ) ))
-                           Break
-                        Else
-                           length - 1
-                        EndIf
-                     Wend
-                     ; EndIf
-                  Wend
-                  
-                  String + line$ + nl$
-                  *str = *end + #__sOC
-               EndIf
-               
-               *end + #__sOC
-            Wend
-         EndIf
-         
-         CountString = CountString( String, #LF$ )
-      Else
-         String.s    = RemoveString( *this\text\string, #LF$ ) + #LF$
-         CountString = 1
-      EndIf
-      
-      ;
-      If *this\countitems <> CountString
-         *this\countitems = CountString
-         textchange = 1
-      EndIf
-      
-      If textchange
-         *str.Character = @String
-         *end.Character = @String
-         
-         *this\text\pos = 0
-         *this\text\len = Len( *this\text\string )
-         
-         ;\\
-         *this\scroll_width( )  = *this\padding\x * 2 
-         *this\scroll_height( ) =  *this\padding\y * 2 
-         
-         ;
-         If Not *this\text\vertical And *this\img\width And *this\text\string = ""
-            *this\scroll_width( )  = *this\img\width + *this\padding\x * 2 
-         EndIf
-         
-         ; Перед циклом создания линий
-         Protected CurrentTotalPos.l = 0 
-         Protected._s_ROW *line
-         ;
-         ClearList( *this\__lines( ))
-         While *end\c
-            If *end\c = #LF
-               AddElement( *this\__lines( ))
-               *line = @*this\__lines( )
-               
-               *line\txt(0)\len    = ( *end - *str ) >> #PB_Compiler_Unicode
-               *line\txt(0)\string = PeekS ( *str, *line\txt(0)\len )
-               
-               ; drawing item font
-               draw_font( *line, *line\txt(0), 0, *line\TextChange( ));, GetFontID( *this ) )
-               
-               
-               
-               ;; editor
-               *line\lindex = ListIndex( *this\__lines( ))
-               ; --- ВОТ ЭТО НУЖНО ДОБАВИТЬ ---
-               *line\txt(0)\pos = CurrentTotalPos ; Устанавливаем начало строки
-               CurrentTotalPos + *line\txt(0)\len + 1 ; Прибавляем длину строки и 1 (для #LF$)
-                                                      ; ------------------------------
-                                                      ;                                     ;
-                                                      ;                                     If *this\LineState( ) = *line\lindex
-                                                      ;                                        *this\row\active[0] = *line
-                                                      ;                                     EndIf
-                                                      ; Сделай так:
-                                                      ; Проверяем, попадает ли глобальная каретка в диапазон этой строки
-               Protected current_pos = *this\caret\start
-               If current_pos>= 0
-                  
-                  If current_pos >= *line\txt(0)\pos And current_pos <= (*line\txt(0)\pos + *line\txt(0)\len)
-                     ;  Debug ""+current_pos +" "+ *line\txt(0)\pos +" "+ Str(*line\txt(0)\pos + *line\txt(0)\len)
-                     *this\row\active[0] = *line
-                     *this\LineState( ) = *line\lindex ; Обновляем индекс для порядка, но не базируемся на нем
-                  EndIf
-               EndIf
-               
-               *line\height = *line\txt(0)\height
-               *line\width  = *this\inner_width( )
-               *line\color  = colors::_get_colors_( )
-               ;
-               If *line\lindex <> *this\countitems - 1 
-                  gridlines = Bool(*this\flagmask & #__FLAG_gridLines)
-               EndIf
-               
-               ; make line position
-               If *this\text\vertical
-                  If *this\scroll_height( ) < *line\txt(0)\width + *this\padding\y * 2 ;+ *this\row\sellastsize
-                     *this\scroll_height( ) = *line\txt(0)\width + *this\padding\y * 2 ;+ *this\row\sellastsize
-                  EndIf
-                  
-                  If *this\text\rotate = 90
-                     *line\x = *this\scroll_width( ) - *this\padding\x
-                  ElseIf *this\text\rotate = 270
-                     *line\x = ( *this\inner_width( ) - *this\scroll_width( ) - *line\txt(0)\width ) + *this\padding\x
-                  EndIf
-                  
-                  *this\scroll_width( ) + *this\text\height + gridlines
-               Else ; horizontal
-                  If *this\scroll_width( ) < *line\txt(0)\width + *this\padding\x * 2 ;+ *this\row\sellastsize
-                     *this\scroll_width( ) = *line\txt(0)\width + *this\padding\x * 2 ;+ *this\row\sellastsize
-                  EndIf
-                  
-                  If *this\text\rotate = 0
-                     *line\y = *this\scroll_height( ) - *this\padding\y
-                  ElseIf *this\text\rotate = 180
-                     *line\y = ( *this\inner_height( ) - *this\scroll_height( ) - *line\txt(0)\height ) + *this\padding\y
-                  EndIf
-                  
-                  *this\scroll_height( ) + *this\text\height + gridlines
-               EndIf
-               
-               *str = *end + #__sOC
-            EndIf
-            
-            *end + #__sOC
-         Wend
-         
-         ;          If *this\row\active[0]
-         ;             Debug *this\row\active[0]\txt(0)\string
-         ;          EndIf
-         ;
-         Protected *txt._s_TXT
-         ;
-         ForEach *this\__lines( )
-            *line = @*this\__lines( )
-            *txt = *line\txt(0)
-            *txt\pos = *this\text\pos
-            *this\text\pos + *txt\len + 1 ; Len( #LF$ )
-            
-            If *this\text\vertical
-               If *this\text\rotate = 270
-                  *line\x - ( *this\inner_width( ) - *this\scroll_width( ))
-                  *txt\x = *txt\width
-               Else
-                  *txt\x = 0
-               EndIf
-               make_content_align_y( *txt, *this\scroll_height( ), *txt\width, *this\text\rotate, *this\area_align, *this\padding\y )
-            Else
-               If *this\text\rotate = 180
-                  *line\y - ( *this\inner_height( ) - *this\scroll_height( ))
-                  *txt\y = *txt\height
-               Else
-                  *txt\y = 0
-               EndIf
-               make_content_align_x( *txt, *this\scroll_width( ), *txt\width, *this\text\rotate, *this\area_align, *this\padding\x )
-            EndIf
-            
-            ;pb bug
-            CompilerIf #PB_Compiler_OS = #PB_OS_MacOS
-               If *this\text\rotate = 0   : *txt\y - 1 : EndIf
-               If *this\text\rotate = 90  : *txt\x - 2 : EndIf
-               If *this\text\rotate = 180 : *txt\y + 3 : EndIf
-               If *this\text\rotate = 270 : *txt\x + 2 : EndIf
-            CompilerEndIf
-            CompilerIf #PB_Compiler_OS = #PB_OS_Windows
-               If *this\text\rotate = 0   : *txt\y - 1 : EndIf
-               If *this\text\rotate = 90  : *txt\x - 3 : EndIf
-               If *this\text\rotate = 180 : *txt\y + 2 : EndIf
-               If *this\text\rotate = 270 : *txt\x + 3 : EndIf
-            CompilerEndIf
-            
-            ;
-            If *this\area_align\left Or 
-               *this\area_align\top Or 
-               *this\area_align\right Or 
-               *this\area_align\bottom 
-               ;
-               If *this\area_align
-                  If *this\img\width
-                     If *this\area_align\left
-                        *txt\x + indent + *this\img\width
-                     EndIf
-                  EndIf
-                  If *this\area_align\top
-                     If *this\img\height
-                        *txt\y + indent + *this\img\height
-                     EndIf
-                  EndIf
-               EndIf
-            Else
-               ; center image and text
-               If *txt\string And *this\img\width And *this\img\height
-                  If *this\flagmask & #__FLAG_Vertical
-                     If *this\flagmask & #__FLAG_Invert
-                        *txt\y  + *this\img\height + indent 
-                     EndIf
-                  Else
-                     If Not *this\flagmask & #__FLAG_Invert
-                        *txt\x + *this\img\width + indent 
-                     EndIf
-                  EndIf
-               EndIf
-            EndIf
-            
-         Next
-      EndIf
-      
-      ;
-      If *this\area_align\left Or 
-         *this\area_align\top Or 
-         *this\area_align\right Or 
-         *this\area_align\bottom 
-         ;
-         ; make area size
-         If *this\area_align
-            If *this\text\string
-               If *this\img\width
-                  If *this\area_align\left Or *this\area_align\right
-                     *this\scroll_width( ) + indent + *this\img\width
-                  EndIf
-               EndIf
-               If *this\img\height
-                  If *this\area_align\top Or *this\area_align\bottom 
-                     *this\scroll_height( ) + indent + *this\img\height
-                  EndIf
-               EndIf
-            EndIf
-         EndIf
-         
-         ; make img align
-         If *this\img
-            make_content_align_x( *this\img, *this\scroll_width( ), *this\img\width, *this\img\rotate, *this\area_align, *this\padding\x )
-            make_content_align_y( *this\img, *this\scroll_height( ), *this\img\height, *this\img\rotate, *this\area_align, *this\padding\y )
-         EndIf
-      Else
-         ;
-         If *this\text\string And *this\img\height And *this\img\width
-            ; make area size
-            If *this\flagmask & #__FLAG_Vertical
-               *this\scroll_height( ) + *this\img\height + indent
-            Else
-               *this\scroll_width( ) + *this\img\width + indent
-            EndIf
-            
-            ; make img align
-            If *this\img
-               If *this\flagmask & #__FLAG_Vertical
-                  make_content_align_x( *this\img, *this\scroll_width( ), *this\img\width, *this\img\rotate, *this\area_align, *this\padding\x )
-                  If *this\flagmask & #__FLAG_Invert
-                     *this\img\y = *this\padding\y 
-                  Else
-                     *this\img\y + *this\scroll_height( ) - *this\img\height - *this\padding\y 
-                  EndIf
-               Else
-                  make_content_align_y( *this\img, *this\scroll_height( ), *this\img\height, *this\img\rotate, *this\area_align, *this\padding\y )
-                  If *this\flagmask & #__FLAG_Invert
-                     *this\img\x + *this\scroll_width( ) - *this\img\width - *this\padding\x
-                  Else
-                     *this\img\x = *this\padding\x 
-                  EndIf
-               EndIf
-            EndIf
-         EndIf
-      EndIf
-      
-      ;\\
-      make_scrollbar_max( *this )
-      
-      ; make horizontal scroll x
-      make_content_area_x( *this, *this\scroll_width( ))
-      
-      ; make vertical scroll y
-      make_content_area_y( *this, *this\scroll_height( ))
-      
-   EndProcedure
-   
-   Procedure   UpdateDraw_Content( *this._s_WIDGET )
-      Protected indent = DPIScaled(6)
-      ;
-      If *this\text\multiLine Or ( *this\type = #__TYPE_Editor Or *this\type = #__TYPE_String )
-         If *this\row
-            UpdateDraw_MultiLineText( *this, indent )
-         EndIf
-      Else
-         If make_content_area( *this, *this\text, *this\img, indent )
-            make_content_align( *this, *this\text, *this\img, *this\scroll_width( ), *this\scroll_height( ), indent )
-         EndIf
-      EndIf
-   EndProcedure
-   
-   Procedure.l UpdateDraw_Rows(*this._s_WIDGET)
-      Protected state.b, X.l, Y.l
-      Protected *row._s_ROW
-      Protected *skip._s_ROW = #Null ; Обязательно объявляем переменную!
-      
-      If Not *this\mask & #__MASK_Hidden ;\\ if the item list has changed
-         If ListSize(*this\__columns( ))
-            *this\scroll_height( ) = *this\ColumnsHeight
-         Else
-            *this\scroll_width( ) = 0
-            *this\scroll_height( ) = 0
-         EndIf
-         
-         Protected padding_size = *this\padding\x
-         Protected button_size = DPIScaled(9)
-         Protected box_size = DPIScaled(13)
-         Protected bs = Bool(*this\fs)
-         Protected scroll_width
-         Protected button_pos = (*this\row\sublevelsize - DPIScaled(11))
-         
-         PushListPosition(*this\row\__s( ))
-         
-         ForEach *this\row\__s( )
-            *row = @*this\row\__s( )
-            
-            ; Сбрасываем карту прыжков перед расчетом
-            *row\skip_next = #Null
-            *row\skip_prev = #Null ; Тоже сбрасываем для чистоты
-            
-            ; Если элемент принудительно скрыт внешним флагом (не схлопыванием)
-            If *row\mask & #__MASK_Hidden
-               *row\mask & ~#__MASK_Visible
-               Continue
-            EndIf
-            
-            ; ====================================================================
-            ; ИДЕАЛЬНАЯ ОДНОПРОХОДНАЯ ЛОГИКА СХЛОПЫВАНИЯ
-            ; ====================================================================
-            If *skip
-               If *row\sublevel > *skip\sublevel
-                  ; Мы все еще внутри свернутой ветки — мгновенно обнуляем и скрываем строку
-                  *row\mask & ~#__MASK_Visible
-                  Continue
-               Else
-                  ; ВЕТКА ЗАКОНЧИЛАСЬ! Связываем края идеальным сквозным прыжком
-                  *skip\skip_next = *row
-                  *row\skip_prev = *skip
-                  *skip = #Null ; Черная дыра закрылась, текущий элемент обрабатывается штатно
-               EndIf
-            EndIf
-            
-            ; Элемент гарантированно ВИДИМЫЙ
-            *row\mask | #__MASK_Visible
-            
-            ; Если встретили свернутую папку — открываем под неё зону исключения ДЛЯ СЛЕДУЮЩИХ элементов
-            ; Предполагается, что checked = #True означает "свернуто"
-            If *row\buttonbox And *row\buttonbox\checked
-               *skip = *row
-            EndIf
-            
-            ;\\ init drawing item font
-            draw_font( *row, *row\txt(0), GetFontID( *this ), *row\TextChange( ))
-            
-            ;\\ draw items height
-            CompilerSelect #PB_Compiler_OS
-               CompilerCase #PB_OS_MacOS
-                  *row\height = *row\txt(0)\height + 4
-               CompilerCase #PB_OS_Linux
-                  CompilerIf Subsystem("qt")
-                     *row\height = *row\txt(0)\height - 1
-                  CompilerElse
-                     *row\height = *row\txt(0)\height + 3
-                  CompilerEndIf
-               CompilerCase #PB_OS_Windows
-                  If *this\type = #__TYPE_ListView
-                     *row\height = *row\txt(0)\height
-                  Else
-                     *row\height = *row\txt(0)\height + 2
-                  EndIf
-            CompilerEndSelect
-            
-            *row\y = *this\scroll_height( )
-            
-            ; [ ВЕСЬ ВАШ ГЕОМЕТРИЧЕСКИЙ РАСЧЕТ ИКОНОК, ЧЕКБОКСОВ И ТЕКСТА ОСТАЕТСЯ БЕЗ ИЗМЕНЕНИЙ ]
-            ; Расчет ширины *row\width пока оставляем здесь, чтобы ничего не сломать,
-            ; но перенесем в отрисовку на следующем шаге.
-            If *row\columnindex = 0
-               If ListSize( *this\__columns( ) ) = 1
-                  *this\__columns( )\size = *this\inner_width( ) - *this\__columns( )\pos
-                  *row\width  = *this\__columns( )\size
-               Else
-                  *row\width = *this\__columns( )\size + (*this\picturesize+*this\row\sublevelpos+*this\MarginLine( )\width)
-               EndIf
-            ElseIf *row\width <> *this\__columns( )\size
-               *row\width = *this\__columns( )\size
-            EndIf
-            
-            If *row\columnindex = 0
-               If *this\row\sublevelsize
-                  If *this\flagmask & #__FLAG_optionboxes
-                     *this\row\sublevelpos = ( *row\sublevel * *this\row\sublevelsize ) + padding_size
-                  Else
-                     *this\row\sublevelpos = ( *row\sublevel * *this\row\sublevelsize ) 
-                     *this\row\sublevelpos + ( *this\row\sublevelsize / 2 )
-                  EndIf
-               Else
-                  *this\row\sublevelpos = padding_size
-               EndIf
-               
-               If *this\flagmask & #__FLAG_optionboxes 
-                  If *row\checkBox
-                     *row\checkBox\width = box_size
-                     *row\checkBox\height = box_size
-                     If *row\parent
-                        *this\row\sublevelpos - *this\row\sublevelsize
-                     EndIf
-                     *row\checkBox\x = *this\row\sublevelpos 
-                     *row\checkBox\y = *row\height - ( *row\height + *row\checkBox\height ) / 2
-                     *this\row\sublevelpos + box_size
-                  EndIf
-                  If *row\buttonbox 
-                     *row\buttonbox\width = button_size
-                     *row\buttonbox\height = button_size
-                     *row\buttonbox\x = *this\row\sublevelpos
-                     *row\buttonbox\y = *row\height - ( *row\height + *row\buttonbox\height ) / 2
-                     *this\row\sublevelpos + (button_pos + button_size)
-                  EndIf
-               Else
-                  If *row\buttonbox 
-                     *row\buttonbox\width = button_size
-                     *row\buttonbox\height = button_size
-                     *row\buttonbox\x = *this\row\sublevelpos
-                     *row\buttonbox\y = *row\height - ( *row\height + *row\buttonbox\height ) / 2
-                     *this\row\sublevelpos + (button_pos + button_size)
-                  EndIf
-                  If *this\flagmask & #__FLAG_checkBoxes
-                     If *row\checkBox
-                        *row\checkBox\width = box_size
-                        *row\checkBox\height = box_size
-                        *row\checkBox\x = *this\row\sublevelpos
-                        *row\checkBox\y = *row\height - ( *row\height + *row\checkBox\height ) / 2
-                        *this\row\sublevelpos + box_size
-                     EndIf
-                  EndIf
-               EndIf
-               
-               If *row\img\imageID
-                  If *this\flagmask & #__FLAG_checkBoxes Or *this\flagmask & #__FLAG_optionboxes
-                     *this\row\sublevelpos + padding_size
-                  EndIf
-                  *row\img\x = *this\row\sublevelpos 
-                  *row\img\y = ( *row\height - *row\img\height ) / 2
-               EndIf
-               *row\x = 0   
-            Else
-               *row\x = *this\__columns( )\pos + (*this\picturesize+*this\row\sublevelpos+*this\MarginLine( )\width)
-            EndIf
-            
-            If *row\txt(0)\string
-               *row\txt(0)\x = padding_size
-               If *row\columnindex = 0
-                  *row\txt(0)\x + *this\row\sublevelpos
-                  If *this\picturesize : *row\txt(0)\x + *this\picturesize : EndIf
-               EndIf
-               *row\txt(0)\y = ( *row\height - *row\txt(0)\height ) / 2
-            EndIf
-            
-            ;\\ Накопление высоты только для РЕАЛЬНО ВИДИМЫХ строк
-            *this\scroll_height( ) + *row\height + Bool(*row\rindex <> *this\countitems - 1) * Bool(*this\flagmask & #__FLAG_gridLines)
-            
-            ;\\ Расчет ширины скролла
-            If *this\type = #__TYPE_ListIcon
-               *row\img\x - DPIScaled(8)
-               If *row\checkBox : *row\checkBox\x - box_size : EndIf
-               scroll_width = ( *this\__columns( )\pos + *this\__columns( )\size + *this\row\sublevelpos + padding_size + *this\MarginLine( )\width )
-            Else
-               scroll_width = ( *row\x + *row\txt(0)\x + *row\txt(0)\width + *this\row\sellastsize + padding_size )
-            EndIf
-            If *this\scroll_width( ) < scroll_width 
-               *this\scroll_width( ) = scroll_width
-            EndIf
-         Next
-         
-         ; ВТОРОЙ ПРОХОД ДЛЯ КАРТЫ СКИПОВ (skip_next): Связываем свернутые ветки с их концом
-         ; Это гарантирует, что макрос StartNextRow мгновенно «пролетит» закрытые папки
-         Protected._s_ROW *tmp_row, *next_valid
-         ForEach *this\row\__s( )
-            *tmp_row = @*this\row\__s( )
-            If *tmp_row\buttonbox And *tmp_row\buttonbox\checked ; Если папка свернута
-               PushListPosition(*this\row\__s( ))
-               *next_valid = #Null
-               While NextElement(*this\row\__s( ))
-                  *row = @*this\row\__s( )
-                  If *row\sublevel <= *tmp_row\sublevel
-                     *next_valid = *row
-                     Break
-                  EndIf
-               Wend
-               PopListPosition(*this\row\__s( ))
-               If *next_valid
-                  *tmp_row\skip_next = *next_valid ; Запоминаем точку прыжка
-               EndIf
-            EndIf
-         Next
-         
-         PopListPosition( *this\row\__s( ))
-      EndIf
-      ProcedureReturn #True
-   EndProcedure
-   
-   Procedure.l UpdateDraw_VisibleRows( *this._s_WIDGET )
-      Protected i
-      Protected result
-      Protected *row._s_ROW
-      Protected visible_height.l 
-      Protected visible_y.l = *this\scroll\v\bar\page\pos
-      
-      If *this\clip_height( ) > *this\inner_height( )
-         visible_height = *this\inner_height( ) 
-      Else
-         visible_height = *this\clip_height( )
-      EndIf
-      
-      ; Сбрасываем старые указатели перед каждым перерасчетом видимости
-      *this\row\_v_first = #Null
-      *this\row\_v_last  = #Null
-      
-      PushListPosition( *this\row\__s( ))
-      ForEach *this\row\__s( ) : *row = @*this\row\__s( )
-         
-         ; Выставляем маску видимости на основе координат Y и скролла
-         *row\mask = ( *row\mask & ~#__MASK_Visible ) | 
-                     ( Bool( Not ( *row\mask & #__MASK_Hidden ) And
-                             (*row\y < ( visible_y + visible_height )) And 
-                             ( *row\y + *row\height) > visible_y ) * #__MASK_Visible )
-         
-         ; ЕСЛИ СТРОКА ПОПАЛА НА ЭКРАН:
-         If *row\mask & #__MASK_Visible 
-            
-            ; Фиксируем первую и последнюю видимую строку для макросов
-            If Not *this\row\_v_first
-               *this\row\_v_first = *row
-               ;  Debug *row\txt(0)\text
-            EndIf
-            *this\row\_v_last = *row
-            
-            result = #True
-         EndIf
-      Next
-      PopListPosition( *this\row\__s( ))
-      
-      ; Страховка: если скролл улетел в пустоту, ставим базовые границы
-      If Not *this\row\_v_first : *this\row\_v_first = *this\row\first : EndIf
-      If Not *this\row\_v_last  : *this\row\_v_last  = *this\row\last  : EndIf
-      
-      ProcedureReturn result
-   EndProcedure
-   
-   ;-
    Procedure DrawBTN(*this._s_WIDGET, *btn._s_BTN)
       Protected.l crossColor ;= *btn\color\frame[*btn\ColorState( )] & AlphaState( *btn\color\_alpha )
       Protected symbolColor
@@ -18679,7 +19193,7 @@ Module widgets
          draw_image_( *this, *this\inner_x( )+ *this\fs, *this\inner_y( ) - (*this\img\height+*this\fs[2] + *this\fs)/2 )
       EndIf
       
-      If *this\TitleText( )\string
+      If *this\TitleText( )\str
          If *this\inner_height( )
             PB(ClipOutput)( *this\clip_x( ) + *this\fs, *this\clip_y( ) + *this\fs, *this\title\width, *this\clip_height( ) - *this\fs*2 )
          EndIf
@@ -18695,7 +19209,7 @@ Module widgets
          EndIf
          
          draw_mode_alpha_( #PB_2DDrawing_Transparent )
-         DrawText( *this\TitleText( )\x, *this\TitleText( )\y, *this\TitleText( )\string, *this\color\front[state] & AlphaState( *this\color\_alpha ) )
+         DrawText( *this\TitleText( )\x, *this\TitleText( )\y, *this\TitleText( )\str, *this\color\front[state] & AlphaState( *this\color\_alpha ) )
          ; Debug Str(*this\title\y-*this\y)
          ;                                        draw_mode_alpha_( #PB_2DDrawing_Outlined )
          ;                                        draw_roundbox_( *this\title\x, *this\title\y, *this\title\width, *this\title\height, *this\round, *this\round, $FF000000 )
@@ -18971,7 +19485,7 @@ Module widgets
          Else
             If *this\color\fore <> - 1
                draw_mode_alpha_( #PB_2DDrawing_Gradient )
-               __draw_gradient( *this\text\vertical, *this, *this\fs[1], *this\fs[2], state, 0, 0, [#__c_frame] )
+               __draw_gradient( *this\txt\vertical, *this, *this\fs[1], *this\fs[2], state, 0, 0, [#__c_frame] )
             Else
                draw_mode_alpha_( #PB_2DDrawing_Default )
                __draw_box( *this, color\back, [#__c_frame])
@@ -19216,8 +19730,8 @@ Module widgets
       EndIf
       
       ;\\ draw text
-      If *this\text And *this\text\string 
-         If *this\inner_height( ) > *this\text\height / 2
+      If *this\txt And *this\txt\str 
+         If *this\inner_height( ) > *this\txt\height / 2
             draw_mode_alpha_( #PB_2DDrawing_Transparent )
             ;
             If *this\flagmask & #__FLAG_nolines
@@ -19228,16 +19742,16 @@ Module widgets
                EndIf
             EndIf
             ;
-            If *this\text\multiLine
+            If *this\txt\multiLine
                ;\\ draw items text
                If *this\row
                   ForEach *this\__lines( )
-                     __draw_rotatedtext( *this\__lines( )\txt(0), X + *this\__lines( )\x, Y + *this\__lines( )\y, *this\text\rotate, *this\color\front[state], UnderLineSize )
+                     __draw_rotatedtext( *this\__lines( )\txt(0), X + *this\__lines( )\x, Y + *this\__lines( )\y, *this\txt\rotate, *this\color\front[state], UnderLineSize )
                   Next
                EndIf
             Else
                ;\\ draw text
-               __draw_rotatedtext( *this\text, X, Y, *this\text\rotate, *this\color\front[state], UnderLineSize )
+               __draw_rotatedtext( *this\txt, X, Y, *this\txt\rotate, *this\color\front[state], UnderLineSize )
             EndIf
          EndIf
       EndIf
@@ -19263,7 +19777,7 @@ Module widgets
             _box_type_ = 3
          EndIf
          If _box_type_
-            If *this\ResizeChange( ) Or *this\text\change
+            If *this\ResizeChange( ) Or *this\txt\change
                If ( *this\Toggle( )\width Or *this\Toggle( )\height )
                   *this\Toggle( )\y = *this\inner_y( ) + ( *this\inner_height( ) - *this\Toggle( )\height ) / 2
                   
@@ -19273,7 +19787,7 @@ Module widgets
                      *this\Toggle( )\x = *this\inner_x( ) + ( *this\inner_width( ) - *this\Toggle( )\width ) / 2
                      
                      If Not *this\area_align\top
-                        If *this\text\rotate = 0
+                        If *this\txt\rotate = 0
                            *this\Toggle( )\y = *this\inner_y( ) + *this\scroll_y( ) - *this\Toggle( )\height
                         Else
                            *this\Toggle( )\y = *this\inner_y( ) + *this\scroll_y( ) + *this\scroll_height( )
@@ -19354,9 +19868,9 @@ Module widgets
          EndIf
          
          ;
-         If *this\text\string
+         If *this\txt\str
             draw_mode_alpha_( #PB_2DDrawing_Transparent )
-            DrawText( X + *this\text\x, Y + *this\text\y, *this\text\string, *this\color\front[*this\ColorState( )] & AlphaState( *this\color\_alpha ) )
+            DrawText( X + *this\txt\x, Y + *this\txt\y, *this\txt\str, *this\color\front[*this\ColorState( )] & AlphaState( *this\color\_alpha ) )
          EndIf
          
          ;Clip( *this, [#__c_draw] )
@@ -19455,7 +19969,7 @@ Module widgets
             If *this\color\back <> - 1
                If *this\color\fore <> - 1
                   draw_mode_alpha_( #PB_2DDrawing_Gradient )
-                  __draw_gradient( *this\text\vertical, *this, 0,0, state, 0, 0, [#__c_frame] )
+                  __draw_gradient( *this\txt\vertical, *this, 0,0, state, 0, 0, [#__c_frame] )
                Else
                   draw_mode_alpha_( #PB_2DDrawing_Default )
                   __draw_box( *this, color\back, [#__c_frame])
@@ -19471,7 +19985,7 @@ Module widgets
          
          ; gradient draw
          draw_mode_alpha_( #PB_2DDrawing_Gradient )
-         If *this\Stringbar
+         If *this\stringbar
             __draw_gradient( 0, *this\Combo( ), 0,0, state )
          Else
             __draw_gradient( 0, *this, 0,0, state, 0,0, [#__c_frame] )
@@ -19540,11 +20054,11 @@ Module widgets
       EndIf
       ;
       If Not ( *address\txt(0)\width And *address\txt(0)\height ) Or _update_
-         If *address\txt(0)\string
+         If *address\txt(0)\str
             ;                CompilerIf #PB_Compiler_OS = #PB_OS_Windows ; BUG
-            ;                   *address\txt(0)\width = TextWidth( RemoveString( *address\txt(0)\string, #LF$ ))
+            ;                   *address\txt(0)\width = TextWidth( RemoveString( *address\txt(0)\str, #LF$ ))
             ;                CompilerElse
-            *address\txt(0)\width = TextWidth( *address\txt(0)\string )
+            *address\txt(0)\width = TextWidth( *address\txt(0)\str )
             ;                CompilerEndIf
          EndIf
          
@@ -19598,9 +20112,9 @@ Module widgets
          EndIf
          
          ;\\ Draw items text
-         If *row\txt(col_index)\String
+         If *row\txt(col_index)\str
             draw_mode_(#PB_2DDrawing_Transparent)
-            __draw_rotatedtext(*row\txt(col_index), X - _scroll_x_, Y, *this\text\rotate, *row\color\front[state], 0)
+            __draw_rotatedtext(*row\txt(col_index), X - _scroll_x_, Y, *this\txt\rotate, *row\color\front[state], 0)
          EndIf
          
          ;\\ Horizontal line
@@ -19766,8 +20280,8 @@ Module widgets
       Protected state.b, X.l, Y.l, scroll_x, scroll_y
       
       If Not *this\mask & #__MASK_Hidden
-         If *this\text\change
-            ;Debug ""+ *this\class +" "+ *this\text\change
+         If *this\txt\change
+            ;Debug ""+ *this\class +" "+ *this\txt\change
          EndIf
          
          If *this\WidgetChange( ) = - 5
@@ -19777,7 +20291,7 @@ Module widgets
                   make_scrollbar_max( *this )
                   
                   If row_scroll_y_( *this, *this\RowFocused( ))
-                     ; Debug " [" + *this\class + "] scroll visible " +Chr( )+ *this\RowFocused( )\txt(0)\string +" --- Draw_Tree( )"
+                     ; Debug " [" + *this\class + "] scroll visible " +Chr( )+ *this\RowFocused( )\txt(0)\str +" --- Draw_Tree( )"
                      UpdateDraw_VisibleRows( *this )
                   EndIf
                EndIf
@@ -19786,7 +20300,7 @@ Module widgets
          EndIf
          
          ;
-         If (*this\ResizeChange( ) Or *this\text\change)
+         If (*this\ResizeChange( ) Or *this\txt\change)
             UpdateDraw_Rows( *this)
             make_scrollbar_max( *this )
             UpdateDraw_VisibleRows( *this )
@@ -19866,8 +20380,8 @@ Module widgets
             Protected sel_text_x2 = edit_string_x_( *this, *row_line, [1] ) + *this\scroll_x( )
             Protected sel_text_x3 = edit_string_x_( *this, *row_line, [2] ) + *this\scroll_x( )
             
-            Protected sel_x = *this\inner_x( ) + *this\text\x
-            Protected sel_width = *this\inner_width( ) - *this\text\y * 2
+            Protected sel_x = *this\inner_x( ) + *this\txt\x
+            Protected sel_width = *this\inner_width( ) - *this\txt\y * 2
             Protected text_sel_width = *row_line\edit_text_2( )\width
             
             ; Draw lines
@@ -19905,8 +20419,8 @@ Module widgets
                EndIf
             EndIf 
             
-            If *row_line\txt(0)\string
-               DrawRotatedText( Text_x, Text_Y, *row_line\txt(0)\string, *this\text\rotate, *row_line\color\front )
+            If *row_line\txt(0)\str
+               DrawRotatedText( Text_x, Text_Y, *row_line\txt(0)\str, *this\txt\rotate, *row_line\color\front )
             EndIf
             
             If text_sel_width
@@ -19919,14 +20433,14 @@ Module widgets
                      If ( ( *hover_line And *this\row\active[1] And *hover_line\lindex > *this\row\active[1]\lindex ) Or
                           ( *hover_line = *this\row\active[1] And *this\caret\start > *this\caret\stop ))
                         
-                        If *row_line\edit_text_2( )\string
-                           DrawRotatedText( sel_text_x2, Text_Y, *row_line\edit_text_2( )\string, *this\text\rotate, *row_line\color\front[c_state] )
+                        If *row_line\edit_text_2( )\str
+                           DrawRotatedText( sel_text_x2, Text_Y, *row_line\edit_text_2( )\str, *this\txt\rotate, *row_line\color\front[c_state] )
                         EndIf
                         
                         ; to left select
                      Else
-                        If *row_line\edit_text_2( )\string
-                           DrawRotatedText( Text_x, Text_Y, *row_line\edit_text_1( )\string + *row_line\edit_text_2( )\string, *this\text\rotate, *row_line\color\front[c_state] )
+                        If *row_line\edit_text_2( )\str
+                           DrawRotatedText( Text_x, Text_Y, *row_line\edit_text_1( )\str + *row_line\edit_text_2( )\str, *this\txt\rotate, *row_line\color\front[c_state] )
                         EndIf
                         
                         If *row_line\mask & #__MASK_Hover
@@ -19935,14 +20449,14 @@ Module widgets
                            EndIf
                         EndIf
                         
-                        If *row_line\edit_text_1( )\string
-                           DrawRotatedText( Text_x, Text_Y, *row_line\edit_text_1( )\string, *this\text\rotate, *row_line\color\front )
+                        If *row_line\edit_text_1( )\str
+                           DrawRotatedText( Text_x, Text_Y, *row_line\edit_text_1( )\str, *this\txt\rotate, *row_line\color\front )
                         EndIf
                      EndIf
                      
                   Else
-                     If *row_line\edit_text_2( )\string
-                        DrawRotatedText( sel_text_x2, Text_Y, *row_line\edit_text_2( )\string, *this\text\rotate, *row_line\color\front[c_state] )
+                     If *row_line\edit_text_2( )\str
+                        DrawRotatedText( sel_text_x2, Text_Y, *row_line\edit_text_2( )\str, *this\txt\rotate, *row_line\color\front[c_state] )
                      EndIf
                   EndIf
                EndIf
@@ -19951,9 +20465,9 @@ Module widgets
             ; Draw margin text
             If *this\MarginLine( )\width > 0
                draw_mode_( #PB_2DDrawing_Transparent )
-               DrawRotatedText( *row_line\margin\x + Bool( *this\text\vertical ) * *this\scroll_x( ),
-                                *row_line\margin\y + Bool( Not *this\text\vertical ) * *this\scroll_y( ),
-                                *row_line\margin\string, *this\text\rotate, *this\MarginLine( )\color\front )
+               DrawRotatedText( *row_line\margin\x + Bool( *this\txt\vertical ) * *this\scroll_x( ),
+                                *row_line\margin\y + Bool( Not *this\txt\vertical ) * *this\scroll_y( ),
+                                *row_line\margin\str, *this\txt\rotate, *this\MarginLine( )\color\front )
             EndIf
             
             ; Horizontal line
@@ -19971,7 +20485,7 @@ Module widgets
    Procedure   Draw_Editor( *this._s_WIDGET )
       Protected String.s, StringWidth
       Protected IT, Text_Y, Text_x, X, Y, Width, Drawing
-      Protected update = Bool(*this\text\change Or *this\ResizeChange( ))
+      Protected update = Bool(*this\txt\change Or *this\ResizeChange( ))
       Protected UnderLineSize, state
       
       If Not *this\mask & #__MASK_Hidden
@@ -19990,12 +20504,12 @@ Module widgets
          
          ;
          ; then change text update cursor pos
-         If *this\text\mode & #__TEXTMASK_editable And *this\text\change =- 99 And *this\LineState( ) >= 0
+         If *this\txt\mode & #__TEXTMASK_editable And *this\txt\change =- 99 And *this\LineState( ) >= 0
             If *this\row\active[0]
                edit_sel_( *this, *this\row\active[0] )
                
                If test_edit_text
-                  Debug "----- " + *this\text\string
+                  Debug "----- " + *this\txt\str
                   Debug "    key - change caret pos " + ListSize( *this\__lines( ) ) + " " + *this\row\active[0]\lindex + " " + *this\LineIndex( )
                EndIf
                
@@ -20034,8 +20548,8 @@ Module widgets
                EndIf
                ;
                ; text change
-               ;*this\caret\word = GetWord( *this\row\active[0]\txt(0)\string, *this\row\active[0]\txt(0)\len, *this\caret\pos[1]-*this\row\active[0]\txt(0)\pos )
-               *this\text\datastr = *this\text\string
+               ;*this\caret\word = GetWord( *this\row\active[0]\txt(0)\str, *this\row\active[0]\txt(0)\len, *this\caret\pos[1]-*this\row\active[0]\txt(0)\pos )
+               *this\txt\datastr = *this\txt\str
                DoEvents( *this, #__EVENT_Change, *this\row\active[0]\lindex, *this\row\active[0])
             EndIf
          EndIf
@@ -20047,7 +20561,7 @@ Module widgets
          
          ; Draw margin back color
          If *this\MarginLine( )\width > 0
-            If (*this\ResizeChange( ) Or *this\text\change)
+            If (*this\ResizeChange( ) Or *this\txt\change)
                *this\MarginLine( )\x      = *this\inner_x( )
                *this\MarginLine( )\y      = *this\inner_y( )
                *this\MarginLine( )\height = *this\inner_height( )
@@ -20059,7 +20573,7 @@ Module widgets
          EndIf
          
          ; Draw Lines text
-         ;                If *this\text\multiLine
+         ;                If *this\txt\multiLine
          If *this\countitems
             *this\row\_v_first = 0
             *this\row\_v_last  = 0
@@ -20068,7 +20582,7 @@ Module widgets
             Draw_EditorLines( *this, c_state )
          EndIf
          ;                Else
-         ;                   __draw_rotatedtext( *this\text, X, Y, *this\text\rotate, *this\color\front[state], UnderLineSize )
+         ;                   __draw_rotatedtext( *this\str, X, Y, *this\txt\rotate, *this\color\front[state], UnderLineSize )
          ;                EndIf
          X = *this\inner_x( ) + *this\scroll_x( )
          Y = *this\inner_y( ) + *this\scroll_y( )
@@ -20081,7 +20595,7 @@ Module widgets
          
          
          ; Draw caret
-         ;If *this\text\mode & #__TEXTMASK_editable 
+         ;If *this\txt\mode & #__TEXTMASK_editable 
          If c_state = #__s_2
             draw_mode_( #PB_2DDrawing_XOr )
             draw_box_( X + *this\caret\x, Y + *this\caret\y, *this\caret\width, *this\caret\height, $FFFFFFFF )
@@ -20112,7 +20626,7 @@ Module widgets
       Protected coll_index.i, state.b, X.l, Y.l, scroll_x, scroll_y
       
       If Not *this\mask & #__MASK_Hidden
-         If *this\ResizeChange( ) Or *this\text\change
+         If *this\ResizeChange( ) Or *this\txt\change
             ForEach *this\__columns( )
                UpdateDraw_Rows( *this )
             Next
@@ -20171,9 +20685,9 @@ Module widgets
             ;                EndIf
             
             ;\\ Draw columns text
-            If *column\txt\title
+            If *column\txt\str
                draw_mode_( #PB_2DDrawing_Transparent )
-               DrawRotatedText( X + *this\padding\x, Y + (*this\ColumnsHeight - *this\text\height) / 2, *column\txt\title, *this\text\rotate, *this\color\front ) 
+               DrawRotatedText( X + *this\padding\x, Y + (*this\ColumnsHeight - *this\txt\height) / 2, *column\txt\str, *this\txt\rotate, *this\color\front ) 
             EndIf
             
             ;\\ draw vertical grid line
@@ -20194,14 +20708,14 @@ Module widgets
       Protected arrow_right
       
       With *this
-         If *this\root\drawmode & 1<<2
+         If *this\root\canvas\drawmode & 1<<2
             ;\\ init drawing font
-            draw_font( *this, *this\text, GetFontID( *this\root ), 1, 1 )
+            draw_font( *this, *this\txt, GetFontID( *this\root ), 1, 1 )
          EndIf
          
          ; update the position of the scroll area 
          ; and the contents of that area.
-         If *this\text\change Or
+         If *this\txt\change Or
             *this\ResizeChange( ) Or 
             *this\img\change
             
@@ -20223,7 +20737,7 @@ Module widgets
          ;\\ draw belowe drawing
          If Not *this\mask & #__MASK_Hidden
             ;\\ draw clip out transform widgets frame
-            If *this\root\drawmode & 1<<2
+            If *this\root\canvas\drawmode & 1<<2
                If ( *this\anchors And Not *this\anchors\mode & #__a_zoom ) Or test_clip
                   UnclipOutput( )
                   draw_mode_alpha_( #PB_2DDrawing_Outlined )
@@ -20236,7 +20750,7 @@ Module widgets
             If *this\clip_width( ) > 0 And
                *this\clip_height( ) > 0
                
-               If *this\root\drawmode & 1<<2
+               If *this\root\canvas\drawmode & 1<<2
                   ;
                   ;\\ limit drawing boundaries
                   Clip( *this, [#__c_draw] )
@@ -20263,7 +20777,7 @@ Module widgets
                         
                      Case #__TYPE_Editor     : Draw_Editor( *this )
                      Case #__TYPE_String     
-                        ;                            If *this\text\multiline
+                        ;                            If *this\txt\multiline
                         Draw_Editor( *this )
                         ;                            Else
                         ;                               Draw_Button( *this )
@@ -20314,29 +20828,29 @@ Module widgets
                         ;                            
                         ;                         EndIf
                         Draw_Container( *this )
-                        If *this\text\string
+                        If *this\txt\str
                            ;
                            draw_mode_alpha_( #PB_2DDrawing_Default )
-                           draw_roundbox_(*this\inner_x( ) + *this\scroll_x( ) + *this\text\x - 6,
-                                          *this\inner_y( ) + *this\scroll_y( ) + *this\text\y + 1, *this\text\width + 12, *this\text\height, *this\round, *this\round, $BEEFEFEF )
+                           draw_roundbox_(*this\inner_x( ) + *this\scroll_x( ) + *this\txt\x - 6,
+                                          *this\inner_y( ) + *this\scroll_y( ) + *this\txt\y + 1, *this\txt\width + 12, *this\txt\height, *this\round, *this\round, $BEEFEFEF )
                            
                            ;
                            draw_mode_alpha_( #PB_2DDrawing_Outlined )
-                           draw_roundbox_(*this\inner_x( ) + *this\scroll_x( ) + *this\text\x - 6,
-                                          *this\inner_y( ) + *this\scroll_y( ) + *this\text\y + 1, *this\text\width + 12, *this\text\height, *this\round, *this\round, *this\color\frame )
+                           draw_roundbox_(*this\inner_x( ) + *this\scroll_x( ) + *this\txt\x - 6,
+                                          *this\inner_y( ) + *this\scroll_y( ) + *this\txt\y + 1, *this\txt\width + 12, *this\txt\height, *this\round, *this\round, *this\color\frame )
                            
                            ;
                            draw_mode_alpha_( #PB_2DDrawing_Transparent )
-                           DrawText( *this\inner_x( ) + *this\scroll_x( ) + *this\text\x,
-                                     *this\inner_y( ) + *this\scroll_y( ) + *this\text\y,
-                                     *this\text\string, *this\color\front & AlphaState( *this\color\_alpha ) )
+                           DrawText( *this\inner_x( ) + *this\scroll_x( ) + *this\txt\x,
+                                     *this\inner_y( ) + *this\scroll_y( ) + *this\txt\y,
+                                     *this\txt\str, *this\color\front & AlphaState( *this\color\_alpha ) )
                         EndIf
                         
                   EndSelect
                   
                   ;\\ draw integral childrens
-                  If *this\Stringbar
-                     Draw( *this\Stringbar )
+                  If *this\stringbar
+                     Draw( *this\stringbar )
                      Clip( *this, [#__c_draw] )
                   EndIf
                   If *this\menubar And *this\menubar\countitems
@@ -20408,7 +20922,7 @@ Module widgets
                ; post event re draw
                If *this\eventmask & #__eventmask_draw
                   ;If ( __GUI\event\queuesmask = - 1 )
-                  If *this\root\drawmode & 1<<1
+                  If *this\root\canvas\drawmode & 1<<1
                      SaveVectorState( )
                      TranslateCoordinates( *this\x[#__c_frame], *this\y[#__c_frame] )
                      
@@ -20419,14 +20933,14 @@ Module widgets
                      ; FillVectorOutput( )
                   EndIf
                   Post( *this, #__EVENT_Draw )
-                  If *this\root\drawmode & 1<<1
+                  If *this\root\canvas\drawmode & 1<<1
                      RestoreVectorState( )
                   EndIf
                   ; EndIf
                EndIf
                ;
                ;
-               If *this\root\drawmode & 1<<2
+               If *this\root\canvas\drawmode & 1<<2
                   ;\\
                   If test_focus_draw = 1 Or test_focus_draw = 3
                      If *this\mask & #__MASK_Active
@@ -20438,7 +20952,7 @@ Module widgets
                               draw_focus_frame( *this, $ff00ff00)
                            EndIf
                         EndIf
-                     ElseIf *this\mask & #__MASK_Active = 3 And test_focus_draw <> 3
+                     ElseIf *this\mask & #__MASK_Active And test_focus_draw <> 3
                         draw_mode_(#PB_2DDrawing_Outlined)
                         draw_focus_frame( *this, $FFBFBFC3)
                      EndIf
@@ -20510,8 +21024,8 @@ Module widgets
                *this\WidgetChange( ) = 0
             EndIf
          EndIf
-         If *this\text\change <> 0
-            *this\text\change = 0
+         If *this\txt\change <> 0
+            *this\txt\change = 0
          EndIf
          
          If *this\img\change <> 0
@@ -20534,7 +21048,6 @@ Module widgets
       Protected._s_WIDGET *e
       If *root > 0
          If StartDraw(*root\root)
-            
             If *root\canvas\snap\img[0] > 0 And 
                IsImage(*root\canvas\snap\img[0])
                If *root\canvas\snap\active
@@ -20549,11 +21062,11 @@ Module widgets
                   Debug "draws "
                EndIf
                
-               If *root\root\drawmode & 1<<1
+               If *root\root\canvas\drawmode & 1<<1
                   VectorSourceColor($FFF0F0F0)
                   FillVectorOutput( )
                EndIf
-               If *root\root\drawmode & 1<<2
+               If *root\root\canvas\drawmode & 1<<2
                   ; Box( 0,0, OutputWidth( ), OutputHeight( ), *root\color\back )
                   Protected BufferSize = DrawingBufferPitch( ) * OutputHeight( )
                   Protected FillByte.b = 0 ; Изначально 0 (чистая прозрачность, идеальная для macOS)
@@ -20582,133 +21095,49 @@ Module widgets
                   FillMemory(DrawingBuffer( ), BufferSize, FillByte)
                EndIf
                
-               Draw( *root )
+               ;Draw( *root )
                
                ;
                If ( *root\autosize And *root\haschildren = 0 ) =0
                   
-                  *e = *root\next[1]
+                  *e = *root;\next[1]
                   If *e
                      ; Debug "start"
-                     While *e
-                        ; Debug "  "+*e\class
-                        Draw( *e )
-                        *e = *e\next[1]
-                     Wend
-                     ; Debug "stop"
-                  EndIf
-                  
-                  ;If Start( *e, *Root ) 
-                  If 0=1 And StartEnum( *Root ) : *e = widget( )
-                     If *e\parent And 
-                        *e\parent\mask & #__MASK_Hidden 
-                        Continue
-                     EndIf
-                     If *e\parent\tabbar And 
-                        *e\tabindex <> #PB_Ignore And 
-                        *e\tabindex <> *e\parent\tabbar\TabState( )
-                        Continue
-                     EndIf
-                     ;
-                     If test_focus_draw = 1
-                        ;\\ draw active containers frame
-                        If GetActive( )
-                           If GetActive( )\mask & #__MASK_Active And 
-                              GetActive( )\haschildren 
-                              ;
-                              If GetActive( )\next[2] = *e  
-                                 Clip( GetActive( ), [#__c_draw] )
-                                 draw_mode_(#PB_2DDrawing_Outlined)
-                                 draw_focus_frame( GetActive( ), $ff0000ff) ; $ffff0000)
-                              EndIf
-                           EndIf
-                           ;
-                           ;\\ draw active parent frame
-                           If ActiveWindow( )  
-                              If ActiveWindow( )\mask & #__MASK_Active And 
-                                 ActiveWindow( )\haschildren And  
-                                 ActiveWindow( ) <> GetActive( )
+                     While *e And *e\root = *root
+                        
+                        If test_focus_draw = 1
+                           ;\\ draw active containers frame
+                           If GetActive( )
+                              If GetActive( )\mask & #__MASK_Active And 
+                                 GetActive( )\haschildren 
                                  ;
-                                 If ActiveWindow( )\next[2] = *e  
-                                    Clip( ActiveWindow( ), [#__c_draw] )
-                                    draw_mode_(#PB_2DDrawing_Outlined)
-                                    draw_focus_frame( ActiveWindow( ), $ff00ff00)
-                                 EndIf
-                              EndIf
-                              ;
-                              ;\\ draw active child frame
-                              If ActiveGadget( ) And
-                                 ActiveGadget( )\mask & #__MASK_Active And 
-                                 ActiveGadget( )\haschildren And  
-                                 ActiveGadget( ) <> GetActive( ) 
-                                 
-                                 If ActiveGadget( )\next[2] = *e  
-                                    Clip( ActiveGadget( ), [#__c_draw] )
-                                    draw_mode_(#PB_2DDrawing_Outlined)
-                                    draw_focus_frame( ActiveGadget( ), $ff00ff00)
-                                 EndIf
-                              EndIf
-                           EndIf
-                        EndIf
-                     EndIf
-                     ;
-                     ;
-                     ;\\ draw entered widget anchors   *e\parent\tabbar And 
-                     If Not MousePress( )
-                        If a_entered( ) And
-                           a_entered( )\mask & #__MASK_Hover And 
-                           a_entered( )\haschildren And
-                           a_entered( ) <> a_focused( ) ; Not ( a_anchors( ) And a_focused( ) = a_entered( ) )
-                                                        ;
-                           If a_entered( )\next[2] = *e  
-                              Clip( a_entered( ), [#__c_draw] )
-                              a_draw( a_entered( ), a_entered( )\anchors\state )
-                           EndIf
-                        EndIf
-                     EndIf
-                     
-                     ;
-                     Draw( *e)
-                     
-                     ; 
-                     If test_focus_draw = 1
-                        ;\\ draw active containers frame
-                        If GetActive( ) 
-                           If GetActive( )\mask & #__MASK_Active And 
-                              GetActive( )\haschildren 
-                              ;
-                              If Not GetActive( )\next[2] 
-                                 If *e = GetLast( GetActive( ) )
+                                 If GetActive( )\next[2] = *e  
                                     Clip( GetActive( ), [#__c_draw] )
                                     draw_mode_(#PB_2DDrawing_Outlined)
                                     draw_focus_frame( GetActive( ), $ff0000ff) ; $ffff0000)
                                  EndIf
                               EndIf
-                           EndIf
-                           ;
-                           ;\\ draw active parent frame
-                           If ActiveWindow( )  
-                              If ActiveWindow( )\mask & #__MASK_Active And 
-                                 ActiveWindow( )\haschildren And  
-                                 ActiveWindow( ) <> GetActive( ) 
-                                 ;
-                                 If Not ActiveWindow( )\next[2] 
-                                    If *e = GetLast( ActiveWindow( ) )
+                              ;
+                              ;\\ draw active parent frame
+                              If ActiveWindow( )  
+                                 If ActiveWindow( )\mask & #__MASK_Active And 
+                                    ActiveWindow( )\haschildren And  
+                                    ActiveWindow( ) <> GetActive( )
+                                    ;
+                                    If ActiveWindow( )\next[2] = *e  
                                        Clip( ActiveWindow( ), [#__c_draw] )
                                        draw_mode_(#PB_2DDrawing_Outlined)
                                        draw_focus_frame( ActiveWindow( ), $ff00ff00)
                                     EndIf
                                  EndIf
-                              EndIf
-                              ; 
-                              ;\\ draw active child frame
-                              If ActiveGadget( ) And
-                                 ActiveGadget( )\mask & #__MASK_Active And 
-                                 ActiveGadget( )\haschildren And  
-                                 ActiveGadget( ) <> GetActive( ) 
-                                 
-                                 If Not ActiveGadget( )\next[2] 
-                                    If *e = GetLast( ActiveGadget( ) )
+                                 ;
+                                 ;\\ draw active child frame
+                                 If ActiveGadget( ) And
+                                    ActiveGadget( )\mask & #__MASK_Active And 
+                                    ActiveGadget( )\haschildren And  
+                                    ActiveGadget( ) <> GetActive( ) 
+                                    
+                                    If ActiveGadget( )\next[2] = *e  
                                        Clip( ActiveGadget( ), [#__c_draw] )
                                        draw_mode_(#PB_2DDrawing_Outlined)
                                        draw_focus_frame( ActiveGadget( ), $ff00ff00)
@@ -20717,41 +21146,105 @@ Module widgets
                               EndIf
                            EndIf
                         EndIf
-                     EndIf
-                     ;
-                     ;
-                     ;\\ draw entered parent anchors
-                     If Not MousePress( )
-                        If a_entered( ) And 
-                           a_entered( )\mask & #__MASK_Hover And 
-                           a_entered( )\haschildren And
-                           a_entered( ) <> a_focused( ) ; Not ( a_anchors( ) And a_focused( ) = a_entered( ) )
-                           
-                           If Not a_entered( )\next[2] 
-                              If *e = GetLast( a_entered( ) )
-                                 ; Debug ""+*e\parent\class +" "+ *e\class +" "+ a_entered( )\class +" ("+ *e\txt(0)\string +") "+ IsChild( *e, a_entered( ) )
-                                 
-                                 ; If IsChild( *e, a_entered( ) )
+                        ;
+                        ;
+                        ;\\ draw entered widget anchors   *e\parent\tabbar And 
+                        If Not MousePress( )
+                           If a_entered( ) And
+                              a_entered( )\mask & #__MASK_Hover And 
+                              a_entered( )\haschildren And
+                              a_entered( ) <> a_focused( ) ; Not ( a_anchors( ) And a_focused( ) = a_entered( ) )
+                                                           ;
+                              If a_entered( )\next[2] = *e  
                                  Clip( a_entered( ), [#__c_draw] )
                                  a_draw( a_entered( ), a_entered( )\anchors\state )
-                                 ; EndIf
                               EndIf
                            EndIf
                         EndIf
-                     EndIf
-                     
-                     
-                     ;                       
-                     StopEnum( ) 
-                     ;Stop( *e, *Root )
+                        
+                        ; Debug "  "+*e\class
+                        Draw( *e )
+                        
+                        ; 
+                        If test_focus_draw = 1
+                           ;\\ draw active containers frame
+                           If GetActive( ) 
+                              If GetActive( )\mask & #__MASK_Active And 
+                                 GetActive( )\haschildren 
+                                 ;
+                                 If Not GetActive( )\next[2] 
+                                    If *e = GetLast( GetActive( ) )
+                                       Clip( GetActive( ), [#__c_draw] )
+                                       draw_mode_(#PB_2DDrawing_Outlined)
+                                       draw_focus_frame( GetActive( ), $ff0000ff) ; $ffff0000)
+                                    EndIf
+                                 EndIf
+                              EndIf
+                              ;
+                              ;\\ draw active parent frame
+                              If ActiveWindow( )  
+                                 If ActiveWindow( )\mask & #__MASK_Active And 
+                                    ActiveWindow( )\haschildren And  
+                                    ActiveWindow( ) <> GetActive( ) 
+                                    ;
+                                    If Not ActiveWindow( )\next[2] 
+                                       If *e = GetLast( ActiveWindow( ) )
+                                          Clip( ActiveWindow( ), [#__c_draw] )
+                                          draw_mode_(#PB_2DDrawing_Outlined)
+                                          draw_focus_frame( ActiveWindow( ), $ff00ff00)
+                                       EndIf
+                                    EndIf
+                                 EndIf
+                                 ; 
+                                 ;\\ draw active child frame
+                                 If ActiveGadget( ) And
+                                    ActiveGadget( )\mask & #__MASK_Active And 
+                                    ActiveGadget( )\haschildren And  
+                                    ActiveGadget( ) <> GetActive( ) 
+                                    
+                                    If Not ActiveGadget( )\next[2] 
+                                       If *e = GetLast( ActiveGadget( ) )
+                                          Clip( ActiveGadget( ), [#__c_draw] )
+                                          draw_mode_(#PB_2DDrawing_Outlined)
+                                          draw_focus_frame( ActiveGadget( ), $ff00ff00)
+                                       EndIf
+                                    EndIf
+                                 EndIf
+                              EndIf
+                           EndIf
+                        EndIf
+                        ;
+                        ;
+                        ;\\ draw entered parent anchors
+                        If Not MousePress( )
+                           If a_entered( ) And 
+                              a_entered( )\mask & #__MASK_Hover And 
+                              a_entered( )\haschildren And
+                              a_entered( ) <> a_focused( ) ; Not ( a_anchors( ) And a_focused( ) = a_entered( ) )
+                              
+                              If Not a_entered( )\next[2] 
+                                 If *e = GetLast( a_entered( ) )
+                                    ; Debug ""+*e\parent\class +" "+ *e\class +" "+ a_entered( )\class +" ("+ *e\txt(0)\str +") "+ IsChild( *e, a_entered( ) )
+                                    
+                                    ; If IsChild( *e, a_entered( ) )
+                                    Clip( a_entered( ), [#__c_draw] )
+                                    a_draw( a_entered( ), a_entered( )\anchors\state )
+                                    ; EndIf
+                                 EndIf
+                              EndIf
+                           EndIf
+                        EndIf
+                        
+                        *e = *e\next[1]
+                     Wend
+                     ; Debug "stop"
                   EndIf
-                  
                EndIf
                
                ;
                ;\\ draw anchors (movable & sizable)
                If a_anchors( ) 
-                  If *root\drawmode & 1<<2
+                  If *root\canvas\drawmode & 1<<2
                      ;\\
                      If a_focused( ) And
                         a_focused( )\mask & #__MASK_Hidden = 0 And
@@ -20831,12 +21324,13 @@ Module widgets
       Else 
          ; 1. Сохраняем в локальную переменную
          *root = Root( ) 
-         
-         ; 2. Отматываем в самое начало (к первому/нижнему окну)
-         While *root\PrevRoot( ) : *root = *root\PrevRoot( ) : Wend
-         
-         ; 3. Рисуем все элементы по порядку (снизу вверх)
-         While *root : ReDraw( *root ) : *Root = *root\NextRoot( ) : Wend
+         If *root 
+            ; 2. Отматываем в самое начало (к первому/нижнему окну)
+            While *root\PrevRoot( ) : *root = *root\PrevRoot( ) : Wend
+            
+            ; 3. Рисуем все элементы по порядку (снизу вверх)
+            While *root : ReDraw( *root ) : *Root = *root\NextRoot( ) : Wend
+         EndIf
       EndIf
    EndProcedure
    
@@ -20977,6 +21471,29 @@ Module widgets
             *this\Toggle( )\height = *this\Toggle( )\width
          EndIf
       EndIf
+      
+      
+      ;       Select Type
+      ;             ; Исключаем все системные, декоративные и контейнерные типы
+      ;          Case #__TYPE_Unknown;,
+      ;              ; #__TYPE_Root To #__TYPE_StatusBar, ; Все от -1 до -8 (Root, Window, Message, Popup, Menu, ToolBar, TabBar, StatusBar)
+      ;               ;#__TYPE_Text,                      ; 3  - статичный текст
+      ;               ;#__TYPE_Frame,                     ; 7  - рамка
+      ;               ;#__TYPE_Image,                     ; 9  - картинка
+      ;               ;#__TYPE_Container,                 ; 11 - контейнер
+      ;               ;#__TYPE_Progress,                  ; 14 - индикатор прогресса
+      ;               ;#__TYPE_Scroll,                    ; 15 - полоса прокрутки
+      ;               ;#__TYPE_ScrollArea,                ; 16 - область прокрутки
+      ;               ;#__TYPE_Panel,                     ; 28 - панель вкладок
+      ;               ;#__TYPE_Splitter,                  ; 29 - разделитель
+      ;               ;#__TYPE_MDI,                       ; 30 - MDI-контейнер
+      ;              ; #__TYPE_Shortcut                   ; 32 - горячая клавиша
+      ;                                                  ; Фокус по Tab не выдаём
+      ;             
+      ;          Default
+      ;             ; Всем остальным интерактивным контролам разрешаем фокус по Tab
+      *this\mask | #__MASK_TabStop
+      ;       EndSelect
       
       ; BAR
       If Type = #__TYPE_MenuBar Or
@@ -21187,8 +21704,12 @@ Module widgets
          
          *this\row.allocate( ROWS )
          
-         *this\caret\start = - 1
+         If *this\type = #__TYPE_Editor Or
+            *this\type = #__TYPE_String
+           *this\caret = AllocateStructure(_s_CARET)
+           *this\caret\start = - 1
          *this\caret\stop = - 1
+         EndIf
          *this\LineState( ) = - 1
          
          
@@ -21217,10 +21738,10 @@ Module widgets
          ;
          *this\row.allocate( ROWS )
          ;
-         *this\TabState( )         = - 1
+         *this\tab\page = - 1
          *this\LineState( ) = - 1
          ; *this\WidgetChange( ) = 1
-         *this\text\change = 1
+         *this\txt\change = 1
          
          If *this\type = #__TYPE_ListIcon
             *this\ColumnsHeight  = DPIScaled( 24 )
@@ -21436,7 +21957,7 @@ Module widgets
          
          ; - Create Progress
          If *this\type = #__TYPE_Progress
-            *this\text\change = #True
+            *this\txt\change = #True
             If *this\bar\invert
                *this\flagmask | #__FLAG_Invert 
             EndIf
@@ -21512,13 +22033,13 @@ Module widgets
       If *this\type = #__TYPE_ComboBox
          ; If constants::BinaryFlag( *this\flagmask, #PB_ComboBox_Editable )
          If constants::BinaryFlag( *this\flagmask, #__FLAG_Textreadonly, 0 )
-            *this\Stringbar = Create( *this, "ComboString", #__TYPE_String,
+            *this\stringbar = Create( *this, "ComboString", #__TYPE_String,
                                       0, 0, 0, 0, #Null$, #__FLAG_child | #__FLAG_Borderless )
          EndIf
       EndIf
       If *this\type = #__TYPE_Spin
          SetAttribute( *this, #__bar_buttonsize, Size + 5 )
-         *this\Stringbar = Create( *this, *this\class + "_STRING",
+         *this\stringbar = Create( *this, *this\class + "_STRING",
                                    #__TYPE_String, 0, 0, 0, 0, "", ;Str(*param_1),
                                    #__FLAG_child | #__FLAG_Textnumeric | #__FLAG_Borderless | *this\flagmask&~(#__FLAG_invert|#__FLAG_vertical) )
       EndIf
@@ -21628,9 +22149,9 @@ Module widgets
          *this\type = #__TYPE_HyperLink Or 
          *this\type = #__TYPE_Frame
          
-         If *this\text
+         If *this\txt
             If *this\row
-               If *this\text\multiline
+               If *this\txt\multiline
                   *this\MarginLine( )\hide        = constants::BinaryFlag( *this\flagmask, #__FLAG_TextNumeric, #False )
                   *this\MarginLine( )\color\front = $C8000000 ; \color\back[0]
                   *this\MarginLine( )\color\back  = $C8F0F0F0 ; \color\back[0]
@@ -21641,7 +22162,7 @@ Module widgets
             
             ;\\
             If *this\type = #__TYPE_Editor Or *this\type = #__TYPE_String
-               If *this\text\mode & #__TEXTMASK_editable
+               If *this\txt\mode & #__TEXTMASK_editable
                   *this\caret\width = DPIScaled(1)
                Else
                   *this\caret\width = 0
@@ -21650,9 +22171,9 @@ Module widgets
             
             ;\\
             If *this\type = #__TYPE_Frame
-               If *this\text
-                  *this\text\x = 12
-                  *this\text\y = - *this\fs[2] - 1
+               If *this\txt
+                  *this\txt\x = 12
+                  *this\txt\y = - *this\fs[2] - 1
                EndIf
             EndIf
             
@@ -21665,7 +22186,7 @@ Module widgets
       
       
       If *this\type = #__TYPE_ButtonImage
-         ; Debug ""+*this\text\vertical +" "+ *this\text\invert +" "+ *this\area_align\left +" "+ *this\area_align\top +" "+ *this\area_align\right +" "+ *this\area_align\bottom
+         ; Debug ""+*this\txt\vertical +" "+ *this\txt\invert +" "+ *this\area_align\left +" "+ *this\area_align\top +" "+ *this\area_align\right +" "+ *this\area_align\bottom
       EndIf
       
       ;\\ Scroll bars
@@ -21697,8 +22218,8 @@ Module widgets
       EndIf
       ;EndIf
       
-      ;          *this\text\multiLine = 1
-      ;          Debug *this\text\multiLine
+      ;          *this\txt\multiLine = 1
+      ;          Debug *this\txt\multiLine
       If *this\type = #__TYPE_ScrollArea
          SetAttribute( *this, #PB_ScrollArea_ScrollStep, *param_3 )
       EndIf
@@ -21727,7 +22248,7 @@ Module widgets
       Else
          *this.allocate( PARENT )
       EndIf
-      
+      *this\mask | #__MASK_TabStop 
       ;
       size = DPIScaled( size )
       ; replace pb flag to widget flag
@@ -21801,7 +22322,7 @@ Module widgets
             *this\address = *parent\address
             ReParent( *this, *parent )
          Else
-            ;*this\text\string = Text
+            ;*this\txt\str = Text
             SetParent( *this, *parent, #PB_Default )
          EndIf
       EndIf
@@ -21994,9 +22515,9 @@ Module widgets
       ; set text flag
       If *this\type = #__TYPE_Frame
          
-         If *this\text
+         If *this\txt
             If *this\row
-               If *this\text\multiline
+               If *this\txt\multiline
                   *this\MarginLine( )\hide        = constants::BinaryFlag( *this\flagmask, #__FLAG_TextNumeric, #False )
                   *this\MarginLine( )\color\front = $C8000000 ; \color\back[0]
                   *this\MarginLine( )\color\back  = $C8F0F0F0 ; \color\back[0]
@@ -22009,9 +22530,9 @@ Module widgets
             
             ;\\
             If *this\type = #__TYPE_Frame
-               If *this\text
-                  *this\text\x = 12
-                  *this\text\y = - *this\fs[2] - 1
+               If *this\txt
+                  *this\txt\x = 12
+                  *this\txt\y = - *this\fs[2] - 1
                EndIf
             EndIf
             
@@ -22194,44 +22715,33 @@ Module widgets
    
    
    ;-
-   Procedure   Open( Window, X.l = 0, Y.l = 0, Width.l = #PB_Ignore, Height.l = #PB_Ignore, title$ = #Null$, Flag.q = #Null, *parentID = #Null, Canvas = #PB_Ignore )
+   Procedure Open( Window, X.l = 0, Y.l = 0, Width.l = #PB_Ignore, Height.l = #PB_Ignore, title$ = #Null$, Flag.q = #Null, *parentID = #Null, Canvas = #PB_Ignore )
       Protected result, w, g, canvasflag = #PB_Canvas_Keyboard, UseGadgetList
+      Protected IsWindow.b
+      Protected._s_ROOT *root
       
       ; init
       If Not Root( )
          CompilerIf #PB_Compiler_OS = #PB_OS_MacOS
-            Events::SetCallback( @EventHandler( ) )
+            Events::SetCallback( #PB_All, @EventHandler( ) )
          CompilerEndIf
       EndIf
       
+      ; 1. Работа с окном ОС
       If PB(IsWindow)( Window )
          w = WindowID( Window )
-         ;
-         ;             If constants::BinaryFlag( Flag, #PB_window_NoGadgets )
-         ;                flag &~ #PB_window_NoGadgets
-         ;             EndIf
+         
          If constants::BinaryFlag( Flag, #PB_Canvas_Container ) 
             Flag &~ #PB_Canvas_Container
             canvasflag | #PB_Canvas_Container
          EndIf
-         If Width = #PB_Ignore And 
-            Height = #PB_Ignore
+         If Width = #PB_Ignore And Height = #PB_Ignore
             canvasflag | #PB_Canvas_Container
          EndIf
          
-         Protected IsWindow
          If Not constants::BinaryFlag( Flag, #PB_Window_BorderLess ) 
-            If Width = #PB_Ignore
-            Else
-               ;Width + #__window_FrameSize*2
-               IsWindow = 1
-            EndIf
-            If Height = #PB_Ignore
-            Else
-               ; пример align(autosize).pb
-               ;Height + #__window_FrameSize*2 + #__window_titleHeight
-               IsWindow = 1
-            EndIf
+            If Width <> #PB_Ignore : IsWindow = 1 : EndIf
+            If Height <> #PB_Ignore : IsWindow = 1 : EndIf
          EndIf
       Else
          If constants::BinaryFlag( Flag, #PB_Window_NoGadgets ) 
@@ -22239,151 +22749,129 @@ Module widgets
          Else
             canvasflag | #PB_Canvas_Container
          EndIf
-         ;
+         
          If Canvas = #PB_Ignore
-            ;                ; then bug in windows
-            ;                If Window = #PB_Any
-            ;                   Window = 300 + MapSize( roots( ) )
-            ;                EndIf
-            ;
             w = OpenWindow( Window, X, Y, Width, Height, title$, Flag, *parentID )
             If Window = #PB_Any 
                Window = w 
                w = WindowID( Window ) 
             EndIf
-            ;
             X = 0
             Y = 0
          Else
-            Window = ID::Window(UseGadgetList(0))
+            Window = ID::Window( UseGadgetList( 0 ) )
             w = WindowID( Window ) 
          EndIf
-         ;
+         
          If constants::BinaryFlag( Flag, #PB_Window_BorderLess )
             CompilerIf #PB_Compiler_OS = #PB_OS_MacOS
-               If CocoaMessage(0, w, "hasShadow") = 0
-                  CocoaMessage(0, w, "setHasShadow:", 1)
+               If CocoaMessage( 0, w, "hasShadow" ) = 0
+                  CocoaMessage( 0, w, "setHasShadow:", 1 )
                EndIf
-               ; https://www.purebasic.fr/english/viewtopic.php?p=393084#p393084
-               CocoaMessage(0, w, "setStyleMask:", CocoaMessage(0, w, "styleMask")&~#NSTitledWindowMask)
+               CocoaMessage( 0, w, "setStyleMask:", CocoaMessage( 0, w, "styleMask" ) &~ #NSTitledWindowMask )
             CompilerElseIf #PB_Compiler_OS = #PB_OS_Windows
                If GetClassLongPtr_( w, #GCL_STYLE ) & #CS_DROPSHADOW = 0
                   SetClassLongPtr_( w, #GCL_STYLE, #CS_DROPSHADOW )
                EndIf
-               SetWindowLongPtr_(w,#GWL_STYLE,GetWindowLongPtr_(w,#GWL_STYLE)&~#WS_BORDER) 
-               SetWindowLongPtr_(w,#GWL_STYLE,GetWindowLongPtr_(w,#GWL_STYLE)&~#WS_CAPTION) 
-               SetWindowLongPtr_(w,#GWL_EXSTYLE,GetWindowLongPtr_(w,#GWL_EXSTYLE)|#WS_EX_NOPARENTNOTIFY) 
-            CompilerElse
-               ;  
+               SetWindowLongPtr_( w, #GWL_STYLE, GetWindowLongPtr_( w, #GWL_STYLE ) &~ #WS_BORDER ) 
+               SetWindowLongPtr_( w, #GWL_STYLE, GetWindowLongPtr_( w, #GWL_STYLE ) &~ #WS_CAPTION ) 
+               SetWindowLongPtr_( w, #GWL_EXSTYLE, GetWindowLongPtr_( w, #GWL_EXSTYLE ) | #WS_EX_NOPARENTNOTIFY ) 
             CompilerEndIf
          EndIf
       EndIf
       
-      ;\\ get a handle from the previous usage list
       If w
          UseGadgetList = UseGadgetList( w )
       EndIf
-      ;
+      
       If X = #PB_Ignore : X = 0 : EndIf
       If Y = #PB_Ignore : Y = 0 : EndIf
-      ;
+      
       If Width = #PB_Ignore
          Width = WindowWidth( Window, #PB_Window_InnerCoordinate )
-         If X <> #PB_Ignore
-            If X > 0 And X < 50 
-               Width - X * 2
-            EndIf
+         If X <> #PB_Ignore And X > 0 And X < 50 
+            Width - X * 2
          EndIf
       EndIf
-      ;
+      
       If Height = #PB_Ignore
          Height = WindowHeight( Window, #PB_Window_InnerCoordinate )
-         If Y <> #PB_Ignore
-            If Y > 0 And Y < 50 
-               Height - Y * 2
-            EndIf
+         If Y <> #PB_Ignore And Y > 0 And Y < 50 
+            Height - Y * 2
          EndIf
       EndIf
-      ;
-      If PB(IsGadget)(Canvas)
+      
+      ; 2. Получаем существующий CanvasGadget или создаём новый
+      If PB(IsGadget)( Canvas )
          g = GadgetID( Canvas )
-         
-         ; UnbindEvent( #PB_Event_SizeWindow, @EventResize( ), window )
       Else
          If test_canvas_focus_draw = 1
-            canvasflag|#PB_Canvas_DrawFocus
+            canvasflag | #PB_Canvas_DrawFocus
          EndIf
          If Canvas = #PB_Ignore
             Canvas = #PB_Any
          EndIf   
-         g = CanvasGadget( Canvas, X, Y, Width, Height, canvasflag);|#PB_Canvas_Container ) : CloseGadgetList( )
-         If IsGadget(g) : Canvas = g : g = PB(GadgetID)(Canvas) : EndIf
-         
-         If constants::BinaryFlag( canvasflag, #PB_Canvas_Container )
-            ; BindEvent( #PB_Event_SizeWindow, @EventResize( ), Window )
+         g = CanvasGadget( Canvas, X, Y, Width, Height, canvasflag )
+         If IsGadget( g )
+            Canvas = g
+            g = PB(GadgetID)( Canvas )
          EndIf
       EndIf
-      ;
+      
       If UseGadgetList And w <> UseGadgetList
          UseGadgetList( UseGadgetList )
       EndIf
       
-      Protected._s_ROOT *root
-      *root = AllocateStructure( _s_ROOT );
-      If *root
+      ; 3. Создаём _s_ROOT (Canvas._s_canvas выделяется автоматически внутри него)
+      *root = AllocateStructure( _s_ROOT )
+      If *root And g
          key::SetData( g, *root )
+         
+         ; Связываем новый ROOT в общий список окон программы
          If Root( )
-            *root\PrevRoot( ) = Root( )
-            Root( )\NextRoot( ) = *root
+            *root\prevRoot = Root( )
+            Root( )\nextRoot = *root
          EndIf
          Root( ) = *root
          
-         ;
-         *root\type      = #__TYPE_Root
-         *root\container = 1
-         *root\class     = "root"
-         ;
-         ; *root\parent   = Opened( )
-         *root\root      = *root
-         *root\window    = *root ; если это убрать то функцию set active надо изменить
-                                 ;
+         ; Заполняем системные данные холста
          *root\canvas\GadgetID = g
          *root\canvas\window   = Window
          *root\canvas\gadget   = Canvas
          
-         ;
-         *root\color       = colors::_get_colors_( )
-         If constants::BinaryFlag( Flag, #__FLAG_Transparent )
-            *root\color\back  = - 1
-         EndIf
-         ;
-         *root\img\image = - 1
-         *root\font          = - 1
-         SetFont( *root, #PB_Default )
-         ; Setimage( *root, #PB_Default )
+         ; Заполняем данные корневого контейнера
+         *root\mask | #__MASK_TabStop
+         *root\type      = #__TYPE_Root
+         *root\container = 1
+         *root\class     = "root"
+         *root\root      = *root
+         *root\window    = *root
          
-         ;\\
+         *root\color = colors::_get_colors_( )
+         If constants::BinaryFlag( Flag, #__FLAG_Transparent )
+            *root\color\back = -1
+         EndIf
+         
+         *root\img\image = -1
+         *root\font      = -1
+         SetFont( *root, #PB_Default )
+         
          If Width Or Height
             Resize( *root, #PB_Ignore, #PB_Ignore, Width, Height )
          EndIf
          
-         ;\\
          If Not constants::BinaryFlag( Flag, #PB_Window_NoGadgets ) 
-            OpenList( *root)
+            OpenList( *root )
          EndIf
-      EndIf
-      
-      ;
-      If g
+         
+         ; 4. Привязываем события и активируем окно
          SetWindowData( Window, Canvas )
          
-         ;
-         BindGadgetEvent( Canvas, @CanvasCallback( ))
+         BindGadgetEvent( Canvas, @CanvasCallback( ) )
          CompilerIf #PB_Compiler_OS <> #PB_OS_MacOS
-            Events::BindGadget( Canvas, @EventHandler( ))
+            Events::SetCallback( Canvas, @EventHandler( ) )
          CompilerEndIf
-         ; BindEvent( #PB_Event_Gadget, @CanvasCallback( ), Window, Canvas )
-         ;
+         
          BindEvent( #PB_Event_ActivateWindow, @EventActive( ), Window )
          BindEvent( #PB_Event_DeactivateWindow, @EventDeactive( ), Window )
          BindEvent( #PB_Event_CloseWindow, @EventClose( ), Window )
@@ -22395,51 +22883,21 @@ Module widgets
             BindEvent( #PB_Event_SizeWindow, @EventResize( ), Window )
          EndIf
          
-         ;\\ z - order
          CompilerIf #PB_Compiler_OS = #PB_OS_Windows
-            ;SetWindowLongPtr_( g, #GWL_STYLE, GetWindowLongPtr_( g, #GWL_STYLE ) | #WS_CLIPCHILDREN )
             SetWindowLongPtr_( g, #GWL_STYLE, GetWindowLongPtr_( g, #GWL_STYLE ) | #WS_CLIPSIBLINGS )
             SetWindowPos_( g, #GW_HWNDFIRST, 0, 0, 0, 0, #SWP_NOMOVE | #SWP_NOSIZE )
-            
-            ; RedrawWindow_(WindowID(a), 0, 0, #RDW_ERASE | #RDW_FRAME | #RDW_INVALIDATE | #RDW_ALLCHILDREN)
-            
             RemoveKeyboardShortcut( Window, #PB_Shortcut_Tab )
-            
-            ;                ; transparent canvas
-            ;                SetWindowLongPtr_(g, #GWL_EXSTYLE, #WS_EX_LAYERED) 
-            ;                SetLayeredWindowAttributes_(g, RGB( Red(#White), Green(#White), Blue(#White)), 0, #LWA_COLORKEY)
-            ;                ; SetLayeredWindowAttributes_(g, RGB( Red(#Black), Green(#Black), Blue(#Black)), 0, #LWA_COLORKEY)
          CompilerEndIf
          
-         ;\\
-         CompilerIf #PB_Compiler_OS = #PB_OS_MacOS
-            ; CocoaMessage(0, g, "setBoxType:", #NSBoxCustom)
-            ; CocoaMessage(0, g, "setBorderType:", #NSLineBorder)
-            ; CocoaMessage(0, g, "setBorderType:", #NSGrooveBorder)
-            ; CocoaMessage(0, g, "setBorderType:", #NSBezelBorder)
-            ; CocoaMessage(0, g, "setBorderType:", #NSNoBorder)
-            
-            ;;;CocoaMessage(0, w, "makeFirstResponder:", g)
-            
-            ; CocoaMessage(0, GadgetID(0), "setFillColor:", CocoaMessage(0, 0, "NSColor colorWithPatternimg:", imageiD(0)))
-            ; CocoaMessage(0, WindowID(w), "setBackgroundColor:", CocoaMessage(0, 0, "NSColor colorWithPatternimg:", imageiD(0)))
-            ; CocoaMessage(0, g,"setFocusRingType:",1)
-         CompilerEndIf
-         
-         ;\\ 
-         If *root
-            If constants::BinaryFlag( Flag, #PB_Window_NoActivate )
-            Else
-               SetActive( *root )
-               SetActiveGadget( *root\canvas\gadget )
-            EndIf
-            ;
-            PostEvent( #PB_Event_SizeWindow, Window, Canvas ) ; Bug PB
-            PostRepaint( *root )
+         If Not constants::BinaryFlag( Flag, #PB_Window_NoActivate )
+            SetActive( *root )
+            SetActiveGadget( *root\canvas\gadget )
          EndIf
+         
+         PostEvent( #PB_Event_SizeWindow, Window, Canvas ) ; Bug PB
+         PostRepaint( *root )
+         widget( ) = *root
       EndIf
-      
-      widget( ) = *root
       
       ProcedureReturn *root
    EndProcedure
@@ -22477,6 +22935,7 @@ Module widgets
       
       ;\\
       ;\\
+      *this\mask | #__MASK_TabStop
       *this\type            = #__TYPE_window
       *this\class           = #PB_Compiler_Procedure ;+""+ count : count + 1
       *this\container       = 2
@@ -22505,7 +22964,7 @@ Module widgets
          *this\TitleBarHeight = *this\fs[2]
          
          *this\padding\x = DPIScaled(5)
-         *this\TitleText( )\string    = Text
+         *this\TitleText( )\str    = Text
       EndIf
       
       ;\\
@@ -23086,7 +23545,7 @@ Module widgets
             X = *this\container_x( )
          ElseIf *this\parent  
             If Not *this\child And *this\parent\haschildren
-               If *this\parent\container ; combobox bug fixed
+               If *this\parent\scroll\h ; *this\parent\container ; combobox bug fixed
                   X + *this\parent\scroll_x( )
                EndIf
             EndIf
@@ -23096,7 +23555,7 @@ Module widgets
             Y = *this\container_y( )
          ElseIf *this\parent 
             If Not *this\child And *this\parent\haschildren 
-               If *this\parent\container ; combobox bug fixed
+               If *this\parent\scroll\v ; *this\parent\container ; combobox bug fixed
                   Y + *this\parent\scroll_y( )
                EndIf
             EndIf
@@ -23211,13 +23670,12 @@ Module widgets
                      make_mdi_area( *this\parent, *this\container_x( ), *this\container_y( ), *this\frame_width( ), *this\frame_height( ) )
                      If make_area_max( *this\parent, 0, 0, *this\parent\container_width( ), *this\parent\container_height( ) )
                         ;\\
-                        If StartEnum( *this\parent )
-                           *e = widget( )
-                           If *this\parent = *e\parent And *this <> *e
+                        If StartNext( *e, *this\parent )
+                           If *this <> *e
                               ; Reclip( *e )
                               Resize( *e, #PB_Ignore, #PB_Ignore, #PB_Ignore, #PB_Ignore, 0 )
                            EndIf
-                           StopEnum( )
+                           StopNext( *e )
                         EndIf
                         
                      EndIf
@@ -23238,7 +23696,7 @@ Module widgets
                EndIf
             EndIf
          EndIf
-      EndIf   
+      EndIf
       
       ;\\
       ReClip( *this )
@@ -23287,8 +23745,8 @@ Module widgets
          EndIf
          
          ;\\ if the widgets is composite
-         If *this\Stringbar
-            Resize( *this\Stringbar, 0, 0, *this\inner_width( ), *this\inner_height( ) )
+         If *this\stringbar
+            Resize( *this\stringbar, 0, 0, *this\inner_width( ), *this\inner_height( ) )
          EndIf
          
          ;\\ if the integral menu bar
@@ -23381,7 +23839,7 @@ Module widgets
          ;
          ;\\
          If *this\type = #__TYPE_ComboBox
-            If *this\Stringbar
+            If *this\stringbar
                *this\Combo( )\width = *this\fs[3]
                *this\Combo( )\x     = ( *this\screen_x( )+ *this\screen_width( ) ) - *this\fs[3]
             Else
@@ -23437,130 +23895,126 @@ Module widgets
             Protected piw, pih
             Protected ScaleX.d, ScaleY.d
             
-            If StartEnum( *this )
-               If widget( )\parent <> *this
-                  Continue
-               EndIf
-               ;
-               If Not is_scrollbars_( widget( ))
-                  If widget( )\align
-                     piw = widget( )\parent\inner_width( )
-                     pih = widget( )\parent\inner_height( )
+            If StartNext( *e, *this )
+               If Not is_scrollbars_( *e )
+                  If *e\align
+                     piw = *e\parent\inner_width( )
+                     pih = *e\parent\inner_height( )
                      
                      ;\\
-                     If widget( )\parent\align
-                        pw = piw - widget( )\parent\align\width
-                        ph = pih - widget( )\parent\align\height
+                     If *e\parent\align
+                        pw = piw - *e\parent\align\width
+                        ph = pih - *e\parent\align\height
                      EndIf
                      
                      ;\\
                      ;\\ horizontal
                      ;\\
-                     If widget( )\align\left > 0
-                        X = widget( )\align\x
-                        If widget( )\align\right < 0
-                           Width = (( widget( )\align\x + widget( )\align\width ) + pw / 2 ) - X
+                     If *e\align\left > 0
+                        X = *e\align\x
+                        If *e\align\right < 0
+                           Width = (( *e\align\x + *e\align\width ) + pw / 2 ) - X
                         EndIf
                      EndIf
-                     If widget( )\align\right = 0
-                        Width = widget( )\align\width
-                        If widget( )\align\left = 0
-                           X = widget( )\align\x + pw / 2
-                           Width = (( widget( )\align\x + widget( )\align\width ) + pw / 2 ) - X
+                     If *e\align\right = 0
+                        Width = *e\align\width
+                        If *e\align\left = 0
+                           X = *e\align\x + pw / 2
+                           Width = (( *e\align\x + *e\align\width ) + pw / 2 ) - X
                         EndIf
                      EndIf
-                     If widget( )\align\right > 0
-                        X = widget( )\align\x
-                        If widget( )\align\left < 0
+                     If *e\align\right > 0
+                        X = *e\align\x
+                        If *e\align\left < 0
                            ;\\ ( left = proportional & right = 1 )
-                           X = widget( )\align\x + pw / 2
-                           Width = (( widget( )\align\x + widget( )\align\width ) + pw ) - X
+                           X = *e\align\x + pw / 2
+                           Width = (( *e\align\x + *e\align\width ) + pw ) - X
                         Else
-                           If widget( )\align\left = 0
+                           If *e\align\left = 0
                               X + pw
                            EndIf
-                           Width = (( widget( )\align\x + widget( )\align\width ) + pw ) - X
+                           Width = (( *e\align\x + *e\align\width ) + pw ) - X
                         EndIf
                      EndIf
                      ;\\ horizontal proportional
-                     If ( widget( )\align\left < 0 And widget( )\align\right <= 0 ) Or
-                        ( widget( )\align\right < 0 And widget( )\align\left <= 0 )
-                        If widget( )\parent\align And widget( )\parent\align\width > 0
-                           ScaleX = piw / widget( )\parent\align\width
+                     If ( *e\align\left < 0 And *e\align\right <= 0 ) Or
+                        ( *e\align\right < 0 And *e\align\left <= 0 )
+                        If *e\parent\align And *e\parent\align\width > 0
+                           ScaleX = piw / *e\parent\align\width
                         Else
                            ScaleX = 1.0
                         EndIf
-                        Width = ScaleX * widget( )\align\width
+                        Width = ScaleX * *e\align\width
                         ;\\ center proportional
-                        If widget( )\align\left < 0 And widget( )\align\right < 0
+                        If *e\align\left < 0 And *e\align\right < 0
                            X = ( piw - Width ) / 2
-                        ElseIf widget( )\align\left < 0 And widget( )\align\right = 0
+                        ElseIf *e\align\left < 0 And *e\align\right = 0
                            ;\\ right proportional
-                           X = piw - ( widget( )\parent\align\width - widget( )\align\x - widget( )\align\width ) - Width
-                        ElseIf widget( )\align\right < 0 And widget( )\align\left = 0
+                           X = piw - ( *e\parent\align\width - *e\align\x - *e\align\width ) - Width
+                        ElseIf *e\align\right < 0 And *e\align\left = 0
                            ;\\ left proportional
-                           X = widget( )\align\x
+                           X = *e\align\x
                         EndIf
                      EndIf
                      
                      ;\\
                      ;\\ vertical
                      ;\\
-                     If widget( )\align\top > 0
-                        Y = widget( )\align\y
-                        If widget( )\align\bottom < 0
-                           Height = (( widget( )\align\y + widget( )\align\height ) + ph / 2 ) - Y
+                     If *e\align\top > 0
+                        Y = *e\align\y
+                        If *e\align\bottom < 0
+                           Height = (( *e\align\y + *e\align\height ) + ph / 2 ) - Y
                         EndIf
                      EndIf
-                     If widget( )\align\bottom = 0
-                        Height = widget( )\align\height
-                        If widget( )\align\top = 0
-                           Y = widget( )\align\y + ph / 2
-                           Height = (( widget( )\align\y + widget( )\align\height ) + ph / 2 ) - Y
+                     If *e\align\bottom = 0
+                        Height = *e\align\height
+                        If *e\align\top = 0
+                           Y = *e\align\y + ph / 2
+                           Height = (( *e\align\y + *e\align\height ) + ph / 2 ) - Y
                         EndIf
                      EndIf
-                     If widget( )\align\bottom > 0
-                        Y = widget( )\align\y
-                        If widget( )\align\top < 0
+                     If *e\align\bottom > 0
+                        Y = *e\align\y
+                        If *e\align\top < 0
                            ;\\ ( top = proportional & bottom = 1 )
-                           Y = widget( )\align\y + ph / 2
-                           Height = (( widget( )\align\y + widget( )\align\height ) + ph ) - Y
+                           Y = *e\align\y + ph / 2
+                           Height = (( *e\align\y + *e\align\height ) + ph ) - Y
                         Else
-                           If widget( )\align\top = 0
+                           If *e\align\top = 0
                               Y + ph
                            EndIf
-                           Height = (( widget( )\align\y + widget( )\align\height ) + ph ) - Y
+                           Height = (( *e\align\y + *e\align\height ) + ph ) - Y
                         EndIf
                      EndIf
                      ;\\ vertical proportional
-                     If ( widget( )\align\top < 0 And widget( )\align\bottom <= 0 ) Or
-                        ( widget( )\align\bottom < 0 And widget( )\align\top <= 0 )
-                        If widget( )\parent\align And widget( )\parent\align\height > 0
-                           ScaleY = pih / widget( )\parent\align\height
+                     If ( *e\align\top < 0 And *e\align\bottom <= 0 ) Or
+                        ( *e\align\bottom < 0 And *e\align\top <= 0 )
+                        If *e\parent\align And *e\parent\align\height > 0
+                           ScaleY = pih / *e\parent\align\height
                         Else
                            ScaleY = 1.0
                         EndIf
-                        Height = ScaleY * widget( )\align\height
+                        Height = ScaleY * *e\align\height
                         ;\\ center proportional
-                        If widget( )\align\top < 0 And widget( )\align\bottom < 0
+                        If *e\align\top < 0 And *e\align\bottom < 0
                            Y = ( pih - Height ) / 2
-                        ElseIf widget( )\align\top < 0 And widget( )\align\bottom = 0
+                        ElseIf *e\align\top < 0 And *e\align\bottom = 0
                            ;\\ bottom proportional
-                           Y = pih - ( widget( )\parent\align\height - widget( )\align\y - widget( )\align\height ) - Height
-                        ElseIf widget( )\align\bottom < 0 And widget( )\align\top = 0
+                           Y = pih - ( *e\parent\align\height - *e\align\y - *e\align\height ) - Height
+                        ElseIf *e\align\bottom < 0 And *e\align\top = 0
                            ;\\ top proportional
-                           Y = widget( )\align\y
+                           Y = *e\align\y
                         EndIf
                      EndIf
                      
                      ;
-                     Resize( widget( ), X, Y, Width, Height, 0 )
+                     Resize( *e, X, Y, Width, Height, 0 )
                   Else
-                     Resize( widget( ), #PB_Ignore, #PB_Ignore, #PB_Ignore, #PB_Ignore )
+                     Resize( *e, #PB_Ignore, #PB_Ignore, #PB_Ignore, #PB_Ignore )
                   EndIf
                EndIf
                ;
-               StopEnum( )
+               StopNext( *e )
             EndIf
             
          EndIf
@@ -23652,17 +24106,6 @@ Module widgets
          ;             EndIf
          
          result = #True
-      EndIf
-      
-      ;
-      ;\\ do reset data
-      ;
-      MouseMask( ) &~ (#__MASK_Update) 
-      If Not MouseButtons( )
-         ;          If MouseRelease( )
-         ;             Debug "last MouseRelease"
-         ;          EndIf
-         MouseMask( ) &~ (#__MASK_Release|#__MASK_Drag) 
       EndIf
       ProcedureReturn result
    EndProcedure
@@ -23758,11 +24201,11 @@ Module widgets
          result = #False
       EndIf
       
-      If event = #__EVENT_MouseMove And 
-         widgets::__GUI\DrawingRoot
-         StopDraw( )
-         widgets::__GUI\DrawingRoot = 0
-      EndIf
+;       If event = #__EVENT_MouseMove And 
+;          widgets::__GUI\DrawingRoot
+;          StopDraw( )
+;          widgets::__GUI\DrawingRoot = 0
+;       EndIf
       
       ; 4. Проверка общей битовой маски и единственный проход по привязкам
       If event >= 0 And event <= 63
@@ -24044,7 +24487,208 @@ Module widgets
       ForEver 
    EndProcedure
    
-   Procedure   Delete( *parent._s_PARENT, mode = 0 )
+   Procedure UnlinkWidget(*e._s_WIDGET)
+   Protected i
+   
+   ; 1. Сшиваем соседей по цепочкам Z-Order [0] и видимости [1]
+   For i = 0 To 1
+      If *e\prev[i] : *e\prev[i]\next[i] = *e\next[i] : EndIf
+      If *e\next[i] : *e\next[i]\prev[i] = *e\prev[i] : EndIf
+   Next
+   
+   ; 2. Сшиваем локальных братьев через ваши макросы (цепочка)
+   If *e\BeforeWidget() : *e\BeforeWidget()\AfterWidget() = *e\AfterWidget() : EndIf
+   If *e\AfterWidget()  : *e\AfterWidget()\BeforeWidget() = *e\BeforeWidget() : EndIf
+   
+   ; 3. Перевязка FirstWidget / LastWidget у непосредственного родителя
+   If *e\parent
+      If *e\parent\FirstWidget() = *e
+         *e\parent\FirstWidget() = *e\AfterWidget()
+      EndIf
+      
+      If *e\parent\LastWidget() = *e
+        ; If *e\BeforeWidget() ; TEST LAST
+            *e\parent\LastWidget() = *e\BeforeWidget()
+;          Else
+;             *e\parent\LastWidget() = *e\parent ; Если детей больше нет, возвращаем ссылку на родителя
+       ;  EndIf
+      EndIf
+   EndIf
+   
+   ; 4. Зануляем связи самого удаляемого элемента
+   For i = 0 To 2
+      *e\prev[i] = #Null
+      *e\next[i] = #Null
+   Next
+EndProcedure
+
+
+Procedure Delete(*parent._s_PARENT, mode = 0)
+   Protected._s_WIDGET *e, *g
+   Protected._s_ROOT *root = *parent\root
+   Protected result, i, needRepaint
+   
+   If Not *parent : ProcedureReturn : EndIf
+   
+   If LastElement(widgets())
+      Repeat
+         *e = widgets()
+         
+         If (mode And *e = *parent) Or IsChild(*e, *parent)
+            
+            ; 1. Проверяем, не остались ли у узла неудалившиеся дети
+            If *e\haschildren
+               result = 0
+               *g = *e
+               If *g\address
+                  PushListPosition(widgets())
+                  ChangeCurrentElement(widgets(), *g\address)
+                  While NextElement(widgets())
+                     If widgets()\level = *g\level
+                        Break
+                     EndIf
+                     If widgets()\parent = *g
+                        result = 1
+                        Break
+                     EndIf
+                  Wend
+                  PopListPosition(widgets())
+                  
+                  If result
+                     If *e = *parent : Break : EndIf
+                     If PreviousElement(widgets())
+                        Continue
+                     Else
+                        Break
+                     EndIf
+                  EndIf
+               EndIf
+            EndIf
+            
+            ; 2. Отправляем событие удаления и отвязываем обработчики до очистки памяти
+            Post(*e, #__EVENT_free)
+            CountType(*e, -1)
+            Unbind(*e, #PB_All)
+            
+            ; 3. Обновление счетчиков
+            If *e\root And *e\root\haschildren > 0
+               *e\root\haschildren - 1
+            EndIf
+            If *e\parent And *e\parent <> *e\root And *e\parent\haschildren > 0
+               *e\parent\haschildren - 1
+            EndIf
+            
+            ; 4. Локальная перевязка всех цепочек (next/prev[0..2] и First/Last у родителя)
+            UnlinkWidget(*e)
+            
+            ; 5. Сброс ссылок у непосредственного родителя
+            If *e\parent
+               If *e\parent\opened = *e
+                  *e\parent\opened = #Null
+                  *e\parent\openeditem = -1
+               EndIf
+               
+               For i = 0 To 2
+                  If *e\parent\gadget[i] = *e : *e\parent\gadget[i] = #Null : EndIf
+               Next
+               
+               If *e\parent\tabbar    = *e : *e\parent\tabbar    = #Null : EndIf
+               If *e\parent\menubar   = *e : *e\parent\menubar   = #Null : EndIf
+               If *e\parent\combobar  = *e : *e\parent\combobar  = #Null : EndIf
+               If *e\parent\groupbar  = *e : *e\parent\groupbar  = #Null : EndIf
+               If *e\parent\stringbar = *e : *e\parent\stringbar = #Null : EndIf
+            EndIf
+            
+            If *e = *parent And *parent\parent
+               If Opened() = *parent
+                  OpenList(*parent\parent)
+               EndIf
+            EndIf
+            
+            ; 6. [БЕЗОПАСНОСТЬ ОТРИСОВКИ И ФОКУСА]
+            If a_entered() = *e : a_entered() = #Null : EndIf
+            If a_focused() = *e : a_focused() = #Null : EndIf
+            If Pressed()   = *e : Pressed()   = #Null : EndIf
+            If Sticked()   = *e : Sticked()   = #Null : EndIf
+            
+            If *root
+               If *root\gadget[0] = *e : *root\gadget[0] = #Null : EndIf
+               If *root\Canvas\snap\active = *e : *root\Canvas\snap\active = #Null : EndIf
+            EndIf
+            
+            If *e\window And *e\window\gadget[0] = *e
+               *e\window\gadget[0] = #Null
+            EndIf
+            
+            If GetActive() = *e
+               GetActive() = #Null
+               If *e\parent : SetActive(*e\parent) : EndIf
+            EndIf
+            
+            ; 7. [ОЧИСТКА ПАМЯТИ - МАСШТАБИРУЕМАЯ "МАТРЕШКА"]
+            For i = 0 To 3
+               If *e\img[i]\imageID
+                  ; RemoveImage(*e, *e\img[i]\image)
+               EndIf
+            Next
+            
+            ForEach *e\__tabs()
+               If *e\__tabs() : FreeStructure(*e\__tabs()) : EndIf
+            Next
+            ClearList(*e\__tabs())
+            
+            If *e\bar
+               For i = 0 To 2
+                  If EnteredButton() = *e\bar\BTN[i] : EnteredButton() = #Null : EndIf
+                  If *e\bar\BTN[i] : FreeStructure(*e\bar\BTN[i]) : *e\bar\BTN[i] = #Null : EndIf
+               Next
+               FreeStructure(*e\bar) : *e\bar = #Null
+            EndIf
+            
+            If *e\row
+               If *e\row\tt : FreeStructure(*e\row\tt) : *e\row\tt = #Null : EndIf
+               FreeStructure(*e\row) : *e\row = #Null
+            EndIf
+            
+            If *e\caret         : FreeStructure(*e\caret)         : *e\caret         = #Null : EndIf
+            If *e\title         : FreeStructure(*e\title)         : *e\title         = #Null : EndIf
+            If *e\column        : FreeStructure(*e\column)        : *e\column        = #Null : EndIf
+            If *e\drop          : FreeStructure(*e\drop)          : *e\drop          = #Null : EndIf
+            If *e\align         : FreeStructure(*e\align)         : *e\align         = #Null : EndIf
+            If *e\anchors       : FreeStructure(*e\anchors)       : *e\anchors       = #Null : EndIf
+            If *e\combobutton   : FreeStructure(*e\combobutton)   : *e\combobutton   = #Null : EndIf
+            If *e\togglebox     : FreeStructure(*e\togglebox)     : *e\togglebox     = #Null : EndIf
+            If *e\bounds\attach : FreeStructure(*e\bounds\attach) : *e\bounds\attach = #Null : EndIf
+            
+            If test_delete
+               Debug " free( ) - " + *e\class
+            EndIf
+            
+            ; 8. Удаляем виджет из общего списка (флаг 1 переставит курсор на предыдущий элемент)
+            DeleteElement(widgets(), 1)
+            needRepaint = #True
+            
+            If *e = *parent : Break : EndIf
+            If *root And *root\haschildren = 0 : Break : EndIf
+            If ListIndex(widgets()) = -1 : Break : EndIf
+            If ListSize(widgets()) = 0
+               If *root : Debug "bug " + #PB_Compiler_Procedure + "() haschildren " + *root\haschildren : EndIf
+               Break
+            EndIf
+            
+         ElseIf PreviousElement(widgets()) = 0
+            Break
+         EndIf
+      ForEver
+   EndIf
+   
+   ; 9. Единая перерисовка после завершения всех удалений
+   If needRepaint And *root
+      PostRepaint(*root)
+   EndIf
+EndProcedure
+
+   Procedure   _Delete( *parent._s_PARENT, mode = 0 )
       Protected._s_WIDGET *e
       Protected._s_ROOT *root = *parent\root
       
@@ -24199,26 +24843,6 @@ Module widgets
                   ;
                   ;\\ unbind events
                   Unbind( *e, #PB_All )
-                  ;
-                  ;                      ;                      ;
-                  ;                      If *e\haschildren
-                  ;                         Protected *g._s_WIDGET = *e
-                  ;                         PushListPosition(widgets( ))
-                  ;                         ForEach widgets( )
-                  ;                            If widgets( )\parent = *g
-                  ;                               Debug "a "+widgets( )\class +" "+ widgets( )\parent\class
-                  ;                               SetParent( widgets( ), *g\parent )
-                  ;                            EndIf
-                  ;                         Next
-                  ;                         PopListPosition(widgets( ))
-                  ;                         
-                  ; ;                         Protected *g._s_WIDGET = *e
-                  ; ;                         If StartEnum( *g )
-                  ; ;                            SetParent( widgets( ), *g\parent )
-                  ; ;                            StopEnum( )
-                  ; ;                         EndIf
-                  ;                      EndIf
-                  
                   
                   
                   ;
@@ -24698,95 +25322,18 @@ CompilerIf #PB_Compiler_IsMainFile
       LoadFont(6, "Arial", 17)
    CompilerEndIf
    
+   ;    test_focus_set = 1
+   test_focus_draw = 1
+   
+   Global img = LoadImage(#PB_Any, #PB_Compiler_Home + "examples/sources/Data/ToolBar/Paste.png") ; world.png") ; File.bmp") ; Измените путь/имя файла на собственное изображение 32x32 пикселя
    Global view, size_value, pos_value, grid_value, back_color, frame_color, size_text, pos_text, grid_text
    Define i
    Define *w._s_WIDGET, *g._s_WIDGET, editable.q = #__FLAG_BorderFlat
    
-   Procedure anchor_events( )
-      Protected change
-      Protected *this._s_widget = EventWidget( )
-      
-      Select WidgetEvent( )
-         Case #__EVENT_Free
-            ProcedureReturn #True
-            
-         Case #__EVENT_Close
-            ProcedureReturn #True
-            
-         Case #__EVENT_LeftClick
-            Select *this
-               Case frame_color
-                  
-               Case back_color
-                  
-            EndSelect
-            
-         Case #__EVENT_Focus
-            If *this\anchors
-               Debug "a_FocusChange " + *this\class
-               If size_value
-                  SetState(size_value, a_getsize(*this) )
-               EndIf
-               
-               If pos_value
-                  SetState(pos_value, a_getpos(*this) )
-               EndIf
-               
-               If grid_value
-                  SetState(grid_value, DPIUnScaled(mouse( )\steps) )
-               EndIf
-               
-               change = 1
-            EndIf
-            
-         Case #__EVENT_Change
-            If a_focused( )
-               ;Debug "a_StatusChange " + *this\class +" "+ GetState(*this) +" "+ a_getsize(a_focused( ))
-               Select *this
-                  Case size_value
-                     If GetState(*this) <> a_getsize(a_focused( ))
-                        Debug 33
-                        a_set( a_focused( ), #__a_full, GetState(*this), a_getpos(a_focused( )) )
-                     EndIf
-                     
-                  Case pos_value
-                     If GetState(*this) <> a_getpos(a_focused( ))
-                        Debug 766
-                        a_set( a_focused( ), #__a_full, a_getsize(a_focused( )), GetState(*this))
-                     EndIf
-                     
-                  Case grid_value
-                     mouse( )\steps = DPIScaled(GetState(grid_value))
-                     
-               EndSelect
-               
-               change = 1
-            EndIf
-            
-      EndSelect
-      
-      If change
-         If a_focused( )
-            ; SetState(grid_value, DPIUnScaled(mouse( )\steps))
-            ; SetState(size_value, a_getsize(a_focused( )) )
-            ; SetState(pos_value, a_getpos(a_focused( )) )
-            
-            SetText(grid_text, Str(GetState(grid_value)) )
-            SetText(size_text, Str(GetState(size_value)) )
-            SetText(pos_text, Str(GetState(pos_value)) )
-         EndIf
-      EndIf
-      
-   EndProcedure
-   
    ;-\\ OPENWINDOW_0
    OpenWindow(#window_0, 0, 0, 424, 352+21+21, "AnchorsGadget", #PB_Window_SystemMenu )
    Define *root._s_WIDGET = Open(#window_0, 0, 0, 424): *root\class = "root": SetText(*root, "root")
-   
-   
-   
    Define._s_WIDGET *toolbar = CreateBar( *root, #PB_ToolBar_Small )
-   
    If *toolbar
       BarButton(0, LoadImage(#PB_Any, #PB_Compiler_Home + "examples/sources/Data/ToolBar/New.png"))
       BarButton(1, LoadImage(#PB_Any, #PB_Compiler_Home + "examples/sources/Data/ToolBar/Open.png"), #__BAR_Normal, "open")
@@ -24809,16 +25356,12 @@ CompilerIf #PB_Compiler_IsMainFile
       ; ToolTip(*toolbar, 6, "Find a document")
    EndIf
    
-   ;BindWidgetEvent( *root, @HandlerEvents( ) )
-   view = Container(10, 10, 406, 238, #PB_Container_Flat)
-   SetBackgroundColor(view, RGB(213, 213, 213))
    
-   Procedure ToolBarEvents( )
-      Debug WidgetEventItem( )
+   Procedure Container_ToolBar_Events( )
+      Debug ""+#PB_Compiler_Procedure +" "+ WidgetEventItem( )
    EndProcedure
-   
+   view = Container(10, 10, 406, 238, #PB_Container_Flat) : SetBackgroundColor(view, RGB(213, 213, 213))
    Define._s_WIDGET *toolbar = CreateBar( view, #__BAR_Small|#__FLAG_TextInLine )
-   
    If *toolbar
       OpenSubBar("Menu")
       BarItem(11, "Open")
@@ -24873,22 +25416,19 @@ CompilerIf #PB_Compiler_IsMainFile
       CloseSubBar( )
       
       DisableBarButton(*toolbar, 2, 1) ; Disable the button '2'
-      Bind( *toolbar, @ToolBarEvents( ) )
+      Bind( *toolbar, @Container_ToolBar_Events( ) )
    EndIf
    
    a_init( view, 10 )
    Define *a0._s_WIDGET = Button( 10, 10, 60, 60, "Button" )
    Define *a1._s_WIDGET = Panel( 5 + 170, 5 + 140, 160, 160, #__FLAG_nogadgets )
-   ;Define *a2._s_WIDGET = Container( 50,45,135,95, #__FLAG_nogadgets )
-   
    Define *a2._s_WIDGET = ScrollArea( 50, 45, 135, 95, 300, 300, mouse( )\steps, #__FLAG_nogadgets )
-   Global img = LoadImage(#PB_Any, #PB_Compiler_Home + "examples/sources/Data/ToolBar/Paste.png") ; world.png") ; File.bmp") ; Измените путь/имя файла на собственное изображение 32x32 пикселя
    Define *a3._s_WIDGET = Image( 150, 110, 60, 60, img)                                           ;, #__FLAG_Center )
    
    ;    a_set( *a0, -1, (10))
    a_set( *a3, -1, DPIScaled(10))
+   CloseList( ) ; close view
    
-   CloseList( )
    size_value  = Track(56, 262, 240, 26, 0, 30, #PB_TrackBar_Ticks)
    pos_value   = Track(56, 292, 240, 26, 0, 30, #PB_TrackBar_Ticks)
    grid_value  = Track(56, 320, 240, 26, 5, 15, #PB_TrackBar_Ticks)
@@ -24904,9 +25444,83 @@ CompilerIf #PB_Compiler_IsMainFile
       SetState(pos_value, a_getpos(a_focused( )) )
    EndIf
    
-   
+   Procedure anchor_events( )
+      Protected change
+      Protected *g._s_widget = EventWidget( )
+      
+      Select WidgetEvent( )
+         Case #__EVENT_Free
+            ProcedureReturn #True
+            
+         Case #__EVENT_Close
+            ProcedureReturn #True
+            
+         Case #__EVENT_LeftClick
+            Select *g
+               Case frame_color
+                  
+               Case back_color
+                  
+            EndSelect
+            
+         Case #__EVENT_Focus
+            If *g\anchors
+               Debug "a_FocusChange " + *g\class
+               If size_value
+                  SetState(size_value, a_getsize(*g) )
+               EndIf
+               
+               If pos_value
+                  SetState(pos_value, a_getpos(*g) )
+               EndIf
+               
+               If grid_value
+                  SetState(grid_value, DPIUnScaled(mouse( )\steps) )
+               EndIf
+               
+               change = 1
+            EndIf
+            
+         Case #__EVENT_Change
+            If a_focused( )
+               ;Debug "a_StatusChange " + *g\class +" "+ GetState(*g) +" "+ a_getsize(a_focused( ))
+               Select *g
+                  Case size_value
+                     If GetState(*g) <> a_getsize(a_focused( ))
+                        Debug 33
+                        a_set( a_focused( ), #__a_full, GetState(*g), a_getpos(a_focused( )) )
+                     EndIf
+                     
+                  Case pos_value
+                     If GetState(*g) <> a_getpos(a_focused( ))
+                        Debug 766
+                        a_set( a_focused( ), #__a_full, a_getsize(a_focused( )), GetState(*g))
+                     EndIf
+                     
+                  Case grid_value
+                     mouse( )\steps = DPIScaled(GetState(grid_value))
+                     
+               EndSelect
+               
+               change = 1
+            EndIf
+            
+      EndSelect
+      
+      If change
+         If a_focused( )
+            ; SetState(grid_value, DPIUnScaled(mouse( )\steps))
+            ; SetState(size_value, a_getsize(a_focused( )) )
+            ; SetState(pos_value, a_getpos(a_focused( )) )
+            
+            SetText(grid_text, Str(GetState(grid_value)) )
+            SetText(size_text, Str(GetState(size_value)) )
+            SetText(pos_text, Str(GetState(pos_value)) )
+         EndIf
+      EndIf
+      
+   EndProcedure
    Bind( Root( ), @anchor_events( ) )
-   
    ;\\Close( )
    
    
@@ -24914,17 +25528,13 @@ CompilerIf #PB_Compiler_IsMainFile
    OpenWindow(#window_1, 0, 0, 800, 600, "PanelGadget", #PB_Window_SystemMenu | #PB_Window_ScreenCentered, WindowID(#window_0))
    
    ;\\ Open root0
-   Define *root0._s_WIDGET = Open(#window_1, 10, 10, 300 - 20, 300 - 20): *root0\class = "root0": SetText(*root0, "root0")
-   ;BindWidgetEvent( *root2, @HandlerEvents( ) )
    Procedure TestHandler( )
       Debug "Test menu event"
    EndProcedure
-   
    Procedure QuitHandler( )
       Debug "Quit menu event"
-      ; End
    EndProcedure
-   
+   Define *root0._s_WIDGET = Open(#window_1, 10, 10, 300 - 20, 300 - 20): *root0\class = "root0": SetText(*root0, "root0")
    Global *menu = CreateBar( *root0 ) : SetClass(*menu, "*root_MenuBar" )
    If *menu
       SetBackgroundColor( *menu, $FFC8F0EC )
@@ -25103,17 +25713,22 @@ CompilerIf #PB_Compiler_IsMainFile
    ;\\
    Global *btn_item1, *btn_item2, *btn_menu
    Procedure button_tab_events( )
-      Select GetText( EventWidget( ))
+      Protected event = WidgetEvent()
+      Protected._s_WIDGET *g = EventWidget( )
+      Protected *data = WidgetEventData()
+      Protected item = WidgetEventItem( )
+      
+      Select GetText( *g)
          Case ">", "<<<"
-            If GetText( EventWidget( )) = ">"
-               SetText( EventWidget( ), "<<<" )
+            If GetText( *g) = ">"
+               SetText( *g, "<<<" )
             Else
-               SetText( EventWidget( ), ">" )
+               SetText( *g, ">" )
             EndIf
-            UpdateButtons( EventWidget( ))
+            UpdateButtons( *g)
             
          Case "popup menu"
-            DisplayPopupBar( *popupmenu, EventWidget( ), DPIUnscaledX( CanvasMouseX( )), Y(EventWidget( ), #__c_screen)+Height(EventWidget( )) )
+            DisplayPopupBar( *popupmenu, *g, DPIUnscaledX( CanvasMouseX( )), Y(*g, #__c_screen)+Height(*g) )
             
          Case "1"
             SetState(*btn_panel, 0)
@@ -25277,27 +25892,28 @@ CompilerIf #PB_Compiler_IsMainFile
    
    AddItem( *panel, -1, "(hide&show)-test" )
    Procedure hide_show_panel_events( )
-      Select WidgetEvent( )
+      Protected event = WidgetEvent()
+      Protected._s_WIDGET *g = EventWidget( )
+      Protected *data = WidgetEventData()
+      Protected item = WidgetEventItem( )
+      Protected._s_WIDGET *e
+      Select event
          Case #__EVENT_Change
-            Select EventWidget( )
+            Select *g
                Case *c
                   ; перечисляем детей открытого итема
-                  If StartEnum( *panel, GetState( *panel ))
-                     ; исключаем суб детей
-                     If widget( )\parent = *panel
-                        If widget( ) <> *c
-                           ; Debug widget( )\class
-                           Hide( widget( ), GetState( *c ))
-                        EndIf
-                     EndIf 
-                     StopEnum( )
-                     ; PostRepaint(Root( ))
-                     
+                  If StartNext( *e, *panel, GetState( *panel ) )
+                     If *e <> *c
+                        ; Debug *e\class
+                        Hide( *e, GetState( *c ) )
+                     EndIf
+                     StopNext( *e )
                   EndIf
+                  
                Default
-                  Select GetText( EventWidget( ))
+                  Select GetText( *g)
                      Case "hide_parent"
-                        Hide(*c, GetState( EventWidget( )))
+                        Hide(*c, GetState( *g))
                      Case "hide_children"
                         Hide(*p, 1)
                      Case "show_children"
@@ -25307,12 +25923,13 @@ CompilerIf #PB_Compiler_IsMainFile
             
          Case #__EVENT_LeftUp
             ;         ClearDebugOutput( )
-            ;         If StartEnum(*panel);root( ))
-            ;           If Not Hide(widget( )) ;And GetParent(widget( )) = *panel
-            ;             Debug " class - " + widget( )\class ;+" ("+ widget( )\item +" - parent_item)"
-            ;           EndIf
-            ;           StopEnum( )
-            ;         EndIf
+            ;             If StartNext( *e, *panel )
+            ;                If Not Hide( *e ) ;And GetParent(*e) = *panel
+            ;                   Debug " class - " + *e\class ;+" ("+ *e\item +" - parent_item)"
+            ;                EndIf
+            ;                StopNext( *e, *panel )
+            ;             EndIf
+            
       EndSelect
    EndProcedure
    
@@ -25354,36 +25971,40 @@ CompilerIf #PB_Compiler_IsMainFile
    AddItem( *panel, -1, "(enter&leave)-test" ) : SetItemFont(*panel, 2, 6)
    Procedure enter_leave_containers_events( )
       Protected.b Repaint
+      Protected event = WidgetEvent()
+      Protected._s_WIDGET *g = EventWidget( )
+      Protected *data = WidgetEventData()
+      Protected item = WidgetEventItem( )
       Protected.l colorback = colors::PALETTE\blue\fore,
                colorframe = colors::PALETTE\blue\frame,
                colorback1 = $ff00ff00,
                colorframe1 = $ff0000ff
       
-      Select WidgetEvent( )
+      Select event
          Case #__EVENT_MouseEnter,
               #__EVENT_MouseLeave,
               #__EVENT_MouseMove
             
             ;          Case #__EVENT_StatusChange
             ;                Debug 77
-            If EventWidget( ) <> Root( )
-               If EventWidget( )\mask & #__MASK_Hover
-                  If EventWidget( )\color\frame <> colorframe1
+            If *g <> Root( )
+               If *g\mask & #__MASK_Hover
+                  If *g\color\frame <> colorframe1
                      Repaint                    = 1
-                     EventWidget( )\color\frame = colorframe1
+                     *g\color\frame = colorframe1
                   EndIf
-                  If EventWidget( )\color\back <> colorback1
+                  If *g\color\back <> colorback1
                      Repaint                   = 1
-                     EventWidget( )\color\back = colorback1
+                     *g\color\back = colorback1
                   EndIf
                Else
-                  If EventWidget( )\color\back = colorback1
+                  If *g\color\back = colorback1
                      Repaint                   = 1
-                     EventWidget( )\color\back = colorback
+                     *g\color\back = colorback
                   EndIf
-                  If EventWidget( )\color\frame = colorframe1
+                  If *g\color\frame = colorframe1
                      Repaint                    = 1
-                     EventWidget( )\color\frame = colorframe
+                     *g\color\frame = colorframe
                   EndIf
                EndIf
             EndIf
@@ -25431,14 +26052,16 @@ CompilerIf #PB_Compiler_IsMainFile
    
    ;\\
    If *panel\root
-      If StartEnum( *panel, 2 )
-         ;Bind(widget( ), @enter_leave_containers_events( ), #__EVENT_StatusChange)
-         Bind(widget( ), @enter_leave_containers_events( ), #__EVENT_MouseEnter)
-         Bind(widget( ), @enter_leave_containers_events( ), #__EVENT_MouseMove)
-         Bind(widget( ), @enter_leave_containers_events( ), #__EVENT_MouseLeave)
-         StopEnum( )
+      Define._s_WIDGET *e
+      If StartNext( *e, *panel, 2 )
+         ;Bind(*e, @enter_leave_containers_events( ), #__EVENT_StatusChange)
+         Bind( *e, @enter_leave_containers_events( ), #__EVENT_MouseEnter )
+         Bind( *e, @enter_leave_containers_events( ), #__EVENT_MouseMove )
+         Bind( *e, @enter_leave_containers_events( ), #__EVENT_MouseLeave )
+         StopNext( *e, *panel )
       EndIf
    EndIf
+   
    
    ;\\
    ;OpenList( *panel )
@@ -25580,9 +26203,9 @@ CompilerIf #PB_Compiler_IsMainFile
    
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 15566
-; FirstLine = 15350
-; Folding = -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------v40---------------------f----0----v------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+; CursorPosition = 10489
+; FirstLine = 10451
+; Folding = ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+-n-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------r--v4b8-----f--z+-4-----OM5----------------------------------------------------------------------------------------------------------------------------------------------------------------+------------------------------------------
 ; EnableXP
 ; DPIAware
 ; Executable = widgets-.app.exe

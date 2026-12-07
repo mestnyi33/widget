@@ -14,10 +14,7 @@ DeclareModule Events
    UseModule constants
     
    ;Declare.i WaitEvent(event.i, second.i=0)
-   CompilerIf #PB_Compiler_OS <> #PB_OS_MacOS
-      Declare BindGadget( gadget, *callBack, eventtype = #PB_All )
-   CompilerEndIf
-   Declare SetCallBack(*callback)
+   Declare SetCallBack(Gadget, *callBack, eventtype = #PB_All)
 EndDeclareModule
 
 ;-\\ MODULE
@@ -42,20 +39,20 @@ CompilerIf #PB_Compiler_IsMainFile
    Define event
    Global g1,g2, color11
    
-   Procedure   DrawCanvasBack(gadget, color)
-      If GadgetType(gadget) = #PB_GadgetType_Canvas
-         StartDrawing(CanvasOutput(gadget))
+   Procedure   DrawCanvasBack(Gadget, color)
+      If GadgetType(Gadget) = #PB_GadgetType_Canvas
+         StartDrawing(CanvasOutput(Gadget))
          DrawingMode(#PB_2DDrawing_Default)
          Box(0,0,OutputWidth(), OutputHeight(), color)
          StopDrawing()
       EndIf
    EndProcedure
    
-   Procedure   DrawCanvasFrame(gadget, color)
-      If GadgetType(gadget) = #PB_GadgetType_Canvas
-         StartDrawing(CanvasOutput(gadget))
-         If GetGadgetState(gadget)
-            DrawImage(0,0, GetGadgetState(gadget))
+   Procedure   DrawCanvasFrame(Gadget, color)
+      If GadgetType(Gadget) = #PB_GadgetType_Canvas
+         StartDrawing(CanvasOutput(Gadget))
+         If GetGadgetState(Gadget)
+            DrawImage(0,0, GetGadgetState(Gadget))
          EndIf
          If Not color
             color = Point(10,10)
@@ -79,7 +76,7 @@ CompilerIf #PB_Compiler_IsMainFile
    EndProcedure
    
    Procedure EventHandler( event, eventobject, eventtype, eventdata )
-      Protected window = EventWindow()
+      Protected Window = EventWindow()
       Protected DropX, DropY
       Static deltax, deltay, PressedGadget
       
@@ -146,10 +143,10 @@ CompilerIf #PB_Compiler_IsMainFile
       EndSelect
    EndProcedure
    
-   Procedure OpenWindow_(window, X,Y,Width,Height, title.s, Flag=0)
-      Protected result = OpenWindow(window, X,Y,Width,Height, title.s, Flag)
-      If window >= 0
-         WindowID = WindowID(window)
+   Procedure OpenWindow_(Window, X,Y,Width,Height, title.s, Flag=0)
+      Protected result = OpenWindow(Window, X,Y,Width,Height, title.s, Flag)
+      If Window >= 0
+         WindowID = WindowID(Window)
       Else
          WindowID = result
       EndIf
@@ -158,8 +155,8 @@ CompilerIf #PB_Compiler_IsMainFile
       ProcedureReturn result
    EndProcedure
    
-   Macro OpenWindow(window, X,Y,Width,Height, title, Flag=0)
-      OpenWindow_(window, X,Y,Width,Height, title, Flag)
+   Macro OpenWindow(Window, X,Y,Width,Height, title, Flag=0)
+      OpenWindow_(Window, X,Y,Width,Height, title, Flag)
    EndMacro
    
    ;/// first
@@ -253,7 +250,8 @@ CompilerIf #PB_Compiler_IsMainFile
       
    Until event = #PB_Event_CloseWindow
 CompilerEndIf
-; IDE Options = PureBasic 6.21 - C Backend (MacOS X - x64)
-; CursorPosition = 1
+; IDE Options = PureBasic 6.40 (Windows - x64)
+; CursorPosition = 16
+; FirstLine = 3
 ; Folding = ------
 ; EnableXP

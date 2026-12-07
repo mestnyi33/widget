@@ -1,4 +1,4 @@
-IncludePath "../../../../"
+IncludePath "../../../../../"
 XIncludeFile "widgets.pbi"
 
 CompilerIf #PB_Compiler_IsMainFile
@@ -40,7 +40,7 @@ CompilerIf #PB_Compiler_IsMainFile
       ;\\
       Debug "----panel all childrens-----"
       If StartEnum( *panel1 )
-         Debug widget( )\text\string
+         Debug widget( )\txt\str
          
          StopEnum( )
       EndIf
@@ -100,9 +100,9 @@ CompilerIf #PB_Compiler_IsMainFile
       WaitClose( )
    EndIf   
 CompilerEndIf
-; IDE Options = PureBasic 6.12 LTS (Windows - x64)
-; CursorPosition = 62
-; FirstLine = 37
+; IDE Options = PureBasic 6.40 (Windows - x64)
+; CursorPosition = 42
+; FirstLine = 38
 ; Folding = -
 ; EnableXP
 ; DPIAware
