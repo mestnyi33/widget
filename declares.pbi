@@ -71,14 +71,14 @@
 ; ; #Эта часть для поиска функций
 ; "\b(?P<FuncName>\w+)\s*" +
 ; ; #Эта часть для поиска аргументов функции
-; "(?:\((?P<FuncArguments>(?>(?R)|[^()])*)\))" +
+; "(?:\((?P<FuncArguments>(?>(?R)|[^( )])*)\))" +
 ; ") |" +
 ; ; #Эта часть для поиска процедур
 ; "(?P<StartPracedure>\bProcedure[.A-Za-z]* \s*" +
 ; ; #Эта часть для поиска имени процедуры
 ; "(?P<PracName>\w*) \s*" +
 ; ; #Эта часть для поиска аргументов процедуры
-; "(?:\((?P<ProcArguments>(?>(?R)|[^()])*)\))) |" +
+; "(?:\((?P<ProcArguments>(?>(?R)|[^( )])*)\))) |" +
 ; ; #Эта часть для поиска конец процедуры
 ; "(?P<StopProcedure>\bEndProcedure\b)"
 ; ;
@@ -298,8 +298,6 @@ CompilerIf Not Defined( widgets, #PB_Module )
       Global test_changecursor,test_setcursor
       Global no_resize_mdi_child 
       
-      Global window_pos_x.l, window_pos_y.l
-      
       Global __GUI._s_GUI
       Global NewMap fonts._s_FONTS( )
       Global NewList images._s_images( )
@@ -323,19 +321,19 @@ CompilerIf Not Defined( widgets, #PB_Module )
       EndMacro
       Macro Debug_position( _root_, _text_ = "" )
          Debug " " + _text_ + " - "
-         ForEach widgets( )
-            If widgets( )\root = _root_
-               If widgets( )\prev[2] And widgets( )\next[2]
-                  Debug " - " + Str(ListIndex( widgets( ))) + " " + widgets( )\index + " ( " + widgets( )\prev[2]\class + " " + widgets( )\class + " " + widgets( )\next[2]\class + " )"
-               ElseIf widgets( )\next[2]
-                  Debug " - " + Str(ListIndex( widgets( ))) + " " + widgets( )\index + " ( --- " + widgets( )\class + " " + widgets( )\next[2]\class + " )"
-               ElseIf widgets( )\prev[2]
-                  Debug " - " + Str(ListIndex( widgets( ))) + " " + widgets( )\index + " ( " + widgets( )\prev[2]\class + " " + widgets( )\class + " --- )"
-               Else
-                  Debug " - " + Str(ListIndex( widgets( ))) + " " + widgets( )\index + " ( --- " + widgets( )\class + " --- ) "
-               EndIf
+         
+         If StartNext(  widget( ),  _root_ )
+            If  widget( )\prev[2] And  widget( )\next[2]
+               Debug " - " + Str(widget( )\index) + " " +  widget( )\index + " ( " +  widget( )\prev[2]\class + " " +  widget( )\class + " " +  widget( )\next[2]\class + " )"
+            ElseIf  widget( )\next[2]
+               Debug " - " + Str(widget( )\index) + " " +  widget( )\index + " ( --- " +  widget( )\class + " " +  widget( )\next[2]\class + " )"
+            ElseIf  widget( )\prev[2]
+               Debug " - " + Str(widget( )\index) + " " +  widget( )\index + " ( " +  widget( )\prev[2]\class + " " +  widget( )\class + " --- )"
+            Else
+               Debug " - " + Str(widget( )\index) + " " +  widget( )\index + " ( --- " +  widget( )\class + " --- ) "
             EndIf
-         Next
+            StopNext(  widget( ),  _root_ )
+         EndIf
          Debug ""
       EndMacro
       
@@ -574,11 +572,11 @@ CompilerIf Not Defined( widgets, #PB_Module )
    ;-
    Macro StartPrevRow(_ptr_, _object_)
       Bool(_object_\_v_last)
-      PushListPosition(_object_\__s())
-      ChangeCurrentElement(_object_\__s(), _object_\_v_last)
+      PushListPosition(_object_\__s( ))
+      ChangeCurrentElement(_object_\__s( ), _object_\_v_last)
       
       Repeat
-         _ptr_ = @_object_\__s()
+         _ptr_ = @_object_\__s( )
          If Not (_ptr_\mask & #__MASK_visible And Not _ptr_\mask & #__MASK_hidden) : Continue : EndIf
       EndMacro
       Macro StopPrevRow(_ptr_, _object_)
@@ -587,25 +585,25 @@ CompilerIf Not Defined( widgets, #PB_Module )
          
          ; --- УМНЫЙ ПРЫЖОК НАЗАД ---
          If _ptr_\skip_prev
-            ChangeCurrentElement(_object_\__s(), _ptr_\skip_prev)
+            ChangeCurrentElement(_object_\__s( ), _ptr_\skip_prev)
          Else
-            If Not PreviousElement(_object_\__s()) : Break : EndIf
+            If Not PreviousElement(_object_\__s( )) : Break : EndIf
          EndIf
       ForEver
       
-      PopListPosition(_object_\__s())
+      PopListPosition(_object_\__s( ))
    EndMacro
    
    ;
    Macro StartNextRow(_ptr_, _object_ )
       Bool(_object_\_v_first)
       ; Фиксируем позицию основного списка строк
-      PushListPosition(_object_\__s())
+      PushListPosition(_object_\__s( ))
       ; Встаем строго на первый видимый элемент в основном списке
-      ChangeCurrentElement(_object_\__s(), _object_\_v_first)
+      ChangeCurrentElement(_object_\__s( ), _object_\_v_first)
       
       Repeat
-         _ptr_ = @_object_\__s()
+         _ptr_ = @_object_\__s( )
          
          ; Если элемент скрыт — двигаем список ВПЕРЕД перед тем, как сделать Continue
          If Not (_ptr_\mask & #__MASK_visible And Not _ptr_\mask & #__MASK_hidden)
@@ -613,9 +611,9 @@ CompilerIf Not Defined( widgets, #PB_Module )
             If _ptr_ = _object_\_v_last : Break : EndIf
             
             If _ptr_\skip_next
-               ChangeCurrentElement(_object_\__s(), _ptr_\skip_next)
+               ChangeCurrentElement(_object_\__s( ), _ptr_\skip_next)
             Else
-               If Not NextElement(_object_\__s()) : Break : EndIf
+               If Not NextElement(_object_\__s( )) : Break : EndIf
             EndIf
             Continue
          EndIf
@@ -626,13 +624,13 @@ CompilerIf Not Defined( widgets, #PB_Module )
          
          ; --- НАШ УМНЫЙ ПРЫЖОК ---
          If _ptr_\skip_next
-            ChangeCurrentElement(_object_\__s(), _ptr_\skip_next)
+            ChangeCurrentElement(_object_\__s( ), _ptr_\skip_next)
          Else
-            If Not NextElement(_object_\__s()) : Break : EndIf
+            If Not NextElement(_object_\__s( )) : Break : EndIf
          EndIf
       ForEver
       
-      PopListPosition(_object_\__s())
+      PopListPosition(_object_\__s( ))
    EndMacro
    
 
@@ -780,7 +778,7 @@ CompilerIf Not Defined( widgets, #PB_Module )
                Break
             EndIf
             ;
-            If Not IsChild( widgets(), _parent_ )
+            If Not IsChild( widgets( ), _parent_ )
                Break
             EndIf
             ;
@@ -1331,17 +1329,18 @@ CompilerIf Not Defined( widgets, #PB_Module )
          a_anchors( )\line[#__a_line_bottom]\y      = ( _this_\frame_y( ) + _this_\frame_height( ) ) - a_anchors( )\line[#__a_line_bottom]\height
          
          ;\\
-         If StartEnum( _this_\parent )
+         If StartNext( widget( ), _this_\parent )
+            ;  Debug widget( )\class
             ;
-            If widget()\anchors And Not widget()\mask & #__MASK_hidden And widget() <> _this_ And widget()\level = _this_\level
+            If widget( )\anchors And Not widget( )\mask & #__MASK_hidden ;And widget( ) <> _this_ And widget( )\level = _this_\level
                ;\\ left-line
-               If _this_\frame_x( ) = widget()\frame_x( )
-                  If a_anchors( )\line[#__a_line_left]\y > widget()\frame_y( )
-                     a_anchors( )\line[#__a_line_left]\y = widget()\frame_y( )
+               If _this_\frame_x( ) = widget( )\frame_x( )
+                  If a_anchors( )\line[#__a_line_left]\y > widget( )\frame_y( )
+                     a_anchors( )\line[#__a_line_left]\y = widget( )\frame_y( )
                   EndIf
-                  If _this_\frame_y( ) + _this_\frame_height( ) < widget()\frame_y( ) + widget()\frame_height( )
-                     If a_anchors( )\line[#__a_line_left]\height < widget()\frame_y( ) + widget()\frame_height( ) 
-                        a_anchors( )\line[#__a_line_left]\height = widget()\frame_y( ) + widget()\frame_height( )
+                  If _this_\frame_y( ) + _this_\frame_height( ) < widget( )\frame_y( ) + widget( )\frame_height( )
+                     If a_anchors( )\line[#__a_line_left]\height < widget( )\frame_y( ) + widget( )\frame_height( ) 
+                        a_anchors( )\line[#__a_line_left]\height = widget( )\frame_y( ) + widget( )\frame_height( )
                      EndIf
                   Else
                      If a_anchors( )\line[#__a_line_left]\height < _this_\frame_y( ) + _this_\frame_height( ) 
@@ -1351,13 +1350,13 @@ CompilerIf Not Defined( widgets, #PB_Module )
                EndIf
                ;
                ;\\ top-line
-               If _this_\frame_y( ) = widget()\frame_y( )
-                  If a_anchors( )\line[#__a_line_top]\x > widget()\frame_x( )
-                     a_anchors( )\line[#__a_line_top]\x = widget()\frame_x( )
+               If _this_\frame_y( ) = widget( )\frame_y( )
+                  If a_anchors( )\line[#__a_line_top]\x > widget( )\frame_x( )
+                     a_anchors( )\line[#__a_line_top]\x = widget( )\frame_x( )
                   EndIf
-                  If _this_\frame_x( ) + _this_\frame_width( ) <= widget()\frame_x( ) + widget()\frame_width( ) 
-                     If a_anchors( )\line[#__a_line_top]\width < widget()\frame_x( ) + widget()\frame_width( ) 
-                        a_anchors( )\line[#__a_line_top]\width = widget()\frame_x( ) + widget()\frame_width( )
+                  If _this_\frame_x( ) + _this_\frame_width( ) <= widget( )\frame_x( ) + widget( )\frame_width( ) 
+                     If a_anchors( )\line[#__a_line_top]\width < widget( )\frame_x( ) + widget( )\frame_width( ) 
+                        a_anchors( )\line[#__a_line_top]\width = widget( )\frame_x( ) + widget( )\frame_width( )
                      EndIf
                   Else
                      If a_anchors( )\line[#__a_line_top]\width < _this_\frame_x( ) + _this_\frame_width( ) 
@@ -1367,13 +1366,13 @@ CompilerIf Not Defined( widgets, #PB_Module )
                EndIf
                ;
                ;\\ right-line
-               If _this_\frame_x( ) + _this_\frame_width( ) = widget()\frame_x( ) + widget()\frame_width( )
-                  If a_anchors( )\line[#__a_line_right]\y > widget()\frame_y( )
-                     a_anchors( )\line[#__a_line_right]\y = widget()\frame_y( )
+               If _this_\frame_x( ) + _this_\frame_width( ) = widget( )\frame_x( ) + widget( )\frame_width( )
+                  If a_anchors( )\line[#__a_line_right]\y > widget( )\frame_y( )
+                     a_anchors( )\line[#__a_line_right]\y = widget( )\frame_y( )
                   EndIf
-                  If _this_\frame_y( ) + _this_\frame_height( ) < widget()\frame_y( ) + widget()\frame_height( )
-                     If a_anchors( )\line[#__a_line_right]\height < widget()\frame_y( ) + widget()\frame_height( ) 
-                        a_anchors( )\line[#__a_line_right]\height = widget()\frame_y( ) + widget()\frame_height( )
+                  If _this_\frame_y( ) + _this_\frame_height( ) < widget( )\frame_y( ) + widget( )\frame_height( )
+                     If a_anchors( )\line[#__a_line_right]\height < widget( )\frame_y( ) + widget( )\frame_height( ) 
+                        a_anchors( )\line[#__a_line_right]\height = widget( )\frame_y( ) + widget( )\frame_height( )
                      EndIf
                   Else
                      If a_anchors( )\line[#__a_line_right]\height < _this_\frame_y( ) + _this_\frame_height( ) 
@@ -1383,13 +1382,13 @@ CompilerIf Not Defined( widgets, #PB_Module )
                EndIf
                ;
                ;\\ bottom-line
-               If _this_\frame_y( ) + _this_\frame_height( ) = widget()\frame_y( ) + widget()\frame_height( )
-                  If a_anchors( )\line[#__a_line_bottom]\x > widget()\frame_x( )
-                     a_anchors( )\line[#__a_line_bottom]\x = widget()\frame_x( )
+               If _this_\frame_y( ) + _this_\frame_height( ) = widget( )\frame_y( ) + widget( )\frame_height( )
+                  If a_anchors( )\line[#__a_line_bottom]\x > widget( )\frame_x( )
+                     a_anchors( )\line[#__a_line_bottom]\x = widget( )\frame_x( )
                   EndIf
-                  If _this_\frame_x( ) + _this_\frame_width( ) < widget()\frame_x( ) + widget()\frame_width( )
-                     If a_anchors( )\line[#__a_line_bottom]\width < widget()\frame_x( ) + widget()\frame_width( ) 
-                        a_anchors( )\line[#__a_line_bottom]\width = widget()\frame_x( ) + widget()\frame_width( )
+                  If _this_\frame_x( ) + _this_\frame_width( ) < widget( )\frame_x( ) + widget( )\frame_width( )
+                     If a_anchors( )\line[#__a_line_bottom]\width < widget( )\frame_x( ) + widget( )\frame_width( ) 
+                        a_anchors( )\line[#__a_line_bottom]\width = widget( )\frame_x( ) + widget( )\frame_width( )
                      EndIf
                   Else
                      If a_anchors( )\line[#__a_line_bottom]\width < _this_\frame_x( ) + _this_\frame_width( ) 
@@ -1399,7 +1398,7 @@ CompilerIf Not Defined( widgets, #PB_Module )
                EndIf
             EndIf
             ;
-            StopEnum( )
+            StopNext( widget( ))
             ;
             If a_anchors( )\line[#__a_line_left]\height > a_anchors( )\line[#__a_line_left]\y
                a_anchors( )\line[#__a_line_left]\height - a_anchors( )\line[#__a_line_left]\y
@@ -1797,7 +1796,8 @@ CompilerIf Not Defined( widgets, #PB_Module )
    Declare   make_area_max( *this, X.l, Y.l, Width.l, Height.l )
    Declare   make_area_size( *this, X.l, Y.l, Width.l, Height.l )
    
-   Declare   GetAtPoint( *root._s_ROOT, mouse_x, mouse_y, List *List._s_WIDGET( ), *address = #Null )
+   ;Declare   GetAtPoint( *root._s_ROOT, mouse_x, mouse_y, *startFrom = #Null), List *List._s_WIDGET( ) )
+   Declare   GetAtPoint(*root._s_ROOT, mouse_x.l, mouse_y.l, *startFrom._s_WIDGET = #Null)
    Declare.i Sticky( *window = #PB_Default, state.b = #PB_Default )
    
    Declare$  PBEventString( event.i )
@@ -1833,6 +1833,7 @@ CompilerIf Not Defined( widgets, #PB_Module )
    Declare   IsChildrens( *this )
    Declare.b IsContainer( *this )
    Declare.l Type( *this )
+   Declare.l GetType( *this )
    Declare.i ID( Index )
    Declare.l Index( *this )
    
@@ -2040,7 +2041,7 @@ CompilerIf Not Defined( widgets, #PB_Module )
    Declare   UpdateButtons( *this, change.b = 1 )
    ;
    Declare.i Window( X.l, Y.l, Width.l, Height.l, Text.s, Flag.q = 0, *parent = 0 )
-   Declare.i Gadget( Type.w, Gadget.i, X.l, Y.l, Width.l, Height.l, Text.s = "", *param1 = #Null, *param2 = #Null, *param3 = #Null, Flag.q = #Null )
+   Declare.i Gadget( Type.w, Gadget.i, X.l, Y.l, Width.l, Height.l, Text.s = "", param1.q = #Null, param2.q = #Null, param3.q = #Null, param4.q = #Null )
 EndDeclareModule
 CompilerEndIf
 
@@ -2048,8 +2049,8 @@ CompilerIf Not Defined( DD, #PB_Module )
    XIncludeFile "include/DD.pbi"
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 721
-; FirstLine = 709
-; Folding = ---------------------0--------------------
+; CursorPosition = 326
+; FirstLine = 323
+; Folding = ------------------------------------n-----
 ; EnableXP
 ; DPIAware

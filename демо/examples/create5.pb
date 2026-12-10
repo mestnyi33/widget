@@ -304,8 +304,8 @@ WaitClose()
 EndIf
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 58
-; FirstLine = 50
-; Folding = -----
+; CursorPosition = 162
+; FirstLine = 114
+; Folding = 0----
 ; EnableXP
 ; DPIAware

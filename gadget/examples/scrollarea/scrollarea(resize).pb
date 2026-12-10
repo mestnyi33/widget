@@ -1,4 +1,4 @@
-﻿;XIncludeFile "../../gadgets.pbi" : UseModule gadget
+﻿XIncludeFile "../../gadgets.pbi" : UseModule Gadget
 
 CompilerIf #PB_Compiler_IsMainFile
   EnableExplicit
@@ -34,6 +34,8 @@ CompilerIf #PB_Compiler_IsMainFile
     Repeat : Until WaitWindowEvent() = #PB_Event_CloseWindow
   EndIf
 CompilerEndIf
-; IDE Options = PureBasic 5.72 (MacOS X - x64)
+; IDE Options = PureBasic 6.40 (Windows - x64)
+; CursorPosition = 28
+; FirstLine = 11
 ; Folding = -
 ; EnableXP

@@ -22,7 +22,7 @@ CompilerIf #PB_Compiler_IsMainFile
                                        #PB_Window_MinimizeGadget |
                                        #PB_Window_MaximizeGadget )
    
-   SetClass(root( ), "window_0_root" ) : SetBackColor( root( ), $FFB3FDFF )
+   SetClass(Root( ), "window_0_root" ) : SetBackColor( Root( ), $FFB3FDFF )
    Button(10,10,200,50,"button_0_close") : SetClass(widget( ), GetText(widget( )) )
    Button(10,70,200,50,"button_1_close") : SetClass(widget( ), GetText(widget( )) )
    Button(10,130,200,50,"button_2_close") : SetClass(widget( ), GetText(widget( )) )
@@ -37,20 +37,20 @@ CompilerIf #PB_Compiler_IsMainFile
    ;\\
    Procedure CallBack( )
       Protected widget = EventWidget( )
-      Protected window = GetWindow( widget )
+      Protected Window = GetWindow( widget )
       
       Select WidgetEvent( )
          Case #__event_leftclick
             Select GetText( widget )
                Case "button_0_close"
-                  Free( window )
+                  Free( Window )
                   
                Case "button_1_close"
-                  Post( window, #__event_Close )
+                  Free( #PB_All )
                
                Case "button_2_close"
-                  Free( #PB_All )
-                  
+                   Post( Window, #__event_Close )
+                 
             EndSelect
             
          Case #__event_close
@@ -80,8 +80,8 @@ CompilerIf #PB_Compiler_IsMainFile
    EndProcedure
    
 CompilerEndIf
-; IDE Options = PureBasic 6.20 (Windows - x64)
-; CursorPosition = 57
+; IDE Options = PureBasic 6.40 (Windows - x64)
+; CursorPosition = 52
 ; FirstLine = 38
 ; Folding = --
 ; EnableXP

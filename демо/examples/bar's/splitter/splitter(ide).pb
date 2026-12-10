@@ -16,12 +16,12 @@ CompilerIf #PB_Compiler_IsMainFile ;= 100
   window_ide = GetCanvasWindow(Root())
   canvas_ide = GetCanvasGadget(Root())
   
-  s_tbar = Text(0,0,0,0,"", #__flag_BorderFlat)
-  s_desi = Text(0,0,0,0,"", #__flag_BorderFlat)
-  s_view = Text(0,0,0,0,"", #__flag_BorderFlat)
-  s_list = Text(0,0,0,0,"", #__flag_BorderFlat)
-  s_insp = Text(0,0,0,0,"", #__flag_BorderFlat)
-  s_help = Text(0,0,0,0,"", #__flag_BorderFlat)
+  s_tbar = Button(0,0,0,0,"", #__flag_BorderFlat)
+  s_desi = Button(0,0,0,0,"", #__flag_BorderFlat)
+  s_view = Button(0,0,0,0,"", #__flag_BorderFlat)
+  s_list = Button(0,0,0,0,"", #__flag_BorderFlat)
+  s_insp = Button(0,0,0,0,"", #__flag_BorderFlat)
+  s_help = Button(0,0,0,0,"", #__flag_BorderFlat)
   
   Global Button_0, Button_1, Button_2, Button_3, Button_4, Button_5, Splitter_0, Splitter_1, Splitter_2, Splitter_3, Splitter_4, Splitter_5
   Button_0 = Button(0, 0, 0, 0, "Button 0") ; as they will be sized automatically
@@ -92,8 +92,8 @@ CompilerIf #PB_Compiler_IsMainFile ;= 100
 CompilerEndIf
 
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 77
-; FirstLine = 55
+; CursorPosition = 23
+; FirstLine = 13
 ; Folding = -
 ; Optimizer
 ; EnableXP

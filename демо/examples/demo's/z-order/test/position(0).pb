@@ -16,9 +16,9 @@ CompilerIf #PB_Compiler_IsMainFile
   MyCanvas = GetCanvasGadget(Open(0, 10, 10));, #PB_Ignore, #PB_Ignore, #PB_Canvas_Keyboard, @Canvas_CallBack()))
   
   ; last-root
-   Define *w = window(10,10,200,200, "window_main", #PB_Window_SystemMenu|#__flag_autosize) : SetClass(*w, "window_main")
+   Define *w = Window(10,10,200,200, "window_main", #PB_Window_SystemMenu|#__flag_autosize) : SetClass(*w, "window_main")
   
-  Define *f0 = window(10,10,200,200, "form_0", #PB_Window_SystemMenu, *w) : SetClass(*f0, "form_0")
+  Define *f0 = Window(10,10,200,200, "form_0", #PB_Window_SystemMenu, *w) : SetClass(*f0, "form_0")
 ;   Button(10,10,100,30,"button_0_0") : SetClass(widget(), GetText(widget()))
 ;   Button(10,50,100,30,"button_0_1") : SetClass(widget(), GetText(widget()))
 ;   Button(10,90,100,30,"button_0_2") : SetClass(widget(), GetText(widget()))
@@ -33,7 +33,7 @@ CompilerIf #PB_Compiler_IsMainFile
   Button(10,50,100,30,"button_2_1") : SetClass(widget(), GetText(widget()))
   Button(10,90,100,30,"button_2_2") : SetClass(widget(), GetText(widget()))
 ;   
-  Define *f1 = window(120,40,200,200, "form_1", #PB_Window_SystemMenu, *w) : SetClass(*f1, "form_1")
+  Define *f1 = Window(120,40,200,200, "form_1", #PB_Window_SystemMenu, *w) : SetClass(*f1, "form_1")
   Button(10,10,80,30,"button_0") : SetClass(widget(), GetText(widget()))
   Button(10,50,80,30,"button_1") : SetClass(widget(), GetText(widget()))
   Button(10,90,80,30,"button_2") : SetClass(widget(), GetText(widget()))
@@ -50,9 +50,10 @@ CompilerIf #PB_Compiler_IsMainFile
 ;   Resize(*g2, #PB_Ignore, 300, #PB_Ignore, #PB_Ignore)
 ;   Resize(*g1, 300, #PB_Ignore, #PB_Ignore, #PB_Ignore)
   Debug "---->>"
-  ForEach widgets()
-    Debug ""+ Space((widgets()\level-1)*5) +" "+ widgets()\class
-  Next
+  If StartNext(widget(), Root())
+    Debug ""+ Space((widget()\level-1)*5) +" "+ widget()\class
+    StopNext(widget(), Root())
+    EndIf
   Debug "<<----"
   
   
@@ -82,6 +83,8 @@ CompilerIf #PB_Compiler_IsMainFile
     Event = WaitWindowEvent()
   Until Event = #PB_Event_CloseWindow
 CompilerEndIf
-; IDE Options = PureBasic 6.12 LTS (Windows - x64)
+; IDE Options = PureBasic 6.40 (Windows - x64)
+; CursorPosition = 53
+; FirstLine = 42
 ; Folding = -
 ; EnableXP

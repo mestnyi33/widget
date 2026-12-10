@@ -1,5 +1,5 @@
 ﻿; comment uncomment to see
-;XIncludeFile "gadgets.pbi" : UseModule gadget
+XIncludeFile "gadgets.pbi" : UseModule Gadget
 
 ;- EXAMPLE
 CompilerIf #PB_Compiler_IsMainFile ;= 100
@@ -14,7 +14,7 @@ CompilerIf #PB_Compiler_IsMainFile ;= 100
     End
   EndIf
   
-  Global x,y,i
+  Global X,Y,i
   
   ;\\ gadget state then disabled
   Global Disable ; = 1
@@ -92,7 +92,7 @@ CompilerIf #PB_Compiler_IsMainFile ;= 100
 ;     Button(-1, 10,5,50,35, "butt_1") 
 ;     
 ;   ;CompilerEndIf
-  InitScintilla()
+ ; InitScintilla()
   ScintillaGadget(#PB_GadgetType_Scintilla, 830, 5, 160,95,0 )
   ShortcutGadget(#PB_GadgetType_Shortcut, 830, 105, 160,95 ,-1)
   CanvasGadget(#PB_GadgetType_Canvas, 830, 205, 160,95 )
@@ -146,8 +146,8 @@ CompilerIf #PB_Compiler_IsMainFile ;= 100
   
 EndIf   
 CompilerEndIf
-; IDE Options = PureBasic 5.73 LTS (MacOS X - x64)
-; CursorPosition = 35
-; FirstLine = 10
+; IDE Options = PureBasic 6.40 (Windows - x64)
+; CursorPosition = 27
+; FirstLine = 15
 ; Folding = --
 ; EnableXP

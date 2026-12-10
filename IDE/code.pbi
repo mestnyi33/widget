@@ -560,12 +560,12 @@ Procedure   MakeID( class$, *rootParent._s_PARENT )
    Protected result
    Protected._s_WIDGET *e
    
-   If StartEnum( *rootParent ) : *e = widget()
+   If StartNext( *e, *rootParent ) 
       If Trim(UCase(GetClass( *e)), "#") = Trim(UCase(class$), "#")
          result = *e
          Break
       EndIf
-      StopEnum( )
+      StopNext( *e, *rootParent )
    EndIf
    
    
@@ -1389,21 +1389,30 @@ Procedure$  Generate_CodeObject( *mdi, *g._s_WIDGET, space$ )
    EndSelect
    
    ;
-   ;\\ close list
+;    ;\\ close list
+;    If *g\BeforeWidget( )
+;       ; Panel; Container; ScrollArea
+;       If IsContainer( *g\BeforeWidget( ) ) > 2
+;          ;
+;          PushListPosition( widgets( ))
+;          If ChangeCurrentElement( widgets( ), *g\address )
+;             PreviousElement( widgets( ))
+;             result$ + MakeCloseList( widgets( ), *g\BeforeWidget( ))
+;          EndIf     
+;          PopListPosition( widgets( ))
+;          ;
+;       EndIf
+;    EndIf
+      ;\\ close list
    If *g\BeforeWidget( )
       ; Panel; Container; ScrollArea
       If IsContainer( *g\BeforeWidget( ) ) > 2
-         ;
-         PushListPosition( widgets( ))
-         If ChangeCurrentElement( widgets( ), *g\address )
-            PreviousElement( widgets( ))
-            result$ + MakeCloseList( widgets( ), *g\BeforeWidget( ))
-         EndIf     
-         PopListPosition( widgets( ))
-         ;
+         If *g\prev[0]
+            result$ + MakeCloseList( *g\prev[0], *g\BeforeWidget( ) )
+         EndIf
       EndIf
    EndIf
-   
+
    ;
    ;\\ add panel item
    Static TabParent
@@ -2042,8 +2051,8 @@ CompilerIf #PB_Compiler_IsMainFile
    EndIf
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 1579
-; FirstLine = 1177
-; Folding = 0f-v---f-------------------9------++r+f---------------
+; CursorPosition = 567
+; FirstLine = 483
+; Folding = 0f-v---f-------------------9------+-r-f---------------
 ; EnableXP
 ; DPIAware

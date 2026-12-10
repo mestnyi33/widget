@@ -509,6 +509,7 @@ CompilerIf Not Defined(Structures, #PB_Module)
       
       ;--     WIDGET
       Structure _s_WIDGET 
+         *address         ; widget( )\ list address
          font.i
          fontID.i
         
@@ -649,7 +650,6 @@ CompilerIf Not Defined(Structures, #PB_Module)
          ; \gadget[2]     ; splitter( ) second gadget
          ;
          *data
-         *address         ; widget( )\ list address
          *cursor[4]  
          ; \cursor[0]     ; this cursor
          ; \cursor[1]     ; current cursor
@@ -750,8 +750,8 @@ CompilerIf Not Defined(Structures, #PB_Module)
    EndModule
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 513
-; FirstLine = 503
-; Folding = ---------n--
+; CursorPosition = 469
+; FirstLine = 464
+; Folding = ---------H--
 ; Optimizer
 ; EnableXP

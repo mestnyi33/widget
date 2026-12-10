@@ -643,25 +643,35 @@ DeclareModule Gadget
       
       ;- GADGETs
       Macro TreeGadget(_gadget_, _x_,_y_,_width_,_height_, Flags=0)
-         Widget::Gadget(#PB_GadgetType_Tree, _gadget_, _x_,_y_,_width_,_height_, "", 0,0,0, Flags)
+         widgets::Gadget(#PB_GadgetType_Tree, _gadget_, _x_,_y_,_width_,_height_, "", Flags)
       EndMacro
       Macro ButtonGadget(_gadget_, _x_,_y_,_width_,_height_, Text, Flags=0)
-         Widget::Gadget(#PB_GadgetType_Button, _gadget_, _x_,_y_,_width_,_height_, Text, 0,0,0, Flags)
+         widgets::Gadget(#PB_GadgetType_Button, _gadget_, _x_,_y_,_width_,_height_, Text, Flags)
       EndMacro
       Macro TextGadget(_gadget_, _x_,_y_,_width_,_height_, Text, Flags=0)
-         Widget::Gadget(#PB_GadgetType_Text, _gadget_, _x_,_y_,_width_,_height_, Text, 0,0,0, Flags)
+         widgets::Gadget(#PB_GadgetType_Text, _gadget_, _x_,_y_,_width_,_height_, Text, Flags)
       EndMacro
       Macro CheckBoxGadget(_gadget_, _x_,_y_,_width_,_height_, Text, Flags=0)
-         Widget::Gadget(#PB_GadgetType_CheckBox, _gadget_, _x_,_y_,_width_,_height_, Text, 0,0,0, Flags)
+         widgets::Gadget(#PB_GadgetType_CheckBox, _gadget_, _x_,_y_,_width_,_height_, Text, Flags)
       EndMacro
       Macro OptionGadget(_gadget_, _x_,_y_,_width_,_height_, Text, Flags=0)
-         Widget::Gadget(#PB_GadgetType_Option, _gadget_, _x_,_y_,_width_,_height_, Text, 0,0,0, Flags)
+         widgets::Gadget(#PB_GadgetType_Option, _gadget_, _x_,_y_,_width_,_height_, Text, Flags)
       EndMacro
       Macro HyperLinkGadget(_gadget_, _x_,_y_,_width_,_height_, Text, Color, Flags=0)
-         Widget::Gadget(#PB_GadgetType_HyperLink, _gadget_, _x_,_y_,_width_,_height_, Text, Color,0,0, Flags)
+         widgets::Gadget(#PB_GadgetType_HyperLink, _gadget_, _x_,_y_,_width_,_height_, Text, Color,Flags)
       EndMacro
       Macro SplitterGadget(_gadget_, _x_,_y_,_width_,_height_, gadget1, gadget2, Flags=0)
-         Widget::Gadget(#PB_GadgetType_Splitter, _gadget_, _x_,_y_,_width_,_height_, "", gadget1,gadget2,0, Flags)
+         widgets::Gadget(#PB_GadgetType_Splitter, _gadget_, _x_,_y_,_width_,_height_, "", gadget1,gadget2,Flags)
+      EndMacro
+      Macro ScrollBarGadget(_gadget_, _x_,_y_,_width_,_height_, _min_, _max_, _page_length_, _flags_=0)
+         widgets::Gadget(#PB_GadgetType_ScrollBar, _gadget_, _x_,_y_,_width_,_height_, "", _min_, _max_, _page_length_, _flags_)
+      EndMacro
+      Macro ScrollAreaGadget(_gadget_, _x_,_y_,_width_,_height_, _ScrollAreaWidth_, _ScrollAreaHeight_, _ScrollStep_=1, _flags_=0)
+         widgets::Gadget(#PB_GadgetType_ScrollArea, _gadget_, _x_,_y_,_width_,_height_, "", _ScrollAreaWidth_, _ScrollAreaHeight_, _ScrollStep_, _flags_)
+      EndMacro
+      
+      Macro CloseGadgetList( )
+         widgets::CloseList( )
       EndMacro
       
       Declare SetGadgetAttribute_(Gadget, Attribute, Value)
@@ -729,25 +739,24 @@ DeclareModule Gadget
       
       
       Procedure EventData_()
-         If Widget::EventWidget( ) And Widget::EventWidget( )\data
-            ProcedureReturn Widget::EventWidget( )\data
+         If widgets::EventWidget( ) 
+            ProcedureReturn widgets::EventWidget( )\data
          Else
             ProcedureReturn PB(EventData)()
          EndIf
       EndProcedure
       
       Procedure EventType_()
-         If Widget::EventWidget( ) And Widget::EventWidget( )\enter
-            ProcedureReturn Widget::EventWidget( )\type
+         If widgets::WidgetEvent( ) 
+            ProcedureReturn widgets::PBEventType(widgets::WidgetEvent( ))
          Else
             ProcedureReturn PB(EventType)()
          EndIf
       EndProcedure
       
       Procedure EventGadget_()
-         If Widget::EventWidget( ) And
-            Widget::EventWidget( )\root
-            ProcedureReturn Widget::EventWidget( )\root\canvas\gadget
+         If widgets::EventWidget( ) 
+            ProcedureReturn widgets::EventWidget( )\root\canvas\gadget
          Else
             ProcedureReturn PB(EventGadget)()
          EndIf
@@ -755,429 +764,464 @@ DeclareModule Gadget
       
       Procedure  FreeGadget_(Gadget)
          If PB(IsGadget)(Gadget)
-            If Widget::gadgets(Str(Gadget))
-               ProcedureReturn Widget::Free(Widget::gadgets())
+            Protected Root = key::GetData(GadgetID(Gadget))
+            If Root
+               ProcedureReturn widgets::Free(Root)
             Else
                ProcedureReturn PB(FreeGadget)(Gadget)
             EndIf
          ElseIf Gadget
-            ProcedureReturn Widget::Free(Gadget)
+            ProcedureReturn widgets::Free(Gadget)
          EndIf
       EndProcedure
       
       Procedure GadgetWidth_(Gadget, mode)
          If PB(IsGadget)(Gadget)
-            If Widget::gadgets(Str(Gadget)) 
-               ProcedureReturn Widget::Width(Widget::gadgets(), mode)
+            Protected Root = key::GetData(GadgetID(Gadget))
+            If Root
+               ProcedureReturn widgets::Width(Root, mode)
             Else
                ProcedureReturn PB(GadgetWidth)(Gadget, mode)
             EndIf
          ElseIf Gadget
-            ProcedureReturn Widget::Width(Gadget, mode)
+            ProcedureReturn widgets::Width(Gadget, mode)
          EndIf
       EndProcedure
       
       Procedure GadgetHeight_(Gadget, mode)
          If PB(IsGadget)(Gadget)
-            If Widget::gadgets(Str(Gadget))
-               ProcedureReturn Widget::Height(Widget::gadgets(), mode)
+            Protected Root = key::GetData(GadgetID(Gadget))
+            If Root
+               ProcedureReturn widgets::Height(Root, mode)
             Else
                ProcedureReturn PB(GadgetHeight)(Gadget, mode)
             EndIf
          ElseIf Gadget
-            ProcedureReturn Widget::Height(Gadget, mode)
+            ProcedureReturn widgets::Height(Gadget, mode)
          EndIf
       EndProcedure
       
       Procedure GadgetType_(Gadget)
          If PB(IsGadget)(Gadget)
-            If Widget::gadgets(Str(Gadget))
-               ProcedureReturn Widget::GetType(Widget::gadgets())
+            Protected Root = key::GetData(GadgetID(Gadget))
+             If Root
+               ProcedureReturn widgets::GetType(Root)
             Else
                ProcedureReturn PB(GadgetType)(Gadget)
             EndIf
          ElseIf Gadget
-            ProcedureReturn Widget::GetType(Gadget)
+            ProcedureReturn widgets::GetType(Gadget)
          EndIf
       EndProcedure
       
       Procedure BindGadgetEvent_(Gadget, *Callback, EventType=#PB_All)
          If PB(IsGadget)(Gadget)
-            If Widget::gadgets(Str(Gadget))
-               ProcedureReturn Widget::Bind(Widget::gadgets(), *Callback, EventType)
+            Protected Root = key::GetData(GadgetID(Gadget))
+             If Root
+               ProcedureReturn widgets::Bind(Root, *Callback, EventType)
             Else
                ProcedureReturn PB(BindGadgetEvent)(Gadget, *Callback, EventType)
             EndIf
          ElseIf Gadget
-            ProcedureReturn Widget::Bind(Gadget, *Callback, EventType)
+            ProcedureReturn widgets::Bind(Gadget, *Callback, EventType)
          EndIf
       EndProcedure
       
       ;-
       Procedure CountGadgetItems_(Gadget)
          If PB(IsGadget)(Gadget)
-            If Widget::gadgets(Str(Gadget))
-               ProcedureReturn Widget::CountItems(Widget::gadgets())
+            Protected Root = key::GetData(GadgetID(Gadget))
+             If Root
+               ProcedureReturn widgets::CountItems(Root)
             Else
                ProcedureReturn PB(CountGadgetItems)(Gadget)
             EndIf
          ElseIf Gadget
-            ProcedureReturn Widget::CountItems(Gadget)
+            ProcedureReturn widgets::CountItems(Gadget)
          EndIf
       EndProcedure
       
       Procedure ClearGadgetItems_(Gadget)
          If PB(IsGadget)(Gadget)
-            If Widget::gadgets(Str(Gadget))
-               ProcedureReturn Widget::ClearItems(Widget::gadgets())
+            Protected Root = key::GetData(GadgetID(Gadget))
+            If Root
+                ProcedureReturn widgets::ClearItems(Root)
             Else
                ProcedureReturn PB(ClearGadgetItems)(Gadget)
             EndIf
          ElseIf Gadget
-            ProcedureReturn Widget::ClearItems(Gadget)
+            ProcedureReturn widgets::ClearItems(Gadget)
          EndIf
       EndProcedure
       
       Procedure RemoveGadgetItem_(Gadget, Position)
          If PB(IsGadget)(Gadget)
-            If Widget::gadgets(Str(Gadget))
-               ProcedureReturn Widget::RemoveItem(Widget::gadgets(), Position)
+            Protected Root = key::GetData(GadgetID(Gadget))
+             If Root
+               ProcedureReturn widgets::RemoveItem(Root, Position)
             Else
                ProcedureReturn PB(RemoveGadgetItem)(Gadget, Position)
             EndIf
          ElseIf Gadget
-            ProcedureReturn Widget::RemoveItem(Gadget, Position)
+            ProcedureReturn widgets::RemoveItem(Gadget, Position)
          EndIf
       EndProcedure
       
       
       Procedure AddGadgetItem_(Gadget, Position, Text$, ImageID=0, Flag=0)
          If PB(IsGadget)(Gadget)
-            If Widget::gadgets(Str(Gadget))
-               ProcedureReturn Widget::AddItem(Widget::gadgets(), Position, Text$, IDImage(ImageID), Flag)
+            Protected Root = key::GetData(GadgetID(Gadget))
+             If Root
+               ProcedureReturn widgets::AddItem(Root, Position, Text$, IDImage(ImageID), Flag)
             Else
                ProcedureReturn PB(AddGadgetItem)(Gadget, Position, Text$, ImageID, Flag)
             EndIf
          ElseIf Gadget
-            ProcedureReturn Widget::AddItem(Gadget, Position, Text$, IDImage(ImageID), Flag)
+            ProcedureReturn widgets::AddItem(Gadget, Position, Text$, IDImage(ImageID), Flag)
          EndIf
       EndProcedure
       
       ;   Procedure AddGadgetColumn_(Gadget, Position, Title$, Width)
-      ;   ;  ProcedureReturn widget::AddColumn(widget::gadgets(), Position, Title$, Width)
+      ;   ;  ProcedureReturn widgets::AddColumn(root, Position, Title$, Width)
       ;   EndProcedure
       
       Procedure ResizeGadget_(Gadget, X,Y,Width,Height)
          If PB(IsGadget)(Gadget)
-            If Widget::gadgets(Str(Gadget))
-               ProcedureReturn Widget::Resize(Widget::gadgets(), X,Y,Width,Height)
+            Protected Root = key::GetData(GadgetID(Gadget))
+             If Root
+               ProcedureReturn widgets::Resize(Root, X,Y,Width,Height)
             Else
                ProcedureReturn PB(ResizeGadget)(Gadget, X,Y,Width,Height)
             EndIf
          ElseIf Gadget
-            ProcedureReturn Widget::Resize(Gadget, X,Y,Width,Height)
+            ProcedureReturn widgets::Resize(Gadget, X,Y,Width,Height)
          EndIf
       EndProcedure
       
       ;-
       Procedure SetGadgetAttribute_(Gadget, Attribute, Value)
          If PB(IsGadget)(Gadget)
-            If Widget::gadgets(Str(Gadget))
-               ProcedureReturn Widget::SetAttribute(Widget::gadgets(), Attribute, Value)
+            Protected Root = key::GetData(GadgetID(Gadget))
+             If Root
+               ProcedureReturn widgets::SetAttribute(Root, Attribute, Value)
             Else
                ProcedureReturn PB(SetGadgetAttribute)(Gadget, Attribute, Value)
             EndIf
          ElseIf Gadget
-            ProcedureReturn Widget::SetAttribute(Gadget, Attribute, Value)
+            ProcedureReturn widgets::SetAttribute(Gadget, Attribute, Value)
          EndIf
       EndProcedure
       
       Procedure SetGadgetColor_(Gadget, ColorType, Color) ; no
          If PB(IsGadget)(Gadget)
-            If Widget::gadgets(Str(Gadget))
-               ProcedureReturn Widget::SetColor(Widget::gadgets(), ColorType, Color)
+            Protected Root = key::GetData(GadgetID(Gadget))
+              If Root
+              ProcedureReturn widgets::SetColor(Root, ColorType, Color)
             Else
                ProcedureReturn PB(SetGadgetColor)(Gadget, ColorType, Color)
             EndIf
          ElseIf Gadget
-            ProcedureReturn Widget::SetColor(Gadget, ColorType, Color)
+            ProcedureReturn widgets::SetColor(Gadget, ColorType, Color)
          EndIf
       EndProcedure
       
       Procedure SetGadgetData_(Gadget, Value) ; no
          If PB(IsGadget)(Gadget)
-            If Widget::gadgets(Str(Gadget))
-               ;         ProcedureReturn widget::SetData(widget::gadgets(), Value)
+            Protected Root = key::GetData(GadgetID(Gadget))
+             If Root
+               ;         ProcedureReturn widgets::SetData(root, Value)
             Else
                ProcedureReturn PB(SetGadgetData)(Gadget, Value)
             EndIf
          ElseIf Gadget
-            ;       ProcedureReturn widget::SetData(Gadget, Value)
+            ;       ProcedureReturn widgets::SetData(Gadget, Value)
          EndIf
       EndProcedure
       
       Procedure SetGadgetFont_(Gadget, FontID)
          If PB(IsGadget)(Gadget)
-            If Widget::gadgets(Str(Gadget))
-               ProcedureReturn Widget::SetFont(Widget::gadgets(), FontID)
+            Protected Root = key::GetData(GadgetID(Gadget))
+             If Root
+               ProcedureReturn widgets::SetFont(Root, FontID)
             Else
                ProcedureReturn PB(SetGadgetFont)(Gadget, FontID)
             EndIf
          ElseIf Gadget
-            ProcedureReturn Widget::SetFont(Gadget, FontID)
+            ProcedureReturn widgets::SetFont(Gadget, FontID)
          EndIf
       EndProcedure
       
       Procedure SetGadgetItemAttribute_(Gadget, Item, Attribute, Value, Column=0) ; no
          If PB(IsGadget)(Gadget)
-            If widget::gadgets(Str(Gadget))
-               ;         ProcedureReturn widget::SetItemAttribute(widget::gadgets(), Item, Attribute, Value, Column)
+            Protected Root = key::GetData(GadgetID(Gadget))
+             If Root
+               ;         ProcedureReturn widgets::SetItemAttribute(root, Item, Attribute, Value, Column)
             Else
                ProcedureReturn PB(SetGadgetItemAttribute)(Gadget, Item, Attribute, Value, Column)
             EndIf
          ElseIf Gadget
-            ;       ProcedureReturn widget::SetItemAttribute(Gadget, Item, Attribute, Value, Column)
+            ;       ProcedureReturn widgets::SetItemAttribute(Gadget, Item, Attribute, Value, Column)
          EndIf
       EndProcedure
       
       Procedure SetGadgetItemColor_(Gadget, Item, ColorType, Color, Column=0)
          If PB(IsGadget)(Gadget)
-            If widget::gadgets(Str(Gadget))
-               ProcedureReturn widget::SetItemColor(widget::gadgets(), Item, ColorType, Color, Column)
+            Protected Root = key::GetData(GadgetID(Gadget))
+              If Root
+              ProcedureReturn widgets::SetItemColor(Root, Item, ColorType, Color, Column)
             Else
                ProcedureReturn PB(SetGadgetItemColor)(Gadget, Item, ColorType, Color, Column)
             EndIf
          ElseIf Gadget
-            ProcedureReturn widget::SetItemColor(Gadget, Item, ColorType, Color, Column)
+            ProcedureReturn widgets::SetItemColor(Gadget, Item, ColorType, Color, Column)
          EndIf
       EndProcedure
       
       Procedure SetGadgetItemData_(Gadget, Item, Value) ; no
          If PB(IsGadget)(Gadget)
-            If widget::gadgets(Str(Gadget))
-               ;         ProcedureReturn widget::SetItemData(widget::gadgets(), Item, Value)
+            Protected Root = key::GetData(GadgetID(Gadget))
+             If Root
+               ;         ProcedureReturn widgets::SetItemData(root, Item, Value)
             ElseIf Gadget
                ProcedureReturn PB(SetGadgetItemData)(Gadget, Item, Value)
             EndIf
          ElseIf Gadget
-            ;       ProcedureReturn widget::SetItemData(Gadget, Item, Value)
+            ;       ProcedureReturn widgets::SetItemData(Gadget, Item, Value)
          EndIf
       EndProcedure
       
       Procedure SetGadgetItemFont_(Gadget, Item, FontID)
          If PB(IsGadget)(Gadget)
-            If widget::gadgets(Str(Gadget))
-               ProcedureReturn widget::SetItemFont(widget::gadgets(), Item, FontID)
+            Protected Root = key::GetData(GadgetID(Gadget))
+             If Root
+               ProcedureReturn widgets::SetItemFont(Root, Item, FontID)
             Else
                ;         ProcedureReturn PB(SetGadgetItemFont)(Gadget, Item, FontID)
             EndIf
          ElseIf Gadget
-            ProcedureReturn widget::SetItemFont(Gadget, Item, FontID)
+            ProcedureReturn widgets::SetItemFont(Gadget, Item, FontID)
          EndIf
       EndProcedure
       
       Procedure SetGadgetItemImage_(Gadget, Item, ImageID)
          If PB(IsGadget)(Gadget)
-            If widget::gadgets(Str(Gadget))
-               ProcedureReturn widget::SetItemImage(widget::gadgets(), Item, IDImage(ImageID))
+            Protected Root = key::GetData(GadgetID(Gadget))
+              If Root
+              ProcedureReturn widgets::SetItemImage(Root, Item, IDImage(ImageID))
             Else
                ProcedureReturn PB(SetGadgetItemImage)(Gadget, Item, ImageID)
             EndIf
          ElseIf Gadget
-            ProcedureReturn widget::SetItemImage(Gadget, Item, IDImage(ImageID))
+            ProcedureReturn widgets::SetItemImage(Gadget, Item, IDImage(ImageID))
          EndIf
       EndProcedure
       
       Procedure SetGadgetItemState_(Gadget, Position, State)
          If PB(IsGadget)(Gadget)
-            If widget::gadgets(Str(Gadget))
-               ProcedureReturn widget::SetItemState(widget::gadgets(), Position, State)
+            Protected Root = key::GetData(GadgetID(Gadget))
+              If Root
+              ProcedureReturn widgets::SetItemState(Root, Position, State)
             Else
                ProcedureReturn PB(SetGadgetItemState)(Gadget, Position, State)
             EndIf
          ElseIf Gadget
-            ProcedureReturn widget::SetItemState(Gadget, Position, State)
+            ProcedureReturn widgets::SetItemState(Gadget, Position, State)
          EndIf
       EndProcedure
       
       Procedure SetGadgetItemText_(Gadget, Position, Text$, Column=0)
          If PB(IsGadget)(Gadget)
-            If widget::gadgets(Str(Gadget))
-               ProcedureReturn widget::SetItemText(widget::gadgets(), Position, Text$, Column)
+            Protected Root = key::GetData(GadgetID(Gadget))
+             If Root
+               ProcedureReturn widgets::SetItemText(Root, Position, Text$, Column)
             Else
                ProcedureReturn PB(SetGadgetItemText)(Gadget, Position, Text$, Column)
             EndIf
          ElseIf Gadget
-            ProcedureReturn widget::SetItemText(Gadget, Position, Text$, Column)
+            ProcedureReturn widgets::SetItemText(Gadget, Position, Text$, Column)
          EndIf
       EndProcedure
       
       Procedure SetGadgetState_(Gadget, State)
          If PB(IsGadget)(Gadget)
-            If widget::gadgets(Str(Gadget))
-               ProcedureReturn widget::SetState(widget::gadgets(), State)
+            Protected Root = key::GetData(GadgetID(Gadget))
+              If Root
+              ProcedureReturn widgets::SetState(Root, State)
             Else
                ProcedureReturn PB(SetGadgetState)(Gadget, State)
             EndIf
          ElseIf Gadget
-            ProcedureReturn widget::SetState(Gadget, State)
+            ProcedureReturn widgets::SetState(Gadget, State)
          EndIf
       EndProcedure
       
       Procedure SetGadgetText_(Gadget, Text$)
          If PB(IsGadget)(Gadget)
-            If widget::gadgets(Str(Gadget))
-               ProcedureReturn widget::SetText(widget::gadgets(), Text$)
+            Protected Root = key::GetData(GadgetID(Gadget))
+              If Root
+              ProcedureReturn widgets::SetText(Root, Text$)
             Else
                ProcedureReturn PB(SetGadgetText)(Gadget, Text$)
             EndIf
          ElseIf Gadget
-            ProcedureReturn widget::SetText(Gadget, Text$)
+            ProcedureReturn widgets::SetText(Gadget, Text$)
          EndIf
       EndProcedure
       
       ;-
       Procedure GetGadgetAttribute_(Gadget, Attribute)
          If PB(IsGadget)(Gadget)
-            If widget::gadgets(Str(Gadget))
-               ProcedureReturn widget::GetAttribute(widget::gadgets(), Attribute)
+            Protected Root = key::GetData(GadgetID(Gadget))
+              If Root
+              ProcedureReturn widgets::GetAttribute(Root, Attribute)
             Else
                ProcedureReturn PB(GetGadgetAttribute)(Gadget, Attribute)
             EndIf
          ElseIf Gadget
-            ProcedureReturn widget::GetAttribute(Gadget, Attribute)
+            ProcedureReturn widgets::GetAttribute(Gadget, Attribute)
          EndIf
       EndProcedure
       
       Procedure GetGadgetColor_(Gadget, ColorType) ; no
          If PB(IsGadget)(Gadget)
-            If widget::gadgets(Str(Gadget))
-               ;         ProcedureReturn widget::GetColor(widget::gadgets(), ColorType)
+            Protected Root = key::GetData(GadgetID(Gadget))
+              If Root
+              ;         ProcedureReturn widgets::GetColor(root, ColorType)
             Else
                ProcedureReturn PB(GetGadgetColor)(Gadget, ColorType)
             EndIf
          ElseIf Gadget
-            ;       ProcedureReturn widget::GetColor(Gadget, ColorType)
+            ;       ProcedureReturn widgets::GetColor(Gadget, ColorType)
          EndIf
       EndProcedure
       
       Procedure GetGadgetData_(Gadget) ; no
          If PB(IsGadget)(Gadget)
-            If widget::gadgets(Str(Gadget))
-               ;         ProcedureReturn widget::GetData(widget::gadgets())
+            Protected Root = key::GetData(GadgetID(Gadget))
+             If Root
+               ;         ProcedureReturn widgets::GetData(root)
             Else
-               ProcedureReturn widget::gadgets()
+               ProcedureReturn Root
             EndIf
          ElseIf Gadget
-            ;       ProcedureReturn widget::GetData(Gadget)
+            ;       ProcedureReturn widgets::GetData(Gadget)
          EndIf
       EndProcedure
       
       Procedure GetGadgetFont_(Gadget)
          If PB(IsGadget)(Gadget)
-            If widget::gadgets(Str(Gadget))
-               ProcedureReturn widget::GetFont(widget::gadgets())
+            Protected Root = key::GetData(GadgetID(Gadget))
+             If Root
+               ProcedureReturn widgets::GetFont(Root)
             Else
                ProcedureReturn PB(GetGadgetFont)(Gadget)
             EndIf
          ElseIf Gadget
-            ProcedureReturn widget::GetFont(Gadget)
+            ProcedureReturn widgets::GetFont(Gadget)
          EndIf
       EndProcedure
       
       Procedure GetGadgetItemAttribute_(Gadget, Item, Attribute, Column=0)
          If PB(IsGadget)(Gadget)
-            If widget::gadgets(Str(Gadget))
-               ProcedureReturn widget::GetItemAttribute(widget::gadgets(), Item, Attribute, Column)
+            Protected Root = key::GetData(GadgetID(Gadget))
+              If Root
+              ProcedureReturn widgets::GetItemAttribute(Root, Item, Attribute, Column)
             Else
                ProcedureReturn PB(GetGadgetItemAttribute)(Gadget, Item, Attribute, Column)
             EndIf
          ElseIf Gadget
-            ProcedureReturn widget::GetItemAttribute(Gadget, Item, Attribute, Column)
+            ProcedureReturn widgets::GetItemAttribute(Gadget, Item, Attribute, Column)
          EndIf
       EndProcedure
       
       Procedure GetGadgetItemColor_(Gadget, Item, ColorType, Column=0)
          If PB(IsGadget)(Gadget)
-            If widget::gadgets(Str(Gadget))
-               ProcedureReturn widget::GetItemColor(widget::gadgets(), Item, ColorType, Column)
+            Protected Root = key::GetData(GadgetID(Gadget))
+              If Root
+              ProcedureReturn widgets::GetItemColor(Root, Item, ColorType, Column)
             Else
                ProcedureReturn PB(GetGadgetItemColor)(Gadget, Item, ColorType, Column)
             EndIf
          ElseIf Gadget
-            ProcedureReturn widget::GetItemColor(Gadget, Item, ColorType, Column)
+            ProcedureReturn widgets::GetItemColor(Gadget, Item, ColorType, Column)
          EndIf
       EndProcedure
       
       Procedure GetGadgetItemData_(Gadget, Item) ; no
          If PB(IsGadget)(Gadget)
-            If widget::gadgets(Str(Gadget))
-               ;         ProcedureReturn widget::GetItemData(widget::gadgets(), Item)
+            Protected Root = key::GetData(GadgetID(Gadget))
+             If Root
+               ;         ProcedureReturn widgets::GetItemData(root, Item)
             Else
                ProcedureReturn PB(GetGadgetItemData)(Gadget, Item)
             EndIf
          ElseIf Gadget
-            ;       ProcedureReturn widget::GetItemData(Gadget, Item)
+            ;       ProcedureReturn widgets::GetItemData(Gadget, Item)
          EndIf
       EndProcedure
       
       Procedure GetGadgetItemImage_(Gadget, Item)
          If PB(IsGadget)(Gadget)
-            If widget::gadgets(Str(Gadget))
-               ProcedureReturn widget::GetItemImage(widget::gadgets(), Item)
+            Protected Root = key::GetData(GadgetID(Gadget))
+             If Root
+               ProcedureReturn widgets::GetItemImage(Root, Item)
             Else
                ; ProcedureReturn PB(GetGadgetItemImage)(Gadget, Item)
             EndIf
          ElseIf Gadget
-            ProcedureReturn widget::GetItemImage(Gadget, Item)
+            ProcedureReturn widgets::GetItemImage(Gadget, Item)
          EndIf
       EndProcedure
       
       Procedure GetGadgetItemState_(Gadget, Position)
          If PB(IsGadget)(Gadget)
-            If widget::gadgets(Str(Gadget))
-               ProcedureReturn widget::GetItemState(widget::gadgets(), Position)
+            Protected Root = key::GetData(GadgetID(Gadget))
+             If Root
+               ProcedureReturn widgets::GetItemState(Root, Position)
             Else
                ProcedureReturn PB(GetGadgetItemState)(Gadget, Position)
             EndIf
          ElseIf Gadget
-            ProcedureReturn widget::GetItemState(Gadget, Position)
+            ProcedureReturn widgets::GetItemState(Gadget, Position)
          EndIf
       EndProcedure
       
       Procedure.s GetGadgetItemText_(Gadget, Position, Column=0)
          If PB(IsGadget)(Gadget)
-            If widget::gadgets(Str(Gadget))
-               ProcedureReturn widget::GetItemText(widget::gadgets(), Position, Column)
+            Protected Root = key::GetData(GadgetID(Gadget))
+              If Root
+              ProcedureReturn widgets::GetItemText(Root, Position, Column)
             Else
                ProcedureReturn PB(GetGadgetItemText)(Gadget, Position, Column)
             EndIf
          ElseIf Gadget
-            ProcedureReturn widget::GetItemText(Gadget, Position, Column)
+            ProcedureReturn widgets::GetItemText(Gadget, Position, Column)
          EndIf
       EndProcedure
       
       Procedure GetGadgetState_(Gadget)
          If PB(IsGadget)(Gadget)
-            If widget::gadgets(Str(Gadget))
-               ProcedureReturn widget::GetState(widget::gadgets())
+            Protected Root = key::GetData(GadgetID(Gadget))
+              If Root
+              ProcedureReturn widgets::GetState(Root)
             Else
                ProcedureReturn PB(GetGadgetState)(Gadget)
             EndIf
          ElseIf Gadget
-            ProcedureReturn widget::GetState(Gadget)
+            ProcedureReturn widgets::GetState(Gadget)
          EndIf
       EndProcedure
       
       Procedure.s GetGadgetText_(Gadget)
          If PB(IsGadget)(Gadget)
-            If widget::gadgets(Str(Gadget))
-               ProcedureReturn widget::GetText(widget::gadgets())
+            Protected Root = key::GetData(GadgetID(Gadget))
+              If Root
+              ProcedureReturn widgets::GetText(Root)
             Else
                ProcedureReturn PB(GetGadgetText)(Gadget)
             EndIf
          ElseIf Gadget
-            ProcedureReturn widget::GetText(Gadget)
+            ProcedureReturn widgets::GetText(Gadget)
          EndIf
       EndProcedure
       
@@ -1258,7 +1302,7 @@ DeclareModule Gadget
                   ClearGadgetItems(2)
                EndIf
                
-               ; widget::Redraw(GetGadgetData(1))
+               ; widgets::Redraw(GetGadgetData(1))
                
             Case #PB_EventType_LeftDoubleClick : Debug "gadget " +EventGadget+ " ldclick item = " + EventItem +" data "+ EventData +" State "+ State
             Case #PB_EventType_Change    : Debug "gadget " +EventGadget+ " change item = " + EventItem +" data "+ EventData +" State "+ State
@@ -1345,8 +1389,8 @@ DeclareModule Gadget
       EndIf
    CompilerEndIf
    
-; IDE Options = PureBasic 6.00 LTS (MacOS X - x64)
-; CursorPosition = 799
-; FirstLine = 786
-; Folding = -------------------------------
+; IDE Options = PureBasic 6.40 (Windows - x64)
+; CursorPosition = 673
+; FirstLine = 662
+; Folding = --------------------------------
 ; EnableXP

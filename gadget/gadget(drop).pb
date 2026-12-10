@@ -1,4 +1,4 @@
-﻿;XIncludeFile "gadgets.pbi" : UseModule gadget
+﻿XIncludeFile "gadgets.pbi" : UseModule Gadget
 
 CompilerIf Not Defined( PB_EventType_Drop, #PB_Constant )
   #PB_EventType_Drop = #PB_EventType_FirstCustomValue 
@@ -27,9 +27,9 @@ Global i, Event, font = LoadFont( 0, "Aria", 13 )
 Procedure Events( )
   Protected EventGadget.i = EventGadget( ),
             EventType.i = EventType( ),
-            ;EventItem.i = GetGadgetState( EventGadget ), 
-            EventData.i = EventData( )
-  
+             EventData.i = EventData( )
+  ;EventItem.i = GetGadgetState( EventGadget ), 
+           
   Protected i, Text$, Files$, Count
   
   ; DragStart event on the source s, initiate a drag & drop
@@ -219,8 +219,6 @@ If OpenWindow( #Window, 0, 0, 760, 310, "Drag & Drop", #PB_Window_SystemMenu|#PB
 EndIf
 
 End
-; IDE Options = PureBasic 6.12 LTS (Windows - x64)
-; CursorPosition = 199
-; FirstLine = 130
+; IDE Options = PureBasic 6.40 (Windows - x64)
 ; Folding = --9
 ; EnableXP

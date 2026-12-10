@@ -20,9 +20,9 @@ CompilerIf #PB_Compiler_IsMainFile
             Select GetText( EventWidget())
                Case "window_0_close" 
                   If #PB_MessageRequester_Yes = OpenMessage( "message", "Close a "+GetTitle( EventWidget( )\window )+"?", #PB_MessageRequester_YesNo | #PB_MessageRequester_Info )
-                     Define window = GetWindow( EventWidget( ) ) 
+                     Define Window = GetWindow( EventWidget( ) ) 
                     ; Free( @window) 
-                     PostFree( window) 
+                     PostFree( Window) 
                     ; Debug 4444
                   EndIf
                   
@@ -100,9 +100,9 @@ CompilerIf #PB_Compiler_IsMainFile
       WaitClose( )
    EndIf
 CompilerEndIf
-; IDE Options = PureBasic 6.20 (Windows - x64)
-; CursorPosition = 66
-; FirstLine = 45
+; IDE Options = PureBasic 6.40 (Windows - x64)
+; CursorPosition = 11
+; FirstLine = 4
 ; Folding = ---
 ; EnableXP
 ; DPIAware

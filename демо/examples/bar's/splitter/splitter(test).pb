@@ -1855,17 +1855,18 @@ Procedure   ide_open( X=50,Y=75,Width=1000,Height=700 )
    a_init( ide_design_MDI);, 0 )
    
    AddItem( ide_design_PANEL, -1, lng(#lng_CODE$) )
-   ide_design_CODE = Editor( 0,0,0,0, #__FLAG_autosize|#__FLAG_BorderLess ) : SetClass(ide_design_CODE, "ide_design_CODE" ) ; bug then move anchors window
+   ide_design_CODE = Button( 0,0,0,0, "ide_design_CODE", #__FLAG_autosize ) : SetClass(ide_design_CODE, "ide_design_CODE" ) ; bug then move anchors window
    SetBackColor( ide_design_CODE, $FFDCF9F6)
    
    AddItem( ide_design_PANEL, -1, "V-"+lng(#lng_CODE$) )
    
    ide_inspector_PANELBUTTON =  Button(0,0,0,0, "Events", #PB_Button_Toggle)
+   AddButtons( ide_design_PANEL, ide_inspector_PANELBUTTON, #__FLAG_AutoSize|#__FLAG_Right )
    CloseList( )
    ;BarPosition( ide_design_PANEL, 3 )
    
    ;
-   ide_debug_VIEW = Editor( 0,0,0,0, #PB_Editor_ReadOnly ) : SetClass(ide_debug_VIEW, "ide_debug_VIEW" )
+   ide_debug_VIEW = Button( 0,0,0,0, "ide_debug_VIEW" ) : SetClass(ide_debug_VIEW, "ide_debug_VIEW" )
    ;ide_debug_VIEW = Editor( 0,0,0,0) : SetClass(ide_debug_VIEW, "ide_debug_VIEW" )
    If Not ide_design_CODE
       ide_design_CODE = ide_debug_VIEW
@@ -1884,13 +1885,13 @@ Procedure   ide_open( X=50,Y=75,Width=1000,Height=700 )
    ide_inspector_VIEW = Tree( 0,0,0,0, #__FLAG_Borderless ) : SetClass(ide_inspector_VIEW, "ide_inspector_VIEW" ) ;, #__FLAG_gridlines )
    EnableDrop( ide_inspector_VIEW, #PB_Drop_Text, #PB_Drag_Link )
    
-   ide_inspector_PROPERTIES = Tree( 0,0,0,0 ) : SetClass(ide_inspector_PROPERTIES, "ide_inspector_PROPERTIES" )
+   ide_inspector_PROPERTIES = Button( 0,0,0,0, "ide_inspector_PROPERTIES" ) : SetClass(ide_inspector_PROPERTIES, "ide_inspector_PROPERTIES" )
    ide_inspector_SPLITTER = Splitter( 0,0,0,0, ide_inspector_VIEW, ide_inspector_PROPERTIES, #__FLAG_autosize) : SetClass(ide_inspector_SPLITTER, "ide_inspector_SPLITTER" )
    ; ide_inspector_SPLITTER = Splitter( 0,0,0,0, ide_inspector_PROPERTIES, ide_inspector_VIEW, #__FLAG_autosize) : SetClass(ide_inspector_SPLITTER, "ide_inspector_SPLITTER" )
    
    ; ide_inspector_PANEL_item_3 
    AddItem( ide_inspector_PANEL, -1, "events", 0, 0 )  
-   ide_inspector_EVENTS = Tree( 0,0,0,0, #__FLAG_autosize | #__FLAG_gridlines | #__FLAG_Borderless ) : SetClass(ide_inspector_PROPERTIES, "ide_inspector_PROPERTIES" )
+   ide_inspector_EVENTS = Button( 0,0,0,0, "1" ) : SetClass(ide_inspector_PROPERTIES, "ide_inspector_PROPERTIES" )
    
    ; ide_inspector_PANEL_close
    CloseList( )
@@ -1898,7 +1899,7 @@ Procedure   ide_open( X=50,Y=75,Width=1000,Height=700 )
    
    
    ; ide_inspector_ide_inspector_SPLITTER_text
-   ide_help_VIEW  = Text( 0,0,0,0, "help for the inspector", #PB_Text_Border ) : SetClass(ide_help_VIEW, "ide_help_VIEW" )
+   ide_help_VIEW  = Button( 0,0,0,0, "help for the inspector", #PB_Text_Border ) : SetClass(ide_help_VIEW, "ide_help_VIEW" )
    ;\\\ close inspector gadgets 
    
    ;
@@ -1974,8 +1975,8 @@ DataSection
    image_group_height:     : IncludeBinary "group/group_height.png"
 EndDataSection
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 1858
-; FirstLine = 1837
+; CursorPosition = 1862
+; FirstLine = 1851
 ; Folding = -------------------------------------
 ; EnableXP
 ; DPIAware

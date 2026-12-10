@@ -107,7 +107,7 @@ CompilerIf #PB_Compiler_IsMainFile
          
          PropertiesButton_Free(*g2)
          OpenList(*g2)
-         *this = Button(X,Y,Width,Height, *row\txt(0)\text)
+         *this = Button(X,Y,Width,Height, *row\txt(0)\str)
          CloseList()
          If *this
             SetData( *g2, *this )
@@ -313,8 +313,8 @@ CompilerIf #PB_Compiler_IsMainFile
    EndIf
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 66
-; FirstLine = 59
+; CursorPosition = 109
+; FirstLine = 105
 ; Folding = ---------
 ; EnableXP
 ; DPIAware

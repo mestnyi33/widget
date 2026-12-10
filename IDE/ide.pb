@@ -2894,6 +2894,208 @@ Procedure   ide_events( )
    
 EndProcedure
 
+Procedure CompareListAndChain(*root._s_ROOT)
+   Protected *cur._s_WIDGET
+   Protected listVis.i = 0
+   Protected chainVis.i = 0
+   Protected sOnlyInList.s = ""
+   Protected sOrderDiff.s = ""
+   
+   If Not *root : ProcedureReturn : EndIf
+   
+   ; 1. Собираем все видимые виджеты этого *root из плоского списка widgets()
+   PushListPosition(widgets())
+   ForEach widgets()
+      *cur = widgets()
+      If *cur\address And *cur\mask & #__MASK_Hidden = 0 And *cur\root = *root
+         listVis + 1
+         
+         ; Проверяем, доходит ли до этого виджета цепочка [1] от *root
+         Protected *scan._s_WIDGET = *root
+         Protected found.i = #False
+         While *scan
+            If *scan = *cur
+               found = #True
+               Break
+            EndIf
+            *scan = *scan\next[1]
+         Wend
+         
+         If Not found
+            sOnlyInList + *cur\class + " (address=" + Str(*cur\address) + "), "
+         EndIf
+      EndIf
+   Next
+   PopListPosition(widgets())
+   
+   ; 2. Считаем, сколько элементов проходит цепочка [1] с проверкой *cur\root = *root
+   *cur = *root\next[1]
+   While *cur And *cur\root = *root
+      chainVis + 1
+      *cur = *cur\next[1]
+   Wend
+   
+   Debug "=================================================="
+   Debug "СРАВНЕНИЕ СПИСКА И ЦЕПОЧКИ [1] для: " + *root\class
+   Debug "Видимых в widgets() (с address и root) : " + Str(listVis)
+   Debug "Видимых в цепочке [1] (до чужого root)  : " + Str(chainVis)
+   
+   If sOnlyInList <> ""
+      Debug "!!! ЕСТЬ В СПИСКЕ, НО НЕТ В ЦЕПОЧКЕ: " + sOnlyInList
+   EndIf
+   
+   ; 3. Выводим порядок последних 10 элементов в списке vs в цепочке [1] (для сверки Z-Order)
+   Protected sTailList.s = "", sTailChain.s = "", cnt.i = 0
+   PushListPosition(widgets())
+   If LastElement(widgets())
+      Repeat
+         *cur = widgets()
+         If *cur\address And *cur\mask & #__MASK_Hidden = 0 And *cur\root = *root
+            sTailList + *cur\class + " <- "
+            cnt + 1
+         EndIf
+      Until PreviousElement(widgets()) = #False Or cnt >= 10
+   EndIf
+   PopListPosition(widgets())
+   
+   *cur = *root
+   While *cur\next[1] And *cur\next[1]\root = *root
+      *cur = *cur\next[1]
+   Wend
+   cnt = 0
+   While *cur And *cur <> *root And cnt < 10
+      sTailChain + *cur\class + " <- "
+      cnt + 1
+      *cur = *cur\prev[1]
+   Wend
+   
+   Debug "Хвост списка (сверху вниз): " + sTailList
+   Debug "Хвост цепочки (сверху вниз): " + sTailChain
+   Debug "=================================================="
+EndProcedure
+Procedure CheckChain1Sync(*root._s_ROOT)
+   Protected *cur0._s_WIDGET = *root
+   Protected *cur1._s_WIDGET = *root
+   Protected count0_vis.i = 0
+   Protected count1.i = 0
+   Protected sLost.s = ""
+   
+   If Not *root : ProcedureReturn : EndIf
+   
+   ; 1. Считаем все реально видимые виджеты в полной цепочке [0]
+   While *cur0
+      If *cur0\mask & #__MASK_Hidden = 0
+         count0_vis + 1
+         
+         ; Проверяем, есть ли этот видимый виджет в цепочке [1]
+         ; (у видимого элемента кроме Root должен быть prev[1] <> #Null)
+         If *cur0 <> *root And *cur0\prev[1] = #Null
+            sLost + *cur0\class + " (ВЫПАЛ из [1]), "
+         EndIf
+      EndIf
+      *cur0 = *cur0\next[0]
+   Wend
+   
+   ; 2. Считаем, сколько элементов реально проходит цепочка [1] от Root
+   While *cur1
+      count1 + 1
+      *cur1 = *cur1\next[1]
+   Wend
+   
+   Debug "=================================================="
+   Debug "СВЕРКА ЦЕПОЧЕК [0] и [1] для: " + *root\class
+   Debug "Видимых в полной цепочке: " + Str(count0_vis)
+   Debug "Доступно по цепочке [1]     : " + Str(count1)
+   
+   If count0_vis <> count1
+      Debug "!!! ОБРЫВ ЦЕПОЧКИ: потеряно " + Str(count0_vis - count1) + " виджетов!"
+      If sLost <> ""
+         Debug "!!! Оторванные узлы: " + sLost
+      EndIf
+   Else
+      Debug "ОК: Цепочки [0] и [1] полностью синхронизированы."
+   EndIf
+   Debug "=================================================="
+EndProcedure
+
+Procedure CheckVisibilityAndBounds(*root._s_ROOT)
+   Protected *cur._s_WIDGET = *root\next[0]
+   Protected *scan._s_WIDGET
+   Protected inChain1.i, isHidden.i, idx.i = 0
+   
+   Debug "=================================================="
+   Debug "ПРОВЕРКА ЦЕПОЧКИ [1] И РАЗМЕРОВ:"
+   Debug "=================================================="
+   
+   While *cur And idx < 150
+      idx + 1
+      isHidden = Bool(*cur\mask & #__MASK_Hidden)
+      
+      ; Проверяем наличие элемента в цепочке видимости [1]
+      inChain1 = #False
+      *scan = *root\next[1]
+      While *scan
+         If *scan = *cur
+            inChain1 = #True
+            Break
+         EndIf
+         *scan = *scan\next[1]
+      Wend
+      
+      ; Выводим элементы, у которых есть расхождение или нулевой размер
+      If (Not isHidden And Not inChain1) Or (isHidden And inChain1) Or (Not isHidden And (*cur\width <= 0 Or *cur\height <= 0))
+         Debug RSet(Str(idx), 2, "0") + ". " + *cur\class + " | Hidden=" + Str(isHidden) + " | InChain1=" + Str(inChain1) + " | Size=" + Str(*cur\width) + "x" + Str(*cur\height)
+      EndIf
+      
+      *cur = *cur\next[0]
+   Wend
+   Debug "=================================================="
+EndProcedure
+
+Procedure DumpBothStructures(*root._s_ROOT)
+   Protected *cur._s_WIDGET
+   Protected parentName.s, hideStr.s, indent.s
+   Protected idx.i = 0
+   
+   If Not *root : ProcedureReturn : EndIf
+   
+   Debug "=================================================================="
+   Debug "1. ПОРЯДОК В ПЛОСКОМ СПИСКЕ widgets() (от начала к хвосту):"
+   Debug "=================================================================="
+   
+   PushListPosition(widgets())
+   ForEach widgets()
+      *cur = widgets()
+      If *cur\root = *root Or *cur = *root
+         idx + 1
+         If *cur\parent : parentName = *cur\parent\class : Else : parentName = "NONE" : EndIf
+         If *cur\mask & #__MASK_Hidden : hideStr = " [HIDDEN]" : Else : hideStr = "" : EndIf
+         indent = Space(*cur\level * 2)
+         
+         Debug RSet(Str(idx), 2, "0") + ". " + indent + *cur\class + " (parent=" + parentName + ", tab=" + Str(*cur\tabindex) + ", child=" + Str(*cur\child) + ")" + hideStr
+      EndIf
+   Next
+   PopListPosition(widgets())
+   
+   Debug ""
+   Debug "=================================================================="
+   Debug "2. ПОРЯДОК В ЦЕПОЧКЕ Z-ORDER [0] (от Root к хвосту):"
+   Debug "=================================================================="
+   
+   *cur = *root
+   idx = 0
+   While *cur And (*cur\root = *root Or *cur = *root)
+      idx + 1
+      If *cur\parent : parentName = *cur\parent\class : Else : parentName = "NONE" : EndIf
+      If *cur\mask & #__MASK_Hidden : hideStr = " [HIDDEN]" : Else : hideStr = "" : EndIf
+      indent = Space(*cur\level * 2)
+      
+      Debug RSet(Str(idx), 2, "0") + ". " + indent + *cur\class + " (parent=" + parentName + ", tab=" + Str(*cur\tabindex) + ", child=" + Str(*cur\child) + ")" + hideStr
+      *cur = *cur\next[0]
+   Wend
+   Debug "=================================================================="
+EndProcedure
+
 Procedure   ide_open( X=50,Y=75,Width=1000,Height=700 )
    Define Flag = #PB_Window_SystemMenu | #PB_Window_SizeGadget | #PB_Window_MaximizeGadget | #PB_Window_MinimizeGadget | #PB_Window_Invisible | #PB_Window_ScreenCentered
    ide_root = Open( 1, X,Y,Width,Height, "ide", Flag ) 
@@ -3377,6 +3579,8 @@ CompilerIf #PB_Compiler_IsMainFile
       SetActiveGadget( ide_g_canvas )
    EndIf
    
+   CheckVisibilityAndBounds(Root())
+   
    ;\\ 
    WaitClose( )
 CompilerEndIf
@@ -3402,9 +3606,9 @@ DataSection
    image_group_height:     : IncludeBinary "group/group_height.png"
 EndDataSection
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 2196
-; FirstLine = 2193
-; Folding = --------------------------------------------------------fw------
+; CursorPosition = 3324
+; FirstLine = 3063
+; Folding = --------------------------------0-----------------------fw--------6-
 ; EnableXP
 ; DPIAware
 ; Executable = ..\..\2_621.exe

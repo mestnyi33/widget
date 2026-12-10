@@ -46,7 +46,7 @@ XIncludeFile "widgets.pbi"
 
 Procedure SetGadgetAttribute_(Gadget, Attribute, Value)
    If PB(IsGadget)(Gadget)
-      Protected *r.structures::_s_ROOT = key::GetData( GadgetID(gadget) )
+      Protected *r.structures::_s_ROOT = key::GetData( GadgetID(Gadget) )
       If *r
          ProcedureReturn widgets::SetAttribute(*r, Attribute, Value)
       Else
@@ -60,7 +60,7 @@ EndProcedure
 
 Procedure SetGadgetState_(Gadget, State)
    If PB(IsGadget)(Gadget)
-      Protected *r.structures::_s_ROOT = key::GetData( GadgetID(gadget) )
+      Protected *r.structures::_s_ROOT = key::GetData( GadgetID(Gadget) )
       If *r
          ProcedureReturn widgets::SetState(*r, State)
       Else
@@ -74,7 +74,7 @@ EndProcedure
 
 Procedure GadgetWidth_(Gadget, mode)
    If PB(IsGadget)(Gadget)
-      Protected *r.structures::_s_ROOT = key::GetData( GadgetID(gadget) )
+      Protected *r.structures::_s_ROOT = key::GetData( GadgetID(Gadget) )
       If *r
          ProcedureReturn widgets::Width(*r, mode)
       Else
@@ -87,7 +87,7 @@ EndProcedure
 
 Procedure GadgetHeight_(Gadget, mode)
    If PB(IsGadget)(Gadget)
-      Protected *r.structures::_s_ROOT = key::GetData( GadgetID(gadget) )
+      Protected *r.structures::_s_ROOT = key::GetData( GadgetID(Gadget) )
       If *r
          ProcedureReturn widgets::Height(*r, mode)
       Else
@@ -98,9 +98,9 @@ Procedure GadgetHeight_(Gadget, mode)
    EndIf
 EndProcedure
 
-Procedure SplitterGadget_(Gadget, X,Y,Width,Height, gadget1, gadget2, Flags=0)
+Procedure SplitterGadget_(Gadget, X,Y,Width,Height, gadget1, gadget2, Flags.q=0)
    ;    CompilerIf 
-   ProcedureReturn widgets::Gadget(#PB_GadgetType_Splitter, Gadget, X,Y,Width,Height, "", gadget1,gadget2,0, Flags)
+   ProcedureReturn widgets::Gadget(#PB_GadgetType_Splitter, Gadget, X,Y,Width,Height, "", gadget1,gadget2,Flags)
    ;    CompilerElse
    ;       ProcedureReturn SplitterGadget(Gadget, X,Y,Width,Height, gadget1, gadget2, Flags)
    ;    CompilerEndIf
@@ -141,8 +141,8 @@ CompilerIf #PB_Compiler_IsMainFile
    Global Splitter_ide, Splitter_design, splitter_debug, Splitter_inspector, splitter_help
    Global s_desi, s_tbar, s_view, s_help, s_list,s_insp
    
-   Define flag = #PB_Window_SystemMenu|#PB_Window_SizeGadget|#PB_Window_MaximizeGadget|#PB_Window_MinimizeGadget  
-   OpenWindow(#PB_Any, 100,100,800,600, "ide", flag)
+   Define Flag = #PB_Window_SystemMenu|#PB_Window_SizeGadget|#PB_Window_MaximizeGadget|#PB_Window_MinimizeGadget  
+   OpenWindow(#PB_Any, 100,100,800,600, "ide", Flag)
    ;   widgets::Open()
    ;   window_ide = widgets::GetCanvasWindow(root())
    ;   canvas_ide = widgets::GetCanvasGadget(root())
@@ -231,7 +231,7 @@ CompilerIf #PB_Compiler_IsMainFile
    Until WaitWindowEvent() = #PB_Event_CloseWindow
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 55
-; FirstLine = 42
+; CursorPosition = 102
+; FirstLine = 94
 ; Folding = ----
 ; EnableXP

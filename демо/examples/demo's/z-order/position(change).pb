@@ -1,4 +1,4 @@
-
+﻿
 XIncludeFile "../../../../widgets.pbi" 
 
 CompilerIf #PB_Compiler_IsMainFile
@@ -71,11 +71,11 @@ CompilerIf #PB_Compiler_IsMainFile
             EndIf
             
             Debug "--- enumerate all gadgets ---"
-            If StartEnum( EventWidget( )\parent, EventWidget( )\tabindex )
+            If StartNext( widget( ), EventWidget( )\parent, EventWidget( )\tabindex )
                If Not is_window_( widget(  ) )
                   Debug "     gadget - "+ Index( widget( ) ) +" "+ widget( )\class
                EndIf
-               StopEnum( )
+               StopNext( widget( ),  EventWidget( )\parent )
             EndIf
             
          Case #__Event_LeftUp
@@ -103,11 +103,11 @@ CompilerIf #PB_Compiler_IsMainFile
             EndIf
             
             Debug "--- enumerate all gadgets ---"
-            If StartEnum( EventWidget( )\parent, EventWidget( )\tabindex )
+            If StartNext( widget( ),  EventWidget( )\parent, EventWidget( )\tabindex )
                If Not is_window_( widget(  ) )
                   Debug "     gadget - "+ Index( widget( ) ) +" "+ widget( )\class
                EndIf
-               StopEnum( )
+               StopNext( widget( ),  EventWidget( )\parent )
             EndIf
       EndSelect
    EndProcedure
@@ -142,19 +142,19 @@ CompilerIf #PB_Compiler_IsMainFile
       
       ;SetState( *PARENT, 2 )
       
-      If StartEnum( *PARENT )
-         Bind(Widget( ), @widget_events( ), #__Event_LeftDown)
-         Bind(Widget( ), @widget_events( ), #__Event_LeftUp)
+      If StartNext( widget( ), *PARENT )
+         Bind(widget( ), @widget_events( ), #__Event_LeftDown)
+         Bind(widget( ), @widget_events( ), #__Event_LeftUp)
          ;
-         StopEnum( )
+         StopNext( widget( ))
       EndIf
       
       WaitClose()
    EndIf
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 105
-; FirstLine = 75
+; CursorPosition = 77
+; FirstLine = 69
 ; Folding = -----
 ; EnableXP
 ; DPIAware
