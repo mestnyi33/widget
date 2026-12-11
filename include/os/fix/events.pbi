@@ -1,5 +1,5 @@
 ﻿CompilerIf #PB_Compiler_IsMainFile
-   XIncludeFile "../../constants.pbi"
+   XIncludeFile "../../../constants.pbi"
    
    ;\\
    XIncludeFile "../id.pbi"
@@ -250,8 +250,7 @@ CompilerIf #PB_Compiler_IsMainFile
       
    Until event = #PB_Event_CloseWindow
 CompilerEndIf
-; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 16
-; FirstLine = 3
+; IDE Options = PureBasic 6.30 - C Backend (MacOS X - x64)
+; CursorPosition = 9
 ; Folding = ------
 ; EnableXP

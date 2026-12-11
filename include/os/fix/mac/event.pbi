@@ -49,8 +49,14 @@ Module Events
       
       GetCurrentProcess(*ProcessSerialNumber)
       CGEventTapCreateForPSN(*ProcessSerialNumber, CGEventTapPlacement.i, CGEventTapOptions.i, CGEventMask.q, CGEventTapCallback.i, *UserData)
+;    EndImport
+;    
+;    ImportC "-framework CoreGraphics -framework CoreFoundation"
+      CGEventTapEnable(tap.i, enable.b)
+      CFMachPortInvalidate(port.i)
+      CFRelease(cf.i)
    EndImport
-   
+
    ProcedureC eventTapFunction(proxy, eType, event, refcon)
       Protected Gadget, scrollX, scrollY, NSClass, NSEvent, Window, View, Point.NSPoint
       
@@ -137,11 +143,13 @@ Module Events
    
    Procedure   SetCallBack( Gadget, *callBack, eventtype = #PB_All  )
       Protected win
-      Protected handle = GadgetID( Gadget )
+      If IsGadget(Gadget)
+         Protected handle = GadgetID( Gadget )
       win = CocoaMessage( 0, handle, "window" )
       If lastwin <> win
          lastwin = win
          TapRefCount + 1
+      EndIf
       EndIf
       
       If Not eventTap
@@ -289,8 +297,8 @@ CompilerIf #PB_Compiler_IsMainFile
       
    Until event = #PB_Event_CloseWindow
 CompilerEndIf
-; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 38
-; FirstLine = 26
-; Folding = ----0-
+; IDE Options = PureBasic 6.30 - C Backend (MacOS X - x64)
+; CursorPosition = 153
+; FirstLine = 72
+; Folding = 8--08-
 ; EnableXP
