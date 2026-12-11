@@ -5869,7 +5869,7 @@ Module widgets
                If GetActiveWindow( ) <> *display\root\canvas\window
                   SetActiveWindow( *display\root\canvas\window )
                EndIf
-               PostRepaint( *display\root )
+               PostRepaint2( *display\root )
                ProcedureReturn - 1
             Else
                If test_display
@@ -6501,7 +6501,6 @@ Module widgets
    EndProcedure
    
    Procedure   edit_sel_text_( *this._s_WIDGET, *rowLine._s_ROW )
-      Protected *txt._s_TXT = *rowLine\txt(0)
       ; edit sel all items
       If *rowLine = #PB_All
          *rowLine                 = *this\row\active[0]
@@ -6520,6 +6519,7 @@ Module widgets
       EndIf
       
       If *rowLine
+         Protected *txt._s_TXT = *rowLine\txt(0)
          If *this\caret\start > *this\caret\stop
             *this\edit_text_2( )\pos = *this\caret\stop
             *this\edit_text_3( )\pos = *this\caret\start
@@ -7424,7 +7424,7 @@ Module widgets
             StopNext( *e, *this )
          EndIf
          
-         PostRepaint( *this\root )
+         PostRepaint2( *this\root )
          ProcedureReturn 1
       EndIf
       
@@ -7481,16 +7481,16 @@ Module widgets
    EndProcedure
    
    Procedure.i ID( Index )
-      Protected.i result
       If Index >= 0
-         PushListPosition( widgets( ) )
-         ForEach widgets( )
-            If Index( widgets( ) ) = Index
-               result = widgets( )
+         Protected.i result
+         Protected._s_ROOT *e, *r
+         If StartNext( *e, *r )
+            If *e\index = Index
+               result = *e
                Break
             EndIf
-         Next
-         PopListPosition( widgets( ) )
+            StopNext( *e, *r )
+         EndIf
       EndIf
       ProcedureReturn result
    EndProcedure
@@ -8178,14 +8178,14 @@ Module widgets
       Wend
       
       ;
-      PushListPosition( widgets( ) )
-      ForEach widgets( )
-         If widgets( )\img\image = img
+      Protected._s_ROOT *e, *r
+      If StartNext( *e, *r )
+         If *e\img\image = img
             ProcedureReturn 0
          EndIf
-      Next
-      PopListPosition( widgets( ) )
-      
+         StopNext( *e, *r )
+      EndIf
+         
       If IsImage( img )
          FreeImage( img )
          ProcedureReturn 1
@@ -9284,11 +9284,11 @@ Module widgets
             ;                   draw_font( *this, *this\str, GetFontID( *this\root ), 1 )
             ;                   UpdateDraw_Content( *this )
             ;                CompilerElse
-            ;                   If StartDraw( *this\root ) 
-            ;                      draw_font( *this, *this\str, GetFontID( *this\root ), 1, 1 )
-            ;                      UpdateDraw_Content( *this )
-            ;                      StopDraw( )
-            ;                   EndIf
+;                               If StartDraw( *this\root ) 
+;                                  draw_font( *this, *this\txt, GetFontID( *this\root ), 1, 1 )
+;                                  UpdateDraw_Content( *this )
+;                                  StopDraw( )
+;                               EndIf
             ;                CompilerEndIf
             ;                
             ;                ;\\
@@ -9308,6 +9308,7 @@ Module widgets
             ;                EndIf
          EndIf
          
+         repaint_set(*this)
          result = 1
       EndIf
       
@@ -10257,7 +10258,7 @@ Module widgets
                If ActiveWindow( )\root = *active\root
                   DoActivate( ActiveWindow( ) )
                   
-                  If *active\address
+                  If *active
                      DoActivateWindows( *active )
                   EndIf
                   
@@ -10313,7 +10314,7 @@ Module widgets
                   DoDeactivate( ActiveWindow( )\root )
                EndIf
                
-               If *deactive\address
+               If *deactive
                   DoDeactiveWindows( *deactive )
                EndIf
                
@@ -10559,207 +10560,6 @@ Module widgets
       ProcedureReturn #Null
    EndProcedure
    
-   Procedure _SetPosition( *this._s_WIDGET, position.l, *widget._s_WIDGET = #Null ) ; Ok
-      Protected *last._s_WIDGET
-      Protected *thisLast._s_WIDGET, *targetPos._s_WIDGET
-      Protected *prevVis._s_WIDGET, *curr._s_WIDGET
-      
-      If *widget = #Null
-         Select Position
-            Case #PB_List_Before : *widget = *this\prev[2]
-            Case #PB_List_After  : *widget = *this\next[2]
-            Case #PB_List_First 
-               If *this\parent
-                  *widget = GetPosition( *this\parent, Position, *this\tabindex )
-               EndIf
-            Case #PB_List_Last 
-               If *this\parent
-                  *widget = GetPosition( *this\parent, Position, *this\tabindex )
-               EndIf
-         EndSelect
-      EndIf
-      
-      If *widget And *widget <> *this
-         If is_level_( *this, *widget )
-            
-            ; =====================================================================
-            ; 1. ВАШ ИСХОДНЫЙ БЛОК РАБОТЫ СО СПИСКОМ widgets() (Оставлен без изменений)
-            ; =====================================================================
-            If Position = #PB_List_First Or
-               Position = #PB_List_Before
-               
-               PushListPosition( widgets( ))
-               ChangeCurrentElement( widgets( ), *this\address )
-               MoveElement( widgets( ), #PB_List_Before, *widget\address )
-               widgets( )\layer = ListIndex( widgets( ) )
-               
-               If *this\haschildren
-                  While PreviousElement( widgets( ))
-                     If IsChild( widgets( ), *this )
-                        MoveElement( widgets( ), #PB_List_After, *widget\address )
-                        widgets( )\layer = ListIndex( widgets( ) )
-                     EndIf
-                  Wend
-                  
-                  While NextElement( widgets( ))
-                     If IsChild( widgets( ), *this )
-                        MoveElement( widgets( ), #PB_List_Before, *widget\address )
-                        widgets( )\layer = ListIndex( widgets( ) )
-                     EndIf
-                  Wend
-               EndIf
-               PopListPosition( widgets( ))
-            EndIf
-            
-            If Position = #PB_List_Last Or
-               Position = #PB_List_After
-               
-               *last = GetLast( *widget, *widget\tabindex )
-               If *last
-                  PushListPosition( widgets( ))
-                  ChangeCurrentElement( widgets( ), *this\address )
-                  MoveElement( widgets( ), #PB_List_After, *last\address )
-                  widgets( )\layer = ListIndex( widgets( ) )
-                  
-                  If *this\haschildren
-                     While NextElement( widgets( ))
-                        If IsChild( widgets( ), *this )
-                           MoveElement( widgets( ), #PB_List_Before, *last\address )
-                           widgets( )\layer = ListIndex( widgets( ) )
-                        EndIf
-                     Wend
-                     
-                     While PreviousElement( widgets( ))
-                        If IsChild( widgets( ), *this )
-                           MoveElement( widgets( ), #PB_List_After, *this\address )
-                           widgets( )\layer = ListIndex( widgets( ) )
-                        EndIf
-                     Wend
-                  EndIf
-                  PopListPosition( widgets( ))
-               EndIf
-            EndIf
-            
-            ; =====================================================================
-            ; 2. ВАШ ИСХОДНЫЙ БЛОК ЦЕПОЧКИ БРАТЬЕВ [2] (Оставлен без изменений)
-            ; =====================================================================
-            If *this\prev[2]
-               *this\prev[2]\next[2] = *this\next[2]
-            EndIf
-            If *this\next[2]
-               *this\next[2]\prev[2] = *this\prev[2]
-            EndIf
-            If *this\parent\FirstWidget( ) = *this
-               *this\parent\FirstWidget( ) = *this\next[2]
-            EndIf
-            If *this\parent\LastWidget( ) = *this
-               *this\parent\LastWidget( ) = *this\prev[2]
-            EndIf
-            
-            If Position = #PB_List_First Or
-               Position = #PB_List_Before
-               
-               *this\next[2]    = *widget
-               *this\prev[2]   = *widget\prev[2]
-               *widget\prev[2] = *this
-               
-               If *this\prev[2]
-                  *this\prev[2]\next[2] = *this
-               Else
-                  If *this\parent\FirstWidget( )
-                     *this\parent\FirstWidget( )\prev[2] = *this
-                  EndIf
-                  *this\parent\FirstWidget( ) = *this
-               EndIf
-            EndIf
-            
-            If Position = #PB_List_Last Or
-               Position = #PB_List_After
-               
-               *this\prev[2]  = *widget
-               *this\next[2]   = *widget\next[2]
-               *widget\next[2] = *this
-               
-               If *this\next[2]
-                  *this\next[2]\prev[2] = *this
-               Else
-                  If *this\parent\LastWidget( )
-                     *this\parent\LastWidget( )\next[2] = *this
-                  EndIf
-                  *this\parent\LastWidget( ) = *this
-               EndIf
-            EndIf
-            
-            ; =====================================================================
-            ; 3. НОВЫЙ БЛОК СИНХРОНИЗАЦИИ ЦЕПОЧЕК Z-ORDER [0] и [1]
-            ; =====================================================================
-            *thisLast = GetLast( *this )
-            If *thisLast
-               ; Вырезаем матрёшку [*this ... *thisLast] из общей цепочки [0]
-               If *this\prev[0] : *this\prev[0]\next[0] = *thisLast\next[0] : EndIf
-               If *thisLast\next[0] : *thisLast\next[0]\prev[0] = *this\prev[0] : EndIf
-               
-               ; Вставляем матрёшку в новое место цепочки [0]
-               If Position = #PB_List_First Or Position = #PB_List_Before
-                  *this\prev[0]     = *widget\prev[0]
-                  *thisLast\next[0] = *widget
-                  If *widget\prev[0] : *widget\prev[0]\next[0] = *this : EndIf
-                  *widget\prev[0]   = *thisLast
-                  
-               ElseIf Position = #PB_List_Last Or Position = #PB_List_After
-                  *targetPos = GetLast( *widget )
-                  If *targetPos
-                     *thisLast\next[0] = *targetPos\next[0]
-                     *this\prev[0]     = *targetPos
-                     If *targetPos\next[0] : *targetPos\next[0]\prev[0] = *thisLast : EndIf
-                     *targetPos\next[0] = *this
-                  EndIf
-               EndIf
-               
-               ; Пересобираем видимую цепочку [1] для этого окна
-               If *this\root
-                  *prevVis = *this\root
-                  *curr    = *this\root\next[0]
-                  
-                  While *curr And *curr\root = *this\root
-                     If Not ( *curr\mask & #__MASK_Hidden )
-                        *prevVis\next[1] = *curr
-                        *curr\prev[1]    = *prevVis
-                        *prevVis         = *curr
-                     Else
-                        *curr\next[1] = #Null
-                        *curr\prev[1] = #Null
-                     EndIf
-                     *curr = *curr\next[0]
-                  Wend
-                  *prevVis\next[1] = #Null
-               EndIf
-            EndIf
-            
-            ; =====================================================================
-            ; 4. ВАШ ИСХОДНЫЙ БЛОК ОБНОВЛЕНИЯ СЛОЁВ (Оставлен без изменений)
-            ; =====================================================================
-            If Position = #PB_List_First Or
-               Position = #PB_List_Last 
-               PushListPosition( widgets( ) )
-               ForEach widgets( )
-                  widgets( )\layer = ListIndex( widgets( ) )
-               Next
-               PopListPosition( widgets( ) )
-            Else
-               If *this\next[2]
-                  *this\next[2]\layer = *this\layer + 1 + *this\haschildren
-               EndIf
-               If *this\prev[2]
-                  *this\prev[2]\layer = *this\layer - 1 - *this\haschildren
-               EndIf
-            EndIf
-            
-            ProcedureReturn #True
-         EndIf
-      EndIf
-      
-   EndProcedure
    Procedure SetPosition( *this._s_WIDGET, position.l, *widget._s_WIDGET = #Null )
       Protected *thisLast._s_WIDGET, *targetPos._s_WIDGET
       Protected *prevVis._s_WIDGET, *curr._s_WIDGET
@@ -10950,509 +10750,6 @@ Module widgets
       EndIf
       
       ProcedureReturn *node
-   EndProcedure
-   
-   Procedure   _Delete( *parent._s_PARENT, mode = 0 )
-      Protected._s_WIDGET *e
-      Protected._s_ROOT *root = *parent\root
-      
-      If LastElement(widgets( ))
-         Repeat
-            *e = widgets( )
-            ;
-            If ( mode And *e = *parent ) Or 
-               IsChild( *e, *parent )
-               ;
-               If Not Post( *e, #__EVENT_free )
-                  ;                      If Not ( __GUI\event\queuesmask = - 1 )
-                  ;                         If PreviousElement( widgets( ))
-                  ;                            Continue
-                  ;                         Else
-                  ;                            Break
-                  ;                         EndIf
-                  ;                      EndIf
-               EndIf
-               
-               ;
-               If *e = *parent
-                  If *parent\haschildren
-                     Break
-                  EndIf
-                  
-                  If *parent\parent
-                     If *parent\parent\FirstWidget( ) = *parent
-                        *parent\parent\FirstWidget( ) = *parent\next[2]
-                     EndIf
-                     
-                     If *parent\parent\LastWidget( ) = *parent
-                        *parent\parent\LastWidget( ) = *parent\prev[2]
-                     EndIf
-                     
-                     If Opened( ) = *parent
-                        OpenList( *parent\parent )
-                     EndIf
-                  EndIf
-               EndIf
-               
-               ;
-               ;\\
-               If *e\root\haschildren > 0
-                  If *e\haschildren
-                     ; если ребенка не удалили
-                     ; то и родителя не удаляем                   
-                     Protected result
-                     Protected._s_WIDGET *g = *e
-                     If *g\address
-                        PushListPosition(widgets( ))
-                        ChangeCurrentElement( widgets( ), *g\address )
-                        While NextElement( widgets( ))
-                           If widgets( )\level = *g\level
-                              Break
-                           EndIf
-                           If widgets( )\parent = *g 
-                              result = 1
-                              Break
-                           EndIf
-                        Wend
-                        PopListPosition(widgets( ))
-                        If result
-                           If PreviousElement( widgets( ))
-                              Continue
-                           Else
-                              Break
-                           EndIf
-                        EndIf
-                     EndIf
-                  EndIf
-                  
-                  ;
-                  ; Обновляем общий счётчик в Root (если родитель не сам Root)
-                  If Not is_integral_(*e)
-                     If *parent And Not is_root_(*parent) And *parent\haschildren > 0
-                        *parent\haschildren - 1
-                     EndIf
-                     If *root And *root\haschildren > 0
-                        *root\haschildren - 1
-                     EndIf
-                  EndIf
-                  
-                  ;
-                  ; [БЕЗОПАСНОСТЬ ОТРИСОВКИ]
-                  If a_entered( ) = *e : a_entered( ) = #Null : EndIf
-                  If a_focused( ) = *e : a_focused( ) = #Null : EndIf
-                  If Pressed( )   = *e : Pressed( )   = #Null : EndIf
-                  If Sticked( )   = *e : Sticked( )   = #Null : EndIf
-                  If GetActive( ) = *e : GetActive( ) = #Null : SetActive( *parent\parent ) : EndIf
-                  
-                  ; [ОЧИСТКА ПАМЯТИ - МАШТАБИРУЕМАЯ "МАТРЕШКА"]
-                  ; Удаляем BAR и его кнопки
-                  If *e\bar
-                     Protected i
-                     For i = 0 To 2
-                        If EnteredButton( ) = *e\bar\BTN[i] : EnteredButton( ) = #Null : EndIf
-                        If *e\bar\BTN[i] : FreeStructure(*e\bar\BTN[i]) : EndIf
-                     Next
-                     FreeStructure(*e\bar) : *e\bar = #Null
-                  EndIf
-                  
-                  ; Удаляем ROW и его подсказку tt
-                  If *e\row
-                     ; Сброс кнопок баров
-                     If *e\row\tt : FreeStructure(*e\row\tt) : EndIf
-                     FreeStructure(*e\row) : *e\row = #Null
-                  EndIf
-                  
-                  ;                   ; Удаляем колонки (указатели)
-                  ;                   ForEach *e\__columns( )
-                  ;                      ;  If *e\__columns( ) : FreeStructure(*e\__columns( )) : EndIf
-                  ;                   Next
-                  
-                  ; Удаляем вспомогательные аллокации
-                  If *e\combobutton : FreeStructure(*e\combobutton) : EndIf
-                  If *e\togglebox    : FreeStructure(*e\togglebox)    : EndIf
-                  If *e\bounds\attach : FreeStructure(*e\bounds\attach) : EndIf
-                  ;If *e\tt : FreeStructure(*e\tt) : EndIf
-                  
-                  ; --- [НОВОЕ: ВЫРЕЗАЕМ ИЗ ГЛОБАЛЬНЫХ ЦЕПОЧЕК Z-ORDER и ВИДИМОСТИ] ---
-                  ; Сшиваем соседей между собой встык по новым индексам [0] и [1]
-                  ; Чтобы отрисовщик и мышь не споткнулись об удаленный адрес
-                  If *e\prev[0] : *e\prev[0]\next[0] = *e\next[0] : EndIf
-                  If *e\next[0] : *e\next[0]\prev[0] = *e\prev[0] : EndIf
-                  
-                  If *e\prev[1] : *e\prev[1]\next[1] = *e\next[1] : EndIf
-                  If *e\next[1] : *e\next[1]\prev[1] = *e\prev[1] : EndIf
-                  
-                  ; --- [ВАШ ТЕКУЩИЙ КОД: Перевязка связей локальных братьев] ---
-                  If *e\prev[2] : *e\prev[2]\next[2] = *e\next[2] : EndIf
-                  If *e\next[2] : *e\next[2]\prev[2] = *e\prev[2] : EndIf
-                  
-                  ; Перевязка First/Last у локального родителя элемента
-                  ; (Используем *e\parent вместо *parent, чтобы правильно удалялись глубокие "внуки")
-                  If *e\parent
-                     If *e\parent\FirstWidget( ) = *e
-                        *e\parent\FirstWidget( ) = *e\next[2]
-                     EndIf
-                     
-                     If *e\parent\LastWidget( ) = *e
-                        ;                         If *e\prev[2] ; TEST LAST
-                        *e\parent\LastWidget( ) = *e\prev[2]
-                        ;                         Else
-                        ;                            *e\parent\LastWidget( ) = *e\parent ; Если таб пустой, возвращаем ссылку на родителя
-                        ;                         EndIf
-                     EndIf
-                  EndIf
-                  
-                  ;
-                  If *e\img\imageID
-                     ;   RemoveImage( *e, *e\img\image )
-                  EndIf
-                  
-                  ;\\ remove count types
-                  CountType( *e, -1 )
-                  ;
-                  ;\\ unbind events
-                  Unbind( *e, #PB_All )
-                  
-                  
-                  ;
-                  If test_delete
-                     Debug " free( ) - " + *e\class
-                  EndIf
-                  
-                  ; 3. Теперь безопасно удаляем сам виджет из общего списка 
-                  ; Флаг 1 переставит курсор на предыдущий элемент
-                  DeleteElement( widgets( ), 1 ) 
-                  If *root : PostRepaint( *root ) : EndIf
-               EndIf
-               
-               ;\\
-               If *root\haschildren = 0 : Break : EndIf
-               If ListSize( widgets( )) = 0
-                  Debug "bug "+ #PB_Compiler_Procedure +"( ) haschildren "+*root\haschildren
-                  Break
-               EndIf
-            ElseIf PreviousElement( widgets( )) = 0
-               Break
-            EndIf
-         ForEver
-      EndIf
-   EndProcedure
-   
-   Procedure _SetParent( *this._s_WIDGET, *parent._s_PARENT, tabindex.l = #PB_Default )
-      Protected parent, ReParent.b, X, Y
-      Protected._s_WIDGET *after, *last, *lastParent, NewList *D( ), NewList *C( )
-      
-      If Not *this > 0 Or *this = *parent : ProcedureReturn 0 : EndIf
-      
-      If *parent > 0
-         If *this\parent = *parent
-            If *this\tabindex = tabindex
-               ProcedureReturn 0
-            EndIf
-         EndIf
-         
-         ; If *parent\child
-         If Not *parent\container
-            tabindex = #PB_Ignore
-            *parent = *parent\parent
-         EndIf
-         ; EndIf
-         
-         If tabindex = #PB_Default
-            If *parent\tabbar And *parent\tabbar\type = #__TYPE_TabBar
-               tabindex = *parent\openeditem
-            ElseIf *parent\openeditem = #PB_Ignore
-               tabindex = *parent\openeditem
-               Debug "tabindex " + tabindex
-            Else
-               tabindex = 0
-            EndIf
-         EndIf
-         
-         ; В САМОМ НАЧАЛЕ SetParent (ДО Шага 1 и изменения каких-либо цепочек!):
-         If *parent\type = #__TYPE_Splitter
-            If tabindex > 0
-               If tabindex % 2
-                  *parent\split_1( ) = *this
-                  bar_update( *parent, 1 )
-                  If IsGadget( *this )
-                     parent::set( *this, *parent\root\canvas\GadgetID )
-                     ProcedureReturn 0
-                  EndIf
-               Else
-                  *parent\split_2( ) = *this
-                  bar_update( *parent, 1 )
-                  If IsGadget( *this )
-                     parent::set( *this, *parent\root\canvas\GadgetID )
-                     ProcedureReturn 0
-                  EndIf
-               EndIf
-            EndIf
-         EndIf
-      EndIf
-      
-      ; =========================================================================
-      ; ШАГ 1: ПОЛНАЯ ИЗОЛЯЦИЯ (Вырезаем матрешку из всех трех цепочек)
-      ; =========================================================================
-      Protected._s_PARENT *exFirst = *this
-      Protected._s_PARENT *exLast  = GetLast( *this);, tabindex )
-      
-      ; ---> Поиск границ видимого поддерева для цепочки [1] <---
-      Protected *visFirst._s_WIDGET = #Null
-      Protected *visLast._s_WIDGET  = #Null
-      Protected *scan._s_WIDGET     = *exFirst
-      
-      While *scan
-         If (*scan\mask & #__MASK_Hidden) = 0
-            If Not *visFirst : *visFirst = *scan : EndIf
-            *visLast = *scan
-         EndIf
-         If *scan = *exLast : Break : EndIf
-         *scan = *scan\next[0]
-      Wend
-      
-      ; А) Вырезаем из абсолютного Z-Order [0]
-      If *exFirst\prev[0] : *exFirst\prev[0]\next[0] = *exLast\next[0] : EndIf
-      If *exLast\next[0]  : *exLast\next[0]\prev[0]  = *exFirst\prev[0] : EndIf
-      
-      ; Б) Вырезаем из видимого Z-Order [1]
-      If *visFirst And *visLast
-         If *visFirst\prev[1] : *visFirst\prev[1]\next[1] = *visLast\next[1] : EndIf
-         If *visLast\next[1]  : *visLast\next[1]\prev[1]  = *visFirst\prev[1] : EndIf
-         *visFirst\prev[1] = #Null
-         *visLast\next[1]  = #Null
-      EndIf
-      
-      ; В) Вырезаем из локального списка братьев [2]
-      If *this\prev[2] : *this\prev[2]\next[2] = *this\next[2] : EndIf
-      If *this\next[2] : *this\next[2]\prev[2] = *this\prev[2] : EndIf
-      
-      ; Г) Корректируем First/Last указатели у СТАРОГО родителя
-      If *this\parent
-         If *this\parent\first = *this : *this\parent\first = *this\next[2] : EndIf
-         If *this\parent\last  = *this : *this\parent\last  = *this\prev[2] : EndIf
-      EndIf
-      
-      ; Полная изоляция вырезанного поддерева
-      *exFirst\prev[0] = #Null : *exLast\next[0] = #Null
-      *this\prev[2]    = #Null : *this\next[2]   = #Null
-      
-      ; =========================================================================
-      ; ШАГ 2: ВЫЧИСЛЯЕМ ПОЗИЦИЮ В ЧИСТОЙ СТРУКТУРЕ
-      ; =========================================================================
-      *this\tabindex = tabindex
-      *after = #Null
-      *last  = #Null
-      
-      If *parent
-         *after = GetPosition( *parent, #PB_List_Last, tabindex )
-         If *after
-            *last = GetLast( *after, #PB_Default )
-         Else
-            *last = *parent
-         EndIf
-      EndIf
-      
-      ; =========================================================================
-      ; ШАГ 3: ВСТРОЙКА В ЛОКАЛЬНЫЙ СПИСОК НОВОГО РОДИТЕЛЯ [2]
-      ; =========================================================================
-      If *parent
-         If *after
-            *this\next[2] = *after\next[2]
-            *this\prev[2] = *after
-            
-            If *after\next[2]
-               *after\next[2]\prev[2] = *this
-            Else
-               *parent\last = *this
-            EndIf
-            *after\next[2] = *this
-         Else
-            *this\next[2] = *parent\first
-            *this\prev[2] = #Null
-            
-            If *parent\first
-               *parent\first\prev[2] = *this
-            Else
-               *parent\last = *this
-            EndIf
-            *parent\first = *this
-         EndIf
-      EndIf
-      
-      ; =========================================================================
-      ; ШАГ 4: СИНХРОННАЯ ВСТРОЙКА В Z-ORDER ЦЕПОЧКИ [0] и [1]
-      ; =========================================================================
-      If *last
-         ; --- 1. Абсолютный Z-Order [0] ---
-         Protected._s_PARENT *oldNext0 = *last\next[0]
-         
-         *last\next[0]    = *exFirst
-         *exFirst\prev[0] = *last
-         
-         *exLast\next[0]  = *oldNext0
-         If *oldNext0
-            *oldNext0\prev[0] = *exLast
-         EndIf
-         
-         ; --- 2. Видимый Z-Order [1] ---
-         If *visFirst And *visLast
-            ; Ищем ближайший видимый узел, начиная с *last вверх по [0]
-            Protected *visAfter._s_WIDGET = *last
-            While *visAfter And (*visAfter\mask & #__MASK_Hidden)
-               *visAfter = *visAfter\prev[0]
-            Wend
-            
-            If *visAfter
-               Protected._s_PARENT *oldNext1 = *visAfter\next[1]
-               
-               *visAfter\next[1] = *visFirst
-               *visFirst\prev[1] = *visAfter
-               
-               *visLast\next[1]  = *oldNext1
-               If *oldNext1
-                  *oldNext1\prev[1] = *visLast
-               EndIf
-            EndIf
-         EndIf
-      EndIf
-      
-      ; =========================================================================
-      ; ОРИГИНАЛЬНАЯ ЛОГИКА СОСТОЯНИЙ, СПИСКА widgets() И КООРДИНАТ
-      ; =========================================================================
-      If tabindex = #PB_Ignore
-      Else
-         HideState( *this, *parent )
-         DisableState( *this, *parent )
-      EndIf
-      
-      PushListPosition( widgets( ) )
-      If *this And *this\parent
-         *lastParent = *this\parent
-         
-         If *this\address
-            ChangeCurrentElement( widgets( ), *this\address )
-            AddElement( *D( ) ) : *D( ) = widgets( )
-            
-            If *this\haschildren
-               PushListPosition( widgets( ) )
-               While NextElement( widgets( ) )
-                  If Not IsChild( widgets( ), *this )
-                     Break
-                  EndIf
-                  
-                  AddElement( *D( ) )
-                  *D( ) = widgets( )
-                  
-                  If *parent\window
-                     *D( )\window = *parent\window
-                  Else
-                     *D( )\window = *parent
-                  EndIf
-                  If *parent\root
-                     *D( )\root = *parent\root
-                  Else
-                     *D( )\root = *parent
-                  EndIf
-                  *D( )\level = *D( )\parent\level + 1
-                  
-                  If *D( )\scroll
-                     If *D( )\scroll\v
-                        *D( )\scroll\v\root   = *D( )\root
-                        *D( )\scroll\v\window = *D( )\window
-                     EndIf
-                     If *D( )\scroll\h
-                        *D( )\scroll\h\root   = *D( )\root
-                        *D( )\scroll\h\window = *D( )\window
-                     EndIf
-                  EndIf
-                  
-                  HideState( *D( ), *D( )\parent )
-               Wend
-               PopListPosition( widgets( ) )
-            EndIf
-            
-            If *last
-               PushListPosition( widgets( ) )
-               LastElement( *D( ) )
-               Repeat
-                  ChangeCurrentElement( widgets( ), *D( )\address )
-                  MoveElement( widgets( ), #PB_List_After, *last\address )
-               Until PreviousElement( *D( ) ) = #False
-               PopListPosition( widgets( ) )
-            EndIf
-            
-            ReParent = #True
-         EndIf
-      Else
-         If *last And *last\address
-            ChangeCurrentElement( widgets( ), *last\address )
-         Else
-            LastElement( widgets( ) )
-         EndIf
-         AddElement( widgets( ) ) : widgets( ) = *this
-         *this\layer       = ListIndex( widgets( ) )
-         *this\createindex = ListIndex( widgets( ) )
-         *this\address     = @widgets( )
-      EndIf
-      PopListPosition( widgets( ) )
-      
-      ReParent( *this, *parent )
-      
-      If a_anchors( ) And a_main( ) And IsChild( *this, a_main( ) )
-         If *this\parent\type = #__TYPE_Splitter
-            a_free( *this )
-         Else
-            If Not *this\autosize
-               If Not *this\anchors
-                  If *this\parent\anchors
-                     a_create( *this, #__a_full )
-                  EndIf
-               EndIf
-            EndIf
-         EndIf
-      EndIf
-      
-      If ReParent
-         If is_drag_move( )
-            X = *this\frame_x( ) - *parent\inner_x( )
-            Y = *this\frame_y( ) - *parent\inner_y( )
-            
-            If *this\anchors > 0
-               X + ( X % mouse( )\steps )
-               X = ( X / mouse( )\steps ) * mouse( )\steps
-               
-               Y + ( Y % mouse( )\steps )
-               Y = ( Y / mouse( )\steps ) * mouse( )\steps
-            EndIf
-            
-            *this\container_x( ) = X
-            *this\container_y( ) = Y
-         Else
-            X = *this\container_x( )
-            Y = *this\container_y( )
-            
-            If *parent\scroll And *parent\scroll\v And *parent\scroll\h
-               X - *parent\scroll\h\bar\page\pos
-               Y - *parent\scroll\v\bar\page\pos
-            EndIf
-            
-            If *lastParent\scroll And *lastParent\scroll\v And *lastParent\scroll\h
-               X + *lastParent\scroll\h\bar\page\pos
-               Y + *lastParent\scroll\v\bar\page\pos
-            EndIf
-            
-            Resize( *this, X - *parent\scroll_x( ), Y - *parent\scroll_y( ), #PB_Ignore, #PB_Ignore, 0 )
-         EndIf
-         
-         PostEventsRepaint( *parent\root )
-         If *parent\root <> *lastParent\root
-            PostRepaint( *lastParent\root )
-         EndIf
-      EndIf
-      
-      widget( ) = *this
-      ProcedureReturn *this
    EndProcedure
    
    Procedure SetParent( *this._s_WIDGET, *parent._s_PARENT, tabindex.l = #PB_Default )
@@ -11728,7 +11025,7 @@ Module widgets
             PostEventsRepaint( *parent\root )
          EndIf
          If *lastParent And *lastParent\root And *parent\root <> *lastParent\root
-            PostRepaint( *lastParent\root )
+            PostRepaint2( *lastParent\root )
          EndIf
       EndIf
       
@@ -15073,391 +14370,6 @@ Module widgets
       ProcedureReturn *rowLine
    EndProcedure
    
-   Procedure   _GetAtPoint(*root._s_ROOT, mouse_x.l, mouse_y.l, *startFrom._s_WIDGET = #Null)
-      Protected *this._s_WIDGET
-      
-      ;\\ get at point address
-      If *root\canvas\enter
-         If *root\haschildren 
-            If ListSize( widgets( ))
-               If *startFrom
-                  ChangeCurrentElement( widgets( ), *startFrom )
-                  PreviousElement( widgets( ))
-               Else
-                  LastElement( widgets( ))
-               EndIf
-               ;
-               Repeat
-                  If widgets( )\address And
-                     widgets( )\mask & #__MASK_Hidden = 0 And
-                     widgets( )\root = *root And 
-                     is_hover( widgets( ), mouse_x, mouse_y, [#__c_frame] ) And
-                     is_hover( widgets( ), mouse_x, mouse_y, [#__c_draw] )
-                     
-                     ;                      ;\\ если переместили виджет то его исключаем
-                     ;                      If MouseDrag( ) 
-                     ;                         If is_drag_move( )
-                     ;                            If Pressed( ) = widgets( )
-                     ;                               Continue
-                     ;                            EndIf
-                     ;                            Entered( ) = widgets( )
-                     ;                            ProcedureReturn 0
-                     ;                         EndIf
-                     ;                      EndIf
-                     
-                     *this = widgets( )
-                     Break
-                  EndIf
-               Until PreviousElement( widgets( )) = #False
-            EndIf
-         EndIf
-         ;
-         ;\\ root no enumWidget
-         If Not *this
-            If is_hover( *root, mouse_x, mouse_y, [#__c_frame] ) And
-               is_hover( *root, mouse_x, mouse_y, [#__c_draw] )
-               *this = *root
-            EndIf
-         EndIf
-      EndIf
-      ;
-      ;\\ is integral
-      If *this
-         ;\\ is integral string bar
-         If *this\stringbar And Not *this\stringbar\mask & #__MASK_Hidden And
-            is_hover( *this\stringbar, mouse_x, mouse_y, [#__c_frame] ) And
-            is_hover( *this\stringbar, mouse_x, mouse_y, [#__c_draw] )
-            *this = *this\stringbar
-         EndIf
-         ;\\ is integral tab bar
-         If *this\tabbar And Not *this\tabbar\mask & #__MASK_Hidden And
-            is_hover( *this\tabbar, mouse_x, mouse_y, [#__c_frame] ) And
-            is_hover( *this\tabbar, mouse_x, mouse_y, [#__c_draw] )
-            *this = *this\tabbar
-         EndIf
-         ;\\ is integral tab bar
-         If *this\menubar And Not *this\menubar\mask & #__MASK_Hidden And
-            is_hover( *this\menubar, mouse_x, mouse_y, [#__c_frame] ) And
-            is_hover( *this\menubar, mouse_x, mouse_y, [#__c_draw] )
-            *this = *this\menubar
-         EndIf
-         ;\\ is integral scroll bar's
-         If *this\scroll
-            If *this\scroll\v And Not *this\scroll\v\mask & #__MASK_Hidden And
-               is_hover( *this\scroll\v, mouse_x, mouse_y, [#__c_frame] ) And
-               is_hover( *this\scroll\v, mouse_x, mouse_y, [#__c_draw] )
-               *this = *this\scroll\v
-            EndIf
-            If *this\scroll\h And Not *this\scroll\h\mask & #__MASK_Hidden And
-               is_hover( *this\scroll\h, mouse_x, mouse_y, [#__c_frame] ) And
-               is_hover( *this\scroll\h, mouse_x, mouse_y, [#__c_draw] )
-               *this = *this\scroll\h
-            EndIf
-         EndIf
-      EndIf
-      
-      If test_atpoint
-         Debug ""+*root\class+" "+*root\haschildren ;+" "+ *this\class
-      EndIf
-      ;
-      ;\\ entered anchor index
-      If MousePress( )
-         If a_index( ) And 
-            a_entered( ) And 
-            a_entered( )\anchors\id[a_index( )] And
-            a_entered( )\anchors\state
-            ;
-            If *this
-               If Not MouseDrag( )
-                  If *this <> a_entered( ) And 
-                     *this\root = a_entered( )\root 
-                     ;
-                     Entered( ) = a_entered( )
-                     *this = a_entered( )
-                  EndIf
-               EndIf
-            EndIf
-         EndIf
-      Else
-         If Not a_entered( )
-            a_entered( ) = a_focused( )
-         EndIf
-         ;
-         If a_entered( )  
-            If Not (*this And a_entered( )\root <> *this\root )
-               ;
-               If a_enter( a_entered( ), 4 )
-                  If a_entered( )
-                     If ( *this And a_entered( )\layer < *this\layer ) And 
-                        a_entered( ) <> a_focused( ) 
-                        ;
-                        a_index( ) = 0
-                     Else
-                        *this = a_entered( )
-                     EndIf
-                     
-                     ;Debug "a "+a_index( ) +" "+ bool(*this\mask & #__MASK_Hover)
-                  EndIf
-               Else
-                  If a_index( )
-                     ; Debug "a out to parent border "+a_entered( )\mask & #__MASK_Hover 
-                     
-                     If a_entered( )\mask & #__MASK_Hover_a
-                        a_entered( )\mask &~ #__MASK_Hover
-                     EndIf
-                     a_index( ) = 0
-                  EndIf
-               EndIf
-            EndIf
-         EndIf
-      EndIf
-      ;
-      ; at point button
-      ;\\ reset
-      Protected._s_BTN *hoverBTN = EnteredButton( )
-      If *hoverBTN
-         If a_index( ) Or ( Entered( ) And
-                            Entered( ) <> *this )
-            ;
-            If *hoverBTN\mask & #__MASK_Hover
-               *hoverBTN\mask &~ #__MASK_Hover
-               
-               If *hoverBTN\ColorState( ) = #__s_1
-                  *hoverBTN\ColorState( ) = #__s_0
-               EndIf
-               
-               If Entered( )
-                  repaint_set( Entered( ))
-               Else
-                  repaint_set( *this )
-               EndIf
-               *hoverBTN = #Null
-               EnteredButton( ) = *hoverBTN
-            EndIf
-         EndIf
-      EndIf
-      
-      ;\\
-      If *this
-         If Not a_index( )
-            If Not MousePress( )
-               Protected._s_BTN *EnteredButton, *BB1, *BB2, *BB0
-               
-               ;\\
-               If *this\type = #__TYPE_window
-                  *BB0 = *this\title\bar\btn[#__BTN_Close]
-                  *BB1 = *this\title\bar\btn[#__BTN_Maximize]
-                  *BB2 = *this\title\bar\btn[#__BTN_Minimize]
-               Else
-                  ; enter item buttons
-                  If *this\row
-                     If *this\RowEntered( )
-                        *BB1 = *this\RowEntered( )\checkBox
-                        If *this\RowEntered( )\childrens
-                           *BB2 = *this\RowEntered( )\buttonbox
-                        EndIf
-                        mouse_x = CanvasMouseX( ) - *this\inner_x( ) - *this\RowEntered( )\x - *this\scroll_x( )
-                        mouse_y = CanvasMouseY( ) - *this\inner_y( ) - *this\RowEntered( )\y - *this\scroll_y( )
-                     EndIf
-                  EndIf
-                  
-                  If *this\bar
-                     *BB0 = *this\bar\BTN
-                     If *this\type <> #__TYPE_Splitter
-                        *BB1 = *this\bar\BTN[1]
-                        *BB2 = *this\bar\BTN[2]
-                     EndIf
-                  EndIf
-               EndIf
-               
-               ;\\ get at-point-button address
-               If *BB1 And is_hover( *BB1, mouse_x, mouse_y )
-                  *EnteredButton = *BB1
-               ElseIf *BB2 And is_hover( *BB2, mouse_x, mouse_y )
-                  *EnteredButton = *BB2
-               ElseIf *BB0 And is_hover( *BB0, mouse_x, mouse_y )
-                  *EnteredButton = *BB0
-               EndIf
-               
-               ;\\ do buttons events entered & leaved
-               If *hoverBTN <> *EnteredButton
-                  If *hoverBTN 
-                     If *hoverBTN\mask & #__MASK_Hover
-                        *hoverBTN\mask &~ #__MASK_Hover
-                        ;
-                        If *hoverBTN\ColorState( ) = #__s_1
-                           *hoverBTN\ColorState( ) = #__s_0
-                        EndIf
-                        ;
-                        repaint_set( *this )
-                     EndIf
-                  EndIf
-                  ;
-                  *hoverBTN = *EnteredButton
-                  EnteredButton( ) = *hoverBTN
-                  ;
-                  If *hoverBTN And 
-                     *hoverBTN\mask & #__MASK_Disabled = 0 And
-                     *hoverBTN\mask & #__MASK_Hover = 0
-                     *hoverBTN\mask | #__MASK_Hover
-                     ;                      ;
-                     ;                      If *hoverBTN = *BB0
-                     ;                         *hoverBTN\mask | #__MASK_Hover_a
-                     ;                      EndIf
-                     ;
-                     If *hoverBTN\ColorState( ) = #__s_0
-                        *hoverBTN\ColorState( ) = #__s_1
-                     EndIf
-                     ;
-                     repaint_set( *this )
-                  EndIf
-               EndIf
-               
-               ;\\
-               If Not *hoverBTN
-                  If *this\title
-                     If  Bool(*this\title\mask & #__MASK_Hover) <> is_hover( *this\title, CanvasMouseX( ), CanvasMouseY( ) )
-                        *this\title\mask ! #__MASK_Hover
-                     EndIf
-                  EndIf
-               EndIf
-            EndIf
-         EndIf
-      EndIf
-      
-      ;\\ do events entered & leaved
-      If Entered( ) <> *this
-         mouse( )\item[0] = 0   ; Обнуляем текущую вкладку
-         
-         ; Debug ""+*root +" "+ Entered( ) +" "+ *this +" "+ Leaved( )
-         Protected *parent._s_WIDGET 
-         Leaved( ) = Entered( )
-         Entered( ) = *this
-         ;
-         ;
-         If Leaved( ) And Not ( *this And *this\parent = Leaved( ) And is_integral_( *this ) )
-            If Leaved( )\mask & #__MASK_Hover > 0
-               Leaved( )\mask &~ #__MASK_Hover
-               ;
-               If is_integral_( Leaved( ))
-                  If Leaved( )\parent And
-                     Leaved( )\parent\mask & #__MASK_Hover
-                     
-                     If Leaved( )\parent = *this
-                        If is_hover( Leaved( )\parent, mouse_x, mouse_y, [#__c_inner] ) And
-                           is_hover( Leaved( )\parent, mouse_x, mouse_y, [#__c_draw] )
-                           Leaved( )\parent\mask | #__MASK_Hover_in
-                        Else
-                           Leaved( )\parent\mask | #__MASK_Hover
-                           Leaved( )\parent\mask &~ #__MASK_Hover_in
-                        EndIf
-                     Else
-                        Leaved( )\parent\mask &~ #__MASK_Hover
-                     EndIf
-                  EndIf
-               Else
-                  If Not a_index( )
-                     If Not Leaved( )\anchors
-                        If Leaved( )\parent And 
-                           Leaved( )\parent\type = #__TYPE_Splitter
-                           ;
-                           *parent = Leaved( )\parent
-                           While *parent And Not *parent\anchors
-                              *parent = *parent\parent
-                           Wend
-                           ;
-                           If *parent 
-                              If *parent\anchors And 
-                                 *parent\mask & #__MASK_Hover_a
-                                 *parent\mask &~ #__MASK_Hover
-                              EndIf
-                           EndIf
-                        EndIf
-                     EndIf
-                  EndIf
-               EndIf
-               ;
-               DoEvents( Leaved( ), #__EVENT_MouseLeave, -1, @"[?+leave]" )
-               ;
-               If is_integral_( Leaved( ) ) 
-                  If Leaved( )\parent
-                     If Not Leaved( )\parent\mask & #__MASK_Hover
-                        DoEvents( Leaved( )\parent, #__EVENT_MouseLeave, -1, @"[?-leave]" )
-                     Else
-                        If a_index( )
-                           Leaved( )\parent\mask | #__MASK_Hover_a
-                           DoEvents( Leaved( )\parent, #__EVENT_MouseLeave, -1, @"[?-a-leave]" )
-                        EndIf
-                     EndIf
-                  EndIf
-               EndIf
-               ;
-            EndIf
-         EndIf
-         ;
-         ;
-         If *this And Not *this\mask & #__MASK_Hover 
-            ;
-            If is_integral_( *this ) 
-               
-               If *this\parent  
-                  If Not *this\parent\mask & #__MASK_Hover
-                     *this\parent\mask | #__MASK_Hover
-                     ;
-                     If Not MousePress( )
-                        If *this\parent\anchors
-                           a_enter( *this\parent, 1 ) 
-                           
-                           If a_index( )
-                              *this\parent\mask | #__MASK_Hover_a
-                           EndIf
-                        EndIf
-                     EndIf
-                     ;
-                     If Not a_index( )
-                        DoEvents( *this\parent, #__EVENT_MouseEnter, -1, @"[?-enter]" )
-                     EndIf
-                     ;
-                  ElseIf MouseEnter( *this\parent, 2 )
-                     *this\parent\mask | #__MASK_Hover
-                  EndIf
-               EndIf
-               
-            Else
-               If Not MousePress( )
-                  If Not a_index( )
-                     If *this\anchors
-                        a_enter( *this, 1)
-                     Else
-                        If *this\parent And 
-                           *this\parent\type = #__TYPE_Splitter
-                           ;
-                           *parent = *this\parent
-                           While *parent And Not *parent\anchors
-                              *parent = *parent\parent
-                           Wend
-                           ;
-                           If *parent
-                              If *parent\anchors
-                                 *parent\mask | #__MASK_Hover_a
-                                 a_enter( *parent, - 1 ) 
-                              EndIf
-                           EndIf
-                        EndIf
-                     EndIf
-                  EndIf
-               EndIf
-            EndIf
-            ;
-            If Not a_index( )
-               *this\mask | #__MASK_Hover
-               DoEvents( *this, #__EVENT_MouseEnter, -1, @"[?+enter]" )
-            EndIf
-         EndIf
-      EndIf
-      
-      ProcedureReturn *this
-   EndProcedure
    Procedure GetAtPoint(*root._s_ROOT, mouse_x.l, mouse_y.l, *startFrom._s_WIDGET = #Null)
       Protected *this._s_WIDGET
       Protected *cur._s_WIDGET
@@ -18754,7 +17666,7 @@ Module widgets
       If repaint_is( *this ) 
          If test_snap
             UpdateDraw_Snap( *this )
-            PostRepaint( *this\root )
+            PostRepaint2( *this\root )
             repaint_reset( *this )
          Else
             If MousePress( ) And Not MouseDrag( )
@@ -18763,12 +17675,12 @@ Module widgets
                   event = #__EVENT_MiddleDown
                   edit_redraw_stop(*this)
                   
-                  PostRepaint2( *this\root )
+                  PostRepaint( *this\root )
                   repaint_reset( *this )
                EndIf
             Else
                If event <> #__EVENT_Up
-                  PostRepaint2( *this\root )
+                  PostRepaint( *this\root )
                   repaint_reset( *this )
                   
                   If event = #__EVENT_LeftUp Or 
@@ -19335,7 +18247,7 @@ Module widgets
                      DrawingMode( #PB_2DDrawing_AlphaChannel )
                      
                      If Not Alpha( Point( CanvasMouseX( ) - Entered( )\inner_x( ), CanvasMouseY( ) - Entered( )\inner_y( ) ) )
-                        GetAtPoint( Root( ), CanvasMouseX( ), CanvasMouseY( ), Entered( )\address);, widgets( ) )
+                        GetAtPoint( Root( ), CanvasMouseX( ), CanvasMouseY( ), Entered( ));, widgets( ) )
                      EndIf
                      
                      StopDrawing( )
@@ -22673,7 +21585,6 @@ Module widgets
          EndIf
          If is_integral_( *this )
             *this\createindex   =- 1
-            *this\address = *parent\address
             ReParent( *this, *parent )
          Else
             SetParent( *this, *parent, #PB_Default )
@@ -23148,7 +22059,7 @@ Module widgets
       
       ; COLUMN
       If *this\row
-         *this\column.allocate(COLUMNs)
+         *this\column.allocate(COLS)
          ;  If *this\type = #__TYPE_ListIcon
          AddColumn( *this, 0, Text, *param_1 )
          ; EndIf
@@ -23307,7 +22218,6 @@ Module widgets
          
          If is_integral_( *this )
             *this\createindex = - 1
-            *this\address     = *parent\address
             ReParent( *this, *parent )
          Else
             SetParent( *this, *parent, #PB_Default )
@@ -23863,7 +22773,7 @@ Module widgets
          EndIf
          
          PostEvent( #PB_Event_SizeWindow, Window, Canvas ) ; Bug PB
-         PostRepaint( *root )
+         PostRepaint2( *root )
          widget( ) = *root
       EndIf
       
@@ -23890,9 +22800,9 @@ Module widgets
          Y     = 0
       EndIf
       If *parent
-         If *root = *parent
-            *root\parent = *this
-         EndIf
+;          If *root = *parent
+;             *root\parent = *this
+;          EndIf
       Else
          *parent = *root
       EndIf
@@ -25070,7 +23980,7 @@ Module widgets
             EndIf
          Next
          ;
-         PostRepaint( *this\root )
+         PostRepaint2( *this\root )
          ProcedureReturn #True
       EndIf
    EndProcedure
@@ -25511,6 +24421,7 @@ Module widgets
       *root   = *this\root
       *win    = *this\window
       
+      Post( *this,  #__EVENT_Free )
       ; 2. Сбрасываем все ссылки на удаляемый виджет у Root
       If *root
          For i = 0 To 2
@@ -25600,102 +24511,153 @@ Module widgets
       If *root
          *root\Repaint = 1
          *root\Canvas\Repaint = 1
-         PostRepaint(*root)
+         PostRepaint2(*root)
       EndIf
       
-      ; 8. Удаляем сам узел из списка __GUI\__widgets() — PureBasic сам очистит строки и память структуры!
-      If *this\address
-         ChangeCurrentElement(widgets(), *this\address)
-         DeleteElement(widgets())
-      EndIf
-      
+      ; 8. 
       FreeStructure(*this)
    EndProcedure
    
    Procedure Close(*root._s_ROOT)
-   Protected result.i = 0
-   Protected current_win.i = -1
-   Protected current_gad.i = -1
-   Protected *r._s_ROOT = Root( )
-   Protected *curr._s_ROOT, *next._s_ROOT
-   
-   If Not *r : ProcedureReturn 0 : EndIf
-   
-   ; Запоминаем целевые окно и гаджет (если передан конкретный *root, берем его данные)
-   Protected target_win.i = *r\canvas\window
-   Protected target_gad.i = *r\canvas\gadget
-   
-   If *root <> #PB_All And *root <> 0
-      target_win = *root\canvas\window
-      target_gad = *root\canvas\gadget
-   EndIf
-   
-   ; Отматываем в самое начало списка
-   While *r\PrevRoot() : *r = *r\PrevRoot() : Wend
-   
-   ; 1. Первый проход: удаляем виджеты целевого окна (или всех окон при #PB_All)
-   *curr = *r
-   While *curr
-      *next = *curr\NextRoot() ; Сохраняем указатель ДО удаления структуры!
-      current_win = *curr\canvas\window
+      Protected result.i = 0
+      Protected current_win.i = -1
+      Protected *r._s_ROOT = Root()
+      Protected *curr._s_ROOT, *next._s_ROOT
       
-      If *root = #PB_All
-         current_gad = *curr\canvas\gadget
-         Delete(*curr)
-         PostFree(*curr)
-         If current_win <> target_win
-            If IsGadget(current_gad) : FreeGadget(current_gad) : EndIf
-            If IsWindow(current_win) : CloseWindow(current_win) : EndIf
-         EndIf
-      ElseIf current_win = target_win
-         Delete(*curr)
-         PostFree(*curr)
-         result = 1
+      ; Если активного корневого окна вообще нет — выходим сразу
+      If Not *r : ProcedureReturn 0 : EndIf
+      
+      ; По умолчанию берём окно и холст из текущего активного Root()
+      Protected target_win.i = *r\canvas\window
+      Protected target_gad.i = *r\canvas\gadget
+      
+      ; Если в процедуру передан конкретный указатель *root (а не #PB_All и не 0),
+      ; переключаем цель закрытия на окно и холст именно этого *root
+      If *root <> #PB_All And *root <> 0
+         target_win = *root\canvas\window
+         target_gad = *root\canvas\gadget
       EndIf
       
-      *curr = *next
-   Wend
-   
-   ; 2. Закрытие самого целевого окна и его дочерних окон
-   If result
-      If IsGadget(target_gad) : FreeGadget(target_gad) : EndIf
+      ; Отматываем список корневых элементов в самое начало (к первому/нижнему окну)
+      While *r\PrevRoot() : *r = *r\PrevRoot() : Wend
       
-      If IsWindow(target_win)
-         Protected hParent = WindowID(target_win)
+      ; =========================================================================
+      ; 1. ПЕРВЫЙ ПРОХОД: очищаем структуры GUI целевого окна (или всех окон)
+      ; =========================================================================
+      *curr = *r
+      While *curr
+         ; ВАЖНО: сохраняем указатель на следующий корень ДО вызова Delete(*curr),
+         ; так как Delete() обнуляет связи и освобождает память структуры *curr
+         *next = *curr\NextRoot()
+         current_win = *curr\canvas\window
          
-         If parent::GetWindowID(hParent)
-            CompilerIf #PB_Compiler_OS = #PB_OS_MacOS
-               CocoaMessage(0, hParent, "close")
-            CompilerElse
-               CloseWindow(target_win)
-            CompilerEndIf
-         Else
-            ; Перезапрашиваем актуальную голову списка, так как старый *r мог быть удален
-            *curr = Root()
-            If *curr
-               While *curr\PrevRoot() : *curr = *curr\PrevRoot() : Wend
-               While *curr
-                  *next = *curr\NextRoot() ; Снова сохраняем до удаления
-                  If IsWindow(*curr\canvas\window) And parent::IsChild(WindowID(*curr\canvas\window), hParent)
-                     current_win = *curr\canvas\window
-                     Delete(*curr)
-                     PostFree(*curr)
-                     If IsWindow(current_win) : CloseWindow(current_win) : EndIf
-                  EndIf
-                  *curr = *next
-               Wend
+         If *root = #PB_All
+            ; Режим закрытия всех окон (#PB_All)
+            Protected current_gad.i = *curr\canvas\gadget
+            
+            ; Если удаляем текущий активный Root(), сразу обнуляем глобальный указатель
+            If *curr = Root() : Root() = 0 : EndIf
+            
+            Delete(*curr)
+            PostFree(*curr)
+            
+            ; Закрываем все окна и холсты, кроме первого (основного)
+            If current_win <> target_win
+               If IsGadget(current_gad) : FreeGadget(current_gad) : EndIf
+               If IsWindow(current_win) : CloseWindow(current_win) : EndIf
             EndIf
             
-            If IsWindow(target_win) : CloseWindow(target_win) : EndIf
+         ElseIf current_win = target_win
+            ; Режим закрытия одного конкретного окна
+            ; Если удаляемый узел является текущим активным Root(), заранее переводим
+            ; глобальный Root() на предыдущего или следующего живого соседа
+            If *curr = Root()
+               If *curr\PrevRoot()
+                  Root() = *curr\PrevRoot()
+               Else
+                  Root() = *next
+               EndIf
+            EndIf
+            
+            Delete(*curr)
+            PostFree(*curr)
+            result = 1 ; Отмечаем, что целевой *root найден и удалён
          EndIf
+         
+         ; Переходим к заранее сохранённому следующему элементу
+         *curr = *next
+      Wend
+      
+      ; =========================================================================
+      ; 2. ВТОРОЙ ЭТАП: закрываем само нативное окно и все его дочерние окна
+      ; =========================================================================
+      If result
+         ; Освобождаем холст (CanvasGadget) целевого окна, если он ещё существует
+         If IsGadget(target_gad) : FreeGadget(target_gad) : EndIf
+         
+         If IsWindow(target_win)
+            Protected hParent = WindowID(target_win)
+            
+            ; Проверяем, является ли это окно само чьим-то дочерним окном
+            If parent::GetWindowID(hParent)
+               CompilerIf #PB_Compiler_OS = #PB_OS_MacOS
+                  CocoaMessage(0, hParent, "close")
+               CompilerElse
+                  CloseWindow(target_win)
+               CompilerEndIf
+            Else
+               ; Если это родительское окно — ищем и закрываем все его дочерние окна
+               ; Заново берём актуальный Root(), так как старый указатель *r мог быть удалён
+               *curr = Root()
+               If *curr
+                  ; Отматываем в начало живого списка
+                  While *curr\PrevRoot() : *curr = *curr\PrevRoot() : Wend
+                  
+                  While *curr
+                     *next = *curr\NextRoot() ; Снова сохраняем соседа до удаления
+                     
+                     ; Проверяем, принадлежит ли окно в цепочке закрываемому родителю hParent
+                     If IsWindow(*curr\canvas\window) And parent::IsChild(WindowID(*curr\canvas\window), hParent)
+                        current_win = *curr\canvas\window
+                        
+                        ; Переключаем активный Root(), если дочернее окно было активным
+                        If *curr = Root()
+                           If *curr\PrevRoot()
+                              Root() = *curr\PrevRoot()
+                           Else
+                              Root() = *next
+                           EndIf
+                        EndIf
+                        
+                        Delete(*curr)
+                        PostFree(*curr)
+                        
+                        ; Закрываем найденное дочернее окно
+                        If IsWindow(current_win) : CloseWindow(current_win) : EndIf
+                     EndIf
+                     
+                     *curr = *next
+                  Wend
+               EndIf
+               
+               ; После закрытия всех дочерних окон закрываем само родительское окно
+               If IsWindow(target_win) : CloseWindow(target_win) : EndIf
+            EndIf
+         EndIf
+         
+         ; Финальная безопасная проверка: если глобальный Root() не ноль,
+         ; убеждаемся, что его нативное окно всё ещё существует; иначе сбрасываем в 0
+         If Root()
+            If Not IsWindow(Root()\canvas\window)
+               Root() = 0
+            EndIf
+         EndIf
+         
+      Else
+         ; Если закрывали в режиме #PB_All (и result остался 0), возвращаем #PB_All
+         ProcedureReturn #PB_All
       EndIf
-      If Not Root( )\canvas\window
-         Root( ) = 0
-      EndIf
-   Else
-      ProcedureReturn #PB_All
-   EndIf
-EndProcedure
+   EndProcedure
 
    Procedure   Free( *this.integer ) 
       Protected *g._s_WIDGET
@@ -26961,9 +25923,9 @@ CompilerIf #PB_Compiler_IsMainFile
    
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 25693
-; FirstLine = 24847
-; Folding = --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------f-------------+------f---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+------8v--------------
+; CursorPosition = 22804
+; FirstLine = 22763
+; Folding = --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------8----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 ; EnableXP
 ; DPIAware
 ; Executable = widgets-.app.exe

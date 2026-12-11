@@ -1875,11 +1875,12 @@ Procedure new_widget_events( )
                Debug "group show"
                HideBarButtons( ide_TOOLBAR, #False )
                ;
-               If StartEnum(*g)
-                  If widgets( )\anchors\group\show
-                     SetItemState( ide_inspector_VIEW, GetData( widgets( )), #PB_Tree_Selected )
+               Protected._s_WIDGET *e
+               If StartNext( *e, *g )
+                  If *e\anchors\group\show
+                     SetItemState( ide_inspector_VIEW, GetData( *e ), #PB_Tree_Selected )
                   EndIf
-                  StopEnum( )
+                  StopNext( *e, *g )
                EndIf
             EndIf
          EndIf
@@ -2402,6 +2403,7 @@ Procedure   ide_inspector_VIEW_ADD_ITEMS( *new._s_widget )
          For i = 0 To count - 1
             If LCase( ClassFromType( Type(*new))) = LCase( GetItemText( ide_all_ELEMENTS, i ))
                img = GetItemData( ide_all_ELEMENTS, i )
+              ; img = GetItemImage( ide_all_ELEMENTS, i )
                Break
             EndIf
          Next  
@@ -2409,7 +2411,7 @@ Procedure   ide_inspector_VIEW_ADD_ITEMS( *new._s_widget )
          ; add to inspector
          AddItem( ide_inspector_VIEW, position, newClass.s, img, sublevel )
          SetItemData( ide_inspector_VIEW, position, *new )
-         ; SetItemState( ide_inspector_VIEW, position, #PB_tree_selected )
+         ; SetItemState( ide_inspector_VIEW, position, #PB_Tree_Selected )
          ; SetState( ide_inspector_VIEW, position )
          
          If IsGadget( ide_g_inspector_VIEW )
@@ -2455,93 +2457,132 @@ Procedure.i ide_all_ELEMENTS_ADD_ITEMS( *id, Directory$, Type )
       Protected PackEntryName.s, ImageSize, *memory, Image, ZipFile, name$
       ZipFile = OpenPack( #PB_Any, ZipFile$, #PB_PackerPlugin_Zip )
       
-      If ZipFile  
-         If ExaminePack( ZipFile )
-            While NextPackEntry( ZipFile )
-               
-               If PackEntryType( ZipFile ) = #PB_Packer_File
-                  PackEntryName.s = PackEntryName( ZipFile )
-                  ImageSize = PackEntrySize( ZipFile )
+      If ZipFile
+         If ExaminePack(ZipFile)
+            Protected memCapacity = 0
+            *memory = #Null
+            
+            While NextPackEntry(ZipFile)
+               If PackEntryType(ZipFile) = #PB_Packer_File
+                  PackEntryName.s = PackEntryName(ZipFile)
+                  ImageSize = PackEntrySize(ZipFile)
                   
                   If ImageSize > 0
-                     *memory = AllocateMemory( ImageSize )
-                     If *memory
-                        UncompressPackMemory( ZipFile, *memory, ImageSize )
+                     ; 1. Очищаем расширение и подменяем спец. имена ДО распаковки
+                     PackEntryName = ReplaceString(PackEntryName, ".png", "", #PB_String_NoCase)
+                     
+                     If PackEntryName = "application_form"
+                        PackEntryName = "vd_windowgadget"
+                     ElseIf PackEntryName = "page_white_edit"
+                        PackEntryName = "vd_scintillagadget"
+                     EndIf
+                     
+                     ; 2. Проверяем префикс "vd_" сразу, чтобы не распаковывать лишние файлы
+                     If Left(PackEntryName, 3) = "vd_"
+                        PackEntryName = ReplaceString(PackEntryName, "vd_", "")
+                        PackEntryName = ReplaceString(PackEntryName, "gadget", "")
+                        PackEntryName = ReplaceString(PackEntryName, "bar", "")
+                        PackEntryName = LCase(PackEntryName)
                         
-                        ; Заменяем расширение
-                        PackEntryName.s = ReplaceString( PackEntryName.s, ".png", "" )
+                        name$ = ""
+                        position = CountItems(*id)
                         
-                        ; Преобразование специфических имен под стандарт vd_
-                        If PackEntryName.s = "application_form" : PackEntryName.s = "vd_windowgadget"    : EndIf
-                        If PackEntryName.s = "page_white_edit"   : PackEntryName.s = "vd_scintillagadget" : EndIf
-                        
-                        ; Проверяем, относится ли файл к гаджетам дизайнера
-                        If FindString( Left( PackEntryName.s, 3 ), "vd_" )
-                           PackEntryName.s = ReplaceString( PackEntryName.s, "vd_", "" )
-                           PackEntryName.s = ReplaceString( PackEntryName.s, "gadget", "" )
-                           PackEntryName.s = ReplaceString( PackEntryName.s, "bar", "" )
-                           PackEntryName = LCase( PackEntryName.s )
-                           
-                           ; Форматируем имя элемента (Первая буква заглавная)
-                           name$ = UCase( Left( PackEntryName.s, 1 ) ) + Right( PackEntryName.s, Len( PackEntryName.s ) - 1 )
-                           position = -1
-                           ; Обработка курсора (добавляется жестко на позицию 0)
-                           If FindString( PackEntryName, "cursor" )
+                        ; 3. Быстрая фильтрация по точному имени и назначение категории
+                        Select PackEntryName
+                           Case "cursor"
+                              name$ = "Cursor"
                               position = 0
-                              ; Группировка и фильтрация по Type
-                           ElseIf FindString( PackEntryName, "window" ) Or FindString( PackEntryName, "panel" ) Or FindString( PackEntryName, "container" ) Or FindString( PackEntryName, "scrollarea" ) Or FindString( PackEntryName, "splitter" )
-                              If Type = 1 Or Type = #PB_All 
-                                 name$ = ReplaceString( name$, "area", "Area", #PB_String_NoCase )
-                              Else
-                                 name$ = ""
+                              
+                           Case "window", "panel", "container", "splitter"
+                              If Type = 1 Or Type = #PB_All
+                                 name$ = UCase(Left(PackEntryName, 1)) + Mid(PackEntryName, 2)
                               EndIf
                               
-                           ElseIf FindString( PackEntryName, "button" ) Or FindString( PackEntryName, "option" ) Or FindString( PackEntryName, "checkbox" ) Or FindString( PackEntryName, "combobox" )
-                              If Type = 2 Or Type = #PB_All 
-                                 name$ = ReplaceString( name$, "image", "Image", #PB_String_NoCase )
-                                 name$ = ReplaceString( name$, "box", "Box", #PB_String_NoCase )
-                              Else
-                                 name$ = ""
+                           Case "button", "option"
+                              If Type = 2 Or Type = #PB_All
+                                 name$ = UCase(Left(PackEntryName, 1)) + Mid(PackEntryName, 2)
                               EndIf
                               
-                           ElseIf FindString( PackEntryName, "image" )
-                              If Type <> #PB_All : name$ = "" : EndIf
+                           Case "string", "text"
+                              If Type = 3 Or Type = #PB_All
+                                 name$ = UCase(Left(PackEntryName, 1)) + Mid(PackEntryName, 2)
+                              EndIf
                               
-                           ElseIf FindString( PackEntryName, "string" ) Or FindString( PackEntryName, "text" )
-                              If Type <> 3 And Type <> #PB_All : name$ = "" : EndIf
+                           Case "progress", "track", "spin"
+                              If Type = 4 Or Type = #PB_All
+                                 name$ = UCase(Left(PackEntryName, 1)) + Mid(PackEntryName, 2)
+                              EndIf
                               
-                           ElseIf FindString( PackEntryName, "progress" ) Or FindString( PackEntryName, "track" ) Or FindString( PackEntryName, "spin" )
-                              If Type <> 4 And Type <> #PB_All : name$ = "" : EndIf
+                           Case "image", "tree"
+                              If Type = #PB_All
+                                 name$ = UCase(Left(PackEntryName, 1)) + Mid(PackEntryName, 2)
+                              EndIf
                               
-                           ElseIf FindString( PackEntryName, "tree" ) Or FindString( PackEntryName, "listview" )
-                              If Type <> #PB_All : name$ = "" : EndIf
+                           Case "scrollarea"
+                              If Type = 1 Or Type = #PB_All
+                                 name$ = "ScrollArea"
+                              EndIf
                               
-                           Else
-                              name$ = ""
+                           Case "buttonimage"
+                              If Type = 2 Or Type = #PB_All
+                                 name$ = "ButtonImage"
+                              EndIf
+                              
+                           Case "checkbox"
+                              If Type = 2 Or Type = #PB_All
+                                 name$ = "CheckBox"
+                              EndIf
+                              
+                           Case "combobox"
+                              If Type = 2 Or Type = #PB_All
+                                 name$ = "ComboBox"
+                              EndIf
+                              
+                           Case "listview"
+                              If Type = #PB_All
+                                 name$ = "ListView"
+                              EndIf
+                              
+                           Case "scintilla"
+                              If Type = #PB_All
+                                 name$ = "Scintilla"
+                              EndIf
+                        EndSelect
+                        
+                        ; 4. Распаковываем и декодируем картинку ТОЛЬКО если элемент прошёл все фильтры
+                        If name$ <> ""
+                           If ImageSize > memCapacity
+                              Protected *newMem = ReAllocateMemory(*memory, ImageSize)
+                              If *newMem
+                                 *memory = *newMem
+                                 memCapacity = ImageSize
+                              EndIf
                            EndIf
                            
-                           ; Единая точка добавления для всех остальных элементов
-                           If name$
-                              Image = CatchImage( #PB_Any, *memory, ImageSize )
-                              If Image
-                                 AddItem( *id, position, name$, Image )
-                                 SetItemData( *id, CountItems( *id ) - 1, Image )
+                           If *memory And memCapacity >= ImageSize
+                              If UncompressPackMemory(ZipFile, *memory, ImageSize) > 0
+                                 Image = CatchImage(#PB_Any, *memory, ImageSize)
+                                 If Image
+                                    AddItem(*id, position, name$, Image)
+                                    SetItemData(*id, position, Image)
+                                 EndIf
                               EndIf
                            EndIf
-                        EndIf    
+                        EndIf
                         
-                        FreeMemory( *memory )
                      EndIf
                   EndIf
                EndIf
-               
-            Wend  
+            Wend
+            
+            If *memory
+               FreeMemory(*memory)
+            EndIf
+            
+            SetState(*id, 0)
          EndIf
          
-         ;Debug 555
-         SetState( *id, 0 )
-         ;Debug 666
-         ClosePack( ZipFile )
+         ClosePack(ZipFile)
       EndIf
    EndIf
 EndProcedure
@@ -2585,11 +2626,11 @@ Procedure   ide_menu_events(  )
          ;          AddElement( *copy( ) ) 
          ;    *copy.allocate( widget, ( ) )
          ;    CopyStructure( *i, *copy( ), _s_WIDGET)
-         ChangeCurrentElement( widgets( ), a_focused( )\address )
+        ; ChangeCurrentElement( widgets( ), a_focused( )\address )
          ;CopyList( widgets( ), *copy( ))
          ;MergeLists( widgets( ), *copy( ))
-         SplitList( widgets( ), *copy( ))
-         Debug ListSize(*copy( ))
+       ;  SplitList( widgets( ), *copy( ))
+       ;  Debug ListSize(*copy( ))
          
          ;new_widget_delete( a_focused( ) )
          
@@ -2745,15 +2786,14 @@ Procedure   ide_events( )
          EndIf
          
          If *g = ide_design_PANEL
-            If __item = 0
-               SetActive( ide_design_MDI )
-            EndIf
-            
-            If __item = 1
-               AddItem( ide_design_CODE, 0, "" ) ; BUG 
-               SetText( ide_design_CODE, Generate_Code( ide_design_MDI ) )
-               SetActive( ide_design_CODE )
-            EndIf
+            Select __item 
+               Case 0
+                  SetActive( ide_design_MDI )
+               Case 1
+                  ;AddItem( ide_design_CODE, 0, "" ) ; BUG 
+                  SetText( ide_design_CODE, Generate_Code( ide_design_MDI ) )
+                  SetActive( ide_design_CODE )
+            EndSelect
          EndIf
          
       Case #__EVENT_StatusChange
@@ -2894,208 +2934,6 @@ Procedure   ide_events( )
    
 EndProcedure
 
-Procedure CompareListAndChain(*root._s_ROOT)
-   Protected *cur._s_WIDGET
-   Protected listVis.i = 0
-   Protected chainVis.i = 0
-   Protected sOnlyInList.s = ""
-   Protected sOrderDiff.s = ""
-   
-   If Not *root : ProcedureReturn : EndIf
-   
-   ; 1. Собираем все видимые виджеты этого *root из плоского списка widgets()
-   PushListPosition(widgets())
-   ForEach widgets()
-      *cur = widgets()
-      If *cur\address And *cur\mask & #__MASK_Hidden = 0 And *cur\root = *root
-         listVis + 1
-         
-         ; Проверяем, доходит ли до этого виджета цепочка [1] от *root
-         Protected *scan._s_WIDGET = *root
-         Protected found.i = #False
-         While *scan
-            If *scan = *cur
-               found = #True
-               Break
-            EndIf
-            *scan = *scan\next[1]
-         Wend
-         
-         If Not found
-            sOnlyInList + *cur\class + " (address=" + Str(*cur\address) + "), "
-         EndIf
-      EndIf
-   Next
-   PopListPosition(widgets())
-   
-   ; 2. Считаем, сколько элементов проходит цепочка [1] с проверкой *cur\root = *root
-   *cur = *root\next[1]
-   While *cur And *cur\root = *root
-      chainVis + 1
-      *cur = *cur\next[1]
-   Wend
-   
-   Debug "=================================================="
-   Debug "СРАВНЕНИЕ СПИСКА И ЦЕПОЧКИ [1] для: " + *root\class
-   Debug "Видимых в widgets() (с address и root) : " + Str(listVis)
-   Debug "Видимых в цепочке [1] (до чужого root)  : " + Str(chainVis)
-   
-   If sOnlyInList <> ""
-      Debug "!!! ЕСТЬ В СПИСКЕ, НО НЕТ В ЦЕПОЧКЕ: " + sOnlyInList
-   EndIf
-   
-   ; 3. Выводим порядок последних 10 элементов в списке vs в цепочке [1] (для сверки Z-Order)
-   Protected sTailList.s = "", sTailChain.s = "", cnt.i = 0
-   PushListPosition(widgets())
-   If LastElement(widgets())
-      Repeat
-         *cur = widgets()
-         If *cur\address And *cur\mask & #__MASK_Hidden = 0 And *cur\root = *root
-            sTailList + *cur\class + " <- "
-            cnt + 1
-         EndIf
-      Until PreviousElement(widgets()) = #False Or cnt >= 10
-   EndIf
-   PopListPosition(widgets())
-   
-   *cur = *root
-   While *cur\next[1] And *cur\next[1]\root = *root
-      *cur = *cur\next[1]
-   Wend
-   cnt = 0
-   While *cur And *cur <> *root And cnt < 10
-      sTailChain + *cur\class + " <- "
-      cnt + 1
-      *cur = *cur\prev[1]
-   Wend
-   
-   Debug "Хвост списка (сверху вниз): " + sTailList
-   Debug "Хвост цепочки (сверху вниз): " + sTailChain
-   Debug "=================================================="
-EndProcedure
-Procedure CheckChain1Sync(*root._s_ROOT)
-   Protected *cur0._s_WIDGET = *root
-   Protected *cur1._s_WIDGET = *root
-   Protected count0_vis.i = 0
-   Protected count1.i = 0
-   Protected sLost.s = ""
-   
-   If Not *root : ProcedureReturn : EndIf
-   
-   ; 1. Считаем все реально видимые виджеты в полной цепочке [0]
-   While *cur0
-      If *cur0\mask & #__MASK_Hidden = 0
-         count0_vis + 1
-         
-         ; Проверяем, есть ли этот видимый виджет в цепочке [1]
-         ; (у видимого элемента кроме Root должен быть prev[1] <> #Null)
-         If *cur0 <> *root And *cur0\prev[1] = #Null
-            sLost + *cur0\class + " (ВЫПАЛ из [1]), "
-         EndIf
-      EndIf
-      *cur0 = *cur0\next[0]
-   Wend
-   
-   ; 2. Считаем, сколько элементов реально проходит цепочка [1] от Root
-   While *cur1
-      count1 + 1
-      *cur1 = *cur1\next[1]
-   Wend
-   
-   Debug "=================================================="
-   Debug "СВЕРКА ЦЕПОЧЕК [0] и [1] для: " + *root\class
-   Debug "Видимых в полной цепочке: " + Str(count0_vis)
-   Debug "Доступно по цепочке [1]     : " + Str(count1)
-   
-   If count0_vis <> count1
-      Debug "!!! ОБРЫВ ЦЕПОЧКИ: потеряно " + Str(count0_vis - count1) + " виджетов!"
-      If sLost <> ""
-         Debug "!!! Оторванные узлы: " + sLost
-      EndIf
-   Else
-      Debug "ОК: Цепочки [0] и [1] полностью синхронизированы."
-   EndIf
-   Debug "=================================================="
-EndProcedure
-
-Procedure CheckVisibilityAndBounds(*root._s_ROOT)
-   Protected *cur._s_WIDGET = *root\next[0]
-   Protected *scan._s_WIDGET
-   Protected inChain1.i, isHidden.i, idx.i = 0
-   
-   Debug "=================================================="
-   Debug "ПРОВЕРКА ЦЕПОЧКИ [1] И РАЗМЕРОВ:"
-   Debug "=================================================="
-   
-   While *cur And idx < 150
-      idx + 1
-      isHidden = Bool(*cur\mask & #__MASK_Hidden)
-      
-      ; Проверяем наличие элемента в цепочке видимости [1]
-      inChain1 = #False
-      *scan = *root\next[1]
-      While *scan
-         If *scan = *cur
-            inChain1 = #True
-            Break
-         EndIf
-         *scan = *scan\next[1]
-      Wend
-      
-      ; Выводим элементы, у которых есть расхождение или нулевой размер
-      If (Not isHidden And Not inChain1) Or (isHidden And inChain1) Or (Not isHidden And (*cur\width <= 0 Or *cur\height <= 0))
-         Debug RSet(Str(idx), 2, "0") + ". " + *cur\class + " | Hidden=" + Str(isHidden) + " | InChain1=" + Str(inChain1) + " | Size=" + Str(*cur\width) + "x" + Str(*cur\height)
-      EndIf
-      
-      *cur = *cur\next[0]
-   Wend
-   Debug "=================================================="
-EndProcedure
-
-Procedure DumpBothStructures(*root._s_ROOT)
-   Protected *cur._s_WIDGET
-   Protected parentName.s, hideStr.s, indent.s
-   Protected idx.i = 0
-   
-   If Not *root : ProcedureReturn : EndIf
-   
-   Debug "=================================================================="
-   Debug "1. ПОРЯДОК В ПЛОСКОМ СПИСКЕ widgets() (от начала к хвосту):"
-   Debug "=================================================================="
-   
-   PushListPosition(widgets())
-   ForEach widgets()
-      *cur = widgets()
-      If *cur\root = *root Or *cur = *root
-         idx + 1
-         If *cur\parent : parentName = *cur\parent\class : Else : parentName = "NONE" : EndIf
-         If *cur\mask & #__MASK_Hidden : hideStr = " [HIDDEN]" : Else : hideStr = "" : EndIf
-         indent = Space(*cur\level * 2)
-         
-         Debug RSet(Str(idx), 2, "0") + ". " + indent + *cur\class + " (parent=" + parentName + ", tab=" + Str(*cur\tabindex) + ", child=" + Str(*cur\child) + ")" + hideStr
-      EndIf
-   Next
-   PopListPosition(widgets())
-   
-   Debug ""
-   Debug "=================================================================="
-   Debug "2. ПОРЯДОК В ЦЕПОЧКЕ Z-ORDER [0] (от Root к хвосту):"
-   Debug "=================================================================="
-   
-   *cur = *root
-   idx = 0
-   While *cur And (*cur\root = *root Or *cur = *root)
-      idx + 1
-      If *cur\parent : parentName = *cur\parent\class : Else : parentName = "NONE" : EndIf
-      If *cur\mask & #__MASK_Hidden : hideStr = " [HIDDEN]" : Else : hideStr = "" : EndIf
-      indent = Space(*cur\level * 2)
-      
-      Debug RSet(Str(idx), 2, "0") + ". " + indent + *cur\class + " (parent=" + parentName + ", tab=" + Str(*cur\tabindex) + ", child=" + Str(*cur\child) + ")" + hideStr
-      *cur = *cur\next[0]
-   Wend
-   Debug "=================================================================="
-EndProcedure
-
 Procedure   ide_open( X=50,Y=75,Width=1000,Height=700 )
    Define Flag = #PB_Window_SystemMenu | #PB_Window_SizeGadget | #PB_Window_MaximizeGadget | #PB_Window_MinimizeGadget | #PB_Window_Invisible | #PB_Window_ScreenCentered
    ide_root = Open( 1, X,Y,Width,Height, "ide", Flag ) 
@@ -3219,8 +3057,9 @@ Procedure   ide_open( X=50,Y=75,Width=1000,Height=700 )
    
    ; ide_inspector_PANEL_item_2
    AddItem( ide_inspector_PANEL, -1, "properties", 0, 0 )  
-   ide_inspector_VIEW = Tree( 0,0,0,0, #__FLAG_Borderless ) : SetClass(ide_inspector_VIEW, "ide_inspector_VIEW" ) ;, #__FLAG_gridlines )
+   ide_inspector_VIEW = Tree( 0,0,0,0, #__FLAG_Borderless ) ;, #__FLAG_gridlines ) 
    EnableDrop( ide_inspector_VIEW, #PB_Drop_Text, #PB_Drag_Link )
+   SetClass(ide_inspector_VIEW, "ide_inspector_VIEW" )
    
    ide_inspector_PROPERTIES = Properties_Create( 0,0,0,0 ) : SetClass(ide_inspector_PROPERTIES, "ide_inspector_PROPERTIES" )
    If ide_inspector_PROPERTIES
@@ -3254,8 +3093,8 @@ Procedure   ide_open( X=50,Y=75,Width=1000,Height=700 )
       Properties_AddItem( ide_inspector_PROPERTIES, #_pi_colorgreen,      "green",   #__type_Spin, 1 )
       Properties_AddItem( ide_inspector_PROPERTIES, #_pi_colorred,        "red",     #__type_Spin, 1 )
    EndIf
+   
    ide_inspector_SPLITTER = Splitter( 0,0,0,0, ide_inspector_VIEW, ide_inspector_PROPERTIES, #__FLAG_autosize) : SetClass(ide_inspector_SPLITTER, "ide_inspector_SPLITTER" )
-   ; ide_inspector_SPLITTER = Splitter( 0,0,0,0, ide_inspector_PROPERTIES, ide_inspector_VIEW, #__FLAG_autosize) : SetClass(ide_inspector_SPLITTER, "ide_inspector_SPLITTER" )
    
    ; ide_inspector_PANEL_item_3 
    AddItem( ide_inspector_PANEL, -1, "events", 0, 0 )  
@@ -3423,98 +3262,27 @@ Procedure   ide_open( X=50,Y=75,Width=1000,Height=700 )
    
    ;
    ;Bind( #PB_All, @ide_events( ) )
+   HideWindow( ide_window, #False )
    ProcedureReturn ide_window
 EndProcedure
 
 ;-
 CompilerIf #PB_Compiler_IsMainFile 
-   Define event
+   Define *form
+   Define *form2
+   Define currentFONT
+   Define event, result, btn2
+   
+   ;\\
    ide_open( )
    
-   ;
-   ;    ;
-   ;    ; ide_test_tree( )
-   ;    ;
-   ;    OpenWindow( 5, WindowX(ide_window)+WindowWidth(ide_window),WindowY(ide_window),170,WindowHeight(ide_window), "", #PB_Window_SizeGadget, WindowID(ide_window) )
-   ;    StickyWindow( 5, 1)
-   ;    ide_g_inspector_VIEW = TreeGadget( #PB_Any,1,1,WindowWidth(5),WindowHeight(5)) 
-   ;    UseGadgetList(WindowID(ide_window))
-   ;  
+   ;\\
+   currentFONT = GetFont( Root( ))
+   AddFont( Str(currentFONT), "Courier", 9, 0 )
    
-   
-   AddFont( Str(GetFont( Root( ) )), "Courier", 9, 0 )
-   
-   
-   
-   ;   ;OpenList(ide_design_MDI)
-   Define result, btn2, example = 3
-   Define *form = new_widget_add( ide_design_MDI, "window", 10, 10, 350, 200 )
-   
-   If example = 1
-      Resize(*form, 30, 30, 400, 250)
-      
-      new_widget_add(*form, "button", 35, 25, 30, 30)
-      new_widget_add(*form, "text", 45, 65, 50, 30)
-      new_widget_add(*form, "button", 55, 65+40, 80, 30)
-      new_widget_add(*form, "text", 65, 65+40*2, 50, 30)
-      
-      
-   ElseIf example = 2
-      Define *cont1 = new_widget_add( *form, "container", 10, 10, 320, 180 )
-      SetBackColor( *cont1, $FF9CF9F6)
-      new_widget_add( *cont1, "button", 10, 20, 100, 30 )
-      Define *cont2 = new_widget_add( *cont1, "container", 130, 20, 90, 140 )
-      new_widget_add( *cont2, "button", 10, 20, 30, 30 )
-      Define *cont3 = new_widget_add( *cont1, "container", 230, 20, 90, 140 )
-      new_widget_add( *cont2, "button", 10, 20, 30, 30 )
-      
-      ;       ClearItems(ide_inspector_VIEW)
-      ; ;       AddItem(ide_inspector_VIEW, -1, "window_0", -1, 0)
-      ; ;       AddItem(ide_inspector_VIEW, -1, "button_0", -1, 1)
-      ; ;       AddItem(ide_inspector_VIEW, -1, "container_0", -1, 1)
-      ; ;       AddItem(ide_inspector_VIEW, -1, "button_1", -1, 2)
-      ; ;       
-      ;       Define *parent._s_WIDGET = ide_design_MDI
-      ;       ;PushListPosition(widgets())
-      ;       If StartEnum( *parent ,0)
-      ;          Debug "99 "+ GetClass(widget()) +" "+ GetClass(widget()\parent) +" "+ Str(Level(widget()))+" "+Str(Level(*parent));IsChild(widget(), *parent )
-      ;          Select CountItems(ide_inspector_VIEW)
-      ;             Case 0 
-      ;                AddItem(ide_inspector_VIEW, -1, "window_0", -1, Level(widget())-Level(*parent)-1)
-      ;             Case 1 
-      ;                AddItem(ide_inspector_VIEW, -1, "button_0", -1, Level(widget())-Level(*parent)-1)
-      ;             Case 2 
-      ;                AddItem(ide_inspector_VIEW, -1, "container_0", -1, Level(widget())-Level(*parent)-1)
-      ;             Case 3 
-      ;                AddItem(ide_inspector_VIEW, -1, "button_1", -1, Level(widget())-Level(*parent)-1)
-      ;          EndSelect
-      ;          
-      ;          ;   Debug CountItems(ide_inspector_VIEW)-1
-      ;          SetData(widget(), CountItems(ide_inspector_VIEW)-1)
-      ;          SetItemData(ide_inspector_VIEW, CountItems(ide_inspector_VIEW)-1, widget())
-      ;          
-      ;          StopEnum()
-      ;       EndIf
-      ;       ;PopListPosition(widgets())
-      
-      ;\\ example 2
-      ;       Define *container = new_widget_add( *form, "container", 130, 20, 220, 140 )
-      ;       new_widget_add( *container, "button", 10, 20, 30, 30 )
-      ;       new_widget_add( *form, "button", 10, 20, 100, 30 )
-      ;       
-      ;       Define item = 1
-      ;       SetState( ide_inspector_VIEW, item )
-      ;       If IsGadget( ide_g_inspector_VIEW )
-      ;          SetGadgetState( ide_g_inspector_VIEW, item )
-      ;       EndIf
-      ;       Define *container2 = new_widget_add( *container, "container", 60, 10, 220, 140 )
-      ;       new_widget_add( *container2, "button", 10, 20, 30, 30 )
-      ;       
-      ;       SetState( ide_inspector_VIEW, 0 )
-      ;       new_widget_add( *form, "button", 10, 130, 100, 30 )
-      
-   ElseIf example = 3
-      ;\\ example 3
+   ;\\
+   *form = new_widget_add( ide_design_MDI, "window", 10, 10, 350, 200 )
+   If *form
       Resize(*form, #PB_Ignore, #PB_Ignore, 500, 250)
       
       Disable(new_widget_add(*form, "button", 15, 25, 50, 30, #PB_Button_MultiLine),1)
@@ -3543,28 +3311,17 @@ CompilerIf #PB_Compiler_IsMainFile
       new_widget_add(*panel, "text", 145, 65+40*2, 50, 30)
       ;CloseList( )
       SetState( *panel, 1 )
-      
-      
-      Define *form2 = new_widget_add( ide_design_MDI, "window", 10, 10, 350, 200 )
-      Resize(*form2, #PB_Ignore, Y(*form)+Height(*form), 500, 100)
-      
-      new_widget_add(*form2, "button", 25, 10, 30, 30)
-      new_widget_add(*form2, "button", 70, 40, 30, 30)
-      new_widget_add(*form2, "button", 110, 75, 30, 30)
-      
-      ;       ;       ;SetMoveBounds( *scrollarea, -1,-1,-1,-1 )
-      ;       ;       ;SetSizeBounds( *scrollarea, -1,-1,-1,-1 )
-      ;       ;       ;SetSizeBounds( *scrollarea )
-      ;       ;       SetMoveBounds( btn2, -1,-1,-1,-1 )
-      ;       SetMoveBounds( *form, -1,-1,-1,-1 )
-      ;       ;       ;SetChildrenBounds( ide_design_MDI )
-      
-   EndIf
+  EndIf
+  
+  *form2 = new_widget_add( ide_design_MDI, "window", 10, 10, 350, 200 )
+  If *form2
+     Resize(*form2, #PB_Ignore, Y(*form)+Height(*form), 500, 100)
+     
+     new_widget_add(*form2, "button", 25, 10, 30, 30)
+     new_widget_add(*form2, "button", 70, 40, 30, 30)
+     new_widget_add(*form2, "button", 110, 75, 30, 30)
+  EndIf
    
-   
-   ; SetActive( *form )
-   
-   ;ReDraw(root())
    Define time = ElapsedMilliseconds( )
    Define code$ = Generate_Code( ide_design_MDI )
    code$ = Mid( code$, FindString( code$, "Procedure Open_" ))
@@ -3572,14 +3329,10 @@ CompilerIf #PB_Compiler_IsMainFile
    SetText( ide_debug_VIEW, code$ )
    ;Debug ""+Str(ElapsedMilliseconds( )-time) +" generate code time"
    
-   ;ReDraw(root())
-   HideWindow( ide_window, #False )
    
    If SetActive( ide_inspector_VIEW )
       SetActiveGadget( ide_g_canvas )
    EndIf
-   
-   CheckVisibilityAndBounds(Root())
    
    ;\\ 
    WaitClose( )
@@ -3606,9 +3359,9 @@ DataSection
    image_group_height:     : IncludeBinary "group/group_height.png"
 EndDataSection
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 3324
-; FirstLine = 3063
-; Folding = --------------------------------0-----------------------fw--------6-
+; CursorPosition = 1595
+; FirstLine = 1592
+; Folding = --------------------------------------------------v------7g----z-
 ; EnableXP
 ; DPIAware
 ; Executable = ..\..\2_621.exe

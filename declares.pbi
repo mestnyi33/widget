@@ -856,7 +856,7 @@ CompilerIf Not Defined( widgets, #PB_Module )
    Macro Repaint( _address_ = #PB_All )
       ReDraw( _address_ )
    EndMacro
-   Macro PostRepaint2( _root_ )
+   Macro PostRepaint( _root_ )
       If widgets::__GUI\event\loop
          widgets::ReDraw( _root_ )
       Else
@@ -866,15 +866,8 @@ CompilerIf Not Defined( widgets, #PB_Module )
          EndIf
       EndIf
    EndMacro
-   Macro PostRepaint( _root_ )
-;       If widgets::__GUI\event\loop
-;          widgets::ReDraw( _root_ )
-;       Else
-;          If _root_\canvas\repaint = 0
-;             _root_\canvas\repaint = 1
-;             PostEvent( #PB_Event_Repaint, _root_\canvas\window, #PB_All, #PB_All, _root_\canvas\gadgetID )
-;          EndIf
-;       EndIf
+   Macro PostRepaint2( _root_ )
+     PostRepaint( _root_ )
    EndMacro
    Macro PostFree( _this_ )
       AddEvents( _this_, #__event_free ) 
@@ -2049,8 +2042,8 @@ CompilerIf Not Defined( DD, #PB_Module )
    XIncludeFile "include/DD.pbi"
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 326
-; FirstLine = 323
+; CursorPosition = 869
+; FirstLine = 850
 ; Folding = ------------------------------------n-----
 ; EnableXP
 ; DPIAware

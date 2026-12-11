@@ -276,8 +276,6 @@ CompilerIf Not Defined(Structures, #PB_Module)
       EndStructure
       Structure _s_COLUMN Extends _s_COL
       EndStructure
-      Structure _s_COLUMNS Extends _s_COLS
-      EndStructure
       
       
       ;--     ITEMS
@@ -509,7 +507,6 @@ CompilerIf Not Defined(Structures, #PB_Module)
       
       ;--     WIDGET
       Structure _s_WIDGET 
-         *address         ; widget( )\ list address
          font.i
          fontID.i
         
@@ -602,8 +599,8 @@ CompilerIf Not Defined(Structures, #PB_Module)
          *title._s_TITLE
          *root._s_ROOT
          StructureUnion
-            *column._s_COLUMNS             ; multi-text; buttons; lists; - gadgets
-            *col._s_COLUMNS                ; multi-text; buttons; lists; - gadgets
+            *column._s_COLS             ; multi-text; buttons; lists; - gadgets
+            *col._s_COLS                ; multi-text; buttons; lists; - gadgets
          EndStructureUnion
          *row._s_ROWS              ; multi-text; buttons; lists; - gadgets
          Tab._s_TABS
@@ -737,8 +734,6 @@ CompilerIf Not Defined(Structures, #PB_Module)
          keyboard._s_KEYBOARD          ; keyboard( )\
          Sticky._s_STICKY              ; sticky( )\
          event._s_EVENT
-         
-         List *__widgets._s_WIDGET( )  ; __widgets( )
       EndStructure
       ;}
       
@@ -750,8 +745,8 @@ CompilerIf Not Defined(Structures, #PB_Module)
    EndModule
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 469
-; FirstLine = 464
-; Folding = ---------H--
+; CursorPosition = 602
+; FirstLine = 599
+; Folding = ---------j-
 ; Optimizer
 ; EnableXP

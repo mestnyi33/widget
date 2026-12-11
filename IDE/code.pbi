@@ -1045,8 +1045,7 @@ Procedure   MakeLine( *mdi, string$, findtext$ )
                   EndIf
                   
                   ;Debug "[Make]"+\func$ +" "+ Bool(\func$ = "Window") +" "+ *parent ;arg$
-                  *g = new_widget_create( *parent, \func$, Val(x$), Val(y$), Val(width$), Val(height$), text$, param1, param2, param3, flags )
-                 
+                 *g = new_widget_create( *parent, \func$, Val(x$), Val(y$), Val(width$), Val(height$), text$, param1, param2, param3, flags )
                   If *g
                      If id$ = "WINDOW_MAIN"
                         *parentWindow = *g
@@ -1261,14 +1260,16 @@ Procedure$ Generate_CodeCloseList( *g._s_PARENT, Space$ )
    If IsContainer(*g) > 2
       If *g\tabbar
          If *g\tabbar\countitems
-            If *g = *g\LastWidget( )
-               result$ + Generate_CodePanelItems( *g, 0, *g\tabbar\countitems - 1, Space2$ )
-            Else
-               If *g\LastWidget( )\tabindex = *g\tabbar\countitems - 1
-                  ; result$ + #LF$
+            If  *g\LastWidget( )
+               If *g = *g\LastWidget( )
+                  result$ + Generate_CodePanelItems( *g, 0, *g\tabbar\countitems - 1, Space2$ )
                Else
-                  result$ + Generate_CodePanelItems( *g, *g\LastWidget( )\tabindex + 1, *g\tabbar\countitems - 1, Space2$ )
-                  ;  Debug ""+*g\class +" > "+ *g\LastWidget( )\class +" "+ *g\LastWidget( )\tabindex +" "+ *g\tabbar\countitems
+                  If *g\LastWidget( )\tabindex = *g\tabbar\countitems - 1
+                     ; result$ + #LF$
+                  Else
+                     result$ + Generate_CodePanelItems( *g, *g\LastWidget( )\tabindex + 1, *g\tabbar\countitems - 1, Space2$ )
+                     ;  Debug ""+*g\class +" > "+ *g\LastWidget( )\class +" "+ *g\LastWidget( )\tabindex +" "+ *g\tabbar\countitems
+                  EndIf
                EndIf
             EndIf
          EndIf
@@ -1639,7 +1640,7 @@ Procedure.s Generate_Code( *mdi._s_PARENT ) ;
          EndIf
          
          ;
-         ;\\
+         ;\\ GLOBAL
          ;
          If Trim( id$, "#" ) = id$
             If is_window_( *w )
@@ -1826,10 +1827,7 @@ Procedure.s Generate_Code( *mdi._s_PARENT ) ;
       
       If StartNext( *w , *mdi )
          If is_window_( *w )
-            ;\\
             result$ + "Procedure Open_" + Trim( GetClass( *w ), "#" ) + "( )" + #LF$
-            
-            ;\\ 
             result$ + Generate_CodeObject( *mdi, *w, Space(( Level(*w) - parentlevel ) * codeindent ))
             
             If StartNext( *g, *w )
@@ -1861,48 +1859,48 @@ Procedure.s Generate_Code( *mdi._s_PARENT ) ;
      ; Debug result$
       
       Protected win
-      If StartNext( *w , *mdi)
-          If is_window_( *w )
-            ;\\
-               result$ + "Procedure Open_" + Trim( GetClass( *w ), "#" ) + "( )" + #LF$
-               result$ + Generate_CodeObject( *mdi, *w, Space(( Level(*w) - parentlevel ) * codeindent ))
-               
-               ;
-               If StartNext( *g, *w )
-                  If is_window_( *g )
-                     win = *g
-                     result$ + Space$ + "Open_" + Trim( GetClass( *g ), "#" ) + "( )" + #LF$
-                  Else
-                     If Not win
-                        If Type( GetParent(*g)) = #__type_Splitter
-                        Else
-                           result$ + Generate_CodeObject( *mdi, *g, Space(( Level(*g) - parentlevel ) * codeindent ))
-                        EndIf
-                     EndIf
-                  EndIf
-                  
-                  StopNext( *g, *w )
-               EndIf
-               
-               If Not win
-                  ; CLOSE LIST
-                  If *g
-                     result$ + MakeCloseList( *g ) 
-                  EndIf
-                  
-                  ;
-                  If GetEventsString( *w )
-                     result$ + #LF$
-                     result$ + Generate::CodeBindEvent( ( Level(*w) - parentlevel ) * codeindent, GetEventsString( *w ), GetClass( *w ) )
-                  EndIf
-               EndIf
-            
-               result$ + "EndProcedure" + #LF$
-               result$ + #LF$
-         EndIf
-         StopNext( *w )
-      EndIf
-      
+;       If StartNext( *w , *mdi)
+;           If is_window_( *w )
+;             ;\\
+;                result$ + "Procedure Open_" + Trim( GetClass( *w ), "#" ) + "( )" + #LF$
+;                result$ + Generate_CodeObject( *mdi, *w, Space(( Level(*w) - parentlevel ) * codeindent ))
+;                
+;                ;
+;                If StartNext( *g, *w )
+;                   If is_window_( *g )
+;                      win = *g
+;                      result$ + Space$ + "Open_" + Trim( GetClass( *g ), "#" ) + "( )" + #LF$
+;                   Else
+;                      If Not win
+;                         If Type( GetParent(*g)) = #__type_Splitter
+;                         Else
+;                            result$ + Generate_CodeObject( *mdi, *g, Space(( Level(*g) - parentlevel ) * codeindent ))
+;                         EndIf
+;                      EndIf
+;                   EndIf
+;                   
+;                   StopNext( *g, *w )
+;                EndIf
+;                
+;                If Not win
+;                   ; CLOSE LIST
+;                   If *g
+;                      result$ + MakeCloseList( *g ) 
+;                   EndIf
+;                   
+;                   ;
+;                   If GetEventsString( *w )
+;                      result$ + #LF$
+;                      result$ + Generate::CodeBindEvent( ( Level(*w) - parentlevel ) * codeindent, GetEventsString( *w ), GetClass( *w ) )
+;                   EndIf
+;                EndIf
+;             
+;                result$ + "EndProcedure" + #LF$
+;                result$ + #LF$
+;          EndIf
+;          StopNext( *w )
+;       EndIf
+;       
       
       result$ + "CompilerIf #PB_Compiler_IsMainFile" + #LF$
       ; result$ + "  Open_" + Trim( GetClass( *mainWindow ), "#" ) + "( )" + #lf$
@@ -1993,8 +1991,9 @@ CompilerIf #PB_Compiler_IsMainFile
    ;    XIncludeFile "test/code/closelist.pb"
    ;    XIncludeFile "test/code/windows.pb"
    
-   If Open(0, 0, 0, 400, 400, "read", #PB_Window_SystemMenu | #PB_Window_ScreenCentered )
-      SetClass(Root(), "read")
+   Define *root = Open(0, 0, 0, 400, 400, "read", #PB_Window_SystemMenu | #PB_Window_ScreenCentered )
+   If *root
+      SetClass(*root, "read")
       ;Path$ = "test/code/AddFont.pb"
       ;Path$ = "test/code/AddFont2.pb"
       ;Path$ = "test/code/addimage.pb"
@@ -2029,10 +2028,10 @@ CompilerIf #PB_Compiler_IsMainFile
       Else
          Debug "Нет такого файла"
       EndIf
+      
    EndIf
    
    ;
-   Define *root = Root( )
    If *root
       Define Width = Width( *root )
       Define TEST = GetCanvasWindow( *root )
@@ -2046,13 +2045,13 @@ CompilerIf #PB_Compiler_IsMainFile
          Define code$ = Generate_Code( *root )
          
          SetText( *g, code$ )
-         Repeat : Until WaitWindowEvent( ) = #PB_Event_CloseWindow
+         WaitClose() ; Repeat : Until WaitWindowEvent( ) = #PB_Event_CloseWindow
       EndIf
    EndIf
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 567
-; FirstLine = 483
-; Folding = 0f-v---f-------------------9------+-r-f---------------
+; CursorPosition = 1995
+; FirstLine = 1670
+; Folding = 0f-v---f-------------------9-4------X--+---f848Ag----
 ; EnableXP
 ; DPIAware

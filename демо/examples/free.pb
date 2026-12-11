@@ -5,11 +5,30 @@ CompilerIf #PB_Compiler_IsMainFile
    EnableExplicit
    UseWidgets( )
    
-   Global._s_widget *g_OBJECT, *g_TYPE, *g_FREE
-   Global  i, vert=100, horiz=100, Width=400, Height=400
-   Global cr.s = #LF$, Text.s = "Vertical & Horizontal" + cr + "   Centered   Text in   " + cr + "Multiline StringGadget"
+
+   If Open(0, 0, 0, 400, 400, "read", #PB_Window_SystemMenu | #PB_Window_ScreenCentered )
+     EndIf
    
-   Procedure widget_create( *parent._s_widget, type$, X.l,Y.l, Width.l, Height.l )
+   ;
+   Define *root = Root( )
+   If *root
+      Define Width = Width( *root )
+      Define TEST = GetCanvasWindow( *root )
+      
+      If Open( 1, 0, 0, Width*2, 600, "enumeration widgets", #PB_Window_SystemMenu | #PB_Window_ScreenCentered )
+         
+         WaitClose() ; Repeat : Until WaitWindowEvent( ) = #PB_Event_CloseWindow
+      EndIf
+   EndIf
+CompilerEndIf
+
+CompilerIf #PB_Compiler_IsMainFile = 99
+   EnableExplicit
+   UseWidgets( )
+   
+   Global._s_widget *g_OBJECT, *g_TYPE
+   
+   Procedure new_create( *parent._s_widget, type$, X.l,Y.l, Width.l, Height.l )
       Protected *new._s_widget, Flag.q 
       
       Protected newtype$
@@ -20,17 +39,11 @@ CompilerIf #PB_Compiler_IsMainFile
          OpenList( *parent, CountItems( *parent ) - 1 )
          type$ = LCase( Trim( type$ ) )
          
-
          ; create elements
          Select type$
             Case "window"    
-               If Type( *parent ) = #__Type_MDI
-                  *new = AddItem( *parent, #PB_Any, type$, - 1, Flag | #PB_Window_NoActivate )
-                  Resize( *new, X, Y, Width, Height )
-               Else
-                  Flag | #PB_Window_SystemMenu | #PB_Window_MaximizeGadget | #PB_Window_MinimizeGadget | #PB_Window_NoActivate
-                  *new = Window( X,Y,Width,Height, type$, Flag, *parent )
-               EndIf
+               Flag | #PB_Window_SystemMenu | #PB_Window_MaximizeGadget | #PB_Window_MinimizeGadget | #PB_Window_NoActivate
+               *new = Window( X,Y,Width,Height, type$, Flag, *parent )
                
             Case "scrollarea"  : *new = ScrollArea( X,Y,Width,Height, Width*2, Height*2, 1, Flag ) : CloseList( ) ; 1 
             Case "container"   : *new = Container( X,Y,Width,Height, Flag ) : CloseList( )
@@ -49,12 +62,14 @@ CompilerIf #PB_Compiler_IsMainFile
             Case "hyperlink"     : *new = HyperLink(    X, Y, Width, Height, type$, $00FF5DE6, Flag )                                                          
                
             Case "scroll"        : *new = Scroll(       X, Y, Width, Height, 0, 10, 0, Flag ) : SetState = 1  ; bar                                                             
-            Case "progress"      : *new = Progress(     X, Y, Width, Height, 0, 10, Flag ) : SetState = 1        ; bar                                                           
-            Case "track"         : *new = Track(        X, Y, Width, Height, 0, 10, Flag ) : SetState = 1          ; bar                                                                           
+            Case "progress"      : *new = Progress(     X, Y, Width, Height, 0, 10, Flag ) : SetState = 1     ; bar                                                           
+            Case "track"         : *new = Track(        X, Y, Width, Height, 0, 10, Flag ) : SetState = 1     ; bar                                                                           
             Case "spin"          : *new = Spin(         X, Y, Width, Height, 0, 10, Flag )  : SetState = 1                                                                            
-            Case "splitter"      : *new = Splitter(     X, Y, Width, Height, -1, -1, Flag )                ; :Debug ""+Param1 +" "+ Param2 ;                                                          
+            Case "splitter"      : *new = Splitter(     X, Y, Width, Height, Button( 0,0,0,0,"child_1"), Button( 0,0,0,0,"child_2"), Flag )              
                
-            Case "mdi"           : *new = MDI(          X, Y, Width, Height, Flag )                                ;  , Param1, Param2                                                                          
+            Case "mdi"           : *new = MDI(          X, Y, Width, Height, Flag )  
+               Resize(AddItem( *new, #PB_Any, "MDI_Form_1", - 1, #PB_Window_NoActivate ) ,#PB_Ignore ,#PB_Ignore ,150 ,50)  
+               Resize(AddItem( *new, #PB_Any, "MDI_Form_2", - 1, #PB_Window_NoActivate ) ,#PB_Ignore ,#PB_Ignore ,150 ,50)  
             Case "image"         : *new = Image(        X, Y, Width, Height, -1, Flag )                                                                                                     
             Case "buttonimage"   : *new = ButtonImage(  X, Y, Width, Height, -1, Flag )                                                                                                 
                
@@ -76,6 +91,14 @@ CompilerIf #PB_Compiler_IsMainFile
          EndSelect
          
          If *new
+            Select type$
+               Case  "scrollarea", "container", "panel"
+                  OpenList( *new )
+                  Button( 10,10, 100,50,"child_1")
+                  Button( 30,30, 100,50,"child_2")
+                  CloseList( )
+            EndSelect
+            
             newtype$ = type$+"_"+CountType( *new )
             SetClass( *new, UCase(newtype$) )
             SetText( *new, newtype$ )
@@ -102,52 +125,46 @@ CompilerIf #PB_Compiler_IsMainFile
    EndProcedure
    
    Procedure all_events()
+      Protected._s_WIDGET *g = EventWidget( )
+      Protected Y = (Height(*g_TYPE)-200)/2
+      
       Select WidgetEvent( )
          Case #__event_Change
-            If EventWidget( ) = *g_TYPE
+            If *g = *g_TYPE
+               ClearDebugOutput( )
+               
                If *g_OBJECT
                   Free( @*g_OBJECT )
                EndIf
-               *g_OBJECT = widget_create(Root(), GetItemText( *g_TYPE, GetState( *g_TYPE)), 100, 100, 250, 200);, Text, 0,0,0, #PB_Button_Toggle) 
+               *g_OBJECT = new_create(Root(), GetItemText( *g_TYPE, GetState( *g_TYPE)), 100, Y, 250, 200)
                If *g_OBJECT
                   PostRepaint(*g_OBJECT\root)
                EndIf
+            Else
+               Debug "" + *g\class
             EndIf
-            
-         Case #__event_Down
-            ClearDebugOutput()
-;             If EventWidget( ) = *g_FREE
-;                Free(@*g_OBJECT)
-;             EndIf
-            
+           
          Case #__event_Free
-            Debug "    do free - [" + EventWidget( )\class +"]"
+            Debug "    do free - [" + *g\class +"]"
             ProcedureReturn #True
       EndSelect
    EndProcedure
    
-   If Open( 0, 0, 0, Width+205, Height+30, "flag", #PB_Window_SystemMenu | #PB_Window_ScreenCentered)
+   Define  i, Width=400, Height=300
+   If Open( 0, 0, 0, Width+205, Height+20, "flag", #PB_Window_SystemMenu | #PB_Window_ScreenCentered)
       ; a_init(Root())
       
-      *g_TYPE = ListView(Width+45, 10, 150, Height+10) 
-      
-      For i=0 To 33-3 : AddItem(*g_TYPE, -1, ClassFromType(i)) : Next
-;       ;AddItem(*g_TYPE, -1, "Panel")
-;       AddItem(*g_TYPE, -1, "Progress")
-;       AddItem(*g_TYPE, -1, "Button")
-;       ;AddItem(*g_TYPE, -1, "ComboBox")
-;       ;AddItem(*g_TYPE, -1, "Tree")
-      
+      *g_TYPE = ListView(Width+45, 10, 150, Height) 
+      AddItem(*g_TYPE, -1, "Reset")
+      For i=1 To 33-3 
+         AddItem(*g_TYPE, -1, ClassFromType(i)) 
+      Next
       SetState(*g_TYPE, 1)
-      ;*g_FREE = Button(Width+45, Height-10, 150, 30, "free")
-      
-      ;
       WaitClose( @all_events( ))
    EndIf
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 110
-; FirstLine = 107
-; Folding = ---
+; CursorPosition = 6
+; Folding = ----
 ; EnableXP
 ; DPIAware
