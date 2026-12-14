@@ -246,10 +246,10 @@ CompilerIf #PB_Compiler_IsMainFile
    Procedure Set(Gadget, Object)
       Protected i, state, Flag.q, flag$, count
       ;i = WidgetEventItem( ) ; GetState(Gadget)
-      count = CountItems(gadget)
+      count = CountItems(Gadget)
       ;       ;
       ;       For i = 0 To count
-      ;          flag = MakeValue( GetItemText( Gadget, i ))
+      ;          flag = MakeConstant( GetItemText( Gadget, i ))
       ;          state = Bool( GetItemState( Gadget, i ) & #PB_Tree_Checked )
       ;          Flag_( Object, flag, state )
       ;       Next
@@ -258,7 +258,7 @@ CompilerIf #PB_Compiler_IsMainFile
       
       i = WidgetEventItem( ) 
       flag$ = GetItemText( Gadget, i )
-      Flag = MakeValue( flag$ )
+      Flag = MakeConstant( flag$ )
       state = Bool( GetItemState( Gadget, i ) & #PB_Tree_Checked )
       Debug ""+state +" "+ flag$
       Flag_( Object, Flag, state )
@@ -309,7 +309,7 @@ CompilerIf #PB_Compiler_IsMainFile
                EndIf
                Debug "checked["+check_flag$+"]"
                ; pb flag
-               Flag = MakeValue( check_flag$ )       
+               Flag = MakeConstant( check_flag$ )       
                ;
                Flag = FromPBFlag( Type, Flag )
                ;Debug MakeString( Flag, ClassFromType(Type))
@@ -344,9 +344,9 @@ CompilerIf #PB_Compiler_IsMainFile
       WaitClose( @events_widgets( ))
    EndIf
 CompilerEndIf
-; IDE Options = PureBasic 6.30 - C Backend (MacOS X - x64)
-; CursorPosition = 282
-; FirstLine = 248
-; Folding = -----0--
+; IDE Options = PureBasic 6.40 (Windows - x64)
+; CursorPosition = 311
+; FirstLine = 287
+; Folding = --------
 ; EnableXP
 ; DPIAware

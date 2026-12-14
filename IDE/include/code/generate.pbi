@@ -12,11 +12,9 @@ DeclareModule Generate
    Declare.S CodeEvent( Indent, Names$, Events$, Functions$, WaitWindowEvent$ = "Event" )
    Declare.S CodeBindEvent( Indent, Events$, Names$ )
    Declare.S CodeBindEventProcedure( Indent, Names$, Events$, Functions$ )
-   
 EndDeclareModule
 
 Module Generate
-   
    Procedure.S CodeEvent( Indent, Names$, Events$, Functions$, WaitWindowEvent$ = "Event" )
       Protected Name$, Result$, Event$, Space$ = Space( Indent )
       Protected I, II, III, Function$
@@ -391,9 +389,9 @@ CompilerIf #PB_Compiler_IsMainFile
 CompilerEndIf
 
 
-; IDE Options = PureBasic 6.20 (Windows - x64)
-; CursorPosition = 392
-; FirstLine = 356
+; IDE Options = PureBasic 6.40 (Windows - x64)
+; CursorPosition = 14
+; FirstLine = 9
 ; Folding = -------
 ; EnableXP
 ; DPIAware

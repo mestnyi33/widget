@@ -163,33 +163,10 @@ Global font_properties = LoadFont( #PB_Any, "", 12 )
 Global NewMap EventsString.s( )
 Global NewMap GetObject.s( )
 
-Structure _s_LINE
-   type$
-   pos.i
-   len.i
-   String.s
-   
-   ; id$
-   func$
-   arg$
-EndStructure
-Structure _s_PARSER
-   List *line._s_LINE( )
-EndStructure
-Global *parser._s_PARSER = AllocateStructure( _s_PARSER )
-;*parser\Line( ) = AllocateStructure( _s_LINE )
+
 
 ;
 ;- DECLAREs
-Declare   Properties_SetItemText( *splitter, item, Text.s )
-Declare.s Properties_GetItemText( *splitter, item )
-Declare   Properties_Updates( *object, type$ )
-;
-Declare   new_widget_events( )
-Declare   new_widget_create( *parent, type$, X.l,Y.l, Width.l=#PB_Ignore, Height.l=#PB_Ignore, text$="", Param1=0, Param2=0, Param3=0, Flag.q = 0 )
-Declare   new_widget_add( *parent, type$, X.l,Y.l, Width.l=#PB_Ignore, Height.l=#PB_Ignore, Flag = 0 )
-Declare   ide_inspector_VIEW_ADD_ITEMS( *new )
-;
 Declare.s Generate_Code( *parent )
 ;
 Declare$  FindArguments( string$, len, *start.Integer = 0, *stop.Integer = 0 ) 
@@ -219,19 +196,20 @@ Declare   AddImage( key$, file$, flags = 0 )
 Declare   ChangeImage( img )
 Declare$  GetImageKey( img )
 Declare$  GetImageFile( img )
+
+;
+Declare   Properties_SetItemText( *splitter, item, Text.s )
+Declare.s Properties_GetItemText( *splitter, item )
+Declare   Properties_Updates( *object, type$ )
+;
+Declare   new_widget_events( )
+Declare   new_widget_create( *parent, type$, X.l,Y.l, Width.l=#PB_Ignore, Height.l=#PB_Ignore, text$="", Param1=0, Param2=0, Param3=0, Flag.q = 0 )
+Declare   new_widget_add( *parent, type$, X.l,Y.l, Width.l=#PB_Ignore, Height.l=#PB_Ignore, Flag = 0 )
+Declare   ide_inspector_VIEW_ADD_ITEMS( *new )
+;
 ;
 ;- INCLUDEs
 XIncludeFile #ide_path + "widgets.pbi"
-;XIncludeFile #ide_path + "temp.pbi"
-; XIncludeFile "C:\Users\user\Downloads\Compressed\widget-edb230c0138ebd33deacbac9440577a00b5affa7\widget-edb230c0138ebd33deacbac9440577a00b5affa7\widgets.pbi"
-; Procedure.i GetFontColor( *this.structures::_s_WIDGET )
-;    ProcedureReturn GetColor( *this, constants::#__FrontColor )
-; EndProcedure
-; Procedure   SetFontColor( *this.structures::_s_WIDGET, color.i )
-;    ProcedureReturn SetColor( *this, constants::#__FrontColor, color )
-; EndProcedure
-
-
 XIncludeFile #ide_path + "include/helper/anchorbox.pbi"
 XIncludeFile #ide_path + "IDE/include/helper/imageeditor.pbi"
 CompilerIf #PB_Compiler_IsMainFile
@@ -906,7 +884,7 @@ Procedure   PropertiesButton_Events( )
                Select __item 
                   Case #_pi_FLAG     
                      Define flag$ = PropertiesButton_GetText( *g )
-                     Define Flag.q = MakeValue( flag$ )
+                     Define Flag.q = MakeConstant( flag$ )
                      SetFlag_( *object, Flag)
                      Define class$ = ClassFromType( *object\type ) 
                      ;                      Define flag$ = MakeString( Flag )
@@ -917,7 +895,7 @@ Procedure   PropertiesButton_Events( )
                      Properties_Updates( *object, "Flag" ) 
                      
                   Case #_pi_fontstyle
-                     If ChangeFontStyle( *object, MakeValue( "#PB_Font_"+GetItemText( *g, GetState(*g))))
+                     If ChangeFontStyle( *object, MakeConstant( "#PB_Font_"+GetItemText( *g, GetState(*g))))
                         Properties_Updates( *object, "Font" )
                      EndIf
                      
@@ -930,7 +908,7 @@ Procedure   PropertiesButton_Events( )
                      Properties_Updates( *object, "Color" ) 
                      
                   Case #_pi_colortype
-                     ColorType = MakeValue("#PB_Gadget_" + GetItemText( *g, GetState( *g)))
+                     ColorType = MakeConstant("#PB_Gadget_" + GetItemText( *g, GetState( *g)))
                      Properties_SetItemText( ide_inspector_PROPERTIES, __item, GetItemText( *g, GetState( *g)))
                      Properties_Updates( *object, "Color" ) 
                      
@@ -1554,7 +1532,8 @@ Procedure new_widget_delete( *this._s_WIDGET  )
    If *this <> ide_design_MDI
       ; we delete the object itself
       ; and all its children
-      Free( @*this )
+      ;Free( @*this )
+      Close( *this )
       a_focused( ) = 0
       a_entered( ) = 0
    EndIf
@@ -1773,27 +1752,28 @@ Procedure new_widget_events( )
             ; Debug "  do free "+item
             Define key$ = RemoveString( GetClass(*g), "#"+ClassFromType( Type(*g))+"_" )
             ; remove items 
-            RemoveItem( ide_inspector_VIEW, GetData(*g)) 
-            ; after remove items 
-            If *g = a_focused( )
-               Protected i, CountItems = CountItems( ide_inspector_VIEW ) 
-               If CountItems 
-                  ; update widget data item
-                  For i = 0 To CountItems - 1
-                     SetData( GetItemData( ide_inspector_VIEW, i ), i )
-                  Next 
-                  ;
-                  ; set anchor focus
-                  Define active_item = GetState( ide_inspector_VIEW )
-                  If active_item >= 0
-                     Define *newFocus = GetItemData( ide_inspector_VIEW, active_item)
-                     If *newFocus
-                        a_set( *newFocus )
+            If ide_inspector_VIEW
+               RemoveItem( ide_inspector_VIEW, GetData(*g)) 
+               ; after remove items 
+               If *g = a_focused( )
+                  Protected i, CountItems = CountItems( ide_inspector_VIEW ) 
+                  If CountItems 
+                     ; update widget data item
+                     For i = 0 To CountItems - 1
+                        SetData( GetItemData( ide_inspector_VIEW, i ), i )
+                     Next 
+                     ;
+                     ; set anchor focus
+                     Define active_item = GetState( ide_inspector_VIEW )
+                     If active_item >= 0
+                        Define *newFocus = GetItemData( ide_inspector_VIEW, active_item)
+                        If *newFocus
+                           a_set( *newFocus )
+                        EndIf
                      EndIf
                   EndIf
                EndIf
             EndIf
-            
             ;
             DeleteMapElement( GetObject( ), key$)
          EndIf
@@ -2222,6 +2202,7 @@ Procedure   ide_file_new( )
 EndProcedure
 
 Procedure   ide_file_open(Path$) ; Открытие файла
+   Protected._s_WIDGET *MDI = ide_design_MDI
    Protected Text$, String$
    
    If Path$
@@ -2234,17 +2215,18 @@ Procedure   ide_file_open(Path$) ; Открытие файла
       If ReadFile( #File, Path$ ) ; Если файл можно прочитать, продолжаем...
          Define Text$ = ReadString( #File, #PB_File_IgnoreEOL ) ; чтение целиком содержимого файла
          FileSeek( #File, 0 )                                   ; 
-         
+         ResetParser(*MDI)
+      
          While Eof( #File ) = 0 ; Цикл, пока не будет достигнут конец файла. (Eof = 'Конец файла')
             String$ = ReadString( #File ) ; Построчный просмотр содержимого файла
             String$ = RemoveString( String$, "?" ) ; https://www.purebasic.fr/english/viewtopic.php?t=86467
             
-            MakeLine( ide_design_MDI, String$, Text$ )
+            MakeLine( *MDI, String$, Text$ )
          Wend
          
          ;          
-         ;          ForEach *parser\Line()
-         ;             Debug *parser\Line()\func$ +"?"+ *parser\Line()\arg$
+         ;          ForEach *PARSER\Line()
+         ;             Debug *PARSER\Line()\func$ +"["+ *PARSER\Line()\arg$ +"]"
          ;          Next
          ;          ;
          ;          ;          ;
@@ -2252,12 +2234,12 @@ Procedure   ide_file_open(Path$) ; Открытие файла
          ;          ;
          ;          ; bug hides
          ;          If Not Hide( ide_design_CODE )
-         ;             SetText( ide_design_CODE, Generate_Code( ide_design_MDI ) )
+         ;             SetText( ide_design_CODE, Generate_Code( *MDI ) )
          ;          EndIf
          ;
         
          
-         Define code$ = Generate_Code( ide_design_MDI )
+         Define code$ = Generate_Code( *MDI )
          code$ = Mid( code$, FindString( code$, "Procedure Open_" ))
          code$ = Mid( code$, 1, FindString( code$, "EndProcedure" ))+"ndProcedure"
          SetText( ide_debug_VIEW, code$ )
@@ -3011,7 +2993,7 @@ Procedure   ide_open( X=50,Y=75,Width=1000,Height=700 )
    ;
    ide_element_PANEL = Panel( 0,0,0,0, #__FLAG_BorderLess ) : SetClass(ide_element_PANEL, "ide_element_PANEL" ) 
    AddItem( ide_element_PANEL, -1, "All")
-   ide_all_ELEMENTS = Tree( 0,0,0,0, #__FLAG_autosize | #__FLAG_NoButtons | #__FLAG_NoLines ) : SetClass(ide_all_ELEMENTS, "ide_all_ELEMENTS" )
+   ide_all_ELEMENTS = Tree( 0,0,0,0, #__FLAG_AutoSize | #__FLAG_NoButtons | #__FLAG_NoLines ) : SetClass(ide_all_ELEMENTS, "ide_all_ELEMENTS" )
    If ide_all_ELEMENTS
       ide_all_ELEMENTS_ADD_ITEMS( ide_all_ELEMENTS, GetCurrentDirectory( )+"Themes/", - 1 )
    EndIf
@@ -3023,15 +3005,15 @@ Procedure   ide_open( X=50,Y=75,Width=1000,Height=700 )
    BarPosition( ide_element_PANEL, 4, 20 )
    
    ;\\\ 
-   ide_design_PANEL = Panel( 0,0,0,0, #__FLAG_autosize ) : SetClass(ide_design_PANEL, "ide_design_PANEL" ) ; , #__FLAG_Vertical ) : OpenList( ide_design_PANEL )
+   ide_design_PANEL = Panel( 0,0,0,0, #__FLAG_AutoSize ) : SetClass(ide_design_PANEL, "ide_design_PANEL" ) ; , #__FLAG_Vertical ) : OpenList( ide_design_PANEL )
    AddItem( ide_design_PANEL, -1, lng(#lng_FORM$) )
-   ide_design_MDI = MDI( 0,0,0,0, #__FLAG_autosize|#__FLAG_BorderLess ) : SetClass(ide_design_MDI, "ide_design_MDI" ) ;: SetFrame(ide_design_MDI, 10)
+   ide_design_MDI = MDI( 0,0,0,0, #__FLAG_AutoSize|#__FLAG_BorderLess ) : SetClass(ide_design_MDI, "ide_design_MDI" ) ;: SetFrame(ide_design_MDI, 10)
    EnableDrop( ide_design_MDI, #PB_Drop_Private, #PB_Drag_Copy, #_DD_CreateNew|#_DD_reParent|#_DD_CreateCopy|#_DD_Group )
    SetColor( ide_design_MDI, #PB_Gadget_BackColor, $FFD3D3D3 )
    a_init( ide_design_MDI);, 0 )
    
    AddItem( ide_design_PANEL, -1, lng(#lng_CODE$) )
-   ide_design_CODE = Editor( 0,0,0,0, #__FLAG_autosize|#__FLAG_BorderLess ) : SetClass(ide_design_CODE, "ide_design_CODE" ) ; bug then move anchors window
+   ide_design_CODE = Editor( 0,0,0,0, #__FLAG_AutoSize|#__FLAG_BorderLess ) : SetClass(ide_design_CODE, "ide_design_CODE" ) ; bug then move anchors window
    SetBackColor( ide_design_CODE, $FFDCF9F6)
    
    AddItem( ide_design_PANEL, -1, "V-"+lng(#lng_CODE$) )
@@ -3094,11 +3076,11 @@ Procedure   ide_open( X=50,Y=75,Width=1000,Height=700 )
       Properties_AddItem( ide_inspector_PROPERTIES, #_pi_colorred,        "red",     #__type_Spin, 1 )
    EndIf
    
-   ide_inspector_SPLITTER = Splitter( 0,0,0,0, ide_inspector_VIEW, ide_inspector_PROPERTIES, #__FLAG_autosize) : SetClass(ide_inspector_SPLITTER, "ide_inspector_SPLITTER" )
+   ide_inspector_SPLITTER = Splitter( 0,0,0,0, ide_inspector_VIEW, ide_inspector_PROPERTIES, #__FLAG_AutoSize) : SetClass(ide_inspector_SPLITTER, "ide_inspector_SPLITTER" )
    
    ; ide_inspector_PANEL_item_3 
    AddItem( ide_inspector_PANEL, -1, "events", 0, 0 )  
-   ide_inspector_EVENTS = Properties_Create( 0,0,0,0, #__FLAG_autosize | #__FLAG_gridlines | #__FLAG_Borderless ) : SetClass(ide_inspector_PROPERTIES, "ide_inspector_PROPERTIES" )
+   ide_inspector_EVENTS = Properties_Create( 0,0,0,0, #__FLAG_AutoSize | #__FLAG_gridlines | #__FLAG_Borderless ) : SetClass(ide_inspector_PROPERTIES, "ide_inspector_PROPERTIES" )
    If ide_inspector_EVENTS
       Properties_AddItem( ide_inspector_EVENTS, -1,  "LEFT" )
       Properties_AddItem( ide_inspector_EVENTS, #_ei_leftdown,  "Down", #__type_ComboBox, 1 )
@@ -3184,7 +3166,7 @@ Procedure   ide_open( X=50,Y=75,Width=1000,Height=700 )
    ide_debug_SPLITTER = Splitter( 0,0,0,0, ide_design_PANEL, ide_debug_VIEW, #PB_Splitter_SecondFixed|Transparent ) : SetClass(ide_debug_SPLITTER, "ide_debug_SPLITTER" )
    ide_designer_SPLITTER = Splitter( 0,0,0,0, ide_help_SPLITTER, ide_debug_SPLITTER, #PB_Splitter_FirstFixed | #PB_Splitter_Vertical|Transparent ) : SetClass(ide_designer_SPLITTER, "ide_designer_SPLITTER" )
    ide_SPLITTER = Splitter( 0,0,0,0, ide_designer_SPLITTER, ide_inspector_PANEL, #PB_Splitter_SecondFixed | #PB_Splitter_Vertical|Transparent ) : SetClass(ide_designer_SPLITTER, "ide_designer_SPLITTER" )
-   ide_main_SPLITTER = Splitter( 0,0,0,0, ide_TOOLBAR_container, ide_SPLITTER,#__FLAG_autosize | #PB_Splitter_FirstFixed|Transparent ) : SetClass(ide_main_SPLITTER, "ide_main_SPLITTER" )
+   ide_main_SPLITTER = Splitter( 0,0,0,0, ide_TOOLBAR_container, ide_SPLITTER,#__FLAG_AutoSize | #PB_Splitter_FirstFixed|Transparent ) : SetClass(ide_main_SPLITTER, "ide_main_SPLITTER" )
    
    
    ; set splitters default minimum size
@@ -3359,9 +3341,9 @@ DataSection
    image_group_height:     : IncludeBinary "group/group_height.png"
 EndDataSection
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 1595
-; FirstLine = 1592
-; Folding = --------------------------------------------------v------7g----z-
+; CursorPosition = 1535
+; FirstLine = 1526
+; Folding = ----------------------------------v---------------4-----fdw----6-
 ; EnableXP
 ; DPIAware
 ; Executable = ..\..\2_621.exe

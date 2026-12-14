@@ -50,7 +50,7 @@ ClassFromType
 EventString
 FlagString
 MakeString
-MakeValue
+MakeConstant
 MakeCompiler
 
 SetFlag

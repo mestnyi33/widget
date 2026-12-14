@@ -17,28 +17,39 @@ CompilerIf #PB_Compiler_IsMainFile
    EndProcedure
    
    Procedure CallBack( )
+      Protected._s_WIDGET *g = EventWidget( )
+      
       Select WidgetEvent( )
          Case #__event_close
-            Debug "  do close - [" + EventWidget( )\class +"]"
-            Debug "     ;"
+            Debug "  do close - [" + *g\class +"]"
             
-            If EventWindow( ) = 2 
-               If #PB_MessageRequester_Yes = OpenMessage( "message", "Quit the program?", #PB_MessageRequester_YesNo | #PB_MessageRequester_Info )
-                  ProcedureReturn #PB_All
-               Else
+            Select EventWindow( ) 
+               Case 1 
+                  Debug "  disable close - [" + *g\class +"]"
                   ProcedureReturn #False
-               EndIf
-            EndIf
-            ProcedureReturn #True
+                  
+               Default
+                  Debug "     ;"
+                  
+                  If EventWindow( ) = 2 
+                     If #PB_MessageRequester_Yes = OpenMessage( "message", "Quit the program?", #PB_MessageRequester_YesNo | #PB_MessageRequester_Info )
+                        ProcedureReturn #PB_All
+                     Else
+                        ProcedureReturn #False
+                     EndIf
+                  Else
+                     ProcedureReturn #True
+                  EndIf
+            EndSelect
             
          Case #__event_free
-            Debug "    do free - [" + EventWidget( )\class +"]"
-            If is_root_(EventWidget( )) 
+            Debug "    do free - [" + *g\class +"]"
+            If is_root_(*g) 
                Debug "     ;"
             EndIf
             
 ;             ;\\ Uncomment to see deletions of buttons only
-;             If #__type_button = EventWidget( )\type
+;             If #__type_button = *g\type
 ;                ProcedureReturn #True
 ;             Else
 ;                ProcedureReturn #False
@@ -55,11 +66,11 @@ CompilerIf #PB_Compiler_IsMainFile
                                        #PB_Window_MaximizeGadget )
    
    SetClass(Root( ), "window_0_root" )
-   Container( 10,10,240,140 ) : SetClass(Widget( ), "window_0_cont_1" )
+   Container( 10,10,240,140 ) : SetClass(widget( ), "window_0_cont_1" )
    Button(10,10,200,50,"window_0_butt_1")
-   SetClass(Widget( ), "window_0_butt_1" )
+   SetClass(widget( ), "window_0_butt_1" )
    Button(10,65,200,50,"window_0_butt_2")
-   SetClass(Widget( ), "window_0_butt_2" )
+   SetClass(widget( ), "window_0_butt_2" )
    
    ;\\
    *r2 = Open(1, 200, 100, 300, 200, "window_1", #PB_Window_SystemMenu |
@@ -68,11 +79,11 @@ CompilerIf #PB_Compiler_IsMainFile
                                            #PB_Window_MaximizeGadget )
    
    SetClass(Root( ), "window_1_root" )
-   Container( 10,10,240,140 ) : SetClass(Widget( ), "window_1_cont_1" )
+   Container( 10,10,240,140 ) : SetClass(widget( ), "window_1_cont_1" )
    Button(10,10,200,50,"window_1_butt_1")
-   SetClass(Widget( ), "window_1_butt_1" )
+   SetClass(widget( ), "window_1_butt_1" )
    Button(10,65,200,50,"window_1_butt_2")
-   SetClass(Widget( ), "window_1_butt_2" )
+   SetClass(widget( ), "window_1_butt_2" )
    
    ;\\
    *r3 = Open(2, 400, 200, 300, 200, "window_2", #PB_Window_SystemMenu |
@@ -81,11 +92,11 @@ CompilerIf #PB_Compiler_IsMainFile
                                            #PB_Window_MaximizeGadget )
    
    SetClass(Root( ), "window_2_root" )
-   Container( 10,10,240,140 ) : SetClass(Widget( ), "window_2_cont_1" )
+   Container( 10,10,240,140 ) : SetClass(widget( ), "window_2_cont_1" )
    Button(10,10,200,50,"button_2_butt_1")
-   SetClass(Widget( ), "button_2_butt_1" )
+   SetClass(widget( ), "button_2_butt_1" )
    Button(10,65,200,50,"window_2_butt_2")
-   SetClass(Widget( ), "window_2_butt_2" )
+   SetClass(widget( ), "window_2_butt_2" )
    
    
    ;    
@@ -123,8 +134,8 @@ CompilerIf #PB_Compiler_IsMainFile
    ; Repeat : Until WaitWindowEvent( ) = #PB_Event_CloseWindow
    WaitClose( )
 CompilerEndIf
-; IDE Options = PureBasic 6.30 - C Backend (MacOS X - x64)
-; CursorPosition = 43
-; FirstLine = 38
+; IDE Options = PureBasic 6.40 (Windows - x64)
+; CursorPosition = 33
+; FirstLine = 18
 ; Folding = --
 ; EnableXP

@@ -197,10 +197,10 @@ CompilerIf #PB_Compiler_IsMainFile
    Procedure Set(Gadget, Object)
       Protected i, state, Flag.q, flag$, count
       ;i = WidgetEventItem( ) ; GetState(Gadget)
-      count = CountItems(gadget)
+      count = CountItems(Gadget)
       ;       ;
       ;       For i = 0 To count
-      ;          flag = MakeValue( GetItemText( Gadget, i ))
+      ;          flag = MakeConstant( GetItemText( Gadget, i ))
       ;          state = Bool( GetItemState( Gadget, i ) & #PB_Tree_Checked )
       ;          Flag( Object, flag, state )
       ;       Next
@@ -209,7 +209,7 @@ CompilerIf #PB_Compiler_IsMainFile
       
       i = WidgetEventItem( ) 
       flag$ = GetItemText( Gadget, i )
-      Flag = MakeValue( flag$ )
+      Flag = MakeConstant( flag$ )
       state = Bool( GetItemState( Gadget, i ) & #PB_Tree_Checked )
       Debug ""+state +" "+ flag$
       Flag( Object, Flag, state )
@@ -236,7 +236,7 @@ CompilerIf #PB_Compiler_IsMainFile
                Define type$ = ClassFromType(Type)
                Define flag$ = MakeString( Flag, type$)
                ; Define flag$ = GetCheckedText(*g_FLAG)
-               ; Define Flag = MakeValue( flag$ )
+               ; Define Flag = MakeConstant( flag$ )
                Debug "make["+flag$+"] "+ Flag +" "+ type$
 ;                If GetState(*g_FLAG)
 ;                   SetFlag( *g_OBJECT, Flag )
@@ -248,7 +248,7 @@ CompilerIf #PB_Compiler_IsMainFile
          Case #__event_LeftClick
             If *g_FLAG = EventWidget( )  
                Define flag$ = GetCheckedText(*g_FLAG)
-               Define Flag = MakeValue( flag$ )
+               Define Flag = MakeConstant( flag$ )
                Debug "checked["+flag$+"] "+ Flag
                If GetState(*g_FLAG)
                   SetFlag( *g_OBJECT, Flag )
@@ -278,8 +278,8 @@ CompilerIf #PB_Compiler_IsMainFile
    EndIf
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 268
-; FirstLine = 256
+; CursorPosition = 250
+; FirstLine = 226
 ; Folding = ------
 ; EnableXP
 ; DPIAware

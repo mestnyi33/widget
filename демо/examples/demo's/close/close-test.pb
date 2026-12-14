@@ -71,13 +71,12 @@ CompilerIf #PB_Compiler_IsMainFile
       
       WaitClose()
       Debug "---after close---"
-      Debug ListSize(widgets())
-      ;Debug MapSize(Roots())
+   
    EndIf
 CompilerEndIf
-; IDE Options = PureBasic 6.30 - C Backend (MacOS X - x64)
-; CursorPosition = 74
-; FirstLine = 51
+; IDE Options = PureBasic 6.40 (Windows - x64)
+; CursorPosition = 73
+; FirstLine = 40
 ; Folding = --
 ; EnableXP
 ; DPIAware

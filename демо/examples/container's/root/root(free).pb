@@ -13,7 +13,7 @@ CompilerIf #PB_Compiler_IsMainFile
    Procedure OpenMessage( title.s, Text.s, flags = 0, parentID = 0)
       ProcedureReturn #PB_MessageRequester_Yes
       ProcedureReturn Message(title, Text, flags, parentID )
-      ; ProcedureReturn MessageRequester(title, Text, flags, parentID );
+      ProcedureReturn MessageRequester(title, Text, flags, parentID );
    EndProcedure
    
    ;\\
@@ -24,12 +24,15 @@ CompilerIf #PB_Compiler_IsMainFile
                Case "button_window_0_free"
                   If #PB_MessageRequester_Yes = OpenMessage( "message", "free a "+GetWindowTitle( EventWindow( ) )+"?", #PB_MessageRequester_YesNo | #PB_MessageRequester_Info )
                      
-                     Free( GetWindow( EventWidget( )))
+                    ; PostClose( GetRoot( EventWidget( )))
+                    Free( GetWindow( EventWidget( )))
                      
                   EndIf
                   
                Case "button_window_1_free"
-                  PostFree( GetWindow( EventWidget( )))
+                  
+                  ; PostFree( GetRoot( EventWidget( )))
+                  Free( GetWindow( EventWidget( )))
                   
                Case "button_window_all_free"
                   If #PB_MessageRequester_Yes = OpenMessage( "message", "Quit the program?", #PB_MessageRequester_YesNo | #PB_MessageRequester_Info | #__message_ScreenCentered )
@@ -41,7 +44,9 @@ CompilerIf #PB_Compiler_IsMainFile
             EndSelect
             
          Case #__event_close
-            Debug "  do close [" + EventWidget( )\class +"] --- "+ GetWindowTitle( EventWindow( ) )
+            If EventWindow( ) <> 1
+               Debug "  do close [" + EventWidget( )\class +"] --- "+ GetWindowTitle( EventWindow( ) )
+            EndIf
             
             ;\\ demo main window
             If EventWindow( ) = 2
@@ -59,8 +64,8 @@ CompilerIf #PB_Compiler_IsMainFile
                EndIf
                
             ElseIf EventWindow( ) = 1
-               ; FreeWindow( 1 )
-               ProcedureReturn #True
+               Debug "desable close"
+               ProcedureReturn #False
             EndIf
             
          Case #__event_free
@@ -80,8 +85,9 @@ CompilerIf #PB_Compiler_IsMainFile
                                        #PB_Window_MinimizeGadget |
                                        #PB_Window_MaximizeGadget )
    
-   SetClass(root( ), "window_0_root" )
-   SetBackColor( root( ), $FFB3FDFF )
+   SetClass(Root( ), "window_0_root" )
+   SetBackColor( Root( ), $FFB3FDFF )
+   Window( 0, 0,200, 180, "window_0", #PB_Window_SystemMenu)
    Button(10,10,200,50,"button_window_0_free")
    SetClass(widget( ), GetText(widget( )) )
    
@@ -91,8 +97,9 @@ CompilerIf #PB_Compiler_IsMainFile
                                            #PB_Window_MinimizeGadget |
                                            #PB_Window_MaximizeGadget )
    
-   SetClass(root( ), "window_1_root" )
-   SetBackColor( root( ), $FFB3FDFF )
+   SetClass(Root( ), "window_1_root" )
+   SetBackColor( Root( ), $FFB3FDFF )
+   Window( 0, 0,200, 180, "window_1", #PB_Window_SystemMenu)
    Button(10,10,200,50,"button_window_1_free")
    SetClass(widget( ), GetText(widget( )) )
    
@@ -102,20 +109,21 @@ CompilerIf #PB_Compiler_IsMainFile
                                            #PB_Window_MinimizeGadget |
                                            #PB_Window_MaximizeGadget )
    
-   SetClass(root( ), "window_2_root" )
-   SetBackColor( root( ), $FFB3FDFF )
+   SetClass(Root( ), "window_2_root" )
+   SetBackColor( Root( ), $FFB3FDFF )
+   Window( 0, 0,200, 180, "window_2", #PB_Window_SystemMenu)
    Button(10,10,200,50,"button_window_all_free")
    SetClass(widget( ), GetText(widget( )) )
    
    
    Procedure buttonEvent( )
-      If #PB_MessageRequester_Yes = MessageRequester( "message", "Quit the program?", #PB_MessageRequester_YesNo | #PB_MessageRequester_Info )
+      If #PB_MessageRequester_Yes = OpenMessage( "message", "Quit the program?", #PB_MessageRequester_YesNo | #PB_MessageRequester_Info )
          
          Free( #PB_All )
          
       EndIf
    EndProcedure
-   ButtonGadget(1, 10,70,200,50, "window_all_free")
+   ButtonGadget(1, 10,70+30,200,50, "all_root_free")
    BindGadgetEvent(1, @buttonEvent( ))
    
    ;\\
@@ -124,8 +132,9 @@ CompilerIf #PB_Compiler_IsMainFile
    
    
 CompilerEndIf
-; IDE Options = PureBasic 6.20 (Windows - x64)
-; CursorPosition = 14
+; IDE Options = PureBasic 6.40 (Windows - x64)
+; CursorPosition = 125
+; FirstLine = 112
 ; Folding = ---
 ; EnableXP
 ; DPIAware

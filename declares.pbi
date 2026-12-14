@@ -467,10 +467,7 @@ CompilerIf Not Defined( widgets, #PB_Module )
       Macro TabEntered( _this_ ): _this_\tab\entered: EndMacro   ; Returns mouse entered tab
       Macro parentTabEntered( _this_ ): _this_\tab\entered: EndMacro   ; Returns mouse entered tab
       
-      Macro TabSelected( ): Tab\active: EndMacro   ; Returns mouse focused tab
-      Macro parentTabSelected( ): Tab\active: EndMacro   ; Returns mouse focused tab
-                                                         ;                                             ;
-                                                         ;Macro TabState( ): tab\page: EndMacro      
+                                                          ;Macro TabState( ): tab\page: EndMacro      
       
       ;-
       ;
@@ -480,7 +477,7 @@ CompilerIf Not Defined( widgets, #PB_Module )
       Macro edit_text_3( ): edit[2]: EndMacro
       
       ;-
-      Macro __columns( ): column\__s( ) : EndMacro    ; row\items( )
+      Macro __columns( ): col\__s( ) : EndMacro    ; row\items( )
       Macro __tabs( ): Tab\__s( ) : EndMacro          ; row\items( )
       Macro __rows( ): row\__s( ) : EndMacro          ; row\items( )
       Macro __lines( ): row\__s( ) : EndMacro         ; row\items( )
@@ -516,11 +513,14 @@ CompilerIf Not Defined( widgets, #PB_Module )
       
       ;-
       Macro Root( ): widgets::__GUI\root: EndMacro
-      Macro NextRoot( ): NextRoot: EndMacro
-      Macro PrevRoot( ): PrevRoot: EndMacro
+            Macro NextRoot() : Next[2] : EndMacro
+            Macro PrevRoot() : prev[2] : EndMacro
+;       Macro NextRoot( ): NextRoot: EndMacro
+;       Macro PrevRoot( ): PrevRoot: EndMacro
       Macro Opened( ): widgets::__GUI\opened: EndMacro ; object list opened container
       Macro Closed( ): widgets::__GUI\closed: EndMacro ; object list opened container
-      
+
+
       ;-
       Macro FirstWidget( ): first: EndMacro
       Macro LastWidget( ): last: EndMacro
@@ -1806,7 +1806,7 @@ CompilerIf Not Defined( widgets, #PB_Module )
    
    Declare$  MakeCompiler( string$ )
    Declare$  MakeString( Constant.q, Class$ = "flag" ) 
-   Declare.q MakeValue( string$ )
+   Declare.q MakeConstant( string$ )
    
    Declare.i TypeFromClass( class.s )
    Declare.s ClassFromType( Type )
@@ -2008,7 +2008,7 @@ CompilerIf Not Defined( widgets, #PB_Module )
    
    ;
    Declare.i CloseList( )
-   Declare.i OpenList( *this, item.l = 0 )
+   Declare.i OpenList( *this, item.l = -1 )
    ;
    ;
    Declare   RemoveEvents( *this, event.l )
@@ -2024,6 +2024,7 @@ CompilerIf Not Defined( widgets, #PB_Module )
    Declare   WaitClose( *callback = #Null )
    ;
    Declare   Open( Window, X.l = 0, Y.l = 0, Width.l = #PB_Ignore, Height.l = #PB_Ignore, title$ = #Null$, Flag.q = #Null, *parentID = #Null, Canvas = #PB_Ignore )
+   Declare   Delete( *this )
    Declare   Free( *this )
    Declare   Close( *root )
    ;
@@ -2042,8 +2043,8 @@ CompilerIf Not Defined( DD, #PB_Module )
    XIncludeFile "include/DD.pbi"
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 869
-; FirstLine = 850
-; Folding = ------------------------------------n-----
+; CursorPosition = 516
+; FirstLine = 514
+; Folding = ------------------------------------9-----
 ; EnableXP
 ; DPIAware

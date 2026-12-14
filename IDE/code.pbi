@@ -2,7 +2,7 @@
 Global line_break1
 
 Declare$  Generate_CodeCloseList( *g, Space$ )
-
+Declare ResetParser(*MDI)
 ;
 ;- INCLUDEs
 CompilerIf #PB_Compiler_IsMainFile
@@ -77,7 +77,7 @@ Procedure   GetFontFromKey( key$ )
    key$ = Trim( key$, "(" )
    key$ = Trim( key$, ")" )
    key$ = Trim( key$ )
-      
+   
    ForEach fonts( )
       If LCase(fonts( )\key$) = LCase(key$)
          ProcedureReturn fonts( )\font
@@ -171,21 +171,21 @@ Procedure   AddImage( key$, file$, flags=0 )
       file$ = Chr('"') + file$ + Chr('"')
    EndIf
    
-;    If FindString( file$, "#PB_Compiler_Home" )
-;       file$ = Trim( Trim( StringField( file$, 2, "+" )), Chr('"') )
-;       Image = LoadImage( #PB_Any, #PB_Compiler_Home + file$ )
-;       file$ = "#PB_Compiler_Home + " + Chr('"') + file$ + Chr('"')
-;    Else
-;       Image = LoadImage( #PB_Any, file$ )
-;       file$ = Chr('"') + file$ + Chr('"')
-;    EndIf
+   ;    If FindString( file$, "#PB_Compiler_Home" )
+   ;       file$ = Trim( Trim( StringField( file$, 2, "+" )), Chr('"') )
+   ;       Image = LoadImage( #PB_Any, #PB_Compiler_Home + file$ )
+   ;       file$ = "#PB_Compiler_Home + " + Chr('"') + file$ + Chr('"')
+   ;    Else
+   ;       Image = LoadImage( #PB_Any, file$ )
+   ;       file$ = Chr('"') + file$ + Chr('"')
+   ;    EndIf
    ;
    If IsImage( Image )
-;       CompilerIf #PB_Compiler_DPIAware
-;          If ImageWidth(Image) = 16
-;             ResizeImage(Image, DesktopScaledX(ImageWidth(Image)), DesktopScaledY(ImageHeight(Image)), #PB_Image_Raw )
-;          EndIf
-;       CompilerEndIf
+      ;       CompilerIf #PB_Compiler_DPIAware
+      ;          If ImageWidth(Image) = 16
+      ;             ResizeImage(Image, DesktopScaledX(ImageWidth(Image)), DesktopScaledY(ImageHeight(Image)), #PB_Image_Raw )
+      ;          EndIf
+      ;       CompilerEndIf
       
       key$ = Trim( key$ )
       key$ = Trim( key$, "(" )
@@ -197,7 +197,7 @@ Procedure   AddImage( key$, file$, flags=0 )
       Define id$ = "IMAGE_"+UCase( GetFilePart( file$, #PB_FileSystem_NoExtension )+"_"+GetExtensionPart( file$ ))
       If key$ = ""
          key$ = id$ ; Str(Image) ; 
-         ;Debug key$
+                    ;Debug key$
       EndIf
       If enum_image
          id$ = "#" + id$
@@ -361,11 +361,11 @@ Procedure$  GetWord( text$, len, caret ) ; Ok
          chr$ = "=" Or 
          chr$ = "'" Or ; chr$ = ~"\"" Or 
          chr$ = "+" Or 
-chr$ = "-" Or 
-chr$ = "*" Or 
-chr$ = "/" Or 
-chr$ = "." Or 
-chr$ = ","
+         chr$ = "-" Or 
+         chr$ = "*" Or 
+         chr$ = "/" Or 
+         chr$ = "." Or 
+         chr$ = ","
          start = i + 1
          Break
       EndIf
@@ -383,11 +383,11 @@ chr$ = ","
          chr$ = "=" Or 
          chr$ = "'" Or ; chr$ = ~"\"" Or
          chr$ = "+" Or 
-chr$ = "-" Or 
-chr$ = "*" Or 
-chr$ = "/" Or 
-chr$ = "." Or 
-chr$ = "," 
+         chr$ = "-" Or 
+         chr$ = "*" Or 
+         chr$ = "/" Or 
+         chr$ = "." Or 
+         chr$ = "," 
          stop = i - start 
          Break
       EndIf
@@ -599,31 +599,98 @@ Procedure$  MakeCloseList( *g._s_WIDGET, *before = 0 )
 EndProcedure
 
 ;-
-Procedure$ MakeCoordinate( str$, findtext$ )
-   Define val, i, count = CountString( str$, "+" )
-   If count
-      For i = 0 To count
-         val + Val( StringField( str$, i+1, "+" ))
+Procedure$ MakeCoordinate(str$, findtext$)
+   Protected i.i, len.i, depth.i, ch$, op$, left$, right$, found$, fpos.i
+   
+   str$ = Trim(str$)
+   If str$ = "" : ProcedureReturn "0" : EndIf
+   
+   ; 1. Если всё выражение целиком обёрнуто в внешние скобки: "(100 + 20)"
+   len = Len(str$)
+   If Left(str$, 1) = "(" And Right(str$, 1) = ")"
+      depth = 0
+      For i = 1 To len
+         ch$ = Mid(str$, i, 1)
+         If ch$ = "(" : depth + 1 : ElseIf ch$ = ")" : depth - 1 : EndIf
+         If depth = 0 And i < len : Break : EndIf ; Скобки закрылись раньше конца строки
       Next
-      str$ = Str(val)
-   Else
-      count = CountString( str$, "-" )
-      If count
-         For i = 0 To count
-            If val
-               val - Val( StringField( str$, i+1, "-" ))
-            Else
-               val = Val( StringField( str$, i+1, "-" ))
-            EndIf
-         Next
-         str$ = Str(val)
-      Else
-         If Not NumericString( str$ )  
-            str$ = StringField( StringField( Mid( findtext$, FindString( findtext$, str$ ) ), 1, "," ), 2, "=" )
-         EndIf
+      If depth = 0 And i = len
+         ProcedureReturn MakeCoordinate(Mid(str$, 2, len - 2), findtext$)
       EndIf
    EndIf
-   ProcedureReturn str$
+   
+   ; 2. Ищем сложение и вычитание справа налево (вне скобок) — низший приоритет
+   depth = 0
+   For i = len To 1 Step -1
+      ch$ = Mid(str$, i, 1)
+      If ch$ = ")" : depth + 1 : ElseIf ch$ = "(" : depth - 1 : EndIf
+      If depth = 0 And (ch$ = "+" Or ch$ = "-")
+         left$  = Trim(Left(str$, i - 1))
+         right$ = Trim(Mid(str$, i + 1))
+         ; Проверяем, что это не унарный знак в начале ("-10") и не после другого оператора ("10 * -2")
+         If left$ <> "" And FindString("+-*/", Right(left$, 1)) = 0
+            If ch$ = "+"
+               ProcedureReturn Str(Val(MakeCoordinate(left$, findtext$)) + Val(MakeCoordinate(right$, findtext$)))
+            Else
+               ProcedureReturn Str(Val(MakeCoordinate(left$, findtext$)) - Val(MakeCoordinate(right$, findtext$)))
+            EndIf
+         EndIf
+      EndIf
+   Next
+   
+   ; 3. Ищем умножение и деление справа налево (вне скобок) — высокий приоритет
+   depth = 0
+   For i = len To 1 Step -1
+      ch$ = Mid(str$, i, 1)
+      If ch$ = ")" : depth + 1 : ElseIf ch$ = "(" : depth - 1 : EndIf
+      If depth = 0 And (ch$ = "*" Or ch$ = "/")
+         left$  = Trim(Left(str$, i - 1))
+         right$ = Trim(Mid(str$, i + 1))
+         If ch$ = "*"
+            ProcedureReturn Str(Val(MakeCoordinate(left$, findtext$)) * Val(MakeCoordinate(right$, findtext$)))
+         Else
+            Protected div.i = Val(MakeCoordinate(right$, findtext$))
+            If div <> 0
+               ProcedureReturn Str(Val(MakeCoordinate(left$, findtext$)) / div)
+            EndIf
+            ProcedureReturn "0"
+         EndIf
+      EndIf
+   Next
+   
+   ; 4. Унарный минус или плюс ("-10", "+5")
+   If Left(str$, 1) = "-"
+      ProcedureReturn Str(-Val(MakeCoordinate(Mid(str$, 2), findtext$)))
+   ElseIf Left(str$, 1) = "+"
+      ProcedureReturn MakeCoordinate(Mid(str$, 2), findtext$)
+   EndIf
+   
+   ; 5. Обычное число
+   If NumericString(str$)
+      ProcedureReturn Str(Val(str$))
+   EndIf
+   
+   ; 6. Системные константы
+   Select UCase(str$)
+      Case "#PB_IGNORE"  : ProcedureReturn Str(#PB_Ignore)
+      Case "#PB_DEFAULT" : ProcedureReturn Str(#PB_Default)
+   EndSelect
+   
+   ; 7. Поиск переменной или константы в тексте файла
+   fpos = FindString(findtext$, str$)
+   If fpos > 0
+      found$ = StringField(Mid(findtext$, fpos), 1, ",")
+      found$ = StringField(found$, 1, #LF$)
+      found$ = StringField(found$, 1, #CR$)
+      found$ = StringField(found$, 1, ":")
+      found$ = StringField(found$, 1, ";")
+      found$ = Trim(StringField(found$, 2, "="))
+      If found$ <> "" And found$ <> str$
+         ProcedureReturn MakeCoordinate(found$, findtext$)
+      EndIf
+   EndIf
+   
+   ProcedureReturn "0"
 EndProcedure
 
 Procedure$  MakeArgString( string$, len, *start.Integer = 0, *stop.Integer = 0 ) 
@@ -689,6 +756,44 @@ Procedure$  MakeArgString( string$, len, *start.Integer = 0, *stop.Integer = 0 )
       EndIf
    Next i
 EndProcedure
+Procedure$ _MakeArgString(string$, len, *start.Integer = 0, *stop.Integer = 0)
+   Protected i.i, in_quotes.b, depth.i, chr$, start.i, stop.i
+   
+   For i = 1 To len
+      chr$ = Mid(string$, i, 1)
+      
+      ; Игнорируем всё внутри кавычек
+      If chr$ = Chr('"')
+         in_quotes ! 1
+         Continue
+      EndIf
+      If in_quotes : Continue : EndIf
+      
+      If chr$ = "("
+         If depth = 0
+            start = i + 1 ; Запоминаем позицию сразу после первой '('
+         EndIf
+         depth + 1
+         
+      ElseIf chr$ = ")" And depth > 0
+         depth - 1
+         If depth = 0
+            stop = i - start ; Точная длина содержимого внутри скобок
+            
+            If *start : *start\i = start : EndIf
+            If *stop  : *stop\i  = stop  : EndIf
+            
+            If stop <= 0
+               ProcedureReturn " "
+            Else
+               ProcedureReturn Mid(string$, start, stop)
+            EndIf
+         EndIf
+      EndIf
+   Next
+   
+   ProcedureReturn ""
+EndProcedure
 
 Procedure$  MakeFuncString( string$, len, *start.Integer = 0, *stop.Integer = 0 ) 
    Protected i, result$
@@ -710,6 +815,36 @@ Procedure$  MakeFuncString( string$, len, *start.Integer = 0, *stop.Integer = 0 
    result$ = Trim(result$)
    If *start
       *start\i = FindString( string$, result$ ) 
+   EndIf
+   If *stop
+      *stop\i = Len(result$)
+   EndIf
+   
+   ProcedureReturn result$
+EndProcedure
+Procedure$ _MakeFuncString(string$, len, *start.Integer = 0, *stop.Integer = 0)
+   Protected i.i, result$, func_start.i
+   Protected func$ = StringField(string$, 1, "(")
+   Protected pos.i = FindString(func$, "=")
+   
+   len = Len(func$) - pos
+   pos + 1
+   
+   ; Убираем пробелы по краям и заменяем табуляции на пробелы
+   result$ = Trim(ReplaceString(Mid(string$, pos, len), #TAB$, " "))
+   
+   ; Ищем последний пробел с конца (отсекаем "If", "Not", "Global" и т.д.)
+   For i = Len(result$) To 1 Step -1
+      If Mid(result$, i, 1) = " "
+         func_start = i
+         result$ = Trim(Mid(result$, i + 1))
+         Break
+      EndIf
+   Next
+   
+   If *start
+      ; Ищем позицию именно после '=' и отсечённых ключевых слов, а не с начала строки
+      *start\i = FindString(string$, result$, pos + func_start)
    EndIf
    If *stop
       *stop\i = Len(result$)
@@ -767,7 +902,7 @@ Procedure$  MakeIDString( string$, len, *start.Integer = 0, *stop.Integer = 0 )
    ProcedureReturn result$
 EndProcedure
 
-Procedure MakeVal( string$ )
+Procedure  MakeVal( string$ )
    Protected result, len = Len( string$ ) 
    
    String$ = Trim( String$ )
@@ -795,6 +930,47 @@ Procedure MakeVal( string$ )
    
    ProcedureReturn result
 EndProcedure
+Procedure.q _MakeVal(string$)
+   Protected result.q, r.i, g.i, b.i, a.i
+   
+   string$ = Trim(string$)
+   If string$ = "" : ProcedureReturn 0 : EndIf
+   
+   ; Снимаем внешние скобки, если выражение обёрнуто целиком: "(RGB(255, 0, 0))" или "(123)"
+   While Left(string$, 1) = "(" And Right(string$, 1) = ")"
+      string$ = Trim(Mid(string$, 2, Len(string$) - 2))
+   Wend
+   
+   Protected len.i = Len(string$)
+   Protected arg$  = MakeArgString(string$, len)
+   Protected func$ = UCase(Trim(MakeFuncString(string$, len)))
+   
+   Select func$
+      Case "RGB"
+         r = Val(Trim(StringField(arg$, 1, ",")))
+         g = Val(Trim(StringField(arg$, 2, ",")))
+         b = Val(Trim(StringField(arg$, 3, ",")))
+         result = RGB(r, g, b)
+         
+      Case "RGBA"
+         r = Val(Trim(StringField(arg$, 1, ",")))
+         g = Val(Trim(StringField(arg$, 2, ",")))
+         b = Val(Trim(StringField(arg$, 3, ",")))
+         a = Val(Trim(StringField(arg$, 4, ",")))
+         result = RGBA(r, g, b, a)
+         
+      Default
+         ; Если это число ($FF0000, %1010, 123) — берём через Val,
+         ; иначе передаём в ваш MakeConstant (для констант вроде #Red / #Blue)
+         If NumericString(string$) Or Left(string$, 1) = "$" Or Left(string$, 1) = "%"
+            result = Val(string$)
+         Else
+            result = MakeConstant(string$)
+         EndIf
+   EndSelect
+   
+   ProcedureReturn result
+EndProcedure
 
 Procedure MakeFunc( string$, Index )
    Protected result, result$
@@ -804,38 +980,68 @@ Procedure MakeFunc( string$, Index )
    
    ProcedureReturn result
 EndProcedure
+Procedure _MakeFunc(string$, Index)
+   Protected i.i, len.i = Len(string$), depth.i, in_quotes.b
+   Protected count.i = 1, start.i = 1, stop.i = len + 1
+   Protected ch$, result$
+   
+   For i = 1 To len
+      ch$ = Mid(string$, i, 1)
+      
+      If ch$ = Chr('"')
+         in_quotes ! 1
+         Continue
+      EndIf
+      If in_quotes : Continue : EndIf
+      
+      If ch$ = "("
+         depth + 1
+      ElseIf ch$ = ")" And depth > 0
+         depth - 1
+      ElseIf ch$ = "," And depth = 0
+         count + 1
+         If count = Index
+            start = i + 1
+         ElseIf count > Index
+            stop = i
+            Break
+         EndIf
+      EndIf
+   Next
+   
+   If count >= Index
+      result$ = Trim(Mid(string$, start, stop - start))
+   EndIf
+   
+   Debug "[MakeFunc] " + result$
+   ProcedureReturn MakeVal(result$)
+EndProcedure
 
 
-Procedure   MakeLine( *mdi, string$, findtext$ )
-   Static *parent, *parentWindow
+Procedure  MakeLine( *mdi, line$, findtext$ )
+   ; это парсер визуального дизайнера форм (Form Designer)
+   Protected *parent = *PARSER\parent
+   Protected *parentWindow = *PARSER\parentWindow
+
    Protected result
    Protected text$, flag$, type$, id$, x$, y$, width$, height$, param1$, param2$, param3$, param4$
    Protected param1, param2, param3, flags.q
    Protected *g._s_WIDGET
    
    
-   Define string_len = Len( String$ )
-   Define arg_start, arg_stop, arg$ = MakeArgString( string$, string_len, @arg_start, @arg_stop ) 
+   Define string_len = Len( line$ )
+   Define arg_start, arg_stop, arg$ = MakeArgString( line$, string_len, @arg_start, @arg_stop ) 
    If arg$
       ; Debug arg$ +" "+ arg_start
-      Define str$ = Mid( String$, 1, arg_start - 1 ) ; - 1  исключаем открывающую скобку '('
+      Define str$ = Mid( line$, 1, arg_start - 1 ) ; - 1  исключаем открывающую скобку '('
       
       If FindString( str$, ";" )
          ProcedureReturn 0
       EndIf
       
-      LastElement( *parser\Line( ))
-      If AddElement( *parser\Line( ))
-         *parser\Line( ) = AllocateStructure( _s_LINE )
-         
-         With *parser\Line( )
-            \arg$ = arg$
-            \string = string$
-            \func$ = MakeFuncString( string$, string_len )
-            ;\func$ = MakeFuncString( str$, Len(str$) )
-            
-            
-            ;
+      Protected *line._s_LINE = AddParserLine(*PARSER, line$, MakeFuncString(line$, string_len), arg$)
+      If *line
+         With *line
             \pos = FindString( str$, "Declare" )
             If \pos
                \type$ = "Declare"
@@ -881,8 +1087,8 @@ Procedure   MakeLine( *mdi, string$, findtext$ )
                id$ = "WINDOW_MAIN"
             ElseIf FindString( \func$, "Gadget" )
                \func$ = ReplaceString( \func$, "Gadget", "")
-;             ElseIf FindString( \func$, "Window" )
-;                \func$ = ReplaceString( \func$, "Window", "")
+               ;             ElseIf FindString( \func$, "Window" )
+               ;                \func$ = ReplaceString( \func$, "Window", "")
             Else
                Select \func$
                   Case "Window"
@@ -902,8 +1108,7 @@ Procedure   MakeLine( *mdi, string$, findtext$ )
                EndSelect
             EndIf
             
-;                         Debug "func[" + \func$ +"]" 
-;                         Debug " arg["+ arg$ +"]"
+           ;  Debug "func[" + \func$ +"]" + " arg["+ \arg$ +"]"
             
             ;\\
             Select \func$
@@ -951,7 +1156,9 @@ Procedure   MakeLine( *mdi, string$, findtext$ )
                           "Text", "String", "Button", "CheckBox",
                           "Option", "HyperLink", "ListIcon", "Date",
                           "ExplorerList", "ExplorerTree", "ExplorerCombo"
-                        Debug arg$
+                        
+                       ;Debug arg$
+                        
                         If FindString( param1$, Chr('"'))
                            text$ = Trim( param1$, Chr('"'))
                         Else
@@ -1001,14 +1208,15 @@ Procedure   MakeLine( *mdi, string$, findtext$ )
                   
                   ; param4
                   Select \func$
-                     Case "Date", "Calendar", "Container", 
-                          "Tree", "ListView", "ComboBox", "Editor"
-                        flag$ = param1$
                      Case "Window",
                           "Web", "Frame",
                           "Text", "String", "Button", "CheckBox", 
                           "ExplorerCombo", "ExplorerList", "ExplorerTree", "Image", "ButtonImage"
                         flag$ = param2$
+                        
+                     Case "Date", "Calendar", "Container", 
+                          "Tree", "ListView", "ComboBox", "Editor"
+                        flag$ = param1$
                         
                      Case "Track", "Progress", "TrackBar", "ProgressBar", 
                           "Spin", "OpenGL", "Splitter", "MDI", "Canvas"
@@ -1021,7 +1229,7 @@ Procedure   MakeLine( *mdi, string$, findtext$ )
                   
                   ; flag
                   If flag$
-                     flags = MakeValue(Flag$)
+                     flags = MakeConstant(Flag$)
                   EndIf
                   
                   ; window parent ID
@@ -1045,7 +1253,7 @@ Procedure   MakeLine( *mdi, string$, findtext$ )
                   EndIf
                   
                   ;Debug "[Make]"+\func$ +" "+ Bool(\func$ = "Window") +" "+ *parent ;arg$
-                 *g = new_widget_create( *parent, \func$, Val(x$), Val(y$), Val(width$), Val(height$), text$, param1, param2, param3, flags )
+                  *g = new_widget_create( *parent, \func$, Val(x$), Val(y$), Val(width$), Val(height$), text$, param1, param2, param3, flags )
                   If *g
                      If id$ = "WINDOW_MAIN"
                         *parentWindow = *g
@@ -1091,7 +1299,7 @@ Procedure   MakeLine( *mdi, string$, findtext$ )
                      Case "LoadFont"
                         text$ = Trim( param1$, Chr('"'))
                         param2 = Val( param2$ )
-                        param3 = MakeValue( param3$ )
+                        param3 = MakeConstant( param3$ )
                         
                         AddFont( id$, text$, param2, param3 )
                         
@@ -1117,7 +1325,7 @@ Procedure   MakeLine( *mdi, string$, findtext$ )
                         *g = MakeID( id$, *mdi ) 
                         If *g
                            *g\ChangeColor = 1
-                           SetColor( *g, MakeValue( param1$ ), MakeFunc( arg$, 3 ))
+                           SetColor( *g, MakeConstant( param1$ ), MakeFunc( arg$, 3 ))
                         EndIf
                         
                      Case "SetWindowColor"
@@ -1139,7 +1347,7 @@ Procedure   MakeLine( *mdi, string$, findtext$ )
                            EndIf
                            text$ = Trim( param2$, Chr('"'))
                            param3 = Val( param3$ )
-                           flags = MakeValue( param4$ )
+                           flags = MakeConstant( param4$ )
                            ;
                            AddItem( *g, param1, text$, param3, flags )
                            If IsContainer( *g ) > 0
@@ -1152,13 +1360,15 @@ Procedure   MakeLine( *mdi, string$, findtext$ )
          EndWith
       EndIf
       
-      ; Mid( String$, arg_start+arg_stop + 1 )
+      ; Mid( line$, arg_start+arg_stop + 1 )
       ; если строка такого ввида "containergadget() : closegadgetlist()" 
-      Define lines$ = Trim( Mid( String$, arg_start+arg_stop + 1 ), ":" )
+      Define lines$ = Trim( Mid( line$, arg_start+arg_stop + 1 ), ":" )
       If lines$
          MakeLine( ide_design_MDI, lines$, findtext$ )
       EndIf
       
+      *PARSER\parent = *parent
+      *PARSER\parentWindow = *parentWindow
       ProcedureReturn result
       ; Debug "["+start +" "+ stop +"] " + Mid( str$, start, stop ) ;+" "+ str$ ; arg$
    EndIf
@@ -1390,21 +1600,21 @@ Procedure$  Generate_CodeObject( *mdi, *g._s_WIDGET, space$ )
    EndSelect
    
    ;
-;    ;\\ close list
-;    If *g\BeforeWidget( )
-;       ; Panel; Container; ScrollArea
-;       If IsContainer( *g\BeforeWidget( ) ) > 2
-;          ;
-;          PushListPosition( widgets( ))
-;          If ChangeCurrentElement( widgets( ), *g\address )
-;             PreviousElement( widgets( ))
-;             result$ + MakeCloseList( widgets( ), *g\BeforeWidget( ))
-;          EndIf     
-;          PopListPosition( widgets( ))
-;          ;
-;       EndIf
-;    EndIf
-      ;\\ close list
+   ;    ;\\ close list
+   ;    If *g\BeforeWidget( )
+   ;       ; Panel; Container; ScrollArea
+   ;       If IsContainer( *g\BeforeWidget( ) ) > 2
+   ;          ;
+   ;          PushListPosition( widgets( ))
+   ;          If ChangeCurrentElement( widgets( ), *g\address )
+   ;             PreviousElement( widgets( ))
+   ;             result$ + MakeCloseList( widgets( ), *g\BeforeWidget( ))
+   ;          EndIf     
+   ;          PopListPosition( widgets( ))
+   ;          ;
+   ;       EndIf
+   ;    EndIf
+   ;\\ close list
    If *g\BeforeWidget( )
       ; Panel; Container; ScrollArea
       If IsContainer( *g\BeforeWidget( ) ) > 2
@@ -1413,7 +1623,7 @@ Procedure$  Generate_CodeObject( *mdi, *g._s_WIDGET, space$ )
          EndIf
       EndIf
    EndIf
-
+   
    ;
    ;\\ add panel item
    Static TabParent
@@ -1620,7 +1830,7 @@ Procedure.s Generate_Code( *mdi._s_PARENT ) ;
          CompilerEndIf
          CompilerIf #PB_Compiler_OS = #PB_OS_MacOS
             result$ + Space$ + ~"XIncludeFile \"/Users/as/Documents/GitHub/widget/widgets.pbi\"" + #LF$ 
-          ;  result$ + Space$ + ~"XIncludeFile \"\\Users\\as\\Documents\\GitHub\\Widget\\widgets.pbi\"" + #LF$ 
+            ;  result$ + Space$ + ~"XIncludeFile \"\\Users\\as\\Documents\\GitHub\\Widget\\widgets.pbi\"" + #LF$ 
          CompilerEndIf
          result$ + "CompilerEndIf" + #LF$
          result$ + #LF$
@@ -1856,51 +2066,51 @@ Procedure.s Generate_Code( *mdi._s_PARENT ) ;
          EndIf
          StopNext( *w )
       EndIf
-     ; Debug result$
+      ; Debug result$
       
       Protected win
-;       If StartNext( *w , *mdi)
-;           If is_window_( *w )
-;             ;\\
-;                result$ + "Procedure Open_" + Trim( GetClass( *w ), "#" ) + "( )" + #LF$
-;                result$ + Generate_CodeObject( *mdi, *w, Space(( Level(*w) - parentlevel ) * codeindent ))
-;                
-;                ;
-;                If StartNext( *g, *w )
-;                   If is_window_( *g )
-;                      win = *g
-;                      result$ + Space$ + "Open_" + Trim( GetClass( *g ), "#" ) + "( )" + #LF$
-;                   Else
-;                      If Not win
-;                         If Type( GetParent(*g)) = #__type_Splitter
-;                         Else
-;                            result$ + Generate_CodeObject( *mdi, *g, Space(( Level(*g) - parentlevel ) * codeindent ))
-;                         EndIf
-;                      EndIf
-;                   EndIf
-;                   
-;                   StopNext( *g, *w )
-;                EndIf
-;                
-;                If Not win
-;                   ; CLOSE LIST
-;                   If *g
-;                      result$ + MakeCloseList( *g ) 
-;                   EndIf
-;                   
-;                   ;
-;                   If GetEventsString( *w )
-;                      result$ + #LF$
-;                      result$ + Generate::CodeBindEvent( ( Level(*w) - parentlevel ) * codeindent, GetEventsString( *w ), GetClass( *w ) )
-;                   EndIf
-;                EndIf
-;             
-;                result$ + "EndProcedure" + #LF$
-;                result$ + #LF$
-;          EndIf
-;          StopNext( *w )
-;       EndIf
-;       
+      ;       If StartNext( *w , *mdi)
+      ;           If is_window_( *w )
+      ;             ;\\
+      ;                result$ + "Procedure Open_" + Trim( GetClass( *w ), "#" ) + "( )" + #LF$
+      ;                result$ + Generate_CodeObject( *mdi, *w, Space(( Level(*w) - parentlevel ) * codeindent ))
+      ;                
+      ;                ;
+      ;                If StartNext( *g, *w )
+      ;                   If is_window_( *g )
+      ;                      win = *g
+      ;                      result$ + Space$ + "Open_" + Trim( GetClass( *g ), "#" ) + "( )" + #LF$
+      ;                   Else
+      ;                      If Not win
+      ;                         If Type( GetParent(*g)) = #__type_Splitter
+      ;                         Else
+      ;                            result$ + Generate_CodeObject( *mdi, *g, Space(( Level(*g) - parentlevel ) * codeindent ))
+      ;                         EndIf
+      ;                      EndIf
+      ;                   EndIf
+      ;                   
+      ;                   StopNext( *g, *w )
+      ;                EndIf
+      ;                
+      ;                If Not win
+      ;                   ; CLOSE LIST
+      ;                   If *g
+      ;                      result$ + MakeCloseList( *g ) 
+      ;                   EndIf
+      ;                   
+      ;                   ;
+      ;                   If GetEventsString( *w )
+      ;                      result$ + #LF$
+      ;                      result$ + Generate::CodeBindEvent( ( Level(*w) - parentlevel ) * codeindent, GetEventsString( *w ), GetClass( *w ) )
+      ;                   EndIf
+      ;                EndIf
+      ;             
+      ;                result$ + "EndProcedure" + #LF$
+      ;                result$ + #LF$
+      ;          EndIf
+      ;          StopNext( *w )
+      ;       EndIf
+      ;       
       
       result$ + "CompilerIf #PB_Compiler_IsMainFile" + #LF$
       ; result$ + "  Open_" + Trim( GetClass( *mainWindow ), "#" ) + "( )" + #lf$
@@ -1991,37 +2201,44 @@ CompilerIf #PB_Compiler_IsMainFile
    ;    XIncludeFile "test/code/closelist.pb"
    ;    XIncludeFile "test/code/windows.pb"
    
-   Define *root = Open(0, 0, 0, 400, 400, "read", #PB_Window_SystemMenu | #PB_Window_ScreenCentered )
-   If *root
-      SetClass(*root, "read")
-      ;Path$ = "test/code/AddFont.pb"
-      ;Path$ = "test/code/AddFont2.pb"
-      ;Path$ = "test/code/addimage.pb"
-      ;Path$ = "test/open/image.pb"
-      ;Path$ = "test/save_example.pb"
-      
-     ; Path$ = "test/open/splitter.pb"
-      
-      ; Path$ = "test/code/windows.pb"
-       Path$ = "test/open/windows.pb"
-      ; Path$ = "test/open/variable.pb"
+   ; Path$ = "test/code/AddFont.pb"
+   ; Path$ = "test/code/AddFont2.pb"
+   ; Path$ = "test/code/addimage.pb"
+   Path$ = "test/open/image.pb"
+   ; Path$ = "test/code/windows.pb"
+   
+   ; Path$ = "test/save_example.pb"
+   
+   ; Path$ = "test/open/splitter.pb"
+   ; Path$ = "test/open/windows.pb"
+   ; Path$ = "test/open/variable.pb"
+   ;    OpenWindow(11,10,10,100,600, "read", #PB_Window_SystemMenu)
+   ;    ButtonGadget(-1,10,10,90,580,"")
+   
+   Global._s_WIDGET *MDI, *panel, *edit
+   
+   Procedure AddWidgets( *MDI._s_WIDGET, Path$ )
+      If *MDI\haschildren
+         Free(*MDI)
+         ResetParser(*MDI)
+      EndIf
       
       If ReadFile( #File, Path$ ) ; Если файл можно прочитать, продолжаем...
          Define Text$ = ReadString( #File, #PB_File_IgnoreEOL ) ; чтение целиком содержимого файла
          FileSeek( #File, 0 )                                   ; 
          
          While Eof( #File ) = 0 ; Цикл, пока не будет достигнут конец файла. (Eof = 'Конец файла')
-            String$ = ReadString( #File ) ; Построчный просмотр содержимого файла
-            String$ = RemoveString( String$, "?" ) ; https://www.purebasic.fr/english/viewtopic.php?t=86467
+            line$ = ReadString( #File ) ; Построчный просмотр содержимого файла
+            line$ = RemoveString( line$, "?" ) ; https://www.purebasic.fr/english/viewtopic.php?t=86467
             
-            MakeLine( Root( ), String$, Text$ )
+            MakeLine( *MDI, line$, Text$ )
          Wend
          
-         ;          
-         ;          ForEach *parser\Line()
-         ;             Debug *parser\Line()\func$ +"?"+ *parser\Line()\arg$
-         ;          Next
-         
+;                   
+;                   ForEach *PARSER\Line()
+;                      Debug *PARSER\Line()\func$ +"("+ *PARSER\Line()\arg$ +")"
+;                   Next
+;          
          ;
          CloseFile(#File) ; Закрывает ранее открытый файл
          Debug "..успешно"
@@ -2029,29 +2246,118 @@ CompilerIf #PB_Compiler_IsMainFile
          Debug "Нет такого файла"
       EndIf
       
+      ; CODE GENERATE
+      Define code$ = Generate_Code( *MDI )
+      SetText( *edit, code$ )
+      
+   EndProcedure
+   
+   Procedure open_file_events( )
+      StandardFile$ = "C:\autoexec.bat"   ; set initial file+path to display
+                                          ; With next string we will set the search patterns ("|" as separator) for file displaying:
+                                          ;  1st: "Text (*.txt)" as name, ".txt" and ".bat" as allowed extension
+                                          ;  2nd: "PureBasic (*.pb)" as name, ".pb" as allowed extension
+                                          ;  3rd: "All files (*.*) as name, "*.*" as allowed extension, valid for all files
+      
+      Pattern$ = "PureBasic (*.pb)|*.pb|All files (*.*)|*.*"
+      Pattern = 0    ; use the first of the three possible patterns as standard
+      File$ = OpenFileRequester("Please choose file to load", StandardFile$, Pattern$, Pattern)
+      Debug File$
+      If File$
+         AddWidgets( *MDI, File$ )
+      Else
+         MessageRequester("Information", "The requester was canceled.", 0) 
+      EndIf
+   EndProcedure
+   
+   Procedure CheckChains(tag.s, *MainRoot)
+      Protected *cur._s_WIDGET, *prev._s_WIDGET
+      Protected s0.s, s1.s, s2.s
+      
+      If Not *MainRoot Or Not *MDI : ProcedureReturn : EndIf
+      
+      Debug "=================================================="
+      Debug "ДЕЙСТВИЕ: " + tag + " (Окон в MDI: " + Str(*MDI\haschildren) + ")"
+      
+      ; 1. Цепочка [0] (Все виджеты в Z-Order) — вперед и назад
+      *cur = *MainRoot
+      While *cur
+         s0 + *cur\class + " -> "
+         *prev = *cur
+         *cur = *cur\next[0]
+      Wend
+      Debug "[0] Z-Order вперед: " + s0 + "NULL"
+      
+      s0 = ""
+      While *prev
+         s0 + *prev\class + " <- "
+         *prev = *prev\prev[0]
+      Wend
+      Debug "[0] Z-Order назад : " + s0 + "NULL"
+      
+      ; 2. Цепочка [1] (Видимые) — вперед и назад
+      *cur = *MainRoot
+      While *cur
+         s1 + *cur\class + " -> "
+         *prev = *cur
+         *cur = *cur\next[1]
+      Wend
+      Debug "[1] Видимые вперед: " + s1 + "NULL"
+      
+      ; 3. Цепочка [2] (Дочерние окна внутри MDI *MDI)
+      *cur = *MDI\first
+      While *cur
+         s2 + *cur\class + " -> "
+         *cur = *cur\next[2]
+      Wend
+      Debug "[2] Окна в MDI: " + s2 + "NULL"
+      
+      If *MDI\first
+         Debug "    MDI\First = " + *MDI\first\class + " | MDI\Last = " + *MDI\last\class
+      ElseIf *MDI\last
+         Debug "    MDI\First = NULL | MDI\Last = " + *MDI\last\class + " (должен указывать на MDI)"
+      EndIf
+      Debug ""
+   EndProcedure
+   
+   Define *root = Open(0, 0, 0, 800, 600, "read", #PB_Window_SystemMenu | #PB_Window_ScreenCentered);|#__FLAG_AutoSize )
+   If *root
+      SetClass(*root, "read")
+      *panel = Panel(10,10,780,580)
+      AddItem(*panel, -1, "FORM" )
+      *MDI = MDI(0, 0, 0, 0, #__FLAG_AutoSize|#__FLAG_BorderFlat)
+      ;*MDI = Container(0, 0, 0, 0, #__FLAG_AutoSize):CloseList()
+      AddItem(*panel, -1, "CODE" )
+      *edit = Editor( 0, 0, 0, 0, #__FLAG_AutoSize )
+      CloseList( )
+      
+;       ; ADD WIDGETS
+;       AddWidgets( *MDI, Path$ )
+; ;       Debug "----->> "+*MDI\class
+; ;       AddWidgets( *MDI,  "test/code/windows.pb" )
+; ;       Debug" -----<< "+*MDI\class
+      
+       ;AddWidgets( *MDI,  "test/open/closelist.pb" )
+       AddWidgets( *MDI,  "test/open/container.pb" )
+; ;       
+; ;       ;CheckChains("Наблюдение: ", *root )
+
+      
+     
+      ;\\ add buttons to the headers
+      If OpenList(*panel)
+         open_file =  Button(778-60,0,60,#__tab_size, "Open")
+         Bind(open_file, @open_file_events( ), #__EVENT_LeftClick)
+         CloseList( )
+      EndIf
+      
+      WaitClose( ) ; Repeat : Until WaitWindowEvent( ) = #PB_Event_CloseWindow
    EndIf
    
-   ;
-   If *root
-      Define Width = Width( *root )
-      Define TEST = GetCanvasWindow( *root )
-      
-      If Open( 1, 0, 0, Width*2, 600, "enumeration widgets", #PB_Window_SystemMenu | #PB_Window_ScreenCentered )
-         ResizeWindow( TEST, WindowX( TEST ) - WindowWidth( 1 )/2, #PB_Ignore, #PB_Ignore, #PB_Ignore )
-         ResizeWindow( 1, WindowX( 1 ) + WindowWidth( TEST )/2, #PB_Ignore, #PB_Ignore, #PB_Ignore )
-         
-         Define *g = Editor( 0, 0, 0, 0, #__flag_autosize )
-         
-         Define code$ = Generate_Code( *root )
-         
-         SetText( *g, code$ )
-         WaitClose() ; Repeat : Until WaitWindowEvent( ) = #PB_Event_CloseWindow
-      EndIf
-   EndIf
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 1995
-; FirstLine = 1670
-; Folding = 0f-v---f-------------------9-4------X--+---f848Ag----
+; CursorPosition = 904
+; FirstLine = 144
+; Folding = BAAAAAAAAAAAAAAAAA+--BA+HcBgO-FgAQAQUAAAAAAAAAAeAAAAAAAAA9I+
 ; EnableXP
 ; DPIAware

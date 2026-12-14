@@ -597,15 +597,10 @@ CompilerIf Not Defined(Structures, #PB_Module)
          
          ;                        ;
          *title._s_TITLE
-         *root._s_ROOT
-         StructureUnion
-            *column._s_COLS             ; multi-text; buttons; lists; - gadgets
-            *col._s_COLS                ; multi-text; buttons; lists; - gadgets
-         EndStructureUnion
+         *col._s_COLS                ; multi-text; buttons; lists; - gadgets
          *row._s_ROWS              ; multi-text; buttons; lists; - gadgets
-         Tab._s_TABS
-         List *__tabs._s_ITEMS()  ; Заголовки вкладок
-         
+         *tab._s_TABS
+        
          *bar._s_BAR
          *drop._s_DROP
          *align._s_ALIGN
@@ -614,6 +609,7 @@ CompilerIf Not Defined(Structures, #PB_Module)
          *combobutton._s_BTN      ; combobox button
          
          
+         *root._s_ROOT
          *tabbar._s_WIDGET
          *menubar._s_WIDGET
          *combobar._s_WIDGET      ; = ComboBox( ) popup list view widget
@@ -688,10 +684,10 @@ CompilerIf Not Defined(Structures, #PB_Module)
       Structure _s_ROOT Extends _s_WINDOW
          Repaint.b
          Canvas._s_CANVAS  
-         
-         ; TEMP
-         *nextRoot._s_ROOT        ; Следующий Root в Z-порядке на этом холсте
-         *prevRoot._s_ROOT        ; Предыдущий Root в Z-порядке на этом холсте
+;          
+;          ; TEMP
+;          *nextRoot._s_ROOT        ; Следующий Root в Z-порядке на этом холсте
+;          *prevRoot._s_ROOT        ; Предыдущий Root в Z-порядке на этом холсте
       EndStructure
 
       ;--     STICKY
@@ -745,8 +741,8 @@ CompilerIf Not Defined(Structures, #PB_Module)
    EndModule
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 602
-; FirstLine = 599
-; Folding = ---------j-
+; CursorPosition = 689
+; FirstLine = 669
+; Folding = ---------z-
 ; Optimizer
 ; EnableXP

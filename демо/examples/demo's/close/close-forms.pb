@@ -1,4 +1,4 @@
-
+﻿
 IncludePath "../../../../"
 XIncludeFile "widgets.pbi"
 
@@ -14,9 +14,18 @@ CompilerIf #PB_Compiler_IsMainFile
      ;  ProcedureReturn MessageRequester(title, Text, flags, parentID );
    EndProcedure
    
+   Procedure.s GetText1( *this._s_WIDGET );, column.l = 0 )
+      Debug *this\txt\str
+      ProcedureReturn *this\txt\str
+   EndProcedure
+   
+
    Procedure CallBack( )
       Select WidgetEvent( )
          Case #__event_leftclick
+            Debug EventWidget()\txt\str
+            Debug GetText1( EventWidget())
+     
             Select GetText( EventWidget())
                Case "window_0_close" 
                   If #PB_MessageRequester_Yes = OpenMessage( "message", "Close a "+GetTitle( EventWidget( )\window )+"?", #PB_MessageRequester_YesNo | #PB_MessageRequester_Info )
@@ -34,6 +43,7 @@ CompilerIf #PB_Compiler_IsMainFile
                   
                   If #PB_MessageRequester_Yes = OpenMessage( "message", "Quit the program?", #PB_MessageRequester_YesNo | #PB_MessageRequester_Info )
                      
+                    ; Close( #PB_All )
                      Free( #PB_All )
                      
                   EndIf
@@ -43,7 +53,7 @@ CompilerIf #PB_Compiler_IsMainFile
          Case #__event_close
             Debug "  do close - [" + EventWidget( )\class +"]"
             
-            ;\\ demo main window
+           ;\\ demo main window
             If GetTitle( EventWidget( ) ) = "window_2"
                If #PB_MessageRequester_Yes = OpenMessage( "message", "Quit the program?", #PB_MessageRequester_YesNo | #PB_MessageRequester_Info )
                   ProcedureReturn #PB_All
@@ -80,29 +90,29 @@ CompilerIf #PB_Compiler_IsMainFile
       
       SetClass(widget( ), "window_0" )
       Button(10,10,200,50,"window_0_close")
-      SetClass(widget( ), "window_0_close" )
+      SetClass(widget( ), "button_0_close" )
       
       ;\\
       Window( 230, 130, 300, 200, "window_1", #PB_Window_SystemMenu )
       
       SetClass(widget( ), "window_1" )
       Button(10,10,200,50,"window_1_close")
-      SetClass(widget( ), "window_1_close" )
+      SetClass(widget( ), "button_1_close" )
       
       ;\\
       Window( 430, 230, 300, 200, "window_2", #PB_Window_SystemMenu )
       
       SetClass(widget( ), "window_2" )
       Button(10,10,200,50,"window_2_close")
-      SetClass(widget( ), "window_2_close" )
+      SetClass(widget( ), "button_2_close" )
       
       Bind( #PB_All, @CallBack( ))
       WaitClose( )
    EndIf
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 11
-; FirstLine = 4
+; CursorPosition = 20
+; FirstLine = 7
 ; Folding = ---
 ; EnableXP
 ; DPIAware
