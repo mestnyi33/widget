@@ -1017,6 +1017,7 @@ Procedure   Properties_Status( *splitter._s_WIDGET, *this._s_WIDGET, item )
       ProcedureReturn
    EndIf
    
+   If Not *row : ProcedureReturn : EndIf
    ;
    If *row\data
       Select *this
@@ -1246,7 +1247,7 @@ Procedure   Properties_Events( )
       Case #__EVENT_Up
          If Not EnteredButton( )
             If MouseDrag( ) 
-               *row = *g\RowEntered( )
+               *row = EnteredRow(*g )
                If *row 
                   If *row\data
                      *test = Properties_Display( *g\parent, *g, *row\index )
@@ -1532,8 +1533,9 @@ Procedure new_widget_delete( *this._s_WIDGET  )
    If *this <> ide_design_MDI
       ; we delete the object itself
       ; and all its children
-      ;Free( @*this )
-      Close( *this )
+      Delete( *this )
+      
+      
       a_focused( ) = 0
       a_entered( ) = 0
    EndIf
@@ -2164,40 +2166,40 @@ Procedure   ide_file_new( )
    
    
    
-    Debug ">>>>>>"
-         Protected._s_WIDGET *g, *w, *MDI = ide_design_PANEL ; ide_design_MDI ;
-         ; *MDI\first = form
-         
-         Debug *MDI\first
-          If StartNextVisible( *w , *mdi )
-;             If StartNext( *g, *w )
-;                Debug *g\class
-;                
-;                StopNext( *g, *w )
-;             EndIf
-              Debug "Visible "+*w\class +" -> ";+ *w\next[1]\class ; parent\class
-            StopNextVisible( *w, *mdi )
-         EndIf
-         
-;          If StartNext( *w , *mdi )
-; ;             If StartNext( *g, *w )
-; ;                Debug *g\class
-; ;                
-; ;                StopNext( *g, *w )
-; ;             EndIf
-;               Debug ""+*w\class +" -> "+ *w\parent\class
-;             StopNext( *w, *mdi )
-;          EndIf
-;          If StartEnum( *mdi ) : *w = widget()
-; ;             If StartNext( *g, *w )
-; ;                Debug *g\class
-; ;                
-; ;                StopNext( *g, *w )
-; ;             EndIf
-;               Debug *w\class
-;             StopEnum( )
-;          EndIf
-         Debug "<<<<<<<"
+   Debug ">>>>>>"
+   Protected._s_WIDGET *g, *w, *MDI = ide_design_PANEL ; ide_design_MDI ;
+                                                       ; *MDI\first = form
+   
+   Debug *MDI\first
+   If StartNextVisible( *w , *mdi )
+      ;             If StartNext( *g, *w )
+      ;                Debug *g\class
+      ;                
+      ;                StopNext( *g, *w )
+      ;             EndIf
+      Debug "Visible "+*w\class +" -> ";+ *w\next[1]\class ; parent\class
+      StopNextVisible( *w, *mdi )
+   EndIf
+   
+   ;          If StartNext( *w , *mdi )
+   ; ;             If StartNext( *g, *w )
+   ; ;                Debug *g\class
+   ; ;                
+   ; ;                StopNext( *g, *w )
+   ; ;             EndIf
+   ;               Debug ""+*w\class +" -> "+ *w\parent\class
+   ;             StopNext( *w, *mdi )
+   ;          EndIf
+   ;          If StartEnum( *mdi ) : *w = widget()
+   ; ;             If StartNext( *g, *w )
+   ; ;                Debug *g\class
+   ; ;                
+   ; ;                StopNext( *g, *w )
+   ; ;             EndIf
+   ;               Debug *w\class
+   ;             StopEnum( )
+   ;          EndIf
+   Debug "<<<<<<<"
    
 EndProcedure
 
@@ -2216,7 +2218,7 @@ Procedure   ide_file_open(Path$) ; Открытие файла
          Define Text$ = ReadString( #File, #PB_File_IgnoreEOL ) ; чтение целиком содержимого файла
          FileSeek( #File, 0 )                                   ; 
          ResetParser(*MDI)
-      
+         
          While Eof( #File ) = 0 ; Цикл, пока не будет достигнут конец файла. (Eof = 'Конец файла')
             String$ = ReadString( #File ) ; Построчный просмотр содержимого файла
             String$ = RemoveString( String$, "?" ) ; https://www.purebasic.fr/english/viewtopic.php?t=86467
@@ -2237,7 +2239,7 @@ Procedure   ide_file_open(Path$) ; Открытие файла
          ;             SetText( ide_design_CODE, Generate_Code( *MDI ) )
          ;          EndIf
          ;
-        
+         
          
          Define code$ = Generate_Code( *MDI )
          code$ = Mid( code$, FindString( code$, "Procedure Open_" ))
@@ -2385,7 +2387,7 @@ Procedure   ide_inspector_VIEW_ADD_ITEMS( *new._s_widget )
          For i = 0 To count - 1
             If LCase( ClassFromType( Type(*new))) = LCase( GetItemText( ide_all_ELEMENTS, i ))
                img = GetItemData( ide_all_ELEMENTS, i )
-              ; img = GetItemImage( ide_all_ELEMENTS, i )
+               ; img = GetItemImage( ide_all_ELEMENTS, i )
                Break
             EndIf
          Next  
@@ -2608,11 +2610,11 @@ Procedure   ide_menu_events(  )
          ;          AddElement( *copy( ) ) 
          ;    *copy.allocate( widget, ( ) )
          ;    CopyStructure( *i, *copy( ), _s_WIDGET)
-        ; ChangeCurrentElement( widgets( ), a_focused( )\address )
+         ; ChangeCurrentElement( widgets( ), a_focused( )\address )
          ;CopyList( widgets( ), *copy( ))
          ;MergeLists( widgets( ), *copy( ))
-       ;  SplitList( widgets( ), *copy( ))
-       ;  Debug ListSize(*copy( ))
+         ;  SplitList( widgets( ), *copy( ))
+         ;  Debug ListSize(*copy( ))
          
          ;new_widget_delete( a_focused( ) )
          
@@ -2782,27 +2784,27 @@ Procedure   ide_events( )
          *row = __data
          ;
          If *row\mask & #__MASK_Hover
-               If *g = ide_all_ELEMENTS
-                  SetText( ide_help_VIEW, ide_help_VIEW_elements( GetItemText( *g, __item ) ) )
-               EndIf
-               If *g = ide_inspector_VIEW
-                  SetText( ide_help_VIEW, GetItemText( *g, __item ) )
-               EndIf
-               If *g = ide_inspector_PROPERTIES
-                  SetText( ide_help_VIEW, GetItemText( *g, __item ) )
-               EndIf
-               If *g = ide_inspector_EVENTS
-                  SetText( ide_help_VIEW, GetItemText( *g, __item ) )
-               EndIf
-               If *g = ide_element_PANEL
-                  Select __item 
-                     Case 0 : SetText( ide_help_VIEW, "all elements" )
-                     Case 1 : SetText( ide_help_VIEW, "all containers" )
-                     Case 2 : SetText( ide_help_VIEW, "all buttons" )
-                     Case 3 : SetText( ide_help_VIEW, "all texts" )
-                     Case 4 : SetText( ide_help_VIEW, "all bars" )
-                  EndSelect
-               EndIf
+            If *g = ide_all_ELEMENTS
+               SetText( ide_help_VIEW, ide_help_VIEW_elements( GetItemText( *g, __item ) ) )
+            EndIf
+            If *g = ide_inspector_VIEW
+               SetText( ide_help_VIEW, GetItemText( *g, __item ) )
+            EndIf
+            If *g = ide_inspector_PROPERTIES
+               SetText( ide_help_VIEW, GetItemText( *g, __item ) )
+            EndIf
+            If *g = ide_inspector_EVENTS
+               SetText( ide_help_VIEW, GetItemText( *g, __item ) )
+            EndIf
+            If *g = ide_element_PANEL
+               Select __item 
+                  Case 0 : SetText( ide_help_VIEW, "all elements" )
+                  Case 1 : SetText( ide_help_VIEW, "all containers" )
+                  Case 2 : SetText( ide_help_VIEW, "all buttons" )
+                  Case 3 : SetText( ide_help_VIEW, "all texts" )
+                  Case 4 : SetText( ide_help_VIEW, "all bars" )
+               EndSelect
+            EndIf
          Else                                         ; : Debug "leave "+ *row\txt(0)\str
             If *g\mask & #__MASK_Active
                If *g = ide_all_ELEMENTS
@@ -3293,16 +3295,16 @@ CompilerIf #PB_Compiler_IsMainFile
       new_widget_add(*panel, "text", 145, 65+40*2, 50, 30)
       ;CloseList( )
       SetState( *panel, 1 )
-  EndIf
-  
-  *form2 = new_widget_add( ide_design_MDI, "window", 10, 10, 350, 200 )
-  If *form2
-     Resize(*form2, #PB_Ignore, Y(*form)+Height(*form), 500, 100)
-     
-     new_widget_add(*form2, "button", 25, 10, 30, 30)
-     new_widget_add(*form2, "button", 70, 40, 30, 30)
-     new_widget_add(*form2, "button", 110, 75, 30, 30)
-  EndIf
+   EndIf
+   
+   *form2 = new_widget_add( ide_design_MDI, "window", 10, 10, 350, 200 )
+   If *form2
+      Resize(*form2, #PB_Ignore, Y(*form)+Height(*form), 500, 100)
+      
+      new_widget_add(*form2, "button", 25, 10, 30, 30)
+      new_widget_add(*form2, "button", 70, 40, 30, 30)
+      new_widget_add(*form2, "button", 110, 75, 30, 30)
+   EndIf
    
    Define time = ElapsedMilliseconds( )
    Define code$ = Generate_Code( ide_design_MDI )
@@ -3341,9 +3343,9 @@ DataSection
    image_group_height:     : IncludeBinary "group/group_height.png"
 EndDataSection
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 1535
-; FirstLine = 1526
-; Folding = ----------------------------------v---------------4-----fdw----6-
+; CursorPosition = 3343
+; FirstLine = 3325
+; Folding = -----------------------------------------------------------------
 ; EnableXP
 ; DPIAware
 ; Executable = ..\..\2_621.exe

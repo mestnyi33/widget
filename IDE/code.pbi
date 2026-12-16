@@ -1601,25 +1601,25 @@ Procedure$  Generate_CodeObject( *mdi, *g._s_WIDGET, space$ )
    
    ;
    ;    ;\\ close list
-   ;    If *g\BeforeWidget( )
+   ;    If *g\prev[2]
    ;       ; Panel; Container; ScrollArea
-   ;       If IsContainer( *g\BeforeWidget( ) ) > 2
+   ;       If IsContainer( *g\prev[2] ) > 2
    ;          ;
    ;          PushListPosition( widgets( ))
    ;          If ChangeCurrentElement( widgets( ), *g\address )
    ;             PreviousElement( widgets( ))
-   ;             result$ + MakeCloseList( widgets( ), *g\BeforeWidget( ))
+   ;             result$ + MakeCloseList( widgets( ), *g\prev[2])
    ;          EndIf     
    ;          PopListPosition( widgets( ))
    ;          ;
    ;       EndIf
    ;    EndIf
    ;\\ close list
-   If *g\BeforeWidget( )
+   If *g\prev[2]
       ; Panel; Container; ScrollArea
-      If IsContainer( *g\BeforeWidget( ) ) > 2
+      If IsContainer( *g\prev[2] ) > 2
          If *g\prev[0]
-            result$ + MakeCloseList( *g\prev[0], *g\BeforeWidget( ) )
+            result$ + MakeCloseList( *g\prev[0], *g\prev[2] )
          EndIf
       EndIf
    EndIf
@@ -1635,11 +1635,11 @@ Procedure$  Generate_CodeObject( *mdi, *g._s_WIDGET, space$ )
       EndIf
       If TabIndex <> *g\tabindex 
          ;
-         If *g\BeforeWidget( )
-            If *g\tabindex = *g\BeforeWidget( )\tabindex
+         If *g\prev[2]
+            If *g\tabindex = *g\prev[2]\tabindex
                ; result$ + #LF$
             Else
-               result$ + Generate_CodePanelItems( *g\parent, *g\BeforeWidget( )\tabindex + 1, *g\tabindex, Space$ )
+               result$ + Generate_CodePanelItems( *g\parent, *g\prev[2]\tabindex + 1, *g\tabindex, Space$ )
             EndIf
          Else
             result$ + Generate_CodePanelItems( *g\parent, 0, *g\tabindex, Space$ )
@@ -1672,7 +1672,7 @@ Procedure$  Generate_CodeObject( *mdi, *g._s_WIDGET, space$ )
          result$ + space$ + #LF$
       EndIf
    Else
-      If IsContainer( *g ) > 2 And *g\BeforeWidget( ) ;And IsContainer( *g\BeforeWidget( ) ) > 2
+      If IsContainer( *g ) > 2 And *g\prev[2] ;And IsContainer( *g\prev[2] ) > 2
          result$ + #LF$
       EndIf  
    EndIf
@@ -2356,8 +2356,8 @@ CompilerIf #PB_Compiler_IsMainFile
    
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 904
-; FirstLine = 144
-; Folding = BAAAAAAAAAAAAAAAAA+--BA+HcBgO-FgAQAQUAAAAAAAAAAeAAAAAAAAA9I+
+; CursorPosition = 1674
+; FirstLine = 370
+; Folding = BAAAAAAAAAAAAAAAAA+--BA+HcBgO-FgAQAQUAAAAEA9OKAeAAAAAAAAA9I+
 ; EnableXP
 ; DPIAware

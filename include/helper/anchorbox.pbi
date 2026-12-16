@@ -18,7 +18,7 @@ Module AnchorBox
           LBBUTTON,
           BBUTTON,
           RBBUTTON,
-          *button.Structures::_s_widget
+          *button.Structures::_s_POPUP
    
    Global size = 16
    Global radius = 7
@@ -27,7 +27,7 @@ Module AnchorBox
    Global FULL_state
    
    Procedure Events( )
-      Protected *this.Structures::_s_widget = widgets::EventWidget( )
+      Protected *this.Structures::_s_POPUP = widgets::EventWidget( )
       ;       If *button = widgets::EventWidget( )
       ;          Debug "box "+widgets::ClassFromEvent( widgets::WidgetEvent( )) +" "+ widgets::GetClass( widgets::EventWidget( ))
       ;       EndIf
@@ -40,7 +40,7 @@ Module AnchorBox
             
             If *this = *button
                
-               Protected a = *this\menu\parent ; widgets::GetData(*this)
+               Protected a = *this\owner ; widgets::GetData(*this)
                If a
                   
                   If widgets::GetState(*this)
@@ -296,7 +296,7 @@ Module AnchorBox
       EndIf
       
       ;
-      *Button\menu\parent = *a
+      *Button\owner = *a
       widgets::Bind(*button, @Events( ) )
       
       widgets::Bind(LTBUTTON, @Events( ) )
@@ -359,8 +359,8 @@ CompilerIf #PB_Compiler_IsMainFile
    widgets::WaitClose( )
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 282
-; FirstLine = 278
+; CursorPosition = 20
+; FirstLine = 9
 ; Folding = --------
 ; EnableXP
 ; DPIAware

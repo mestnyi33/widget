@@ -200,7 +200,7 @@ CompilerIf Not Defined(Structures, #PB_Module)
          backcolor.i[3]
          framecolor.i[3]
          *grid_image
-         *main._s_PARENT                     ; a_main( )
+         *main._s_WIDGET                     ; a_main( )
          *entered._s_WIDGET                  ; a_entered( )
          *focused._s_WIDGET                  ; a_focused( )
          line._s_COORDINATE[4]               ; a_line( )
@@ -223,12 +223,11 @@ CompilerIf Not Defined(Structures, #PB_Module)
          *drag._s_DROPMOUSE           ;
          *selector._s_SELECTOR        ; mouse select frame
          
-         *item._s_ITEMS[3]
+         *row._s_ROW[3]
          *btn._s_BTN[2]  
-         *widget._s_WIDGET[3]    
-         ; widget[0] = Leaved( ) - Returns mouse leaved widget
-         ; widget[1] = Entered( ) - Returns mouse entered widget
-         ; widget[2] = Pressed( ) - Returns mouse button pushed widget
+         *widget._s_WIDGET[2]    
+         ; widget[0] = Entered( ) - Returns mouse entered widget
+         ; widget[1] = Pressed( ) - Returns mouse button pushed widget
          mask.q 
       EndStructure
       ;;--    margin
@@ -345,13 +344,10 @@ CompilerIf Not Defined(Structures, #PB_Module)
                                ;
          totalwidth.l          ; Общая ширина всех вкладок (уже считаем в update_tab)
                                ;
-         ;*pressed2._s_ITEMS
-         ;*active2._s_ITEMS
-         ;*entered2._s_ITEMS
-         
+         *pressed._s_TAB
          *active._s_TAB 
          *entered._s_TAB
-         List __s._s_TAB()  ; Заголовки вкладок
+         List __s._s_TAB( )  ; Заголовки вкладок
        EndStructure
       
       ;--     ROW
@@ -479,11 +475,10 @@ CompilerIf Not Defined(Structures, #PB_Module)
          color._s_color
       EndStructure
       
-      ;--     POPUP
-      Structure _s_POPUP
-         display.b
-         *parent._s_WIDGET
-      EndStructure
+;       ;--     POPUP
+;       Structure _s_POPUP
+;          *parent._s_WIDGET
+;       EndStructure
       
       ;--     BOUNDS
       Structure _s_BOUNDATTACH
@@ -576,10 +571,10 @@ CompilerIf Not Defined(Structures, #PB_Module)
          flagmask.q
          eventmask.q
          
-         
+        
          *caret._s_CARET
          tt._s_tt                 ; notification = уведомление
-         menu._s_POPUP
+        
          bounds._s_BOUNDS
          area_align._s_align
          Scroll._s_SCROLL            ; vertical & horizontal scrollbars
@@ -622,12 +617,12 @@ CompilerIf Not Defined(Structures, #PB_Module)
                           ; parent[1] - Владелец ; Иерархия - логический (кто открыл)
          
          ; это в лист будем переносить так как он нужен только для родителя
-         *first._s_PARENT ; Первый ребенок в списке
-         *last._s_PARENT  ; Последний ребенок
+         *first._s_WIDGET ; Первый ребенок в списке
+         *last._s_WIDGET  ; Последний ребенок
                           ;
                           ; НОВЫЕ ПОЛИМОРФНЫЕ УКАЗАТЕЛИ
-         *next._s_PARENT[3]
-         *prev._s_PARENT[3]
+         *next._s_WIDGET[3]
+         *prev._s_WIDGET[3]
          ;next[0]  ; все Цепочка отрисовки (шаг вперед по Z-Order)
          ;prev[0]  ; все Цепочка мыши (шаг назад по Z-Order для Hit-Test)
          ;next[1]  ; выдимие Цепочка отрисовки (шаг вперед по Z-Order)
@@ -650,10 +645,12 @@ CompilerIf Not Defined(Structures, #PB_Module)
          ; \cursor[3]     ; change cursor 2
       EndStructure
       
-      ; Промежуточный тип для тех, кто имеет детей (Панель, Группа, Сплиттер)
+       Structure _s_POPUP Extends _s_WIDGET
+          *owner._s_POPUP
+       EndStructure
+      
+       ; Промежуточный тип для тех, кто имеет детей (Панель, Группа, Сплиттер)
       Structure _s_PARENT Extends _s_WIDGET
-         ;          *first._s_PARENT ; Первый ребенок в списке
-         ;          *last._s_PARENT  ; Последний ребенок
          *opened._s_PARENT
          openeditem.l
       EndStructure
@@ -684,10 +681,7 @@ CompilerIf Not Defined(Structures, #PB_Module)
       Structure _s_ROOT Extends _s_WINDOW
          Repaint.b
          Canvas._s_CANVAS  
-;          
-;          ; TEMP
-;          *nextRoot._s_ROOT        ; Следующий Root в Z-порядке на этом холсте
-;          *prevRoot._s_ROOT        ; Предыдущий Root в Z-порядке на этом холсте
+        ; *tail._s_WIDGET ; Хвост видимого списка (последний видимый виджет окна для GetAtPoint)
       EndStructure
 
       ;--     STICKY
@@ -723,7 +717,7 @@ CompilerIf Not Defined(Structures, #PB_Module)
          *drawingroot._s_ROOT
          *root._s_ROOT                 ; enumerate root
          *widget._s_WIDGET             ; enumerate widget
-         *popup._s_WIDGET
+         *popup._s_POPUP
          *opened._s_PARENT             ; last opened-list element
          
          mouse._s_mouse                ; mouse( )\
@@ -741,8 +735,8 @@ CompilerIf Not Defined(Structures, #PB_Module)
    EndModule
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 689
-; FirstLine = 669
+; CursorPosition = 683
+; FirstLine = 666
 ; Folding = ---------z-
 ; Optimizer
 ; EnableXP
