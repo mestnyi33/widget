@@ -724,7 +724,7 @@ CompilerIf Not Defined(Structures, #PB_Module)
          Sticky._s_STICKY              ; sticky( )\
          event._s_EVENT
         Map  KeyID.i( )
-      EndStructure
+     EndStructure
       ;}
       
       ;Debug SizeOf(_s_WIDGET) ; 5952 - cursor 5924 - color 3924
@@ -735,7 +735,7 @@ CompilerIf Not Defined(Structures, #PB_Module)
    EndModule
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 725
+; CursorPosition = 726
 ; FirstLine = 695
 ; Folding = ---------z-
 ; Optimizer
