@@ -66,9 +66,9 @@ CompilerIf #PB_Compiler_IsMainFile
    butt = Button(0, 0, 100, 100, "press", #__FLAG_TextMultiline)    
    CloseList()
    
-    SetAlign(butt, #__FLAG_Full|#__FLAG_Right)
-   ; SetAlign(butt, #__FLAG_auto|#__FLAG_Right) ; bug без флага #__FLAG_Center выравнивает на середину по вертикали
-   ;SetAlign(butt, #__FLAG_auto|#__FLAG_Right|#__FLAG_Top) 
+    SetAlignment(butt, #__FLAG_Full|#__FLAG_Right)
+   ; SetAlignment(butt, #__FLAG_auto|#__FLAG_Right) ; bug без флага #__FLAG_Center выравнивает на середину по вертикали
+   ;SetAlignment(butt, #__FLAG_auto|#__FLAG_Right|#__FLAG_Top) 
    
    ;SetText(butt, Str(GetAlign(butt)))
    SetText(butt, ReplaceString(GetAlignString(butt), "|", #LF$))
@@ -117,6 +117,6 @@ CompilerIf #PB_Compiler_IsMainFile
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
 ; CursorPosition = 70
-; FirstLine = 47
+; FirstLine = 64
 ; Folding = ----
 ; EnableXP

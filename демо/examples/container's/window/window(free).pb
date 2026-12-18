@@ -64,10 +64,11 @@ CompilerIf #PB_Compiler_IsMainFile
                   ;EndIf
                   
                Case *buttonTest
-                  ForEach widgets( )
-                     Debug widgets( )\class
-                  Next
-            EndSelect
+                   If StartEnum(Root())
+       Debug widget( )\class
+           StopEnum(Root())
+        EndIf 
+  EndSelect
       EndSelect
       
       ProcedureReturn #PB_Ignore
@@ -101,9 +102,9 @@ CompilerIf #PB_Compiler_IsMainFile
    ;
    WaitClose( )
 CompilerEndIf
-; IDE Options = PureBasic 6.30 - C Backend (MacOS X - x64)
-; CursorPosition = 58
-; FirstLine = 46
+; IDE Options = PureBasic 6.40 (Windows - x64)
+; CursorPosition = 68
+; FirstLine = 63
 ; Folding = --
 ; EnableXP
 ; DPIAware

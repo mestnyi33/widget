@@ -68,25 +68,26 @@ CompilerIf #PB_Compiler_IsMainFile
     
     Define line.s
     Debug "---->>"
-    ForEach widgets( )
-      line = "  "+ widgets( )\class +" "
+    If StartEnum(Root())
+      line = "  "+ widget(  )\class +" "
       
-      If widgets( )\BeforeWidget( )
-        line + widgets( )\BeforeWidget( )\class+"_"+widgets( )\BeforeWidget( )\txt\str +" <<  "
+      If widget(  )\BeforeWidget( )
+        line + widget(  )\BeforeWidget( )\class+"_"+ widget( )\BeforeWidget( )\txt\str +" <<  "
       Else
         line + "-------- <<  " 
       EndIf
       
-      line + widgets( )\txt\str
+      line + widget(  )\txt\str
       
-      If widgets( )\AfterWidget( )
-        line +"  >> "+ widgets( )\AfterWidget( )\class+"_"+widgets( )\AfterWidget( )\txt\str
+      If widget(  )\AfterWidget( )
+        line +"  >> "+ widget(  )\AfterWidget( )\class+"_"+ widget( )\AfterWidget( )\txt\str
       Else
         line + "  >> --------" 
       EndIf
       
       Debug line
-    Next
+  StopEnum(Root())
+    EndIf   
     Debug "<<----"
     
     CompilerIf #PB_Compiler_OS = #PB_OS_Windows
@@ -97,6 +98,6 @@ CompilerIf #PB_Compiler_IsMainFile
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
 ; CursorPosition = 82
-; FirstLine = 75
+; FirstLine = 76
 ; Folding = --
 ; EnableXP

@@ -1,4 +1,4 @@
-IncludePath "../../../../"
+﻿IncludePath "../../../../"
 XIncludeFile "widgets.pbi"
 
 UseWidgets( )
@@ -28,11 +28,9 @@ CompilerIf #PB_Compiler_IsMainFile
     Select EventType
         ;     Case #__event_Focus    : Debug "gadget focus item = " + EventItem +" data "+ EventData
         ;     Case #__event_LostFocus    : Debug "gadget lfocus item = " + EventItem +" data "+ EventData
-      Case #__event_LeftClick : Debug "gadget " +EventGadget+ " lclick item = " + EventItem +" data "+ EventData +" State "+ State
-      Case #__event_Left2Click : Debug "gadget " +EventGadget+ " ldclick item = " + EventItem +" data "+ EventData +" State "+ State
-      Case #__event_Change    : Debug "gadget " +EventGadget+ " change item = " + EventItem +" data "+ EventData +" State "+ State
-      Case #__event_RightClick : Debug "gadget " +EventGadget+ " rclick item = " + EventItem +" data "+ EventData +" State "+ State
-      Case #__event_Right2Click : Debug "gadget " +EventGadget+ " rdclick item = " + EventItem +" data "+ EventData +" State "+ State
+       Case #__event_Change    : Debug "gadget " +EventGadget+ " change item = " + EventItem +" data "+ EventData +" State "+ State
+      Case #__event_LeftClick :  Debug "gadget " +EventGadget+ " "+Str(MouseClick( )) +"lclick item = " + EventItem +" Data "+ EventData +" State "+ State
+       Case #__event_RightClick : Debug "gadget " +EventGadget+ " "+Str(MouseClick( )) +"rclick item = " + EventItem +" data "+ EventData +" State "+ State
       Case #__event_DragStart : Debug "gadget " +EventGadget+ " sdrag item = " + EventItem +" Data "+ EventData +" State "+ State
       Case #__event_Drop
     EndSelect 
@@ -173,18 +171,18 @@ CompilerIf #PB_Compiler_IsMainFile
     PostRepaint( Root( ))
   EndProcedure  
   
-  Procedure TreeGadget_(gadget, X,Y,Width,Height,Flag=0)
-  Protected g = PB(TreeGadget)(gadget, X,Y,Width,Height,Flag)
-  If gadget =- 1 : gadget = g : EndIf
+  Procedure TreeGadget_(Gadget, X,Y,Width,Height,Flag=0)
+  Protected g = PB(TreeGadget)(Gadget, X,Y,Width,Height,Flag)
+  If Gadget =- 1 : Gadget = g : EndIf
   
   CompilerIf #PB_Compiler_OS = #PB_OS_MacOS
     Define RowHeight.CGFloat = 19
     ; CocoaMessage(@RowHeight, GadgetID(0), "rowHeight")
-    CocoaMessage(0, GadgetID(gadget), "setRowHeight:@", @RowHeight)
+    CocoaMessage(0, GadgetID(Gadget), "setRowHeight:@", @RowHeight)
   CompilerElse
   CompilerEndIf
   
-  ProcedureReturn gadget
+  ProcedureReturn Gadget
 EndProcedure
 
 Define a
@@ -254,9 +252,9 @@ Define a
     Repeat : Until WaitWindowEvent() = #PB_Event_CloseWindow
   EndIf
 CompilerEndIf
-; IDE Options = PureBasic 6.21 - C Backend (MacOS X - x64)
-; CursorPosition = 172
-; FirstLine = 74
-; Folding = --yG--
+; IDE Options = PureBasic 6.40 (Windows - x64)
+; CursorPosition = 30
+; FirstLine = 231
+; Folding = ------
 ; EnableXP
 ; DPIAware

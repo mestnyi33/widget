@@ -18,22 +18,22 @@ CompilerIf #PB_Compiler_IsMainFile
   a_init(Root())
   
   
-  Define *g = window(10,10,200,200, "window", #PB_Window_SystemMenu|#__flag_autosize) : SetClass(*g, "window")
+  Define *g = Window(10,10,200,200, "window", #PB_Window_SystemMenu|#__flag_autosize) : SetClass(*g, "window")
   
-  Define *g0 = window(10,10,200,200, "form_0-window", #PB_Window_SystemMenu|#__flag_child, *g) : SetClass(*g0, "form_0")
+  Define *g0 = Window(10,10,200,200, "form_0-window", #PB_Window_SystemMenu|#__flag_child, *g) : SetClass(*g0, "form_0")
 ;   Button(10,10,100,30,"button_0_0") : SetClass(widget(), GetText(widget()))
 ;   Button(10,50,100,30,"button_0_1") : SetClass(widget(), GetText(widget()))
 ;   Button(10,90,100,30,"button_0_2") : SetClass(widget(), GetText(widget()))
   
-  Define *g1 = window(30,10,200,200, "form_1-form_0", #PB_Window_SystemMenu|#__flag_child, *g0) : SetClass(*g1, "form_1")
-  Button(10,10,100,30,"button_1_0") : SetClass(Widget(), GetText(Widget()))
-  Button(10,50,100,30,"button_1_1") : SetClass(Widget(), GetText(Widget()))
-  Button(10,90,100,30,"button_1_2") : SetClass(Widget(), GetText(Widget()))
+  Define *g1 = Window(30,10,200,200, "form_1-form_0", #PB_Window_SystemMenu|#__flag_child, *g0) : SetClass(*g1, "form_1")
+  Button(10,10,100,30,"button_1_0") : SetClass(widget(), GetText(widget()))
+  Button(10,50,100,30,"button_1_1") : SetClass(widget(), GetText(widget()))
+  Button(10,90,100,30,"button_1_2") : SetClass(widget(), GetText(widget()))
    
-  Define *g2 = window(50,10,200,200, "form_2-form_1", #PB_Window_SystemMenu|#__flag_child, *g1) : SetClass(*g2, "form_2")
-  Button(10,10,100,30,"button_2_0") : SetClass(Widget(), GetText(Widget()))
-  Button(10,50,100,30,"button_2_1") : SetClass(Widget(), GetText(Widget()))
-  Button(10,90,100,30,"button_2_2") : SetClass(Widget(), GetText(Widget()))
+  Define *g2 = Window(50,10,200,200, "form_2-form_1", #PB_Window_SystemMenu|#__flag_child, *g1) : SetClass(*g2, "form_2")
+  Button(10,10,100,30,"button_2_0") : SetClass(widget(), GetText(widget()))
+  Button(10,50,100,30,"button_2_1") : SetClass(widget(), GetText(widget()))
+  Button(10,90,100,30,"button_2_2") : SetClass(widget(), GetText(widget()))
   
 ;   window(120,40,200,200, "window_0", #PB_Window_SystemMenu|#__flag_child, *g) : SetClass(widget(), "window_0")
 ;   Button(10,10,80,30,"button_0") : SetClass(widget(), GetText(widget()))
@@ -43,9 +43,9 @@ CompilerIf #PB_Compiler_IsMainFile
   
   ; "form_0"
   OpenList(*g0)
-  Button(10,10,130,30,"button_0_0") : SetClass(Widget(), GetText(Widget()))
-  Button(10,50,130,30,"button_0_1") : SetClass(Widget(), GetText(Widget()))
-  Button(10,90,130,30,"button_0_2") : SetClass(Widget(), GetText(Widget()))
+  Button(10,10,130,30,"button_0_0") : SetClass(widget(), GetText(widget()))
+  Button(10,50,130,30,"button_0_1") : SetClass(widget(), GetText(widget()))
+  Button(10,90,130,30,"button_0_2") : SetClass(widget(), GetText(widget()))
   CloseList()
   
   ;SortStructuredList(widget(), #PB_Sort_Ascending, OffsetOf(_s_count\index), TypeOf(_s_count\index))
@@ -54,9 +54,10 @@ CompilerIf #PB_Compiler_IsMainFile
 ;   Resize(*g2, #PB_Ignore, 300, #PB_Ignore, #PB_Ignore)
 ;   Resize(*g1, 300, #PB_Ignore, #PB_Ignore, #PB_Ignore)
   Debug "---->>"
-  ForEach widgets()
-    Debug "  "+ widgets()\class
-  Next
+  If StartEnum(Root())
+       Debug "  "+ widget( )\class
+  StopEnum(Root())
+    EndIf
   Debug "<<----"
   
   WaitClose( )
@@ -64,7 +65,8 @@ CompilerIf #PB_Compiler_IsMainFile
     Event = WaitWindowEvent()
   Until Event = #PB_Event_CloseWindow
 CompilerEndIf
-; IDE Options = PureBasic 6.21 - C Backend (MacOS X - x64)
-; CursorPosition = 5
+; IDE Options = PureBasic 6.40 (Windows - x64)
+; CursorPosition = 59
+; FirstLine = 44
 ; Folding = -
 ; EnableXP

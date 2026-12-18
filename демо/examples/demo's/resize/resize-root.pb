@@ -1,5 +1,5 @@
 
-IncludePath "../../../"
+IncludePath "../../../../"
 XIncludeFile "widgets.pbi"
 
 CompilerIf #PB_Compiler_IsMainFile
@@ -7,8 +7,9 @@ CompilerIf #PB_Compiler_IsMainFile
    UseWidgets( )
    
    Procedure resize_events( )
-       If WidgetEvent( ) = #__event_resize
-         Debug "resize - " + EventWidget( )\class +"( "+ EventWidget( )\x +" "+ EventWidget( )\y +" "+ EventWidget( )\width +" "+ EventWidget( )\height +" ) "; + EventWidget( )\root\canvas\gadget
+      Protected._s_WIDGET *g = EventWidget( )
+      If WidgetEvent( ) = #__EVENT_Resize
+         Debug "resize - " + *g\class +"( "+ *g\x +" "+ *g\y +" "+ *g\width +" "+ *g\height +" ) "; + *g\root\canvas\gadget
        EndIf
    EndProcedure
    
@@ -17,20 +18,19 @@ CompilerIf #PB_Compiler_IsMainFile
                                             #PB_Window_MinimizeGadget |
                                             #PB_Window_MaximizeGadget | 
                                             #PB_Window_ScreenCentered )
-      SetBackColor( Widget( ), $fff000f0)
+      SetBackColor( widget( ), $fff000f0)
       
-      Button(0,0,50,50,"auto-resize-root-size" ) : Widget( )\bindresize = 1
-      ;SetAlign( widget( ), #__FLAG_Right ) ; BUG
-      SetAlign( Widget( ), #__FLAG_Auto|#__FLAG_Right )
-      ;SetAlign( widget( ), #__FLAG_Center|#__FLAG_Right )
-      ; Bind( widget( ), @resize_events( ), #__event_resize )
+      Button(0,0,50,50,"auto-resize-root-size" ) ;: widget( )\bindresize = 1
       
-      Bind( #PB_All, @resize_events( ));, #__event_resize )
+      SetAlignment( widget( ), #__FLAG_Auto|#__FLAG_Right )
+      Bind( widget( ), @resize_events( ), #__EVENT_Resize )
+      
+      Bind( #PB_All, @resize_events( ));, #__EVENT_Resize )
       WaitClose( ) ; @resize_events( ))
    EndIf
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 24
-; FirstLine = 6
+; CursorPosition = 27
+; FirstLine = 10
 ; Folding = -
 ; EnableXP

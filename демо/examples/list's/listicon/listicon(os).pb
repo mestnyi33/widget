@@ -124,13 +124,13 @@ CompilerIf #PB_Compiler_IsMainFile
             EndIf
             
             If StartEnum( *area )
-               If *g = widgets()
+               If *g = widget( )
                   Continue
                EndIf
-               If widgets()\type = #PB_GadgetType_Tree
-                  ChangeItemState( widgets(), *row\index, *row\ColorState( ))
+               If widget( )\type = #PB_GadgetType_Tree
+                  ChangeItemState( widget( ), *row\index, *row\ColorState( ))
                EndIf
-               StopEnum()
+               StopEnum(*area)
             EndIf
             
          Case #__event_MouseWheel
@@ -387,8 +387,8 @@ CompilerIf #PB_Compiler_IsMainFile
    EndIf
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 136
-; FirstLine = 133
+; CursorPosition = 130
+; FirstLine = 121
 ; Folding = ---------
 ; EnableXP
 ; DPIAware

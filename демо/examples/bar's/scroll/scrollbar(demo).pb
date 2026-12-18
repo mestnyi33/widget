@@ -1,4 +1,4 @@
-; 1410 коммет каждое нажатие на стрелки горизонтального бара не перемещает скролл бар
+п»ї; 1410 ГЄГ®Г¬Г¬ГҐГІ ГЄГ Г¦Г¤Г®ГҐ Г­Г Г¦Г ГІГЁГҐ Г­Г  Г±ГІГ°ГҐГ«ГЄГЁ ГЈГ®Г°ГЁГ§Г®Г­ГІГ Г«ГјГ­Г®ГЈГ® ГЎГ Г°Г  Г­ГҐ ГЇГҐГ°ГҐГ¬ГҐГ№Г ГҐГІ Г±ГЄГ°Г®Г«Г« ГЎГ Г°
 ;\\ Scroll( x.l, y.l, width.l, height.l, Min.l, Max.l, PageLength.l, flag.q = 0, round.l = 0 )
 
 XIncludeFile "../../../../widgets.pbi" 
@@ -62,9 +62,9 @@ CompilerIf #PB_Compiler_IsMainFile
    
    WaitClose( )
 CompilerEndIf
-; IDE Options = PureBasic 6.21 (Windows - x64)
-; CursorPosition = 26
-; FirstLine = 13
+; IDE Options = PureBasic 6.40 (Windows - x64)
+; CursorPosition = 63
+; FirstLine = 41
 ; Folding = --
 ; Optimizer
 ; EnableXP

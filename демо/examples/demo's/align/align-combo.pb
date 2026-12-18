@@ -1,4 +1,4 @@
-XIncludeFile "../../../widgets.pbi" 
+﻿XIncludeFile "../../../../widgets.pbi" 
 
 CompilerIf #PB_Compiler_IsMainFile
    EnableExplicit
@@ -27,7 +27,7 @@ CompilerIf #PB_Compiler_IsMainFile
       ;*g = Text( X,Y,Width,Height, txt$, Flag) : SetImage( *g, img )
       ;*g = String( X,Y,Width,Height, txt$, Flag) : SetImage( *g, img )
       
-      Alignment( *g, #__align_left|#__align_right)
+      SetAlignment( *g, #__align_left|#__align_right)
    EndProcedure
    
    If Open(0, 0, 0, Width + 20, 535, "test alignment Image", #PB_Window_SizeGadget | #PB_Window_SystemMenu | #PB_Window_ScreenCentered)
@@ -45,9 +45,9 @@ CompilerIf #PB_Compiler_IsMainFile
       WaitClose( )
    EndIf
 CompilerEndIf
-; IDE Options = PureBasic 6.21 - C Backend (MacOS X - x64)
-; CursorPosition = 24
-; FirstLine = 5
+; IDE Options = PureBasic 6.40 (Windows - x64)
+; CursorPosition = 29
+; FirstLine = 25
 ; Folding = -
 ; EnableXP
 ; DPIAware

@@ -61,17 +61,12 @@ Procedure events_widgets()
          Debug  ""+i+" "+class$+" - event( STATUS ) "+state +" "+ item
          
       Case #__event_LeftClick
-         Debug  ""+i+" "+class$+" - event( LEFTCLICK ) "+state +" "+ item
-         
-      Case #__event_Left2Click
-         Debug  ""+i+" "+class$+" - event( LEFT2CLICK ) "+state +" "+ item
+         Debug  ""+i+" "+class$+" - event( LEFT"+Str(MouseClick( )) +"CLICK ) "+state +" "+ item
          
       Case #__event_RightClick
-         Debug  ""+i+" "+class$+" - event( RIGHTCLICK ) "+state +" "+ item
+         Debug  ""+i+" "+class$+" - event( RIGHT"+Str(MouseClick( )) +"CLICK ) "+state +" "+ item
          
-      Case #__event_Right2Click
-         Debug  ""+i+" "+class$+" - event( RIGHT2CLICK ) "+state +" "+ item
-         
+        
    EndSelect
 EndProcedure
 
@@ -200,8 +195,8 @@ If Open(0, 0, 0, 270+260, 160+150+150, "TreeGadget", #PB_Window_SystemMenu | #PB
   Repeat : Until WaitWindowEvent( ) = #PB_Event_CloseWindow
 EndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 36
-; FirstLine = 23
+; CursorPosition = 68
+; FirstLine = 61
 ; Folding = ---
 ; EnableXP
 ; DPIAware

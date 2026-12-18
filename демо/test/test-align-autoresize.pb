@@ -46,30 +46,30 @@ CompilerIf #PB_Compiler_IsMainFile
       
       CloseList()
       
-      SetAlign(widget_id(Hex(8)), #__FLAG_left   |#__FLAG_center)
-      SetAlign(widget_id(Hex(2)), #__FLAG_top    |#__FLAG_center)
-      SetAlign(widget_id(Hex(4)), #__FLAG_right  |#__FLAG_center)
-      SetAlign(widget_id(Hex(6)), #__FLAG_bottom |#__FLAG_center)
+      SetAlignment(widget_id(Hex(8)), #__FLAG_left   |#__FLAG_center)
+      SetAlignment(widget_id(Hex(2)), #__FLAG_top    |#__FLAG_center)
+      SetAlignment(widget_id(Hex(4)), #__FLAG_right  |#__FLAG_center)
+      SetAlignment(widget_id(Hex(6)), #__FLAG_bottom |#__FLAG_center)
       
-      SetAlign(widget_id(Hex(1)), #__FLAG_none)
-      SetAlign(widget_id(Hex(3)), #__FLAG_right)
-      SetAlign(widget_id(Hex(7)), #__FLAG_bottom)
-      SetAlign(widget_id(Hex(5)), #__FLAG_right|#__FLAG_bottom)
+      SetAlignment(widget_id(Hex(1)), #__FLAG_none)
+      SetAlignment(widget_id(Hex(3)), #__FLAG_right)
+      SetAlignment(widget_id(Hex(7)), #__FLAG_bottom)
+      SetAlignment(widget_id(Hex(5)), #__FLAG_right|#__FLAG_bottom)
 ;       
-      SetAlign(widget_id(Hex(9)), #__FLAG_center)
+      SetAlignment(widget_id(Hex(9)), #__FLAG_center)
       
       
-;       SetAlign( widget_id(Hex(8)), #__FLAG_auto, 1,0,0,0 )
-;       SetAlign( widget_id(Hex(2)), #__FLAG_auto, 0,1,0,0 )
-;       SetAlign( widget_id(Hex(4)), #__FLAG_auto, 0,0,1,0 )
-;       SetAlign( widget_id(Hex(6)), #__FLAG_auto, 0,0,0,1 )
+;       SetAlignment( widget_id(Hex(8)), #__FLAG_auto, 1,0,0,0 )
+;       SetAlignment( widget_id(Hex(2)), #__FLAG_auto, 0,1,0,0 )
+;       SetAlignment( widget_id(Hex(4)), #__FLAG_auto, 0,0,1,0 )
+;       SetAlignment( widget_id(Hex(6)), #__FLAG_auto, 0,0,0,1 )
 ;       
-;       SetAlign( widget_id(Hex(9)), #__FLAG_center )
+;       SetAlignment( widget_id(Hex(9)), #__FLAG_center )
 ;       
-;       SetAlign( widget_id(Hex(1)), #__FLAG_auto, 1,1,0,0 )
-;       SetAlign( widget_id(Hex(3)), #__FLAG_auto, 0,1,1,0 )
-;       SetAlign( widget_id(Hex(7)), #__FLAG_auto, 1,0,0,1 )
-;       SetAlign( widget_id(Hex(5)), #__FLAG_auto, 0,0,1,1 )
+;       SetAlignment( widget_id(Hex(1)), #__FLAG_auto, 1,1,0,0 )
+;       SetAlignment( widget_id(Hex(3)), #__FLAG_auto, 0,1,1,0 )
+;       SetAlignment( widget_id(Hex(7)), #__FLAG_auto, 1,0,0,1 )
+;       SetAlignment( widget_id(Hex(5)), #__FLAG_auto, 0,0,1,1 )
       
       
       

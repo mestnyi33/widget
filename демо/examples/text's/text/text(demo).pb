@@ -44,20 +44,20 @@ CompilerIf #PB_Compiler_IsMainFile
       *B_2 = Text(10, 310, Width, 140, Text, #PB_Text_Border|#PB_Text_Center|#PB_Text_Right)
       *B_3 = Text(10, 460, Width, 140, Text, #PB_Text_Border|#PB_Text_Center|#__FLAG_Bottom)
       
-      SetAlign(*B_0, 0, 1,0,1,0)
-      SetAlign(*B_1, 0, 1,0,1,0)
-      SetAlign(*B_2, 0, 1,0,1,0)
-      SetAlign(*B_3, 0, 1,0,1,0)
+      SetAlignment(*B_0, 0, 1,0,1,0)
+      SetAlignment(*B_1, 0, 1,0,1,0)
+      SetAlignment(*B_2, 0, 1,0,1,0)
+      SetAlignment(*B_3, 0, 1,0,1,0)
       
       ; bug 
-      ;       SetAlign(*B_0, #__align_left|#__align_right)
-      ;       SetAlign(*B_1, #__align_left|#__align_right)
-      ;       SetAlign(*B_2, #__align_left|#__align_right)
-      ;       SetAlign(*B_3, #__align_left|#__align_right)
+      ;       SetAlignment(*B_0, #__align_left|#__align_right)
+      ;       SetAlignment(*B_1, #__align_left|#__align_right)
+      ;       SetAlignment(*B_2, #__align_left|#__align_right)
+      ;       SetAlignment(*B_3, #__align_left|#__align_right)
       
       TextGadget(0, 10, 610, Width, 140, Text, #PB_Text_Border|#PB_Text_Center)
       ; EditorGadget(0, 10, 610, width, 140, #PB_Editor_WordWrap) : AddGadgetItem(0, -1, Text)
-      ;SetAlign(0, 0, 1,0,1,0)
+      ;SetAlignment(0, 0, 1,0,1,0)
       
       ;PostEvent(#PB_Event_SizeWindow, canvas_window, - 1)
       BindEvent(#PB_Event_SizeWindow,@ResizeCallBack(), GetCanvasWindow(Root()) )
@@ -68,8 +68,8 @@ CompilerIf #PB_Compiler_IsMainFile
    EndIf
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 44
-; FirstLine = 35
+; CursorPosition = 59
+; FirstLine = 43
 ; Folding = -
 ; EnableXP
 ; DPIAware

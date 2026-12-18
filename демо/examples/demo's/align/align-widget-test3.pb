@@ -13,11 +13,11 @@ CompilerIf #PB_Compiler_IsMainFile
    Global *root._S_widget
    Global NewMap wlist.i()
    Global.i Canvas_0, gEvent, gQuit, X=10,Y=10
-   Global state, direction = 1, Width, Height, window, defWidth, defHeight
+   Global state, direction = 1, Width, Height, Window, defWidth, defHeight
    
    
    Procedure   SetAlign_( *this._s_WIDGET, mode.q, left.q = 0, top.q = 0, right.q = 0, bottom.q = 0 )
-      ;ProcedureReturn SetAlign( *this, mode, left, top, right, bottom )
+      ;ProcedureReturn SetAlignment( *this, mode, left, top, right, bottom )
       Protected Flag.q
       
       ;          ;\\
@@ -247,22 +247,22 @@ CompilerIf #PB_Compiler_IsMainFile
                         
                         ; loop enum widgets
                         If StartEnum( *this\parent )
-                           If Widget( )\align
-                              If Widget( )\align\top And Widget( )\align\bottom
-                                 Widget( )\align\y      = Widget( )\parent\align\autodock\y
-                                 Widget( )\align\height = Widget( )\parent\inner_height( ) - ( Widget( )\parent\align\autodock\y + Widget( )\parent\align\autodock\height )
+                           If widget( )\align
+                              If widget( )\align\top And widget( )\align\bottom
+                                 widget( )\align\y      = widget( )\parent\align\autodock\y
+                                 widget( )\align\height = widget( )\parent\inner_height( ) - ( widget( )\parent\align\autodock\y + widget( )\parent\align\autodock\height )
                                  
-                                 If Widget( )\align\left And Widget( )\align\right
-                                    Widget( )\align\x     = Widget( )\parent\align\autodock\x
-                                    Widget( )\align\width = (Widget( )\parent\inner_width( )) - ( Widget( )\parent\align\autodock\x + Widget( )\parent\align\autodock\width )
+                                 If widget( )\align\left And widget( )\align\right
+                                    widget( )\align\x     = widget( )\parent\align\autodock\x
+                                    widget( )\align\width = (widget( )\parent\inner_width( )) - ( widget( )\parent\align\autodock\x + widget( )\parent\align\autodock\width )
                                     
-                                    If Widget( )\type = #__type_window
-                                       Widget( )\align\width - Widget( )\fs * 2
+                                    If widget( )\type = #__type_window
+                                       widget( )\align\width - widget( )\fs * 2
                                     EndIf
                                  EndIf
                                  
-                                 If Widget( )\type = #__type_window
-                                    Widget( )\align\height - Widget( )\fs * 2
+                                 If widget( )\type = #__type_window
+                                    widget( )\align\height - widget( )\fs * 2
                                  EndIf
                               EndIf
                            EndIf
@@ -283,17 +283,17 @@ CompilerIf #PB_Compiler_IsMainFile
    EndProcedure
    
    ;- 
-   window = GetCanvasWindow( Open( 5, 70, 70, 200, 200, #PB_Compiler_Procedure+"(auto-alignment)", #PB_Window_SizeGadget ))
+   Window = GetCanvasWindow( Open( 5, 70, 70, 200, 200, #PB_Compiler_Procedure+"(auto-alignment)", #PB_Window_SizeGadget ))
    
    Define i, i1, i2, g, b
    For i=0 To 9
       g=Container(0, 0, 20, 20) 
       For i1=0 To 9
          b=Button(0, 0, 20, 20, Str(i1))  
-         SetAlign(b, 0, #__FLAG_AutoSize,1,0,0 )   
+         SetAlignment(b, 0, #__FLAG_AutoSize,1,0,0 )   
       Next
       CloseList( )
-      SetAlign(g, #__FLAG_full, 0,1,0,0 )   
+      SetAlignment(g, #__FLAG_full, 0,1,0,0 )   
    Next
    
    
@@ -309,14 +309,14 @@ CompilerIf #PB_Compiler_IsMainFile
 ;    
 ;    For i=0 To 9
 ;       ; SetAlign_(ID(i), #__FLAG_AutoSize, 1,1,0,0 )   
-;       SetAlign(ID(i), 0, #__FLAG_AutoSize,1,0,0 )   
-;       ;  SetAlign(ID(i), 0, 0,1,#__FLAG_AutoSize,0 )   
+;       SetAlignment(ID(i), 0, #__FLAG_AutoSize,1,0,0 )   
+;       ;  SetAlignment(ID(i), 0, 0,1,#__FLAG_AutoSize,0 )   
 ;    Next
 ;    
 ;    For i1=i To i+9
 ;       ; SetAlign_(ID(i1), #__FLAG_AutoSize, 1,0,0,0 )   
-;       SetAlign(ID(i1), 0, #__FLAG_AutoSize,1,0,0 )   
-;       ;  SetAlign(ID(i1), 0, 0,1,#__FLAG_AutoSize,0 )   
+;       SetAlignment(ID(i1), 0, #__FLAG_AutoSize,1,0,0 )   
+;       ;  SetAlignment(ID(i1), 0, 0,1,#__FLAG_AutoSize,0 )   
 ;    Next
 ;    
 ;    ;    For i=9 To 0 Step - 1
@@ -333,7 +333,7 @@ CompilerIf #PB_Compiler_IsMainFile
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
 ; CursorPosition = 295
-; FirstLine = 269
+; FirstLine = 291
 ; Folding = ----------
 ; EnableXP
 ; DPIAware

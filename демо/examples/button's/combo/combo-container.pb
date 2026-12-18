@@ -89,23 +89,23 @@ CompilerIf #PB_Compiler_IsMainFile
    EndProcedure
    
    
-   Procedure TestContainer( X,Y,Width,Height, flag=0)
+   Procedure TestContainer( X,Y,Width,Height, Flag=0)
       Protected *g._s_WIDGET
-      *g = ScrollArea(X,Y,Width,Height, Width,Height, 1, flag )
+      *g = ScrollArea(X,Y,Width,Height, Width,Height, 1, Flag )
       Bind(*g, @TestContainer_events())
       CloseList( )
       ProcedureReturn *g
    EndProcedure
    
-   Procedure TestAddButton( *p._s_WIDGET, X,Y,Width,Height, text$, flag=0)
+   Procedure TestAddButton( *p._s_WIDGET, X,Y,Width,Height, text$, Flag=0)
       Protected *g._s_WIDGET
       Protected *g1._s_WIDGET
       OpenList(*p)
-      *g = ComboBox(1,Y,Width,Height, flag)
+      *g = ComboBox(1,Y,Width,Height, Flag)
       *g1 = Container(1,Y+Height+5,Width,0 ):CloseList( )
       SetText( *g, text$)
       SetData( *g, *g1 )
-      SetAlign( *g, 0, 0,0,1,0)
+      SetAlignment( *g, 0, 0,0,1,0)
       Bind(*g, @TestAddButton_events())
       CloseList( )
       ProcedureReturn *g
@@ -127,9 +127,9 @@ CompilerIf #PB_Compiler_IsMainFile
       WaitClose( ) 
    EndIf
 CompilerEndIf
-; IDE Options = PureBasic 6.21 (Windows - x64)
-; CursorPosition = 44
-; FirstLine = 30
+; IDE Options = PureBasic 6.40 (Windows - x64)
+; CursorPosition = 107
+; FirstLine = 103
 ; Folding = ---
 ; EnableXP
 ; DPIAware

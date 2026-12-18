@@ -27,27 +27,28 @@ CompilerIf #PB_Compiler_IsMainFile
       Define line.s
       ;\\
       Debug "---->>"
-      ForEach widgets( )
-         ;Debug widgets( )\class
+      If StartEnum(Root())
+         ;Debug widget(  )\class
          line = "  "
          
-         If widgets( )\BeforeWidget( )
-            line + widgets( )\BeforeWidget( )\class +" <<  "    ;  +"_"+widgets( )\BeforeWidget( )\text\string
+         If widget(  )\BeforeWidget( )
+            line + widget(  )\BeforeWidget( )\class +" <<  "    ;  +"_"+widgets( )\BeforeWidget( )\text\string
          Else
             line + "-------- <<  " 
          EndIf
          
-         line + widgets( )\class ; widgets( )\text\string
+         line + widget(  )\class ; widget(  )\text\string
          
-         If widgets( )\AfterWidget( )
-            line +"  >> "+ widgets( )\AfterWidget( )\class ;+"_"+widgets( )\AfterWidget( )\text\string
+         If widget(  )\AfterWidget( )
+            line +"  >> "+ widget(  )\AfterWidget( )\class ;+"_"+widgets( )\AfterWidget( )\text\string
          Else
             line + "  >> --------" 
          EndIf
          
          Debug line
-      Next
-      Debug "<<----"
+      StopEnum(Root())
+   EndIf
+   Debug "<<----"
    EndProcedure
    
    Procedure widget_events()
@@ -153,8 +154,8 @@ CompilerIf #PB_Compiler_IsMainFile
    EndIf
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 77
-; FirstLine = 69
+; CursorPosition = 50
+; FirstLine = 38
 ; Folding = -----
 ; EnableXP
 ; DPIAware

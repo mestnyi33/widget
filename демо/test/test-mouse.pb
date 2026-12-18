@@ -40,7 +40,7 @@ CompilerIf #PB_Compiler_IsMainFile
    Global *b16, *b32, *b0
    Global *this._s_widget,
           Tree,
-          gadget,
+          Gadget,
           Button_type,
           button_default,
           button_multiline,
@@ -96,14 +96,14 @@ CompilerIf #PB_Compiler_IsMainFile
                Case Button_type
                   If GetState(EventWidget)
                      Hide(*this, 1)
-                     HideGadget(gadget, 0)
+                     HideGadget(Gadget, 0)
                      If Splitter_0
-                        SetAttribute(Splitter_0, #PB_Splitter_SecondGadget, gadget)
+                        SetAttribute(Splitter_0, #PB_Splitter_SecondGadget, Gadget)
                      EndIf
                      SetText(Button_type, "widget")
                   Else
                      Hide(*this, 0)
-                     HideGadget(gadget, 1)
+                     HideGadget(Gadget, 1)
                      If Splitter_0
                         SetAttribute(Splitter_0, #PB_Splitter_SecondGadget, *this)
                      EndIf
@@ -218,7 +218,7 @@ CompilerIf #PB_Compiler_IsMainFile
    
    
    If Open(0, 0, 0, Width + 180, Height + 20, "change button flags", #PB_Window_SystemMenu | #PB_Window_ScreenCentered)
-      gadget = ButtonGadget(#PB_Any, 100, 100, 250, 200, Text, #PB_Button_MultiLine) ;: HideGadget(gadget, 1)
+      Gadget = ButtonGadget(#PB_Any, 100, 100, 250, 200, Text, #PB_Button_MultiLine) ;: HideGadget(gadget, 1)
       *this  = Button(100, 100, 250, 200, Text, #PB_Button_MultiLine);|#PB_Button_Toggle)
       
       Define Y  = 10
@@ -240,11 +240,11 @@ CompilerIf #PB_Compiler_IsMainFile
       button_right     = Button(0,0,bh,bh, "v", #PB_Button_Toggle|#__FLAG_Vertical,20)
       button_bottom    = Button(0,0,bh,bh, "v", #PB_Button_Toggle,20)
       
-      SetAlign( button_left, #__FLAG_AutoSize, 1,0,0,0, 0)
-      SetAlign( button_top, #__FLAG_AutoSize, 0,1,0,0, 0)
-      SetAlign( button_right, #__FLAG_AutoSize, 0,0,1,0, 0)
-      SetAlign( button_bottom, #__FLAG_AutoSize, 0,0,0,1, 0)
-      SetAlign( button_center, #__FLAG_Center, 0,0,0,0, 0)
+      SetAlignment( button_left, #__FLAG_AutoSize, 1,0,0,0, 0)
+      SetAlignment( button_top, #__FLAG_AutoSize, 0,1,0,0, 0)
+      SetAlignment( button_right, #__FLAG_AutoSize, 0,0,1,0, 0)
+      SetAlignment( button_bottom, #__FLAG_AutoSize, 0,0,0,1, 0)
+      SetAlignment( button_center, #__FLAG_Center, 0,0,0,0, 0)
       
       Resize(Container, #PB_Ignore, #PB_Ignore, #PB_Ignore, #PB_Ignore)
       CloseList( )
@@ -290,7 +290,7 @@ CompilerIf #PB_Compiler_IsMainFile
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
 ; CursorPosition = 246
-; FirstLine = 238
+; FirstLine = 240
 ; Folding = -----
 ; EnableXP
 ; DPIAware

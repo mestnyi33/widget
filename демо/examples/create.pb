@@ -168,7 +168,7 @@ CompilerIf #PB_Compiler_IsMainFile
       Protected *target._s_WIDGET, *newWin._s_WIDGET
       Protected itemName.s, k
       Protected event = WidgetEvent() 
-      
+    
       Select event 
          Case #__event_leftclick
             Select *g\class
@@ -307,8 +307,8 @@ CompilerIf #PB_Compiler_IsMainFile
    EndIf
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 14
-; FirstLine = 14
+; CursorPosition = 170
+; FirstLine = 150
 ; Folding = -----
 ; EnableXP
 ; DPIAware

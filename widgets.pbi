@@ -7390,20 +7390,21 @@ Module widgets
       ProcedureReturn *this\createindex
    EndProcedure
    
-   Procedure.i ID( Index )
-      If Index >= 0
-         Protected.i result
-         Protected._s_ROOT *e, *r
-         If StartNext( *e, *r )
-            If *e\index = Index
-               result = *e
-               Break
-            EndIf
-            StopNext( *e, *r )
-         EndIf
-      EndIf
-      ProcedureReturn result
-   EndProcedure
+;    Procedure.i ID( Index )
+;       If Index >= 0
+;          Protected.i result
+;          Protected._s_ROOT *e, *r=Root( )
+;          If StartNext( *e, *r )
+;             If *e\index = Index
+;             Debug *e\class
+;                result = *e
+;                Break
+;             EndIf
+;             StopNext( *e, *r )
+;          EndIf
+;       EndIf
+;       ProcedureReturn result
+;    EndProcedure
    
    Procedure.l X( *this._s_WIDGET, mode.l = #PB_Default )
       If mode < 0
@@ -8792,7 +8793,7 @@ Module widgets
          ; maximize state
          If state = #PB_Window_Maximize
             If Not *this\mask & #__MASK_Maximize
-               If Post( *this, #__EVENT_maximize )
+               If Post( *this, #__EVENT_Maximize )
                   *this\mask | #__MASK_Maximize
                   ;
                   If Not *this\mask & #__MASK_Minimize
@@ -10759,7 +10760,7 @@ Module widgets
          
          If Not *parent\container
             tabindex = #PB_Ignore
-            *parent = *parent\parent
+            ; *parent = *parent\parent
          EndIf
          
          If tabindex = #PB_Default
@@ -10978,7 +10979,7 @@ Module widgets
       widget( ) = *this
       ProcedureReturn *this
    EndProcedure
-
+   
    ;-
    Procedure.i SetAttach( *this._s_WIDGET, *parent._s_PARENT, mode.a )
       If *parent
@@ -11031,72 +11032,147 @@ Module widgets
       EndIf         
    EndProcedure
    
-   Procedure SetAlign( *this._s_WIDGET, mode.q, left.q = 0, top.q = 0, right.q = 0, bottom.q = 0, update.b = 1 )
+   ; Anchor, Margin Dock, Stack AutoSize, Stack Full, Proportional, Center) 
+   Procedure.q GetAlignment( *this._s_WIDGET )
+  If Not *this Or Not *this\align : ProcedureReturn 0 : EndIf
+  
+  Protected align.q = 0
+  
+  With *this\align
+    ; 1. Если все стороны по нулям — виджет привязан к центру
+    If \left = 0 And \top = 0 And \right = 0 And \bottom = 0
+      ProcedureReturn #__FLAG_Center
+    EndIf
+    
+    ; 2. Горизонтальная ось (X)
+    If \left = -1 And \right = -1
+      align | #__FLAG_ProportionalX
+    ElseIf \left = -1
+      align | #__FLAG_ProportionalX
+      If \right = 1 : align | #__FLAG_Right : EndIf
+    ElseIf \right = -1
+      align | #__FLAG_ProportionalX
+      If \left = 1 : align | #__FLAG_Left : EndIf
+    Else
+      If \left > 0  : align | #__FLAG_Left  : EndIf
+      If \right > 0 : align | #__FLAG_Right : EndIf
+    EndIf
+    
+    ; 3. Вертикальная ось (Y)
+    If \top = -1 And \bottom = -1
+      align | #__FLAG_ProportionalY
+    ElseIf \top = -1
+      align | #__FLAG_ProportionalY
+      If \bottom = 1 : align | #__FLAG_Bottom : EndIf
+    ElseIf \bottom = -1
+      align | #__FLAG_ProportionalY
+      If \top = 1 : align | #__FLAG_Top : EndIf
+    Else
+      If \top > 0    : align | #__FLAG_Top    : EndIf
+      If \bottom > 0 : align | #__FLAG_Bottom : EndIf
+    EndIf
+    
+    ; 4. Режим Dock (Full vs AutoSize)
+    If \dock
+      If (\left > 0 And \right > 0) Or (\top > 0 And \bottom > 0)
+        align | #__FLAG_Full
+      Else
+        align | #__FLAG_AutoSize
+      EndIf
+    EndIf
+  EndWith
+  
+  ProcedureReturn align
+EndProcedure
+
+   Procedure SetAlignment( *this._s_WIDGET, mode.q, left.q = 0, top.q = 0, right.q = 0, bottom.q = 0, update.b = 1 )
       If Not *this Or Not *this\parent : ProcedureReturn : EndIf
       
-      Protected Flag.q
       Protected._s_WIDGET *e
+      Protected isFullFill.b = #False
+      Protected isDockMode.b = #False
       
-      ;\\ 1. Объединенная нормализация режимов AutoSize и Full
-      If ( mode & #__FLAG_AutoSize = #__FLAG_AutoSize ) Or ( mode & #__FLAG_Full = #__FLAG_Full )
-         Protected targetFlag.q = #__FLAG_AutoSize
-         If mode & #__FLAG_Full = #__FLAG_Full : targetFlag = #__FLAG_Full : EndIf
+      If mode & #__FLAG_Center
+         isDockMode = #True
+         left = 0 : top = 0 : right = 0 : bottom = 0
          
-         If left = 0 And top = 0 And right = 0 And bottom = 0
-            If mode & #__FLAG_left   : left   = targetFlag : EndIf
-            If mode & #__FLAG_top    : top    = targetFlag : EndIf
-            If mode & #__FLAG_right  : right  = targetFlag : EndIf
-            If mode & #__FLAG_bottom : bottom = targetFlag : EndIf
-            
+      ElseIf mode
+         ; 1. Объединяем битовые флаги сторон из mode с аргументами left..bottom
+         If (mode & #__FLAG_Left)   And left = 0   : left   = 1 : EndIf
+         If (mode & #__FLAG_Top)    And top = 0    : top    = 1 : EndIf
+         If (mode & #__FLAG_Right)  And right = 0  : right  = 1 : EndIf
+         If (mode & #__FLAG_Bottom) And bottom = 0 : bottom = 1 : EndIf
+         
+         ; 2. Режим Dock Full
+         If mode & #__FLAG_Full
+            isDockMode = #True
             If left = 0 And top = 0 And right = 0 And bottom = 0
-               left = targetFlag : top = targetFlag : right = targetFlag : bottom = targetFlag
+               left = #__FLAG_Full : top = #__FLAG_Full : right = #__FLAG_Full : bottom = #__FLAG_Full
+            Else
+               If top > 0 And bottom > 0 And (Bool(left > 0) <> Bool(right > 0)) : top = 0 : bottom = 0 : EndIf
+               If left > 0 And right > 0 And (Bool(top > 0) <> Bool(bottom > 0)) : left = 0 : right = 0 : EndIf
+               
+               If left > 0   : left   = #__FLAG_Full : EndIf
+               If top > 0    : top    = #__FLAG_Full : EndIf
+               If right > 0  : right  = #__FLAG_Full : EndIf
+               If bottom > 0 : bottom = #__FLAG_Full : EndIf
             EndIf
-         Else
-            If left > 0   : left   = 1 : EndIf
-            If top > 0    : top    = 1 : EndIf
-            If right > 0  : right  = 1 : EndIf
-            If bottom > 0 : bottom = 1 : EndIf
             
-            If left > 0 And top = 0 And right = 0 And bottom = 0   : left   = targetFlag : EndIf
-            If top > 0 And left = 0 And right = 0 And bottom = 0   : top    = targetFlag : EndIf
-            If right > 0 And top = 0 And left = 0 And bottom = 0   : right  = targetFlag : EndIf
-            If bottom > 0 And top = 0 And right = 0 And left = 0   : bottom = targetFlag : EndIf
+            ; 3. Режим Dock AutoSize
+         ElseIf mode & #__FLAG_AutoSize
+            isDockMode = #True
+            If left > 0 And top = 0 And right = 0 And bottom = 0
+               left = #__FLAG_AutoSize
+            ElseIf top > 0 And left = 0 And right = 0 And bottom = 0
+               top = #__FLAG_AutoSize
+            ElseIf right > 0 And top = 0 And left = 0 And bottom = 0
+               right = #__FLAG_AutoSize
+            ElseIf bottom > 0 And top = 0 And right = 0 And left = 0
+               bottom = #__FLAG_AutoSize
+            EndIf
+            
+            ; 4. Режим Proportional
+         ElseIf mode & #__FLAG_Proportional
+            If mode & #__FLAG_ProportionalX
+               If left = 0 And right = 0 : left = #__FLAG_Proportional : right = #__FLAG_Proportional : EndIf
+               If left And left <> #__FLAG_Proportional   : If right = 0 : left = 0  : EndIf : right = #__FLAG_Proportional : EndIf
+               If right And right <> #__FLAG_Proportional : If left = 0  : right = 0 : EndIf : left  = #__FLAG_Proportional : EndIf
+            EndIf
+            
+            If mode & #__FLAG_ProportionalY
+               If top = 0 And bottom = 0 : top = #__FLAG_Proportional : bottom = #__FLAG_Proportional : EndIf
+               If top And top <> #__FLAG_Proportional       : If bottom = 0 : top = 0    : EndIf : bottom = #__FLAG_Proportional : EndIf
+               If bottom And bottom <> #__FLAG_Proportional : If top = 0    : bottom = 0 : EndIf : top    = #__FLAG_Proportional : EndIf
+            EndIf
+         EndIf
+         
+      Else
+         ; Вызов без mode (mode = 0)
+         If left = #__FLAG_Full Or top = #__FLAG_Full Or right = #__FLAG_Full Or bottom = #__FLAG_Full Or
+            left = #__FLAG_AutoSize Or top = #__FLAG_AutoSize Or right = #__FLAG_AutoSize Or bottom = #__FLAG_AutoSize
+            isDockMode = #True
+         ElseIf (left < 0 And left <> #__FLAG_Proportional) Or
+                (top < 0 And top <> #__FLAG_Proportional) Or
+                (right < 0 And right <> #__FLAG_Proportional) Or
+                (bottom < 0 And bottom <> #__FLAG_Proportional)
+            isDockMode = #True
          EndIf
       EndIf
       
-      ;\\ Приведение #__FLAG_Full к докингу по сторонам
-      If left = #__FLAG_Full   : left   = #__FLAG_AutoSize : top = 1 : bottom = 1 : Flag | #__FLAG_Full : EndIf
-      If right = #__FLAG_Full  : right  = #__FLAG_AutoSize : top = 1 : bottom = 1 : Flag | #__FLAG_Full : EndIf
-      If top = #__FLAG_Full    : top    = #__FLAG_AutoSize : left = 1 : right = 1 : Flag | #__FLAG_Full : EndIf
-      If bottom = #__FLAG_Full : bottom = #__FLAG_AutoSize : left = 1 : right = 1 : Flag | #__FLAG_Full : EndIf
-      
-      If mode And left > 0 And top > 0 And right > 0 And bottom > 0
-         Flag | #__FLAG_Full
+      ; Раскрытие #__FLAG_Full с сохранением пользовательских отступов (< 0)
+      If isDockMode
+         If left = #__FLAG_Full And top = #__FLAG_Full And right = #__FLAG_Full And bottom = #__FLAG_Full
+            left = 1 : top = 1 : right = 1 : bottom = 1
+            isFullFill = #True
+         Else
+            If left = #__FLAG_Full   : left   = #__FLAG_AutoSize : If top = 0 : top = 1 : EndIf : If bottom = 0 : bottom = 1 : EndIf : isFullFill = #True : EndIf
+            If right = #__FLAG_Full  : right  = #__FLAG_AutoSize : If top = 0 : top = 1 : EndIf : If bottom = 0 : bottom = 1 : EndIf : isFullFill = #True : EndIf
+            If top = #__FLAG_Full    : top    = #__FLAG_AutoSize : If left = 0 : left = 1 : EndIf : If right = 0 : right = 1 : EndIf : isFullFill = #True : EndIf
+            If bottom = #__FLAG_Full : bottom = #__FLAG_AutoSize : If left = 0 : left = 1 : EndIf : If right = 0 : right = 1 : EndIf : isFullFill = #True : EndIf
+         EndIf
       EndIf
       
-      ;\\ 2. Нормализация пропорционального режима
-      If mode & #__FLAG_Proportional
-         If left = 0 And right = 0 : left = #__FLAG_Proportional : right = #__FLAG_Proportional : EndIf
-         If top = 0 And bottom = 0 : top  = #__FLAG_Proportional : bottom = #__FLAG_Proportional : EndIf
-         
-         If left And left <> #__FLAG_Proportional     : If right = 0  : left = 0   : EndIf : right  = #__FLAG_Proportional : EndIf
-         If top And top <> #__FLAG_Proportional       : If bottom = 0 : top = 0    : EndIf : bottom = #__FLAG_Proportional : EndIf
-         If right And right <> #__FLAG_Proportional   : If left = 0   : right = 0  : EndIf : left   = #__FLAG_Proportional : EndIf
-         If bottom And bottom <> #__FLAG_Proportional : If top = 0    : bottom = 0 : EndIf : top    = #__FLAG_Proportional : EndIf
-         
-         If mode & #__FLAG_right  : left   = #__FLAG_Proportional : EndIf
-         If mode & #__FLAG_left   : right  = #__FLAG_Proportional : EndIf
-         If mode & #__FLAG_top    : bottom = #__FLAG_Proportional : EndIf
-         If mode & #__FLAG_bottom : top    = #__FLAG_Proportional : EndIf
-         
-         mode = 0
-      EndIf
-      
-      If left = #__FLAG_AutoSize Or top = #__FLAG_AutoSize Or right = #__FLAG_AutoSize Or bottom = #__FLAG_AutoSize
-         mode = #__FLAG_AutoSize
-      EndIf
-      
-      ;\\ 3. Выделение структур и запись матрицы ( 1 / 0 / -1 )
+      ; Выделение структур и пересчёт autodock родителя
       If Not *this\parent\align
          *this\parent\align.allocate( ALIGN )
          *this\parent\align\x      = *this\parent\container_x( )
@@ -11105,37 +11181,54 @@ Module widgets
          *this\parent\align\height = *this\parent\inner_height( )
       EndIf
       
-      If Not *this\align
-         *this\align.allocate( ALIGN )
-      EndIf
+      If Not *this\align : *this\align.allocate( ALIGN ) : EndIf
       If Not *this\align : ProcedureReturn : EndIf
       
-      If left Or ( Not right And constants::BinaryFlag( Flag, #__FLAG_Full ) )
-         If left = #__FLAG_Proportional : *this\align\left = -1 : Else : *this\align\left = 1 : EndIf
-      Else
-         *this\align\left = 0
+      *this\parent\align\autodock\x      = 0
+      *this\parent\align\autodock\y      = 0
+      *this\parent\align\autodock\width  = 0
+      *this\parent\align\autodock\height = 0
+      
+      If StartNext( *e, *this\parent )
+         If *e <> *this And *e\align And *e\align\dock
+            If *e\align\left > 0 And *e\align\right = 0
+               If *e\align\x + *e\align\width > *this\parent\align\autodock\x
+                  *this\parent\align\autodock\x = *e\align\x + *e\align\width
+                  If *e\type = #__TYPE_window : *this\parent\align\autodock\x + *e\fs * 2 : EndIf
+               EndIf
+            EndIf
+            If *e\align\top > 0 And *e\align\bottom = 0
+               If *e\align\y + *e\align\height > *this\parent\align\autodock\y
+                  *this\parent\align\autodock\y = *e\align\y + *e\align\height
+                  If *e\type = #__TYPE_window : *this\parent\align\autodock\y + *e\fs * 2 : EndIf
+               EndIf
+            EndIf
+            If *e\align\right > 0 And *e\align\left = 0
+               Protected rEdge = *this\parent\inner_width() - *e\align\x
+               If rEdge > *this\parent\align\autodock\width
+                  *this\parent\align\autodock\width = rEdge
+               EndIf
+            EndIf
+            If *e\align\bottom > 0 And *e\align\top = 0
+               Protected bEdge = *this\parent\inner_height() - *e\align\y
+               If bEdge > *this\parent\align\autodock\height
+                  *this\parent\align\autodock\height = bEdge
+               EndIf
+            EndIf
+         EndIf
+         StopNext( *e )
       EndIf
       
-      If right Or ( Not left And constants::BinaryFlag( Flag, #__FLAG_Full ) )
-         If right = #__FLAG_Proportional : *this\align\right = -1 : Else : *this\align\right = 1 : EndIf
-      Else
-         *this\align\right = 0
-      EndIf
+      ; Запись матрицы привязок
+      *this\align\dock = Bool( isDockMode And (left Or top Or right Or bottom) )
       
-      If top Or ( Not bottom And constants::BinaryFlag( Flag, #__FLAG_Full ) )
-         If top = #__FLAG_Proportional : *this\align\top = -1 : Else : *this\align\top = 1 : EndIf
-      Else
-         *this\align\top = 0
-      EndIf
+      If left = #__FLAG_Proportional   : *this\align\left = -1   : Else : *this\align\left = Bool(left <> 0)     : EndIf
+      If right = #__FLAG_Proportional  : *this\align\right = -1  : Else : *this\align\right = Bool(right <> 0)   : EndIf
+      If top = #__FLAG_Proportional    : *this\align\top = -1    : Else : *this\align\top = Bool(top <> 0)       : EndIf
+      If bottom = #__FLAG_Proportional : *this\align\bottom = -1 : Else : *this\align\bottom = Bool(bottom <> 0) : EndIf
       
-      If bottom Or ( Not top And constants::BinaryFlag( Flag, #__FLAG_Full ) )
-         If bottom = #__FLAG_Proportional : *this\align\bottom = -1 : Else : *this\align\bottom = 1 : EndIf
-      Else
-         *this\align\bottom = 0
-      EndIf
-      
-      ;\\ 4. Расчет базовой геометрии
-      If mode = 0
+      ; Расчёт геометрии
+      If Not isDockMode
          *this\align\x = *this\container_x( )
          *this\align\y = *this\container_y( )
          If *this\type = #__TYPE_window
@@ -11146,7 +11239,6 @@ Module widgets
             *this\align\height = *this\frame_height( )
          EndIf
       Else
-         ; Горизонтальная ось
          If *this\align\right And *this\align\left
             *this\align\x     = 0
             *this\align\width = *this\parent\align\width
@@ -11158,14 +11250,11 @@ Module widgets
             ElseIf Not *this\align\right And Not *this\align\left
                *this\align\x = ( *this\parent\align\width - *this\align\width ) / 2
             ElseIf *this\align\right And Not *this\align\left
-               If ( mode & #__FLAG_Full = #__FLAG_Full ) Or ( mode & #__FLAG_AutoSize = #__FLAG_AutoSize )
-                  *this\align\x = *this\parent\align\width - *this\align\width
-                  If *this\type = #__TYPE_window : *this\align\x - *this\fs * 2 : EndIf
-               EndIf
+               *this\align\x = *this\parent\align\width - *this\align\width
+               If *this\type = #__TYPE_window : *this\align\x - *this\fs * 2 : EndIf
             EndIf
          EndIf
          
-         ; Вертикальная ось
          If *this\align\bottom And *this\align\top
             *this\align\y      = 0
             *this\align\height = *this\parent\align\height
@@ -11177,54 +11266,39 @@ Module widgets
             ElseIf Not *this\align\bottom And Not *this\align\top
                *this\align\y = ( *this\parent\align\height - *this\align\height ) / 2
             ElseIf *this\align\bottom And Not *this\align\top
-               If ( mode & #__FLAG_Full = #__FLAG_Full ) Or ( mode & #__FLAG_AutoSize = #__FLAG_AutoSize )
-                  *this\align\y = *this\parent\align\height - *this\align\height
-                  If *this\type = #__TYPE_window : *this\align\y - *this\fs * 2 : EndIf
-               EndIf
+               *this\align\y = *this\parent\align\height - *this\align\height
+               If *this\type = #__TYPE_window : *this\align\y - *this\fs * 2 : EndIf
             EndIf
          EndIf
          
-         ;\\ 5. Безопасный DPI и стековый докинг ( autodock )
-         If left = #__FLAG_AutoSize
-            If *this\parent\align\autodock\x : left = - *this\parent\align\autodock\x : Else : left = 0 : EndIf
-         Else
-            left = DPIScaled( left )
-         EndIf
-         If right = #__FLAG_AutoSize
-            If *this\parent\align\autodock\width : right = - *this\parent\align\autodock\width : Else : right = 0 : EndIf
-         Else
-            right = DPIScaled( right )
-         EndIf
-         If top = #__FLAG_AutoSize
-            If *this\parent\align\autodock\y : top = - *this\parent\align\autodock\y : Else : top = 0 : EndIf
-         Else
-            top = DPIScaled( top )
-         EndIf
-         If bottom = #__FLAG_AutoSize
-            If *this\parent\align\autodock\height : bottom = - *this\parent\align\autodock\height : Else : bottom = 0 : EndIf
-         Else
-            bottom = DPIScaled( bottom )
-         EndIf
+         ; Применение стекового сдвига (AutoSize) или пользовательских отступов (-16)
+         Protected offL.q = 0, offR.q = 0, offT.q = 0, offB.q = 0
          
-         If left < 0 Or right < 0
-            If left And right
-               *this\align\x - left
-               *this\align\width - *this\align\x + right
+         If left = #__FLAG_AutoSize   : offL = -*this\parent\align\autodock\x      : ElseIf left < 0   : offL = DPIScaled(left)   : EndIf
+         If right = #__FLAG_AutoSize  : offR = -*this\parent\align\autodock\width  : ElseIf right < 0  : offR = DPIScaled(right)  : EndIf
+         If top = #__FLAG_AutoSize    : offT = -*this\parent\align\autodock\y      : ElseIf top < 0    : offT = DPIScaled(top)    : EndIf
+         If bottom = #__FLAG_AutoSize : offB = -*this\parent\align\autodock\height : ElseIf bottom < 0 : offB = DPIScaled(bottom) : EndIf
+         
+         If offL < 0 Or offR < 0
+            If *this\align\left And *this\align\right
+               *this\align\x - offL
+               *this\align\width - *this\align\x + offR
             Else
-               *this\align\x - left + right
+               *this\align\x - offL + offR
             EndIf
          EndIf
-         If top < 0 Or bottom < 0
-            If top And bottom
-               *this\align\y - top
-               *this\align\height - *this\align\y + bottom
+         
+         If offT < 0 Or offB < 0
+            If *this\align\top And *this\align\bottom
+               *this\align\y - offT
+               *this\align\height - *this\align\y + offB
             Else
-               *this\align\y - top + bottom
+               *this\align\y - offT + offB
             EndIf
          EndIf
          
          ; Обновление границ autodock родителя
-         If *this\align\left And Not *this\align\right 
+         If *this\align\left And Not *this\align\right
             *this\parent\align\autodock\x = *this\align\x + *this\align\width
             If *this\type = #__TYPE_window : *this\parent\align\autodock\x + *this\fs * 2 : EndIf
          EndIf
@@ -11238,22 +11312,20 @@ Module widgets
          If *this\align\bottom And Not *this\align\top
             *this\parent\align\autodock\height = *this\parent\inner_height( ) - *this\align\y
          EndIf
-         
-         ; Вложенный стековый пересчет уже пристыкованных панелей
-         If constants::BinaryFlag( Flag, #__FLAG_Full )
+         ; Пересчёт ТОЛЬКО центральных панелей (Full Fill по всем 4 сторонам)
+         ; Пересчёт вложенных пристыкованных панелей (и боковых, и центральных Full Fill)
+         ; Пересчёт вложенных пристыкованных панелей (включая сам текущий виджет *this)
+         If isFullFill
             If *this\parent\align\autodock\x Or *this\parent\align\autodock\y Or *this\parent\align\autodock\width Or *this\parent\align\autodock\height
                If StartNext( *e, *this\parent )
-                  If *e\align
-                     If *e\align\top And *e\align\bottom
-                        *e\align\y  = *e\parent\align\autodock\y
-                        *e\align\height = *e\parent\inner_height( ) - ( *e\parent\align\autodock\y + *e\parent\align\autodock\height )
-                        If *e\type = #__TYPE_window : *e\align\height - *e\fs * 2 : EndIf
-                        
-                        If *e\align\left And *e\align\right
-                           *e\align\x = *e\parent\align\autodock\x
-                           *e\align\width = *e\parent\inner_width( ) - ( *e\parent\align\autodock\x + *e\parent\align\autodock\width )
-                           If *e\type = #__TYPE_window : *e\align\width - *e\fs * 2 : EndIf
-                        EndIf
+                  If *e\align And *e\align\dock And *e\align\top And *e\align\bottom
+                     *e\align\y      = *e\parent\align\autodock\y
+                     *e\align\height = *e\parent\inner_height( ) - ( *e\parent\align\autodock\y + *e\parent\align\autodock\height )
+                     If *e\type = #__TYPE_window : *e\align\height - *e\fs * 2 : EndIf
+                     If *e\align\left And *e\align\right
+                        *e\align\x     = *e\parent\align\autodock\x
+                        *e\align\width = *e\parent\inner_width( ) - ( *e\parent\align\autodock\x + *e\parent\align\autodock\width )
+                        If *e\type = #__TYPE_window : *e\align\width - *e\fs * 2 : EndIf
                      EndIf
                   EndIf
                   StopNext( *e )
@@ -11261,37 +11333,8 @@ Module widgets
             EndIf
          EndIf
       EndIf
-      
       If update
          Resize( *this\parent, #PB_Ignore, #PB_Ignore, #PB_Ignore, #PB_Ignore )
-      EndIf
-   EndProcedure
-   
-   Procedure   Alignment( *this._s_WIDGET, align.q, mode.q = 0 )
-      If align & #__FLAG_AutoSize
-         align &~ #__FLAG_AutoSize
-         mode = #__FLAG_AutoSize
-      EndIf
-      
-      If align & #__FLAG_Proportional
-         If align & #__FLAG_left
-            SetAlign( *this, mode, 1,0,#__FLAG_Proportional,0 )
-         EndIf
-         If align & #__FLAG_top
-            SetAlign( *this, mode, 0,1,0,#__FLAG_Proportional )
-         EndIf
-         If align & #__FLAG_right 
-            SetAlign( *this, mode, #__FLAG_Proportional,0,1,0 )
-         EndIf
-         If align & #__FLAG_bottom
-            SetAlign( *this, mode, 0,#__FLAG_Proportional,0,1 )
-         EndIf
-      Else
-         SetAlign( *this, mode, 
-                   Bool( align & #__FLAG_Left ),
-                               Bool( align & #__FLAG_Top ),
-                                           Bool( align & #__FLAG_Right ),
-                                                       Bool( align & #__FLAG_Bottom ) )
       EndIf
    EndProcedure
    
@@ -11900,7 +11943,7 @@ Module widgets
       SetParent( *g, *this, #PB_Ignore )
       
       If Flag & #__FLAG_Right
-         SetAlign( *g, 0, 0,1,#__FLAG_AutoSize,0, 0 )              
+         SetAlignment( *g, 0, 0,1,#__FLAG_AutoSize,0, 0 )              
       EndIf
       ;EndIf
       
@@ -11926,7 +11969,7 @@ Module widgets
             
             If StartNext( *e, *this\parent )
                If *e\tabindex = #PB_Ignore
-                  SetAlign( *e, 0, 0,1,#__FLAG_AutoSize,0, 0 )          
+                  SetAlignment( *e, 0, 0,1,#__FLAG_AutoSize,0, 0 )          
                EndIf
                StopNext( *e )
             EndIf
@@ -12601,10 +12644,11 @@ Module widgets
          ProcedureReturn #PB_EventType_LeftButtonUp
       EndIf
       If event = #__EVENT_LeftClick
-         ProcedureReturn #PB_EventType_LeftClick
-      EndIf
-      If event = #__EVENT_Left2Click
-         ProcedureReturn #PB_EventType_LeftDoubleClick
+         If MouseClick( ) = 1
+            ProcedureReturn #PB_EventType_LeftClick
+         Else
+            ProcedureReturn #PB_EventType_LeftDoubleClick
+         EndIf
       EndIf
       
       If event = #__EVENT_RightDown
@@ -12614,10 +12658,11 @@ Module widgets
          ProcedureReturn #PB_EventType_RightButtonUp
       EndIf
       If event = #__EVENT_RightClick
-         ProcedureReturn #PB_EventType_RightClick
-      EndIf
-      If event = #__EVENT_Right2Click
-         ProcedureReturn #PB_EventType_RightDoubleClick
+         If MouseClick( ) = 1
+            ProcedureReturn #PB_EventType_RightClick
+         Else
+            ProcedureReturn #PB_EventType_RightDoubleClick
+         EndIf
       EndIf
       
       If event = #__EVENT_Draw
@@ -12807,8 +12852,8 @@ Module widgets
          Case #__EVENT_ScrollChange    : result$ = "ScrollChange"
          Case #__EVENT_CursorChange    : result$ = "CursorChange"
             
-         Case #__EVENT_maximize        : result$ = "Maximize"
-         Case #__EVENT_minimize        : result$ = "Minimize"
+         Case #__EVENT_Maximize        : result$ = "Maximize"
+         Case #__EVENT_Minimize        : result$ = "Minimize"
          Case #__EVENT_restore         : result$ = "Restore"
             
          Case #__EVENT_MouseEnter      : result$ = "MouseEnter"       ; The mouse cursor entered the gadget
@@ -12816,13 +12861,8 @@ Module widgets
          Case #__EVENT_MouseMove       : result$ = "MouseMove"        ; The mouse cursor moved
          Case #__EVENT_MouseWheel      : result$ = "MouseWheel"       ; The mouse wheel was moved
             
-         Case #__EVENT_LeftClick       : result$ = "LeftClick"        ; A click With the left mouse button
-         Case #__EVENT_Left2Click      : result$ = "Left2Click"       ; A double-click With the left mouse button
-         Case #__EVENT_Left3Click      : result$ = "Left3Click"       ; A 3-click With the left mouse button
-            
-         Case #__EVENT_RightClick      : result$ = "RightClick"       ; A click With the right mouse button
-         Case #__EVENT_Right2Click     : result$ = "Right2Click"      ; A double-click With the right mouse button
-         Case #__EVENT_Right3Click     : result$ = "Right3Click"      ; A 3-click With the right mouse button
+         Case #__EVENT_LeftClick       : result$ = "Left"+Str(MouseClick( )) +"Click"        ; A click With the left mouse button
+         Case #__EVENT_RightClick      : result$ = "Right"+Str(MouseClick( )) +"Click"       ; A click With the right mouse button
             
          Case #__EVENT_Down            : result$ = "Down"
          Case #__EVENT_LeftDown        : result$ = "LeftButtonDown"   ; The left mouse button was pressed
@@ -17739,6 +17779,8 @@ Module widgets
       EndIf
       
       ;\\
+      Static Index : *this\createindex = Index  : Index + 1
+      __GUI\KeyID( Str( *this\createindex )) = *this
       *this\mask | #__MASK_TabStop
       *this\font  = - 1
       *this\type  = Type
@@ -19111,6 +19153,8 @@ Module widgets
       
       ;\\ then move and size parent
       ;\\ resize all children's
+      ;\\ then move and size parent
+      ;\\ resize all children's
       If *this\type <> #__TYPE_Splitter
          If *this\haschildren 
             ;Debug *this\class
@@ -19168,14 +19212,15 @@ Module widgets
                            ScaleX = 1.0
                         EndIf
                         Width = ScaleX * *e\align\width
-                        ;\\ center proportional
+                        
                         If *e\align\left < 0 And *e\align\right < 0
-                           X = ( piw - Width ) / 2
+                           ;\\ Обе стороны пропорциональны: масштабируем и X, и Width
+                           X = ScaleX * *e\align\x
                         ElseIf *e\align\left < 0 And *e\align\right = 0
-                           ;\\ right proportional
+                           ;\\ Правый край фиксирован на исходном отступе, левый тянется пропорционально
                            X = piw - ( *e\parent\align\width - *e\align\x - *e\align\width ) - Width
                         ElseIf *e\align\right < 0 And *e\align\left = 0
-                           ;\\ left proportional
+                           ;\\ Левый край фиксирован на исходном отступе, правый тянется пропорционально
                            X = *e\align\x
                         EndIf
                      EndIf
@@ -19218,14 +19263,15 @@ Module widgets
                            ScaleY = 1.0
                         EndIf
                         Height = ScaleY * *e\align\height
-                        ;\\ center proportional
+                        
                         If *e\align\top < 0 And *e\align\bottom < 0
-                           Y = ( pih - Height ) / 2
+                           ;\\ Обе стороны пропорциональны: масштабируем и Y, и Height
+                           Y = ScaleY * *e\align\y
                         ElseIf *e\align\top < 0 And *e\align\bottom = 0
-                           ;\\ bottom proportional
+                           ;\\ Нижний край фиксирован на исходном отступе, верхний тянется пропорционально
                            Y = pih - ( *e\parent\align\height - *e\align\y - *e\align\height ) - Height
                         ElseIf *e\align\bottom < 0 And *e\align\top = 0
-                           ;\\ top proportional
+                           ;\\ Верхний край фиксирован на исходном отступе, нижний тянется пропорционально
                            Y = *e\align\y
                         EndIf
                      EndIf
@@ -19740,7 +19786,7 @@ Module widgets
       ProcedureReturn result
    EndProcedure
    
-   Procedure _GetAtPoint( *root._s_ROOT, mouse_x.l, mouse_y.l, *startFrom._s_WIDGET = #Null )
+   Procedure GetAtPoint( *root._s_ROOT, mouse_x.l, mouse_y.l, *startFrom._s_WIDGET = #Null )
       Protected._s_WIDGET *this
       Protected._s_WIDGET *cur
       Protected._s_WIDGET *Leaved
@@ -20105,7 +20151,7 @@ Module widgets
       ProcedureReturn *this
    EndProcedure
    
-   Procedure GetAtPoint( *root._s_ROOT, mouse_x.l, mouse_y.l, *startFrom._s_WIDGET = #Null )
+   Procedure _GetAtPoint( *root._s_ROOT, mouse_x.l, mouse_y.l, *startFrom._s_WIDGET = #Null )
       Protected._s_WIDGET *this, *cur, *Leaved
       
       ; 1. Поиск виджета под курсором по обратной цепочке видимости prev[1] (сверху вниз)
@@ -20768,13 +20814,20 @@ Module widgets
          EndIf
       EndIf
       
+      If eventtype = #PB_EventType_LeftClick
+         ProcedureReturn
+      EndIf
+      If eventtype = #PB_EventType_LeftDoubleClick
+         ProcedureReturn
+      EndIf
+      
       ;
       ;\\ do all events
       ;
       ; mouse enter&leave event start
       If MouseMask( ) And Root( ) And Root( )\canvas\gadget = eventgadget 
          If Not PressedButton( )
-            GetAtPoint( Root( ), CanvasMouseX( ), CanvasMouseY( ) );, widgets( ) )
+            GetAtPoint( Root( ), CanvasMouseX( ), CanvasMouseY( ) );, widget( ) )
          EndIf
          ;
          If event = #__EVENT_LeftDown Or
@@ -20789,7 +20842,7 @@ Module widgets
                      DrawingMode( #PB_2DDrawing_AlphaChannel )
                      
                      If Not Alpha( Point( CanvasMouseX( ) - Entered( )\inner_x( ), CanvasMouseY( ) - Entered( )\inner_y( ) ) )
-                        GetAtPoint( Root( ), CanvasMouseX( ), CanvasMouseY( ), Entered( ) );, widgets( ) )
+                        GetAtPoint( Root( ), CanvasMouseX( ), CanvasMouseY( ), Entered( ) );, widget( ) )
                      EndIf
                      
                      StopDrawing( )
@@ -21040,11 +21093,11 @@ Module widgets
                   If DoDrop( Pressed( ) )
                      ;\\ do enter&leave events
                      If Entered( ) <> Pressed( )
-                        GetAtPoint( Root( ), CanvasMouseX( ), CanvasMouseY( ) );, widgets( ) )
+                        GetAtPoint( Root( ), CanvasMouseX( ), CanvasMouseY( ) );, widget( ) )
                         
                         If Entered( ) <> Pressed( )
                            Entered( ) = Pressed( )
-                           GetAtPoint( Pressed( )\root, CanvasMouseX( ), CanvasMouseY( ) );, widgets( ) )
+                           GetAtPoint( Pressed( )\root, CanvasMouseX( ), CanvasMouseY( ) );, widget( ) )
                         EndIf
                      EndIf
                   EndIf
@@ -21063,36 +21116,38 @@ Module widgets
                
                ;\\ do click left&right events
                If Not MouseDrag( )
-                  If MouseClick( ) = 1
-                     ;\\ do 1-click
-                     If Pressed( ) = Entered( )
-                        If event = #__EVENT_LeftUp
-                           DoEvents( Pressed( ), #__EVENT_LeftClick )
-                        EndIf
-                        If event = #__EVENT_RightUp
-                           DoEvents( Pressed( ), #__EVENT_RightClick )
-                        EndIf
-                     EndIf
-                     
-                     ;\\ do 2-click
-                  ElseIf MouseClick( ) = 2
+                  
+                  ;                   If MouseClick( ) = 1
+                  ;                      ;\\ do 1-click
+                  
+                  If Pressed( ) = Entered( )
                      If event = #__EVENT_LeftUp
-                        DoEvents( Pressed( ), #__EVENT_Left2Click )
+                        DoEvents( Pressed( ), #__EVENT_LeftClick )
                      EndIf
                      If event = #__EVENT_RightUp
-                        DoEvents( Pressed( ), #__EVENT_Right2Click )
+                        DoEvents( Pressed( ), #__EVENT_RightClick )
                      EndIf
-                     
-                     ;\\ do 3-click
-                  ElseIf MouseClick( ) = 3
-                     If event = #__EVENT_LeftUp
-                        DoEvents( Pressed( ), #__EVENT_Left3Click )
-                     EndIf
-                     If event = #__EVENT_RightUp
-                        DoEvents( Pressed( ), #__EVENT_Right3Click )
-                     EndIf
-                     
                   EndIf
+                  
+                  ;                      ;\\ do 2-click
+                  ;                   ElseIf MouseClick( ) = 2
+                  ;                      If event = #__EVENT_LeftUp
+                  ;                         DoEvents( Pressed( ), #__EVENT_Left2Click )
+                  ;                      EndIf
+                  ;                      If event = #__EVENT_RightUp
+                  ;                         DoEvents( Pressed( ), #__EVENT_Right2Click )
+                  ;                      EndIf
+                  ;                      
+                  ;                      ;\\ do 3-click
+                  ;                   ElseIf MouseClick( ) = 3
+                  ;                      If event = #__EVENT_LeftUp
+                  ;                         DoEvents( Pressed( ), #__EVENT_Left3Click )
+                  ;                      EndIf
+                  ;                      If event = #__EVENT_RightUp
+                  ;                         DoEvents( Pressed( ), #__EVENT_Right3Click )
+                  ;                      EndIf
+                  ;                      
+                  ;                   EndIf
                EndIf
             EndIf
             
@@ -22042,7 +22097,7 @@ Module widgets
          EndIf
          
          ;
-         If event = #__EVENT_Left2Click
+         If event = #__EVENT_LeftClick And MouseClick( ) = 2
             ; Debug "edit - Left2Click"
             If *hover_line
                *this\caret\start = edit_sel_stop_word( *this, *this\caret\start, *hover_line )
@@ -22053,7 +22108,7 @@ Module widgets
          EndIf
          
          ;
-         If event = #__EVENT_Left3Click
+         If event = #__EVENT_LeftClick And MouseClick( ) = 3
             ; Debug "edit - Left3Click"
             If *hover_line
                *this\caret\stop = *hover_line\txt( 0 )\pos
@@ -22802,7 +22857,7 @@ Module widgets
       ProcedureReturn result
    EndProcedure
    
-   Procedure.b DoEvent_MenuBar( *this._s_WIDGET, event.l )
+   Procedure.b DoEVENT_MenuBar( *this._s_WIDGET, event.l )
       Protected result.b
       Protected._s_TAB *tab_hovered = *this\tab\entered
       Protected._s_TAB *tab_pressed = *this\tab\pressed
@@ -23419,15 +23474,16 @@ Module widgets
                   ProcedureReturn Resize( *this, CanvasMouseX( ) - MousePressX( ), CanvasMouseY( ) - MousePressY( ), #PB_Ignore, #PB_Ignore, 0 )
                EndIf
                
-            Case #__EVENT_Left2Click
-               If *this\title\mask & #__MASK_Hover
-                  If *this\mask & #__MASK_Maximize
-                     ProcedureReturn SetState( *this, #PB_Window_Normal )
-                  Else
-                     ProcedureReturn SetState( *this, #PB_Window_Maximize )
+            Case #__EVENT_LeftClick 
+               If MouseClick( ) = 2
+                  If *this\title\mask & #__MASK_Hover
+                     If *this\mask & #__MASK_Maximize
+                        ProcedureReturn SetState( *this, #PB_Window_Normal )
+                     Else
+                        ProcedureReturn SetState( *this, #PB_Window_Maximize )
+                     EndIf
                   EndIf
                EndIf
-               
          EndSelect
       EndIf
       
@@ -23451,7 +23507,7 @@ Module widgets
                EndIf
                
             Case #__TYPE_MenuBar
-               If DoEvent_MenuBar( *this, event )
+               If DoEVENT_MenuBar( *this, event )
                   result = #True
                EndIf
                
@@ -23660,8 +23716,6 @@ Module widgets
                ;                     #__EVENT_LeftDown,
                ;                     #__EVENT_LeftUp,
                ;                     #__EVENT_LeftClick,
-               ;                     #__EVENT_Left2Click,
-               ;                     #__EVENT_Left3Click,
                ;                     #__EVENT_RightDown,
                ;                     #__EVENT_RightUp,
                ;                     #__EVENT_RightClick,
@@ -23763,20 +23817,14 @@ Module widgets
                EndIf
                
             Case #__TYPE_Option
-               If event = #__EVENT_LeftClick Or
-                  event = #__EVENT_left2Click Or
-                  event = #__EVENT_left3Click
-                  ;
+               If event = #__EVENT_LeftClick
                   If SetState( *this, 1 )
                      
                   EndIf
                EndIf
                
             Case #__TYPE_checkBox
-               If event = #__EVENT_LeftClick Or
-                  event = #__EVENT_left2Click Or
-                  event = #__EVENT_left3Click
-                  ;
+               If event = #__EVENT_LeftClick 
                   If SetState( *this, Bool( *this\Toggle( )\checked ! 1 ) )
                      
                   EndIf
@@ -23898,14 +23946,7 @@ Module widgets
       EndIf
       
       If Not ( *this\mask & #__MASK_Disabled And Not *this\anchors )  
-         ;\\ send-widget-events
-         If event = #__EVENT_left2Click Or
-            event = #__EVENT_left3Click
-            ;
-            If MouseClick( ) > 1
-               Post( *this, #__EVENT_LeftClick, *btn, *data )
-            EndIf
-         EndIf
+         
          ;             If __GUI\event\loop
          ;                Post( *this, event, *btn, *data )
          ;             Else
@@ -24469,16 +24510,19 @@ Module widgets
       
       If Not *this : ProcedureReturn : EndIf
       
-      ; 1. Рекурсивно удаляем всех дочерних виджетов ( снизу вверх )
+      ; 1. Рекурсивно удаляем всех дочерних виджетов (снизу вверх)
       While *this\first
-         Delete( *this\first )
+         If Not Delete( *this\first )
+            ProcedureReturn 0 ; Если ребёнок отменил удаление — прерываем удаление родителя
+         EndIf
       Wend
+
+      
+      If Not Post( *this,  #__EVENT_Free ) : ProcedureReturn 0 : EndIf
       
       *parent = *this\parent
       *root   = *this\root
       *win    = *this\window
-      
-      ; Post( *this,  #__EVENT_Free )
       
       ; 2. Сбрасываем все ссылки на удаляемый виджет у Root
       If *root
@@ -24562,7 +24606,8 @@ Module widgets
       If *this\combobutton   : FreeStructure( *this\combobutton )   : EndIf
       If *this\togglebox     : FreeStructure( *this\togglebox )     : EndIf
       If *this\bounds\attach : FreeStructure( *this\bounds\attach ) : EndIf
-      
+      If *this\align : FreeStructure( *this\align ) : *this\align = #Null : EndIf
+
       CountType( *this, -1 )
       Unbind( *this, #PB_All )
       
@@ -24574,8 +24619,9 @@ Module widgets
       EndIf
       
       ; 8. 
-      Post( *this,  #__EVENT_Free )
+      If FindMapElement( GUI\KeyID( ), Str( *this\createindex )) And GUI\KeyID( ) = *this : DeleteMapElement( GUI\KeyID( )) : EndIf
       FreeStructure( *this )
+      ProcedureReturn #True
    EndProcedure
    
    Procedure Close( *root._s_ROOT )
@@ -24824,6 +24870,7 @@ Module widgets
          *root\root      = *root
          *root\window    = *root
          *root\AutoSize = constants::BinaryFlag( Flag, #__FLAG_AutoSize )
+         *root\createindex = -1
          
          *root\color = colors::_get_colors_( )
          If constants::BinaryFlag( Flag, #__FLAG_Transparent )
@@ -25235,7 +25282,7 @@ Module widgets
       ;\\
       CanvasMouseX( ) = mouse::GadgetMouseX( *message\canvas\gadget )
       CanvasMouseY( ) = mouse::GadgetMouseY( *message\canvas\gadget )
-      GetAtPoint( *message, CanvasMouseX( ), CanvasMouseY( ) );, widgets( ) )
+      GetAtPoint( *message, CanvasMouseX( ), CanvasMouseY( ) );, widget( ) )
                                                               ;
                                                               ;\\
       If constants::BinaryFlag( Flag, #__message_Info )
@@ -25435,7 +25482,7 @@ Module widgets
       ;          ChangeCurrentRoot( *root\canvas\gadgetID )
       ;          CanvasMouseX( ) = mouse::GadgetMouseX( *root\canvas\gadget )
       ;          CanvasMouseY( ) = mouse::GadgetMouseY( *root\canvas\gadget )
-      ;          GetAtPoint( *root, CanvasMouseX( ), CanvasMouseY( ) );, widgets( ) )
+      ;          GetAtPoint( *root, CanvasMouseX( ), CanvasMouseY( ) );, widget( ) )
       ;          ; 
       EventWidget( ) = *widget
       ProcedureReturn result
@@ -25888,16 +25935,16 @@ CompilerIf #PB_Compiler_IsMainFile
    
    *btn_menu = Button( 60, 0, 20, 24, ">" )
    ;    SetParent( *btn_menu, *btn_panel\tabbar )
-   ;    ;Alignment( *btn_menu, #__FLAG_Auto|#__FLAG_Top|#__FLAG_Right )
-   ;    SetAlign( *btn_menu, 0,0,1,#__FLAG_Auto,0 )
+   ;    ;SetAlignment( *btn_menu, #__FLAG_Auto|#__FLAG_Top|#__FLAG_Right )
+   ;    SetAlignment( *btn_menu, 0,0,1,#__FLAG_Auto,0 )
    
    Bind( *btn_menu, @button_tab_events( ), #__EVENT_Down )
    AddButtons( *btn_panel, *btn_menu, #__FLAG_Right )
    
    *btn_menu = Button( 60, 0, 120, 24, "popup menu" )
    ;    SetParent( *btn_menu, *btn_panel\tabbar )
-   ;    ;Alignment( *btn_menu, #__FLAG_Auto|#__FLAG_Top|#__FLAG_Right )
-   ;    SetAlign( *btn_menu, 0,0,1,#__FLAG_Auto,0 )
+   ;    ;SetAlignment( *btn_menu, #__FLAG_Auto|#__FLAG_Top|#__FLAG_Right )
+   ;    SetAlignment( *btn_menu, 0,0,1,#__FLAG_Auto,0 )
    
    Bind( *btn_menu, @button_tab_events( ), #__EVENT_Down )
    AddButtons( *btn_panel, *btn_menu, #__FLAG_Right )
@@ -26350,9 +26397,9 @@ CompilerIf #PB_Compiler_IsMainFile
    
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 10797
-; FirstLine = 10773
-; Folding = ---------------------------------------------------------------v---------------------------------------------------------------------------------------------------------------------------------------v--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------8----------------------------------------------------------------------------------4------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+; CursorPosition = 24621
+; FirstLine = 24564
+; Folding = -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------f--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 ; EnableXP
 ; DPIAware
 ; Executable = widgets-.app.exe

@@ -1,5 +1,5 @@
 
-XIncludeFile "../../../widgets.pbi"
+XIncludeFile "../../widgets.pbi"
 
 CompilerIf #PB_Compiler_IsMainFile
    UseWidgets( )
@@ -78,9 +78,9 @@ CompilerIf #PB_Compiler_IsMainFile
       Debug "-----"
       
          If StartEnum(Root())
-            Debug "" + widgets()\class +" > "+ widgets()\parent\class
+            Debug "" + widget()\class +" > "+ widget()\parent\class
             
-           StopEnum() 
+           StopEnum(Root()) 
          EndIf
          
          
@@ -205,8 +205,8 @@ CompilerIf #PB_Compiler_IsMainFile = 99
    Procedure AddColumn_( *this._s_WIDGET, position.l, Text.s, Width.l, Image.i = -1 )
       Static count = 2
       count + 1
-      Protected gadget = #PB_Splitter_SecondGadget ;   #PB_Splitter_FirstGadget ; 
-      Protected._s_WIDGET *g2 = GetAttribute(*this, gadget)
+      Protected Gadget = #PB_Splitter_SecondGadget ;   #PB_Splitter_FirstGadget ; 
+      Protected._s_WIDGET *g2 = GetAttribute(*this, Gadget)
       Protected._s_WIDGET *g1 = Button(0,0,0,0,Str(count)) ; Tree(0,0,0,0)
       SetData(*g1, count)
       
@@ -260,7 +260,7 @@ CompilerIf #PB_Compiler_IsMainFile = 99
 ;       BUTTON_2 > SPLITTER_1
 ;       BUTTON_3 > SPLITTER_2
 ;       BUTTON_4 > SPLITTER_3
-      SetAttribute( *this, gadget, *g2 )
+      SetAttribute( *this, Gadget, *g2 )
       SetState(*g2, Width)
       
       
@@ -344,9 +344,9 @@ CompilerIf #PB_Compiler_IsMainFile = 99
       WaitClose( )
   EndIf
 CompilerEndIf
-; IDE Options = PureBasic 6.30 - C Backend (MacOS X - x64)
-; CursorPosition = 296
-; FirstLine = 261
+; IDE Options = PureBasic 6.40 (Windows - x64)
+; CursorPosition = 82
+; FirstLine = 65
 ; Folding = 8----
 ; EnableXP
 ; DPIAware

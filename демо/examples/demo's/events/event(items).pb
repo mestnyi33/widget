@@ -44,8 +44,8 @@ CompilerIf #PB_Compiler_IsMainFile
         AddItem(w_flag, -1, Space + "down")
         
       Case #__event_LeftUp    : AddItem(w_flag, -1, Space + " up")
-      Case #__event_LeftClick       : AddItem(w_flag, -1, Space + "  click") : _2click + 1
-      Case #__event_Left2Click : AddItem(w_flag, -1, Space + "   2_click") : _2click = 2
+      Case #__event_LeftClick       : AddItem(w_flag, -1, Space + "  "+Str(MouseClick( )) +"click") : _2click + 1
+      ; Case #__event_Left 2 Click : AddItem(w_flag, -1, Space + "   2_click") : _2click = 2
     EndSelect
     
     SetState(w_flag, CountItems(w_flag) - 1)
@@ -59,7 +59,6 @@ CompilerIf #PB_Compiler_IsMainFile
     Bind(w_this, @events_widgets(), #__event_LeftDown)
     Bind(w_this, @events_widgets(), #__event_LeftUp)
     Bind(w_this, @events_widgets(), #__event_LeftClick)
-    Bind(w_this, @events_widgets(), #__event_Left2Click)
     
     Bind(w_this, @events_widgets(), #__event_MouseEnter)
     Bind(w_this, @events_widgets(), #__event_MouseLeave)
@@ -73,7 +72,6 @@ CompilerIf #PB_Compiler_IsMainFile
     Bind(w_this1, @events_widgets(), #__event_LeftDown)
     Bind(w_this1, @events_widgets(), #__event_LeftUp)
     Bind(w_this1, @events_widgets(), #__event_LeftClick)
-    Bind(w_this1, @events_widgets(), #__event_Left2Click)
     
     Bind(w_this1, @events_widgets(), #__event_MouseEnter)
     Bind(w_this1, @events_widgets(), #__event_MouseLeave)
@@ -85,8 +83,8 @@ CompilerIf #PB_Compiler_IsMainFile
   EndIf
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 83
-; FirstLine = 59
+; CursorPosition = 46
+; FirstLine = 43
 ; Folding = --
 ; EnableXP
 ; DPIAware

@@ -407,8 +407,8 @@ EndStructure
 
 Structure _s_CANVAS Extends _s_COORDINATE
    dpi.f
-   gadget.i              ; Системный номер CanvasGadget
-   window.i              ; Номер родительского окна
+   Gadget.i              ; Системный номер CanvasGadget
+   Window.i              ; Номер родительского окна
    
    *next._s_ROOT
    *prev._s_ROOT
@@ -475,7 +475,6 @@ Global test_cursor
 ;- МАКРОС 
 ; ==============================================================================
 Macro Opened( ): GUI\opened: EndMacro
-;Macro widgets( ): GUI\root\Widget( ): EndMacro
 Macro Root( ): GUI\root: EndMacro
 Macro NextRoot( ) : Canvas\next : EndMacro
 Macro PrevRoot( ) : Canvas\prev : EndMacro
@@ -4748,11 +4747,11 @@ Procedure Close( *root._s_ROOT )
 EndProcedure
 
 
-Procedure.i Open(window, X, Y, Width, Height, title.s="", flags.q = #PB_Window_ScreenCentered)
+Procedure.i Open(Window, X, Y, Width, Height, title.s="", flags.q = #PB_Window_ScreenCentered)
    Protected *root._s_ROOT = AllocateStructure(_s_ROOT)
    
-   If IsWindow(window)
-      *root\Canvas\window = window
+   If IsWindow(Window)
+      *root\Canvas\window = Window
       *root\Canvas\gadget = CanvasGadget(#PB_Any, X, Y, Width, Height, #PB_Canvas_Keyboard)
    Else
       *root\Canvas\window = OpenWindow(#PB_Any, X, Y, Width, Height, title, #PB_Window_SystemMenu|flags)
@@ -4954,9 +4953,9 @@ CompilerEndIf
 ; Folding = --v---------------------------------------f-----0--4u--44Pv83--+0-----------------0-------------4--------------+---------n-
 ; EnableXP
 ; DPIAware
-; IDE Options = PureBasic 6.30 (Windows - x64)
-; CursorPosition = 3007
-; FirstLine = 2974
+; IDE Options = PureBasic 6.40 (Windows - x64)
+; CursorPosition = 4732
+; FirstLine = 4652
 ; Folding = --------------------------------------------------------------------87rt0------------------------------------------------------
 ; EnableXP
 ; DPIAware

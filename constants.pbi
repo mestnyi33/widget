@@ -223,11 +223,7 @@
          #__EVENT_RightUp
          ;
          #__EVENT_LeftClick
-         #__EVENT_Left2Click
-         #__EVENT_Left3Click
          #__EVENT_RightClick
-         #__EVENT_Right2Click
-         #__EVENT_Right3Click
          ;
          #__EVENT_Change
          #__EVENT_CursorChange
@@ -486,19 +482,20 @@
       ; #__FLAG_              = 1<<52
       ; #__FLAG_              = 1<<53
       ; #__FLAG_              = 1<<54
-      ; #__FLAG_              = 1<<55
       
       ;- \\ align-flag
-      #__FLAG_Left            = 1<<56
-      #__FLAG_Top             = 1<<57
-      #__FLAG_Right           = 1<<58
-      #__FLAG_Bottom          = 1<<59
-      #__FLAG_Center          = 1<<60 
-      #__FLAG_AutoSize        = 1<<61
-      ;
-      #__FLAG_Proportional    = 1<<62
-      #__FLAG_Full            = 1<<63
+      #__FLAG_Left            = 1<<54
+      #__FLAG_Top             = 1<<55
+      #__FLAG_Right           = 1<<56
+      #__FLAG_Bottom          = 1<<57
+      #__FLAG_Center          = 1<<58 
+      #__FLAG_AutoSize        = 1<<59
+      #__FLAG_ProportionalX = 1 << 60
+      #__FLAG_ProportionalY = 1 << 61
+      #__FLAG_Proportional  = #__FLAG_ProportionalX | #__FLAG_ProportionalY
+      #__FLAG_Full            = 1<<62
       #__FLAG_none            = 0
+      #__FLAG_auto = #__FLAG_AutoSize
       
       ;
       ;-\\ Window
@@ -675,8 +672,8 @@
       EndDeclareModule : Module Constants : EndModule
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 353
-; FirstLine = 343
+; CursorPosition = 498
+; FirstLine = 481
 ; Folding = ----
 ; Optimizer
 ; EnableXP

@@ -116,13 +116,13 @@ CompilerIf #PB_Compiler_IsMainFile
             Protected._s_ROW *row = WidgetEventData( )
             
             If StartEnum( *area )
-               If *g = widgets()
+               If *g = widget()
                   Continue
                EndIf
-               If widgets()\type = #__type_Tree
-                  StatusChange( widgets(), *row )
+               If widget()\type = #__type_Tree
+                  StatusChange( widget(), *row )
                EndIf
-               StopEnum()
+               StopEnum(*area)
             EndIf
             
          Case #__event_MouseWheel
@@ -170,7 +170,7 @@ CompilerIf #PB_Compiler_IsMainFile
       CloseList( )
        *this\fs[2] = *g\height
      If Flag & #__FLAG_AutoSize
-         SetAlign( *g, 0, #__FLAG_AutoSize,1,#__FLAG_AutoSize,0, 0 )              
+         SetAlignment( *g, 0, #__FLAG_AutoSize,1,#__FLAG_AutoSize,0, 0 )              
       EndIf
       ProcedureReturn *g
    EndProcedure
@@ -314,8 +314,8 @@ CompilerIf #PB_Compiler_IsMainFile
    EndIf
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 128
-; FirstLine = 124
+; CursorPosition = 124
+; FirstLine = 114
 ; Folding = --------
 ; EnableXP
 ; DPIAware

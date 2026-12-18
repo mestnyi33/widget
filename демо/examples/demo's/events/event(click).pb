@@ -25,11 +25,9 @@ CompilerIf #PB_Compiler_IsMainFile
         Case #__event_LeftUp   : result = 1 : AddItem(w_flag, -1, "  leftup")
            Debug "leftup"
            
-        Case #__Event_LeftClick      : result = 1 : AddItem(w_flag, -1, "   click") 
-           Debug "click"
+        Case #__Event_LeftClick      : result = 1 : AddItem(w_flag, -1, "   "+Str(MouseClick( )) +"click") 
+           Debug ""+Str(MouseClick( )) +"click"
            
-        Case #__Event_Left2Click     : result = 1 : AddItem(w_flag, -1, "     2_click") 
-        Case #__Event_Left3Click     : result = 1 : AddItem(w_flag, -1, "       3_click") 
         Case #__Event_Up             : result = 1 : AddItem(w_flag, -1, "up")
      EndSelect
      
@@ -51,15 +49,13 @@ CompilerIf #PB_Compiler_IsMainFile
     Bind(w_this, @events_widgets( ), #__event_LeftDown)
     Bind(w_this, @events_widgets( ), #__event_LeftUp)
     Bind(w_this, @events_widgets( ), #__Event_LeftClick)
-    Bind(w_this, @events_widgets( ), #__Event_Left2Click)
-    Bind(w_this, @events_widgets( ), #__Event_Left3Click)
     
     WaitClose()
   EndIf
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 56
-; FirstLine = 34
+; CursorPosition = 51
+; FirstLine = 31
 ; Folding = -
 ; EnableXP
 ; DPIAware

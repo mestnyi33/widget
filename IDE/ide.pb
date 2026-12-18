@@ -542,7 +542,8 @@ Procedure   PropertiesButton_Resize( *this._s_WIDGET )
       Protected *row._s_ROW
       Protected *g2._s_WIDGET = *this\parent
       ; Debug *g2\class
-      
+      If Not *g2\row : ProcedureReturn 0 : EndIf
+       
       *row = *g2\RowFocused( )
       If *row
          Select *row\index
@@ -604,7 +605,8 @@ Procedure   PropertiesButton_Create( *parent._s_WIDGET, item )
          Select item
             Case #_pi_align
                *this = AnchorBox::Create( *parent, 0,0,0,20 )
-               
+                 ; widgets::SetData( *this, a_focused( ))
+   
             Case #_pi_FONT, #_pi_COLOR, #_pi_IMAGE
                *this = Create( *parent, "Button", Type, 0, 0, #__bar_button_size+1, 0, "...", Flag, 0, 0, 0, 0, 0, 0 )
                
@@ -684,7 +686,8 @@ EndProcedure
 
 Procedure   PropertiesButton_ChangeItemState( *this._s_WIDGET, Item.l, State.b )
    ;ProcedureReturn ChangeItemState( *this, Item, State )
-   
+   If Not *this\row : ProcedureReturn 0 : EndIf
+     
    If item < 0 Or item > ListSize( *this\__rows( ))
       ProcedureReturn 0
    EndIf
@@ -3215,7 +3218,6 @@ Procedure   ide_open( X=50,Y=75,Width=1000,Height=700 )
    ;
    Bind( ide_design_PANEL, @ide_events( ), #__EVENT_Change )
    Bind( ide_design_PANEL, @ide_events( ), #__EVENT_LeftClick )
-   Bind( ide_design_PANEL, @ide_events( ), #__EVENT_Left2Click )
    ;
    Bind( ide_design_CODE, @ide_events( ), #__EVENT_Down )
    Bind( ide_design_CODE, @ide_events( ), #__EVENT_Up )
@@ -3233,7 +3235,6 @@ Procedure   ide_open( X=50,Y=75,Width=1000,Height=700 )
    ;
    Bind( ide_all_ELEMENTS, @ide_events( ), #__EVENT_Change )
    Bind( ide_all_ELEMENTS, @ide_events( ), #__EVENT_StatusChange )
-   Bind( ide_all_ELEMENTS, @ide_events( ), #__EVENT_Left2Click )
    Bind( ide_all_ELEMENTS, @ide_events( ), #__EVENT_LeftClick )
    Bind( ide_all_ELEMENTS, @ide_events( ), #__EVENT_MouseEnter )
    Bind( ide_all_ELEMENTS, @ide_events( ), #__EVENT_MouseLeave )
@@ -3343,9 +3344,9 @@ DataSection
    image_group_height:     : IncludeBinary "group/group_height.png"
 EndDataSection
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 3343
-; FirstLine = 3325
-; Folding = -----------------------------------------------------------------
+; CursorPosition = 607
+; FirstLine = 593
+; Folding = ------------------------------------------------------------------
 ; EnableXP
 ; DPIAware
 ; Executable = ..\..\2_621.exe

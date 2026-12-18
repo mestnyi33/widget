@@ -320,8 +320,6 @@ CompilerIf #PB_Compiler_IsMainFile
       ;SetText(*Object, Text)                                ; Set the button text as a dictionary entry
       Bind(*Object, @CheckBox_Events( ), #__event_Draw)       ; Set the drawing callback with the specified highlighting color
       Bind(*Object, @CheckBox_Events( ), #__event_LeftClick)  ; Set the drawing callback with the specified highlighting color
-      Bind(*Object, @CheckBox_Events( ), #__event_Left2Click) ; Set the drawing callback with the specified highlighting color
-      Bind(*Object, @CheckBox_Events( ), #__event_Left3Click) ; Set the drawing callback with the specified highlighting color
                                                               ;a_set(*Object, #__a_size|#__a_position)               ; Add handles if you want to edit the buttons.
       
       ProcedureReturn *Object
@@ -350,14 +348,14 @@ CompilerIf #PB_Compiler_IsMainFile
    If Not Open( #Window );, #Canvas )
       Debug "Unable to initialize the object manager !"    
    EndIf
-   SetColor(root( ), #PB_Gadget_BackColor, $FFF0F0F0 )
-   a_init(root( ), 0)
+   SetColor(Root( ), #PB_Gadget_BackColor, $FFF0F0F0 )
+   a_init(Root( ), 0)
    
    ; 2DDrawing 
    
-   root( )\drawmode | 1<<2
+   Root( )\drawmode | 1<<2
    ; VectorDrawing
-   root( )\drawmode | 1<<1
+   Root( )\drawmode | 1<<1
    
    ; Creates some customized buttons
    *Object_Button1 = Button_Add(50, 50, 200, 30, "Normal button")
@@ -404,9 +402,9 @@ CompilerIf #PB_Compiler_IsMainFile
    End
    
 CompilerEndIf
-; IDE Options = PureBasic 6.20 (Windows - x64)
-; CursorPosition = 270
-; FirstLine = 258
+; IDE Options = PureBasic 6.40 (Windows - x64)
+; CursorPosition = 322
+; FirstLine = 380
 ; Folding = ------
 ; EnableXP
 ; DPIAware

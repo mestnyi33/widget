@@ -1,4 +1,4 @@
-XIncludeFile "../../../widgets.pbi" 
+﻿XIncludeFile "../../../../widgets.pbi" 
 
 CompilerIf #PB_Compiler_IsMainFile
    EnableExplicit
@@ -24,7 +24,10 @@ CompilerIf #PB_Compiler_IsMainFile
       ;*g = ButtonImage( X,Y,Width,Height, img, flags) : SetText( *g, txt$ )
       ;*g = Image( X,Y,Width,Height, img, flags) : SetText( *g, txt$ )
       
-      Alignment( *g, #__align_left|#__align_right)
+      ;SetAlignment( *g, #__FLAG_left|#__FLAG_right)
+      SetAlignment( *g, #__FLAG_Left|#__FLAG_Right|#__FLAG_ProportionalY)
+      ;; SetAlign(*g, 0, 1,#__FLAG_proportional,1,#__FLAG_proportional )    
+      
    EndProcedure
    
    
@@ -45,9 +48,9 @@ CompilerIf #PB_Compiler_IsMainFile
       Until Event = #PB_Event_CloseWindow
    EndIf
 CompilerEndIf
-; IDE Options = PureBasic 6.21 - C Backend (MacOS X - x64)
-; CursorPosition = 22
-; FirstLine = 20
+; IDE Options = PureBasic 6.40 (Windows - x64)
+; CursorPosition = 27
+; FirstLine = 23
 ; Folding = -
 ; EnableXP
 ; DPIAware

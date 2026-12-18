@@ -118,8 +118,6 @@ Opened
 widget
 mouse
 keyboard
-roots
-widgets
 address
 
 UseWidgets
@@ -264,9 +262,10 @@ SelectItem
 PushItem
 PopItem
 
-Alignment
+GetAlignment
+SetAlignment
+
 SetAttach
-SetAlign
 SetBounds
 SetSizeBounds
 SetMoveBounds

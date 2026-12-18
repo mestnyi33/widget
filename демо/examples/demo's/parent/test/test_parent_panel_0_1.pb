@@ -42,31 +42,32 @@ CompilerIf #PB_Compiler_IsMainFile
       If StartEnum( *panel1 )
          Debug widget( )\txt\str
          
-         StopEnum( )
+         StopEnum( *panel1)
       EndIf
       
       ;\\ 
       Define line.s
       Debug "---->>"
-      ForEach widgets( )
-         line = "  ";+ widgets( )\class +" "
+       If StartEnum(Root())
+         line = "  ";+ widget(  )\class +" "
          
-         If widgets( )\BeforeWidget( )
-            line + widgets( )\BeforeWidget( )\class +" <<  "    ;  +"_"+widgets( )\BeforeWidget( )\text\string
+         If widget(  )\BeforeWidget( )
+            line + widget(  )\BeforeWidget( )\class +" <<  "    ;  +"_"+widgets( )\BeforeWidget( )\text\string
          Else
             line + "-------- <<  " 
          EndIf
          
-         line + widgets( )\class ; widgets( )\text\string
+         line + widget(  )\class ; widget(  )\text\string
          
-         If widgets( )\AfterWidget( )
-            line +"  >> "+ widgets( )\AfterWidget( )\class ;+"_"+widgets( )\AfterWidget( )\text\string
+         If widget(  )\AfterWidget( )
+            line +"  >> "+ widget(  )\AfterWidget( )\class ;+"_"+widgets( )\AfterWidget( )\text\string
          Else
             line + "  >> --------" 
          EndIf
          
          Debug line
-      Next
+    StopEnum(Root())
+    EndIf
       Debug "<<----"
       
       ;\\
@@ -101,5 +102,7 @@ CompilerIf #PB_Compiler_IsMainFile
    EndIf   
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; Folding = -
+; CursorPosition = 44
+; FirstLine = 37
+; Folding = --
 ; EnableXP

@@ -35,9 +35,10 @@ CompilerIf #PB_Compiler_IsMainFile
     Protected Width = WindowWidth(EventWindow(), #PB_Window_InnerCoordinate)
     
     ;\\
-    ForEach widgets( )
-      Resize(widgets( ), #PB_Ignore, #PB_Ignore, Width-90, #PB_Ignore )
-    Next
+     If StartEnum(Root())
+      Resize( widget( ), #PB_Ignore, #PB_Ignore, Width-90, #PB_Ignore )
+   StopEnum(Root())
+    EndIf 
     
     ;\\
     ResizeGadget(GetCanvasGadget( Root( ) ), #PB_Ignore, #PB_Ignore, Width, WindowHeight(EventWindow(), #PB_Window_InnerCoordinate))
@@ -55,10 +56,10 @@ CompilerIf #PB_Compiler_IsMainFile
     WindowBounds(11,150,235,#PB_Ignore,235)
     ;a_init(root())
     
-    TestButton( 10,10,60,25,"text_right", #__FLAG_left)    : SetImage(Widget( ), 0)
-    TestButton( 10,40,60,25,"text_left",#__FLAG_Right,10)  : SetImage(Widget( ), 10)
-    TestButton( 10,70,60,75,"text_top",#__FLAG_Bottom )    : SetImage(Widget( ), 0)
-    TestButton( 10,150,60,75,"text_bottom",#__FLAG_Top,10) : SetImage(Widget( ), 11)
+    TestButton( 10,10,60,25,"text_right", #__FLAG_left)    : SetImage(widget( ), 0)
+    TestButton( 10,40,60,25,"text_left",#__FLAG_Right,10)  : SetImage(widget( ), 10)
+    TestButton( 10,70,60,75,"text_top",#__FLAG_Bottom )    : SetImage(widget( ), 0)
+    TestButton( 10,150,60,75,"text_bottom",#__FLAG_Top,10) : SetImage(widget( ), 11)
     
     BindEvent(#PB_Event_SizeWindow, @ResizeCallBack( ), 11)
     ResizeWindow(11, #PB_Ignore, #PB_Ignore, 300, #PB_Ignore)
@@ -67,7 +68,7 @@ CompilerIf #PB_Compiler_IsMainFile
   EndIf
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 60
-; FirstLine = 41
+; CursorPosition = 40
+; FirstLine = 33
 ; Folding = --
 ; EnableXP

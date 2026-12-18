@@ -37,11 +37,11 @@ CompilerIf #PB_Compiler_IsMainFile ;= 99
    EndProcedure
    
    Procedure Copy( *g._s_WIDGET )
-      PushListPosition( widgets( ) )
-      SelectElement( widgets( ), 2 )
-      AddElement( widgets( ) )
-      widgets( )  = @*g
-      PopListPosition( widgets( ) )
+;       PushListPosition( widgets( ) )
+;       SelectElement( widgets( ), 2 )
+;       AddElement( widgets( ) )
+;       widgets( )  = @*g
+;       PopListPosition( widgets( ) )
    EndProcedure
    
    
@@ -218,9 +218,9 @@ CompilerIf #PB_Compiler_IsMainFile ;= 99
    
 CompilerEndIf
 
-; IDE Options = PureBasic 6.30 - C Backend (MacOS X - x64)
-; CursorPosition = 200
-; FirstLine = 198
+; IDE Options = PureBasic 6.40 (Windows - x64)
+; CursorPosition = 43
+; FirstLine = 35
 ; Folding = ---
 ; EnableXP
 ; DPIAware

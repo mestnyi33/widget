@@ -136,7 +136,7 @@ CompilerIf #PB_Compiler_IsMainFile
       ;*g = Image( X,Y,Width,Height, img, #__FLAG_BorderFlat|flags) : SetText( *g, txt$ )
       ;*g = Editor( X,Y,Width,Height, #__FLAG_BorderFlat|flags) : SetText( *g, txt$ ) : SetImage( *g, img )
       
-      Alignment( *g, #__FLAG_left|#__FLAG_right)
+      SetAlignment( *g, #__FLAG_left|#__FLAG_right)
       Bind(*g, @Test_Events( ), #__event_LeftClick)
       ProcedureReturn *g
    EndProcedure
@@ -156,15 +156,15 @@ CompilerIf #PB_Compiler_IsMainFile
       TestAlign(10, 610, Width, h, #__FLAG_Center)
       ;  
       change_line = Editor(10, 685, Width, 40)
-      Alignment( change_line, #__FLAG_left|#__FLAG_right)
+      SetAlignment( change_line, #__FLAG_left|#__FLAG_right)
       Bind(change_line, @Change_Events( ), #__event_Change)
       
       change_txt = Button(10, 725, Width/2, 25, "change txt", #PB_Button_Toggle )
-      Alignment( change_txt, #__FLAG_left|#__FLAG_right)
+      SetAlignment( change_txt, #__FLAG_left|#__FLAG_right)
       Bind(change_txt, @Click_Events( ), #__event_LeftClick)
       
       change_img = Button(10+Width/2, 725, Width/2, 25, "change img", #PB_Button_Toggle )
-      Alignment( change_img, #__FLAG_left|#__FLAG_right)
+      SetAlignment( change_img, #__FLAG_left|#__FLAG_right)
       Bind(change_img, @Click_Events( ), #__event_LeftClick)
       
       Repeat
@@ -174,7 +174,7 @@ CompilerIf #PB_Compiler_IsMainFile
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
 ; CursorPosition = 166
-; FirstLine = 121
+; FirstLine = 123
 ; Folding = 0---
 ; EnableXP
 ; DPIAware

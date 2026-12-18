@@ -494,7 +494,6 @@ CompilerIf Not Defined( widgets, #PB_Module )
       ;-
       Macro mouse( ): widgets::__GUI\mouse: EndMacro
       Macro keyboard( ): widgets::__GUI\keyboard: EndMacro
-      Macro widgets( ): __GUI\__widgets( ): EndMacro
       
       ;-
       Macro ComboBar( ): combobar: EndMacro
@@ -509,12 +508,13 @@ CompilerIf Not Defined( widgets, #PB_Module )
       ;-
       Macro FirstWidget( ): first: EndMacro
       Macro LastWidget( ): last: EndMacro
-      ;Macro AfterWidget( ): Next[2]: EndMacro
-      ;Macro BeforeWidget( ): prev[2]: EndMacro
+      Macro AfterWidget( ): Next[2]: EndMacro
+      Macro BeforeWidget( ): prev[2]: EndMacro
       ;    Macro NextRoot( ) : Next[2] : EndMacro
       ;    Macro PrevRoot( ) : prev[2] : EndMacro
       
       ;-
+      Macro ID( _key_ID_ ) : ( Bool( FindMapElement( widgets::__GUI\KeyID( ), Str(  _key_ID_  ))) * widgets::__GUI\KeyID( )) : EndMacro
       Macro Root( ): widgets::__GUI\root: EndMacro
       Macro Opened( ): widgets::__GUI\opened: EndMacro ; object list opened container
       Macro Closed( ): widgets::__GUI\closed: EndMacro ; object list opened container
@@ -711,80 +711,17 @@ CompilerIf Not Defined( widgets, #PB_Module )
       EndMacro
       
       ;-
-      Global *before_start_enumerate_widget._s_WIDGET
-      Macro StartEnum( _parent_, _item_ = #PB_All, _mode_ = 0 )
-         Bool( _parent_\haschildren And _parent_\FirstWidget( ) )
-         *before_start_enumerate_widget = widget( )
-         PushListPosition( widgets( ))
-         ;
-         If _parent_\FirstWidget( )\address
-            ChangeCurrentElement( widgets( ), _parent_\FirstWidget( )\address )
-         Else
-            ResetList( widgets( ) )
-         EndIf
-         ;
-         ;\\
-         If _item_ > 0
-            Repeat
-               If widgets( ) = _parent_\next[2] 
-                  Break
-               EndIf
-               If widgets( )\root <> _parent_\root
-                  Break    
-               EndIf
-               If  widgets( )\level < _parent_\level
-                  Break
-               EndIf
-               If widgets( )\parent = _parent_  
-                  If widgets( )\tabindex = _item_
-                     Break
-                  EndIf
-               EndIf
-            Until Not NextElement( widgets( ) ) 
-         EndIf
-         
-         ;
-         ;\\
-         If widgets( )\parent = _parent_
-            Repeat
-               If widgets( )\parent = _parent_  
-                  If widgets( )\tabindex <> _item_
-                     If _item_ >= 0  
-                        Break
-                     EndIf
-                  EndIf
-               Else
-                  If _mode_
-                     Continue
-                  EndIf
-               EndIf
-               If widgets( ) = _parent_\next[2] 
-                  Break
-               EndIf
-               If widgets( )\root <> _parent_\root
-                  Break    
-               EndIf
-               If  widgets( )\level < _parent_\level
-                  Break
-               EndIf
-               ;
-               If Not IsChild( widgets( ), _parent_ )
-                  Break
-               EndIf
-               ;
-               widget( ) = widgets( )
+     Macro StartEnum( _parent_, _item_ = #PB_All, _mode_ = 0 )
+         StartNext(widget(), _parent_, _item_);, _mode_ = 0)
             EndMacro
             ;             ;
             ;             Macro AbortEnum( )
             ;                Break
             ;             EndMacro
             ;             ;
-            Macro StopEnum( )
-            Until Not NextElement( widgets( ))
-         EndIf
-         PopListPosition( widgets( ))
-         widget( ) = *before_start_enumerate_widget
-      EndMacro
+            Macro StopEnum( _parent_ = 0)
+               StopNext(widget(), _parent_)
+            EndMacro
       
       ;-
       Macro StartDraw( _root_ )
@@ -945,11 +882,12 @@ CompilerIf Not Defined( widgets, #PB_Module )
       Macro scroll_inner_height( ): Height[#__c_inner]: EndMacro
       
       ;-
-      Macro is_menu_( _this_ ) : Bool( _this_\type = constants::#__type_MenuBar Or _this_\type = constants::#__type_PopupBar ) : EndMacro
-      Macro is_bar_( _this_ ) : Bool( is_menu_( _this_ ) Or _this_\type = constants::#__type_ToolBar ) : EndMacro
-      Macro is_root_(_this_ ) : Bool( _this_ >= 65536 And _this_ = _this_\root ): EndMacro
+      Macro is_ptr_( _ptr_ ) : Bool( (_ptr_) > $FFFF Or (_ptr_) < -$FFFF ) : EndMacro
+      Macro is_root_(_this_ ) : Bool( is_ptr_(  _this_ ) And _this_ = _this_\root ): EndMacro
       Macro is_gadget_( _this_ ) : Bool( Not is_root_( _this_ ) And _this_\type > 0 ) : EndMacro
       Macro is_window_( _this_ ) : Bool( _this_\type = constants::#__type_Window ) : EndMacro
+      Macro is_menu_( _this_ ) : Bool( is_ptr_(  _this_ ) And _this_\type = constants::#__type_MenuBar Or _this_\type = constants::#__type_PopupBar ) : EndMacro
+      Macro is_bar_( _this_ ) : Bool( is_menu_( _this_ ) Or _this_\type = constants::#__type_ToolBar ) : EndMacro
       
       Macro is_level_( _address_1, _address_2 )
          Bool( _address_1 <> _address_2 And _address_1\parent = _address_2\parent And _address_1\tabindex = _address_2\tabindex )
@@ -1046,8 +984,8 @@ CompilerIf Not Defined( widgets, #PB_Module )
       Macro WheelData( )   
          mouse( )\wheel
       EndMacro ; Returns mouse [move/wheel] direction                 
-      Macro MouseClick( ): mouse( )\click: EndMacro                                               ; Returns mouse click count
-      Macro MouseMask( ): mouse( )\mask: EndMacro                                                 ; Returns mouse data
+      Macro MouseClick( ): widgets::mouse( )\click: EndMacro                                               ; Returns mouse click count
+      Macro MouseMask( ): widgets::mouse( )\mask: EndMacro                                                 ; Returns mouse data
       Macro MouseDrag( ): Bool( MouseMask( ) & #__MASK_drag ): EndMacro                           ; Returns mouse data
                                                                                                   ; Macro MouseRelease( ): Bool( Not ( MouseButtons( ) And Not MousePress( ))): EndMacro 
       Macro MouseRelease( ): Bool( MouseMask( ) & #__MASK_release ): EndMacro 
@@ -1817,7 +1755,7 @@ CompilerIf Not Defined( widgets, #PB_Module )
       Declare.b IsContainer( *this )
       Declare.l Type( *this )
       Declare.l GetType( *this )
-      Declare.i ID( Index )
+      ; Declare.i ID( Index )
       Declare.l Index( *this )
       
       Declare.b HideItem( *this, item.l, state.b )
@@ -1834,8 +1772,8 @@ CompilerIf Not Defined( widgets, #PB_Module )
       Declare   ResizeRootWindow( *this, X.l, Y.l, Width.l, Height.l )
       Declare.b Resize( *this, ix.l, iy.l, iwidth.l, iheight.l, scale.b = 1 )
       ;
-      Declare   Alignment( *this, align.q, mode.q = 0 )
-      Declare.i SetAlign( *this, mode.q, left.q = 0, top.q = 0, right.q = 0, bottom.q = 0, update.b = 1 )
+      Declare.q GetAlignment( *this._s_WIDGET )
+      Declare   SetAlignment( *this._s_WIDGET, mode.q, left.q = 0, top.q = 0, right.q = 0, bottom.q = 0, update.b = 1 )
       Declare.i SetAttach( *this, *parent, mode.a )
       Declare   SetChildrenBounds( *this, state.b )
       Declare   SetMoveBounds( *this, MinimumX.l = #PB_Ignore, MinimumY.l = #PB_Ignore, MaximumX.l = #PB_Ignore, MaximumY.l = #PB_Ignore )
@@ -2033,8 +1971,8 @@ CompilerIf Not Defined( DD, #PB_Module )
    XIncludeFile "include/DD.pbi"
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 2033
-; FirstLine = 2015
-; Folding = ----------------------------------------
+; CursorPosition = 517
+; FirstLine = 510
+; Folding = ------------------8---------------------
 ; EnableXP
 ; DPIAware

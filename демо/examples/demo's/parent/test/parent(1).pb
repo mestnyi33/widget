@@ -7,26 +7,27 @@ Global i, *w._s_widget, *p1,*p2._s_widget, *ch
       Define line.s
       ;\\
       Debug "---->>"
-      ForEach widgets( )
-         ;Debug widgets( )\class
+         If StartEnum(Root())
+       ;Debug widget(  )\class
          line = "  "
          
-         If widgets( )\BeforeWidget( )
-            line + widgets( )\BeforeWidget( )\class +" <<  "    ;  +"_"+widgets( )\BeforeWidget( )\text\string
+         If widget(  )\BeforeWidget( )
+            line + widget(  )\BeforeWidget( )\class +" <<  "    ;  +"_"+widgets( )\BeforeWidget( )\text\string
          Else
             line + "-------- <<  " 
          EndIf
          
-         line + widgets( )\class ; widgets( )\text\string
+         line + widget(  )\class ; widget(  )\text\string
          
-         If widgets( )\AfterWidget( )
-            line +"  >> "+ widgets( )\AfterWidget( )\class ;+"_"+widgets( )\AfterWidget( )\text\string
+         If widget(  )\AfterWidget( )
+            line +"  >> "+ widget(  )\AfterWidget( )\class ;+"_"+widgets( )\AfterWidget( )\text\string
          Else
             line + "  >> --------" 
          EndIf
          
          Debug line
-      Next
+    StopEnum(Root())
+    EndIf
       Debug "<<----"
    EndProcedure
    
@@ -68,12 +69,12 @@ EndProcedure
     ;*w\root = *p2\root
     Show_DEBUG( )
     
-;     ForEach widgets( )
-;       If widgets( ) = *w
-;         widgets( )\root = *p2\root
+;     ForEach widget(  )
+;       If widget(  ) = *w
+;         widget(  )\root = *p2\root
 ;       EndIf
 ;       
-;       Debug  ""+widgets( )\root +" "+ *p2\root +" - "+ widgets( )\text\string
+;       Debug  ""+widgets( )\root +" "+ *p2\root +" - "+ widget(  )\text\string
 ;     Next
             
     Bind(change, @events_widgets())
@@ -81,7 +82,8 @@ EndProcedure
     WaitClose( )
     ; Repeat : Until WaitWindowEvent() = #PB_Event_CloseWindow
   EndIf
-; IDE Options = PureBasic 6.12 LTS (Windows - x64)
+; IDE Options = PureBasic 6.40 (Windows - x64)
+; CursorPosition = 9
 ; Folding = --
 ; EnableXP
 ; DPIAware

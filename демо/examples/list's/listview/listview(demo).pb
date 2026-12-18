@@ -90,10 +90,7 @@ Procedure events_widgets()
       Debug  ""+Index(EventWidget( ))+" - widget Change "+GetState(EventWidget( )) +" "+ WidgetEventItem( )
       
     Case #__event_LeftClick
-      Debug  ""+Index(EventWidget( ))+" - widget LeftClick "+GetState(EventWidget( )) +" "+ WidgetEventItem( )
-      
-    Case #__event_Left2Click
-      Debug  ""+Index(EventWidget( ))+" - widget LeftDoubleClick "+GetState(EventWidget( )) +" "+ WidgetEventItem( )
+      Debug  ""+Index(EventWidget( ))+" - widget Left"+Str(MouseClick( )) +"Click "+GetState(EventWidget( )) +" "+ WidgetEventItem( )
       
     Case #__event_RightClick
       Debug  ""+Index(EventWidget( ))+" - widget RightClick "+GetState(EventWidget( )) +" "+ WidgetEventItem( )
@@ -101,18 +98,18 @@ Procedure events_widgets()
   EndSelect
 EndProcedure
 
-Procedure ListViewGadget_(gadget, X,Y,Width,Height,flag=0)
-  Protected g = ListViewGadget(gadget, X,Y,Width,Height,flag)
-  If gadget =- 1 : gadget = g : EndIf
+Procedure ListViewGadget_(Gadget, X,Y,Width,Height,Flag=0)
+  Protected g = ListViewGadget(Gadget, X,Y,Width,Height,Flag)
+  If Gadget =- 1 : Gadget = g : EndIf
   
   CompilerIf #PB_Compiler_OS = #PB_OS_MacOS
     Define RowHeight.CGFloat = 19
     ; CocoaMessage(@RowHeight, GadgetID(0), "rowHeight")
-    CocoaMessage(0, GadgetID(gadget), "setRowHeight:@", @RowHeight)
-    CocoaMessage(0, GadgetID(gadget), "setUsesAlternatingRowBackgroundColors:", #YES)
+    CocoaMessage(0, GadgetID(Gadget), "setRowHeight:@", @RowHeight)
+    CocoaMessage(0, GadgetID(Gadget), "setUsesAlternatingRowBackgroundColors:", #YES)
     
-    If gadget <> 1
-      CocoaMessage(0, GadgetID(gadget), "sizeLastColumnToFit")
+    If Gadget <> 1
+      CocoaMessage(0, GadgetID(Gadget), "sizeLastColumnToFit")
     EndIf
     
   CompilerElse
@@ -198,9 +195,9 @@ If Open(1, 0, 0, 270+270+270, 160+160, "ListViewGadget", #PB_Window_SystemMenu |
   
   Repeat : Until WaitWindowEvent() = #PB_Event_CloseWindow
 EndIf
-; IDE Options = PureBasic 6.12 LTS (Windows - x64)
-; CursorPosition = 98
-; FirstLine = 74
+; IDE Options = PureBasic 6.40 (Windows - x64)
+; CursorPosition = 94
+; FirstLine = 90
 ; Folding = --
 ; EnableXP
 ; DPIAware

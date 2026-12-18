@@ -110,21 +110,21 @@ CompilerIf #PB_Compiler_IsMainFile
       wlist(Hex(12)) = Button(130, 115, 50, 20, "|<<", #PB_Button_Left); proportional
       
       
-      SetAlign(wlist(Hex(2)), 0, 0,1,0,#__FLAG_proportional )    
-      SetAlign(wlist(Hex(3)), 0, 0,0,1,0 )
-      SetAlign(wlist(Hex(4)), 0, 1,#__FLAG_proportional,1,1 )
+      SetAlignment(wlist(Hex(2)), 0, 0,1,0,#__FLAG_proportional )    
+      SetAlignment(wlist(Hex(3)), 0, 0,0,1,0 )
+      SetAlignment(wlist(Hex(4)), 0, 1,#__FLAG_proportional,1,1 )
       
-      SetAlign(wlist(Hex(44)), 0, 0,1,0,0 )
-      SetAlign(wlist(Hex(5)), 0, #__FLAG_proportional,0,#__FLAG_proportional,1 )
+      SetAlignment(wlist(Hex(44)), 0, 0,1,0,0 )
+      SetAlignment(wlist(Hex(5)), 0, #__FLAG_proportional,0,#__FLAG_proportional,1 )
       
-      SetAlign(wlist(Hex(6)), 0, 1,0,#__FLAG_proportional,1 )
-      SetAlign(wlist(Hex(7)), 0, #__FLAG_proportional,0,1,1 )
+      SetAlignment(wlist(Hex(6)), 0, 1,0,#__FLAG_proportional,1 )
+      SetAlignment(wlist(Hex(7)), 0, #__FLAG_proportional,0,1,1 )
       
-      SetAlign(wlist(Hex(8)), 0, 1,0,0,1 )
-      SetAlign(wlist(Hex(9)), 0, 1,0,0,1 )
-      SetAlign(wlist(Hex(10)), 0, 1,0,1,1 )
-      SetAlign(wlist(Hex(11)), 0, 0,0,1,1 )
-      SetAlign(wlist(Hex(12)), 0, 0,0,1,1 )
+      SetAlignment(wlist(Hex(8)), 0, 1,0,0,1 )
+      SetAlignment(wlist(Hex(9)), 0, 1,0,0,1 )
+      SetAlignment(wlist(Hex(10)), 0, 1,0,1,1 )
+      SetAlignment(wlist(Hex(11)), 0, 0,0,1,1 )
+      SetAlignment(wlist(Hex(12)), 0, 0,0,1,1 )
       
       ResizeWindow(Window, #PB_Ignore, #PB_Ignore, 260,260)
    EndProcedure
@@ -151,20 +151,20 @@ CompilerIf #PB_Compiler_IsMainFile
       
       Define position = 1;#__FLAG_AutoSize
       Define mode = #__FLAG_AutoSize
-      SetAlign( wlist(Hex(1)), mode, position,0,0,0 )
-      SetAlign( wlist(Hex(2)), mode, 0,position,0,0 )
-      SetAlign( wlist(Hex(3)), mode, 0,0,position,0 )
-      SetAlign( wlist(Hex(4)), mode, 0,0,0,position )
+      SetAlignment( wlist(Hex(1)), mode, position,0,0,0 )
+      SetAlignment( wlist(Hex(2)), mode, 0,position,0,0 )
+      SetAlignment( wlist(Hex(3)), mode, 0,0,position,0 )
+      SetAlignment( wlist(Hex(4)), mode, 0,0,0,position )
       
-      SetAlign( wlist(Hex(6)), mode, position,position,0,0 )
-      SetAlign( wlist(Hex(7)), mode, 0,position,position,0 )
-      SetAlign( wlist(Hex(8)), mode, position,0,0,position )
-      SetAlign( wlist(Hex(9)), mode, 0,0,position,position )
+      SetAlignment( wlist(Hex(6)), mode, position,position,0,0 )
+      SetAlignment( wlist(Hex(7)), mode, 0,position,position,0 )
+      SetAlignment( wlist(Hex(8)), mode, position,0,0,position )
+      SetAlignment( wlist(Hex(9)), mode, 0,0,position,position )
       
-      SetAlign( wlist(Hex(10)), mode, position,0,position,0 )
-      SetAlign( wlist(Hex(11)), mode, 0,position,0,position )
+      SetAlignment( wlist(Hex(10)), mode, position,0,position,0 )
+      SetAlignment( wlist(Hex(11)), mode, 0,position,0,position )
       
-      SetAlign( wlist(Hex(5)), #__FLAG_center ) ; , 0,0,0,0 )
+      SetAlignment( wlist(Hex(5)), #__FLAG_center ) ; , 0,0,0,0 )
       
       
       ResizeWindow(Window, #PB_Ignore, #PB_Ignore, 249,129)
@@ -200,28 +200,28 @@ CompilerIf #PB_Compiler_IsMainFile
       CloseList()
       
       
-      SetAlign(wlist(Hex(1)), #__FLAG_full|#__FLAG_left ) 
-      SetAlign(wlist(Hex(2)), #__FLAG_full|#__FLAG_top ) 
-      SetAlign(wlist(Hex(3)), #__FLAG_full|#__FLAG_right )              
-      SetAlign(wlist(Hex(4)), #__FLAG_full|#__FLAG_bottom )      
-      ;     SetAlign(wlist(Hex(1)), #__FLAG_full, 1,0,0,0 ) 
-      ;     SetAlign(wlist(Hex(2)), #__FLAG_full, 0,1,0,0 ) 
-      ;     SetAlign(wlist(Hex(3)), #__FLAG_full, 0,0,1,0 )              
-      ;     SetAlign(wlist(Hex(4)), #__FLAG_full, 0,0,0,1 )      
+      SetAlignment(wlist(Hex(1)), #__FLAG_full|#__FLAG_left ) 
+      SetAlignment(wlist(Hex(2)), #__FLAG_full|#__FLAG_top ) 
+      SetAlignment(wlist(Hex(3)), #__FLAG_full|#__FLAG_right )              
+      SetAlignment(wlist(Hex(4)), #__FLAG_full|#__FLAG_bottom )      
+      ;     SetAlignment(wlist(Hex(1)), #__FLAG_full, 1,0,0,0 ) 
+      ;     SetAlignment(wlist(Hex(2)), #__FLAG_full, 0,1,0,0 ) 
+      ;     SetAlignment(wlist(Hex(3)), #__FLAG_full, 0,0,1,0 )              
+      ;     SetAlignment(wlist(Hex(4)), #__FLAG_full, 0,0,0,1 )      
       
-      SetAlign(wlist(Hex(11)), #__FLAG_full, 1,0,0,0 ) 
-      SetAlign(wlist(Hex(22)), #__FLAG_full, 0,1,0,0 ) 
-      SetAlign(wlist(Hex(33)), #__FLAG_full, 0,0,1,0 )              
-      SetAlign(wlist(Hex(44)), #__FLAG_full, 0,0,0,1 )      
+      SetAlignment(wlist(Hex(11)), #__FLAG_full, 1,0,0,0 ) 
+      SetAlignment(wlist(Hex(22)), #__FLAG_full, 0,1,0,0 ) 
+      SetAlignment(wlist(Hex(33)), #__FLAG_full, 0,0,1,0 )              
+      SetAlignment(wlist(Hex(44)), #__FLAG_full, 0,0,0,1 )      
       
-      SetAlign(wlist(Hex(5)), #__FLAG_full )
+      SetAlignment(wlist(Hex(5)), #__FLAG_full )
       
-      SetAlign(wlist(Hex(51)), #__FLAG_full, 1,0,0,0 ) 
-      SetAlign(wlist(Hex(52)), #__FLAG_full, 0,1,0,0 ) 
-      SetAlign(wlist(Hex(53)), #__FLAG_full, 0,0,1,0 )              
-      SetAlign(wlist(Hex(54)), #__FLAG_full, 0,0,0,1 )      
+      SetAlignment(wlist(Hex(51)), #__FLAG_full, 1,0,0,0 ) 
+      SetAlignment(wlist(Hex(52)), #__FLAG_full, 0,1,0,0 ) 
+      SetAlignment(wlist(Hex(53)), #__FLAG_full, 0,0,1,0 )              
+      SetAlignment(wlist(Hex(54)), #__FLAG_full, 0,0,0,1 )      
       
-      SetAlign(wlist(Hex(55)), #__FLAG_full )
+      SetAlignment(wlist(Hex(55)), #__FLAG_full )
       
       ResizeWindow(Window, #PB_Ignore, #PB_Ignore, 370,229) ;460,360)
    EndProcedure
@@ -256,28 +256,28 @@ CompilerIf #PB_Compiler_IsMainFile
       ;     SetFrame(wlist(Hex(1)), 10 )
       ;     SetFrame(wlist(Hex(55)), 1 )
       
-      SetAlign(wlist(Hex(1)), #__FLAG_full|#__FLAG_left ) 
-      SetAlign(wlist(Hex(2)), #__FLAG_full|#__FLAG_top ) 
-      SetAlign(wlist(Hex(3)), #__FLAG_full|#__FLAG_right )              
-      SetAlign(wlist(Hex(4)), #__FLAG_full|#__FLAG_bottom )      
-      ;     SetAlign(wlist(Hex(1)), #__FLAG_full, 1,0,0,0 ) 
-      ;     SetAlign(wlist(Hex(2)), #__FLAG_full, 0,1,0,0 ) 
-      ;     SetAlign(wlist(Hex(3)), #__FLAG_full, 0,0,1,0 )              
-      ;     SetAlign(wlist(Hex(4)), #__FLAG_full, 0,0,0,1 )      
+      SetAlignment(wlist(Hex(1)), #__FLAG_full|#__FLAG_left ) 
+      SetAlignment(wlist(Hex(2)), #__FLAG_full|#__FLAG_top ) 
+      SetAlignment(wlist(Hex(3)), #__FLAG_full|#__FLAG_right )              
+      SetAlignment(wlist(Hex(4)), #__FLAG_full|#__FLAG_bottom )      
+      ;     SetAlignment(wlist(Hex(1)), #__FLAG_full, 1,0,0,0 ) 
+      ;     SetAlignment(wlist(Hex(2)), #__FLAG_full, 0,1,0,0 ) 
+      ;     SetAlignment(wlist(Hex(3)), #__FLAG_full, 0,0,1,0 )              
+      ;     SetAlignment(wlist(Hex(4)), #__FLAG_full, 0,0,0,1 )      
       
-      SetAlign(wlist(Hex(11)), #__FLAG_full, 1,0,0,0 ) 
-      SetAlign(wlist(Hex(22)), #__FLAG_full, 0,1,0,0 ) 
-      SetAlign(wlist(Hex(33)), #__FLAG_full, 0,0,1,0 )              
-      SetAlign(wlist(Hex(44)), #__FLAG_full, 0,0,0,1 )      
+      SetAlignment(wlist(Hex(11)), #__FLAG_full, 1,0,0,0 ) 
+      SetAlignment(wlist(Hex(22)), #__FLAG_full, 0,1,0,0 ) 
+      SetAlignment(wlist(Hex(33)), #__FLAG_full, 0,0,1,0 )              
+      SetAlignment(wlist(Hex(44)), #__FLAG_full, 0,0,0,1 )      
       
-      SetAlign(wlist(Hex(5)), #__FLAG_full )
+      SetAlignment(wlist(Hex(5)), #__FLAG_full )
       
-      SetAlign(wlist(Hex(51)), #__FLAG_full, 1,0,0,0 ) 
-      SetAlign(wlist(Hex(52)), #__FLAG_full, 0,1,0,0 ) 
-      SetAlign(wlist(Hex(53)), #__FLAG_full, 0,0,1,0 )              
-      SetAlign(wlist(Hex(54)), #__FLAG_full, 0,0,0,1 )      
+      SetAlignment(wlist(Hex(51)), #__FLAG_full, 1,0,0,0 ) 
+      SetAlignment(wlist(Hex(52)), #__FLAG_full, 0,1,0,0 ) 
+      SetAlignment(wlist(Hex(53)), #__FLAG_full, 0,0,1,0 )              
+      SetAlignment(wlist(Hex(54)), #__FLAG_full, 0,0,0,1 )      
       
-      SetAlign(wlist(Hex(55)), #__FLAG_full )
+      SetAlignment(wlist(Hex(55)), #__FLAG_full )
       
       ResizeWindow(Window, #PB_Ignore, #PB_Ignore, 460,360)
    EndProcedure
@@ -308,29 +308,29 @@ CompilerIf #PB_Compiler_IsMainFile
       
       CloseList()
       
-      SetAlign(wlist(Hex(1)), #__FLAG_AutoSize|#__FLAG_left ) 
-      SetAlign(wlist(Hex(2)), #__FLAG_AutoSize|#__FLAG_top ) 
-      SetAlign(wlist(Hex(3)), #__FLAG_AutoSize|#__FLAG_right )              
-      SetAlign(wlist(Hex(4)), #__FLAG_AutoSize|#__FLAG_bottom )      
-      ;     SetAlign(wlist(Hex(1)), #__FLAG_AutoSize, 1,0,0,0 ) 
-      ;     SetAlign(wlist(Hex(2)), #__FLAG_AutoSize, 0,1,0,0 ) 
-      ;     SetAlign(wlist(Hex(3)), #__FLAG_AutoSize, 0,0,1,0 )              
-      ;     SetAlign(wlist(Hex(4)), #__FLAG_AutoSize, 0,0,0,1 )      
+      SetAlignment(wlist(Hex(1)), #__FLAG_AutoSize|#__FLAG_left ) 
+      SetAlignment(wlist(Hex(2)), #__FLAG_AutoSize|#__FLAG_top ) 
+      SetAlignment(wlist(Hex(3)), #__FLAG_AutoSize|#__FLAG_right )              
+      SetAlignment(wlist(Hex(4)), #__FLAG_AutoSize|#__FLAG_bottom )      
+      ;     SetAlignment(wlist(Hex(1)), #__FLAG_AutoSize, 1,0,0,0 ) 
+      ;     SetAlignment(wlist(Hex(2)), #__FLAG_AutoSize, 0,1,0,0 ) 
+      ;     SetAlignment(wlist(Hex(3)), #__FLAG_AutoSize, 0,0,1,0 )              
+      ;     SetAlignment(wlist(Hex(4)), #__FLAG_AutoSize, 0,0,0,1 )      
       
-      SetAlign(wlist(Hex(11)), #__FLAG_AutoSize, 1,0,0,0 ) 
-      SetAlign(wlist(Hex(22)), #__FLAG_AutoSize, 0,1,0,0 ) 
-      SetAlign(wlist(Hex(33)), #__FLAG_AutoSize, 0,0,1,0 )              
-      SetAlign(wlist(Hex(44)), #__FLAG_AutoSize, 0,0,0,1 )      
+      SetAlignment(wlist(Hex(11)), #__FLAG_AutoSize, 1,0,0,0 ) 
+      SetAlignment(wlist(Hex(22)), #__FLAG_AutoSize, 0,1,0,0 ) 
+      SetAlignment(wlist(Hex(33)), #__FLAG_AutoSize, 0,0,1,0 )              
+      SetAlignment(wlist(Hex(44)), #__FLAG_AutoSize, 0,0,0,1 )      
       
       
-      SetAlign(wlist(Hex(5)), #__FLAG_AutoSize )
+      SetAlignment(wlist(Hex(5)), #__FLAG_Full )
       
-      SetAlign(wlist(Hex(51)), #__FLAG_AutoSize, 1,0,0,0 ) 
-      SetAlign(wlist(Hex(52)), #__FLAG_AutoSize, 0,1,0,0 ) 
-      SetAlign(wlist(Hex(53)), #__FLAG_AutoSize, 0,0,1,0 )              
-      SetAlign(wlist(Hex(54)), #__FLAG_AutoSize, 0,0,0,1 )      
+      SetAlignment(wlist(Hex(51)), #__FLAG_AutoSize, 1,0,0,0 ) 
+      SetAlignment(wlist(Hex(52)), #__FLAG_AutoSize, 0,1,0,0 ) 
+      SetAlignment(wlist(Hex(53)), #__FLAG_AutoSize, 0,0,1,0 )              
+      SetAlignment(wlist(Hex(54)), #__FLAG_AutoSize, 0,0,0,1 )      
       ;     
-      SetAlign(wlist(Hex(55)), #__FLAG_AutoSize )
+      SetAlignment(wlist(Hex(55)), #__FLAG_Full )
       
       ResizeWindow(Window, #PB_Ignore, #PB_Ignore, 370,229) ;460,360)
    EndProcedure
@@ -357,56 +357,56 @@ CompilerIf #PB_Compiler_IsMainFile
       wlist(Hex(9)) = Button(Width-130, Height-50, 120, 40, "bottom&right")
       
       ;\\ OK example - 1
-      SetAlign( wlist(Hex(6)), #__FLAG_proportional, 1,1,0,0 )
-      SetAlign( wlist(Hex(2)), #__FLAG_proportional, 0,1,0,0 )
-      SetAlign( wlist(Hex(7)), #__FLAG_proportional, 0,1,1,0 )
+      SetAlignment( wlist(Hex(6)), #__FLAG_proportional, 1,1,0,0 )
+      SetAlignment( wlist(Hex(2)), #__FLAG_proportional, 0,1,0,0 )
+      SetAlignment( wlist(Hex(7)), #__FLAG_proportional, 0,1,1,0 )
       
-      SetAlign( wlist(Hex(1)), #__FLAG_proportional, 1,0,0,0 )
-      SetAlign( wlist(Hex(5)), #__FLAG_proportional ) ; , 0,0,0,0 )
-      SetAlign( wlist(Hex(3)), #__FLAG_proportional, 0,0,1,0 )
+      SetAlignment( wlist(Hex(1)), #__FLAG_proportional, 1,0,0,0 )
+      SetAlignment( wlist(Hex(5)), #__FLAG_proportional ) ; , 0,0,0,0 )
+      SetAlignment( wlist(Hex(3)), #__FLAG_proportional, 0,0,1,0 )
       
-      SetAlign( wlist(Hex(8)), #__FLAG_proportional, 1,0,0,1 )
-      SetAlign( wlist(Hex(4)), #__FLAG_proportional, 0,0,0,1 )
-      SetAlign( wlist(Hex(9)), #__FLAG_proportional, 0,0,1,1 )
+      SetAlignment( wlist(Hex(8)), #__FLAG_proportional, 1,0,0,1 )
+      SetAlignment( wlist(Hex(4)), #__FLAG_proportional, 0,0,0,1 )
+      SetAlignment( wlist(Hex(9)), #__FLAG_proportional, 0,0,1,1 )
       
       ;      ;\\ Ok example - 2
-      ;     SetAlign( wlist(Hex(6)), #__FLAG_proportional|#__FLAG_top|#__FLAG_left )
-      ;     SetAlign( wlist(Hex(2)), #__FLAG_proportional|#__FLAG_top )
-      ;     SetAlign( wlist(Hex(7)), #__FLAG_proportional|#__FLAG_top|#__FLAG_right )
+      ;     SetAlignment( wlist(Hex(6)), #__FLAG_proportional|#__FLAG_top|#__FLAG_left )
+      ;     SetAlignment( wlist(Hex(2)), #__FLAG_proportional|#__FLAG_top )
+      ;     SetAlignment( wlist(Hex(7)), #__FLAG_proportional|#__FLAG_top|#__FLAG_right )
       ;     
-      ;     SetAlign( wlist(Hex(1)), #__FLAG_proportional|#__FLAG_left )
-      ;     SetAlign( wlist(Hex(5)), #__FLAG_proportional )
-      ;     SetAlign( wlist(Hex(3)), #__FLAG_proportional|#__FLAG_right )
+      ;     SetAlignment( wlist(Hex(1)), #__FLAG_proportional|#__FLAG_left )
+      ;     SetAlignment( wlist(Hex(5)), #__FLAG_proportional )
+      ;     SetAlignment( wlist(Hex(3)), #__FLAG_proportional|#__FLAG_right )
       ;     
-      ;     SetAlign( wlist(Hex(8)), #__FLAG_proportional|#__FLAG_bottom|#__FLAG_left )
-      ;     SetAlign( wlist(Hex(4)), #__FLAG_proportional|#__FLAG_bottom )
-      ;     SetAlign( wlist(Hex(9)), #__FLAG_proportional|#__FLAG_bottom|#__FLAG_right )
+      ;     SetAlignment( wlist(Hex(8)), #__FLAG_proportional|#__FLAG_bottom|#__FLAG_left )
+      ;     SetAlignment( wlist(Hex(4)), #__FLAG_proportional|#__FLAG_bottom )
+      ;     SetAlignment( wlist(Hex(9)), #__FLAG_proportional|#__FLAG_bottom|#__FLAG_right )
       ;    
       ;     ;\\ OK example - 3
-      ;     SetAlign( wlist(Hex(6)), 0, 0                    ,0                    ,#__FLAG_proportional,#__FLAG_proportional )
-      ;     SetAlign( wlist(Hex(2)), 0, #__FLAG_proportional,0                    ,#__FLAG_proportional,#__FLAG_proportional )
-      ;     SetAlign( wlist(Hex(7)), 0, #__FLAG_proportional,0                    ,0                    ,#__FLAG_proportional )
+      ;     SetAlignment( wlist(Hex(6)), 0, 0                    ,0                    ,#__FLAG_proportional,#__FLAG_proportional )
+      ;     SetAlignment( wlist(Hex(2)), 0, #__FLAG_proportional,0                    ,#__FLAG_proportional,#__FLAG_proportional )
+      ;     SetAlignment( wlist(Hex(7)), 0, #__FLAG_proportional,0                    ,0                    ,#__FLAG_proportional )
       ;     
-      ;     SetAlign( wlist(Hex(1)), 0, 0                    ,#__FLAG_proportional,#__FLAG_proportional,#__FLAG_proportional )
-      ;     SetAlign( wlist(Hex(5)), 0, #__FLAG_proportional,#__FLAG_proportional,#__FLAG_proportional,#__FLAG_proportional )
-      ;     SetAlign( wlist(Hex(3)), 0, #__FLAG_proportional,#__FLAG_proportional,0                    ,#__FLAG_proportional )
+      ;     SetAlignment( wlist(Hex(1)), 0, 0                    ,#__FLAG_proportional,#__FLAG_proportional,#__FLAG_proportional )
+      ;     SetAlignment( wlist(Hex(5)), 0, #__FLAG_proportional,#__FLAG_proportional,#__FLAG_proportional,#__FLAG_proportional )
+      ;     SetAlignment( wlist(Hex(3)), 0, #__FLAG_proportional,#__FLAG_proportional,0                    ,#__FLAG_proportional )
       ;     
-      ;     SetAlign( wlist(Hex(8)), 0, 0                    ,#__FLAG_proportional,#__FLAG_proportional,0 )
-      ;     SetAlign( wlist(Hex(4)), 0, #__FLAG_proportional,#__FLAG_proportional,#__FLAG_proportional,0 )
-      ;     SetAlign( wlist(Hex(9)), 0, #__FLAG_proportional,#__FLAG_proportional,0                    ,0 )
+      ;     SetAlignment( wlist(Hex(8)), 0, 0                    ,#__FLAG_proportional,#__FLAG_proportional,0 )
+      ;     SetAlignment( wlist(Hex(4)), 0, #__FLAG_proportional,#__FLAG_proportional,#__FLAG_proportional,0 )
+      ;     SetAlignment( wlist(Hex(9)), 0, #__FLAG_proportional,#__FLAG_proportional,0                    ,0 )
       
       ;     ;\\ example - 4
-      ;     SetAlign( wlist(Hex(6)), #__FLAG_proportional, -5,-5,0,0 )
-      ;     SetAlign( wlist(Hex(2)), #__FLAG_proportional, 0,-5,0,0 )
-      ;     SetAlign( wlist(Hex(7)), #__FLAG_proportional, 0,-5,-5,0 )
+      ;     SetAlignment( wlist(Hex(6)), #__FLAG_proportional, -5,-5,0,0 )
+      ;     SetAlignment( wlist(Hex(2)), #__FLAG_proportional, 0,-5,0,0 )
+      ;     SetAlignment( wlist(Hex(7)), #__FLAG_proportional, 0,-5,-5,0 )
       ;     
-      ;     SetAlign( wlist(Hex(1)), #__FLAG_proportional, -5,0,0,0 )
-      ;     SetAlign( wlist(Hex(5)), #__FLAG_proportional ) ; , 0,0,0,0 )
-      ;     SetAlign( wlist(Hex(3)), #__FLAG_proportional, 0,0,-5,0 )
+      ;     SetAlignment( wlist(Hex(1)), #__FLAG_proportional, -5,0,0,0 )
+      ;     SetAlignment( wlist(Hex(5)), #__FLAG_proportional ) ; , 0,0,0,0 )
+      ;     SetAlignment( wlist(Hex(3)), #__FLAG_proportional, 0,0,-5,0 )
       ;     
-      ;     SetAlign( wlist(hex(8)), #__FLAG_proportional, -5,0,0,-5 )
-      ;     SetAlign( wlist(Hex(4)), #__FLAG_proportional, 0,0,0,-5 )
-      ;     SetAlign( wlist(Hex(9)), #__FLAG_proportional, 0,0,-5,-5 )
+      ;     SetAlignment( wlist(hex(8)), #__FLAG_proportional, -5,0,0,-5 )
+      ;     SetAlignment( wlist(Hex(4)), #__FLAG_proportional, 0,0,0,-5 )
+      ;     SetAlignment( wlist(Hex(9)), #__FLAG_proportional, 0,0,-5,-5 )
       
       ResizeWindow(Window, #PB_Ignore, #PB_Ignore, 249,129);490,390)
    EndProcedure
@@ -433,24 +433,24 @@ CompilerIf #PB_Compiler_IsMainFile
       wlist(Hex(9)) = Button(Width-130, Height-50, 120, 40, "bottom&right")
       
       ;      ;\\ Ok example - 1
-      ;     SetAlign( wlist(Hex(2)), #__FLAG_center|#__FLAG_proportional|#__FLAG_top )
-      ;     SetAlign( wlist(Hex(1)), #__FLAG_center|#__FLAG_proportional|#__FLAG_left )
-      ;     SetAlign( wlist(Hex(5)), #__FLAG_center )
-      ;     SetAlign( wlist(Hex(3)), #__FLAG_center|#__FLAG_proportional|#__FLAG_right )
-      ;     SetAlign( wlist(Hex(4)), #__FLAG_center|#__FLAG_proportional|#__FLAG_bottom )
+      ;     SetAlignment( wlist(Hex(2)), #__FLAG_center|#__FLAG_proportional|#__FLAG_top )
+      ;     SetAlignment( wlist(Hex(1)), #__FLAG_center|#__FLAG_proportional|#__FLAG_left )
+      ;     SetAlignment( wlist(Hex(5)), #__FLAG_center )
+      ;     SetAlignment( wlist(Hex(3)), #__FLAG_center|#__FLAG_proportional|#__FLAG_right )
+      ;     SetAlignment( wlist(Hex(4)), #__FLAG_center|#__FLAG_proportional|#__FLAG_bottom )
       
       ;\\ OK example - 3
-      SetAlign( wlist(Hex(6)), 0, 1,1,#__FLAG_proportional,#__FLAG_proportional )
-      SetAlign( wlist(Hex(2)), 0, 0,1,0,#__FLAG_proportional )
-      SetAlign( wlist(Hex(7)), 0, #__FLAG_proportional,1,1,#__FLAG_proportional )
+      SetAlignment( wlist(Hex(6)), 0, 1,1,#__FLAG_proportional,#__FLAG_proportional )
+      SetAlignment( wlist(Hex(2)), 0, 0,1,0,#__FLAG_proportional )
+      SetAlignment( wlist(Hex(7)), 0, #__FLAG_proportional,1,1,#__FLAG_proportional )
       
-      SetAlign( wlist(Hex(1)), 0, 1,0,#__FLAG_proportional,0 )
-      SetAlign( wlist(Hex(5)), #__FLAG_center ) ; , 0,0,0,0 )
-      SetAlign( wlist(Hex(3)), 0, #__FLAG_proportional,0,1,0 )
+      SetAlignment( wlist(Hex(1)), 0, 1,0,#__FLAG_proportional,0 )
+      SetAlignment( wlist(Hex(5)), #__FLAG_center ) ; , 0,0,0,0 )
+      SetAlignment( wlist(Hex(3)), 0, #__FLAG_proportional,0,1,0 )
       
-      SetAlign( wlist(Hex(8)), 0, 1,#__FLAG_proportional,#__FLAG_proportional,1 )
-      SetAlign( wlist(Hex(4)), 0, 0,#__FLAG_proportional,0,1 )
-      SetAlign( wlist(Hex(9)), 0, #__FLAG_proportional,#__FLAG_proportional,1,1 )
+      SetAlignment( wlist(Hex(8)), 0, 1,#__FLAG_proportional,#__FLAG_proportional,1 )
+      SetAlignment( wlist(Hex(4)), 0, 0,#__FLAG_proportional,0,1 )
+      SetAlignment( wlist(Hex(9)), 0, #__FLAG_proportional,#__FLAG_proportional,1,1 )
       
       ResizeWindow(Window, #PB_Ignore, #PB_Ignore, 249,129) ;690,490)
    EndProcedure
@@ -463,8 +463,8 @@ CompilerIf #PB_Compiler_IsMainFile
       wlist(Hex(102)) = Button(10, 50, 80, 30, "left (full|AutoSize)")
       
       ; Передаем оба взаимоисключающих флага одновременно
-      SetAlign( wlist(Hex(101)), #__FLAG_full | #__FLAG_AutoSize | #__FLAG_top )
-      SetAlign( wlist(Hex(102)), #__FLAG_full | #__FLAG_AutoSize | #__FLAG_left )
+      SetAlignment( wlist(Hex(101)), #__FLAG_full | #__FLAG_AutoSize | #__FLAG_top )
+      SetAlignment( wlist(Hex(102)), #__FLAG_full | #__FLAG_AutoSize | #__FLAG_left )
       
       ResizeWindow(Window, #PB_Ignore, #PB_Ignore, 400, 250)
    EndProcedure
@@ -487,11 +487,11 @@ CompilerIf #PB_Compiler_IsMainFile
       Define tree_container = Window( 10, 10, 230-hfs,  325-vfs, "", #PB_Window_SystemMenu)
       tree_view = Tree(10, 10, 230-hfs-20,  325-vfs-20)  : CloseList( )
       
-      SetAlign(tree_container, 0, 1,1,1,1 )
-      SetAlign(tree_view, 0, 1,1,1,1 )
+      SetAlignment(tree_container, 0, 1,1,1,1 )
+      SetAlignment(tree_view, 0, 1,1,1,1 )
       
-      SetAlign(tree_button1, 0, 1,0,1,1 )
-      SetAlign(tree_button2, 0, 1,0,1,1 )
+      SetAlignment(tree_button1, 0, 1,0,1,1 )
+      SetAlignment(tree_button2, 0, 1,0,1,1 )
       
       ResizeWindow(Window, #PB_Ignore, #PB_Ignore, 260,400)
    EndProcedure
@@ -552,8 +552,8 @@ CompilerIf #PB_Compiler_IsMainFile
    Until gQuit
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 505
-; FirstLine = 427
-; Folding = ---7-
+; CursorPosition = 493
+; FirstLine = 471
+; Folding = -----
 ; EnableXP
 ; DPIAware

@@ -106,6 +106,7 @@ CompilerIf #PB_Compiler_IsMainFile
          Protected Height = DesktopUnscaledY(*row\height)
          
          PropertiesButton_Free(*g2)
+         ;*g2\container = 1
          OpenList(*g2)
          *this = Button(X,Y,Width,Height, *row\txt(0)\str)
          CloseList()
@@ -313,8 +314,8 @@ CompilerIf #PB_Compiler_IsMainFile
    EndIf
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 109
-; FirstLine = 105
+; CursorPosition = 108
+; FirstLine = 96
 ; Folding = ---------
 ; EnableXP
 ; DPIAware

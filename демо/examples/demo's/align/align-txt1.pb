@@ -1,4 +1,4 @@
-XIncludeFile "../../../../widgets.pbi" 
+﻿XIncludeFile "../../../../widgets.pbi" 
 
 CompilerIf #PB_Compiler_IsMainFile
    EnableExplicit
@@ -31,7 +31,7 @@ CompilerIf #PB_Compiler_IsMainFile
    Procedure TestAlign( X,Y,Width,Height, txt$, flags=0, align.q=0 )
       Protected._s_WIDGET *g = Button( X,Y,Width,Height, txt$, flags);|#__FLAG_TextMultiLine )
       
-      Alignment( *g, align )
+      SetAlignment( *g, align )
       Bind(*g, @Test_Events( ), #__event_LeftClick)
    EndProcedure
    
@@ -63,8 +63,8 @@ CompilerIf #PB_Compiler_IsMainFile
    EndIf
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 31
-; FirstLine = 28
+; CursorPosition = 29
+; FirstLine = 29
 ; Folding = --
 ; EnableXP
 ; DPIAware

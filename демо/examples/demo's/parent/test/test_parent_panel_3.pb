@@ -71,19 +71,19 @@
 ;       
 ;       Define line.s
 ;       Debug "---->>"
-;       ForEach widgets( )
-;          line = "  ";+ widgets( )\class +" "
+;       ForEach widget(  )
+;          line = "  ";+ widget(  )\class +" "
 ;          
-;          If widgets( )\BeforeWidget( )
-;             line + widgets( )\BeforeWidget( )\class +" <<  "    ;  +"_"+widgets( )\BeforeWidget( )\text\string
+;          If widget(  )\BeforeWidget( )
+;             line + widget(  )\BeforeWidget( )\class +" <<  "    ;  +"_"+widgets( )\BeforeWidget( )\text\string
 ;          Else
 ;             line + "-------- <<  " 
 ;          EndIf
 ;          
-;          line + widgets( )\class ; widgets( )\text\string
+;          line + widget(  )\class ; widget(  )\text\string
 ;          
-;          If widgets( )\AfterWidget( )
-;             line +"  >> "+ widgets( )\AfterWidget( )\class ;+"_"+widgets( )\AfterWidget( )\text\string
+;          If widget(  )\AfterWidget( )
+;             line +"  >> "+ widget(  )\AfterWidget( )\class ;+"_"+widgets( )\AfterWidget( )\text\string
 ;          Else
 ;             line + "  >> --------" 
 ;          EndIf
@@ -152,35 +152,36 @@ CompilerIf #PB_Compiler_IsMainFile
       EndIf
       
       Debug "----all childrens-----"
-      ForEach widgets( )
-         Debug  ""+widgets( )\class ;+" "+ widgets( )\FirstWidget( ) +" "+ widgets( )\BeforeWidget( ) +" "+ widgets( )\AfterWidget( ) +" "+ widgets( )\LastWidget( )
-      Next
-      
+ If StartEnum(Root())
+    Debug "  "+ widget(   )\class
+    StopEnum(Root())
+    EndIf      
       ;\\ 
       Define line.s
       Debug "---->>"
-      ForEach widgets( )
-         line = "  ";+ widgets( )\class +" "
+       If StartEnum(Root())
+      line = "  ";+ widget(  )\class +" "
          
-         If widgets( )\BeforeWidget( )
-            line + widgets( )\BeforeWidget( )\class +" <<  "    ;  +"_"+widgets( )\BeforeWidget( )\text\string
+         If widget(  )\BeforeWidget( )
+            line + widget(  )\BeforeWidget( )\class +" <<  "    ;  +"_"+widgets( )\BeforeWidget( )\text\string
          Else
             line + "-------- <<  " 
          EndIf
          
-         line + widgets( )\class ; widgets( )\text\string
+         line + widget(  )\class ; widget(  )\text\string
          
-         If widgets( )\AfterWidget( )
-            line +"  >> "+ widgets( )\AfterWidget( )\class ;+"_"+widgets( )\AfterWidget( )\text\string
+         If widget(  )\AfterWidget( )
+            line +"  >> "+ widget(  )\AfterWidget( )\class ;+"_"+widgets( )\AfterWidget( )\text\string
          Else
             line + "  >> --------" 
          EndIf
          
          Debug line
-      Next
-      Debug "<<----"
+      StopEnum(Root())
+   EndIf 
+   Debug "<<----"
       
-      Debug ""+root()\FirstWidget( )\class +" <<<< "+ root()\class +" >>>> "+ root()\lastWidget( )\class
+      Debug ""+Root()\FirstWidget( )\class +" <<<< "+ Root()\class +" >>>> "+ Root()\lastWidget( )\class
       
       ;\\
       ;       result
@@ -189,7 +190,7 @@ CompilerIf #PB_Compiler_IsMainFile
    EndIf   
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 148
-; FirstLine = 144
-; Folding = -
+; CursorPosition = 179
+; FirstLine = 170
+; Folding = --
 ; EnableXP

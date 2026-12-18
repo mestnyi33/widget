@@ -71,10 +71,7 @@ Procedure events_widgets()
       Debug  ""+Index(EventWidget( ))+" - widget Change "+GetState(EventWidget( )) +" "+ WidgetEventItem( )
       
     Case #__event_LeftClick
-      Debug  ""+Index(EventWidget( ))+" - widget LeftClick "+GetState(EventWidget( )) +" "+ WidgetEventItem( )
-      
-    Case #__event_Left2Click
-      Debug  ""+Index(EventWidget( ))+" - widget LeftDoubleClick "+GetState(EventWidget( )) +" "+ WidgetEventItem( )
+      Debug  ""+Index(EventWidget( ))+" - widget Left"+Str(MouseClick( )) +"Click "+GetState(EventWidget( )) +" "+ WidgetEventItem( )
       
     Case #__event_RightClick
       Debug  ""+Index(EventWidget( ))+" - widget RightClick "+GetState(EventWidget( )) +" "+ WidgetEventItem( )
@@ -158,9 +155,9 @@ If Open(0, 0, 0, 270+270+270, 160+160, "ListViewGadget", #PB_Window_SystemMenu |
   
   Repeat : Until WaitWindowEvent() = #PB_Event_CloseWindow
 EndIf
-; IDE Options = PureBasic 6.30 - C Backend (MacOS X - x64)
-; CursorPosition = 16
-; FirstLine = 12
+; IDE Options = PureBasic 6.40 (Windows - x64)
+; CursorPosition = 75
+; FirstLine = 71
 ; Folding = --
 ; EnableXP
 ; DPIAware

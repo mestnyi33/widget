@@ -46,14 +46,8 @@ CompilerIf #PB_Compiler_IsMainFile
                   Debug "drag - "+class
                   
                Case #__event_LeftClick
-                  Debug "click - "+class
-                  
-               Case #__event_Left2Click
-                  Debug "2click - "+class
-                  
-               Case #__event_Left3Click
-                  Debug "3click - "+class
-                  
+                  Debug ""+Str(MouseClick( )) +"click - "+class
+                
             EndSelect
             
       EndSelect
@@ -73,7 +67,7 @@ CompilerIf #PB_Compiler_IsMainFile
       EndIf
    EndProcedure
    
-   Procedure OpenDemo( ID, flag=0 )
+   Procedure OpenDemo( ID, Flag=0 )
       Static X,Y
       Open( ID, X,Y,200,200,"win"+Str(ID), #PB_Window_SystemMenu);|flag)
       Button(40,40,200-80,55, "win"+Str(ID)+"-btn1")
@@ -93,9 +87,9 @@ CompilerIf #PB_Compiler_IsMainFile
       event = WaitWindowEvent(1)
    Until event = #PB_Event_CloseWindow
 CompilerEndIf
-; IDE Options = PureBasic 6.21 (Windows - x64)
-; CursorPosition = 20
-; FirstLine = 16
+; IDE Options = PureBasic 6.40 (Windows - x64)
+; CursorPosition = 50
+; FirstLine = 65
 ; Folding = --
 ; EnableXP
 ; DPIAware

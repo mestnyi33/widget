@@ -158,7 +158,7 @@ CompilerIf #PB_Compiler_IsMainFile
                               If *row\ColorState( ) = #__s_2 : *row\ColorState( ) = #__s_0 : EndIf
                            EndIf
                         Else
-                           If *g\RowPressed( ) = *row 
+                           If PressedRow( *g ) = *row 
                               ;\\  Expanded/Collapsed
                               Select *g
                                  Case *g1 : SetItemState(*g2, *row\rindex, GetItemState(*g, *row\rindex))
@@ -461,8 +461,8 @@ CompilerIf #PB_Compiler_IsMainFile
    WaitClose(@all_events())
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 91
-; FirstLine = 59
-; Folding = v4++-------
+; CursorPosition = 90
+; FirstLine = 44
+; Folding = v4+--------
 ; EnableXP
 ; DPIAware

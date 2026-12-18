@@ -113,11 +113,11 @@ CompilerIf Not Defined(Structures, #PB_Module)
       ;--     ALIGN
       Structure _s_ALIGN Extends _s_COORDINATE
          autodock._s_COORDINATE
-         update.b
          left.b
          top.b
          right.b
          bottom.b
+         dock.b
       EndStructure
       ;--     CARET
       Structure _s_CARET Extends _s_COORDINATE
@@ -719,11 +719,11 @@ CompilerIf Not Defined(Structures, #PB_Module)
          *widget._s_WIDGET             ; enumerate widget
          *popup._s_POPUP
          *opened._s_PARENT             ; last opened-list element
-         
-         mouse._s_mouse                ; mouse( )\
+        mouse._s_mouse                ; mouse( )\
          keyboard._s_KEYBOARD          ; keyboard( )\
          Sticky._s_STICKY              ; sticky( )\
          event._s_EVENT
+        Map  KeyID.i( )
       EndStructure
       ;}
       
@@ -735,8 +735,8 @@ CompilerIf Not Defined(Structures, #PB_Module)
    EndModule
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 683
-; FirstLine = 666
+; CursorPosition = 725
+; FirstLine = 695
 ; Folding = ---------z-
 ; Optimizer
 ; EnableXP

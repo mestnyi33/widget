@@ -23,7 +23,7 @@ EndProcedure
 ; Shows possible flags of ButtonGadget in action...
 If Open(0, 0, 0, 222, 470, "ButtonGadgets", #PB_Window_SystemMenu | #PB_Window_ScreenCentered)
   
-  SetData(root( ), 1 )
+  SetData(Root( ), 1 )
   *p2 = Container(10, 10, 200, 200) : SetData(*p2, 2 )
   CloseList()
   
@@ -54,41 +54,42 @@ If Open(0, 0, 0, 222, 470, "ButtonGadgets", #PB_Window_SystemMenu | #PB_Window_S
   Debug "after " + *bb\AfterWidget( )
   
   Debug ""
-  ForEach widgets( )
-    If widgets( )\parent
-      If widgets( )\BeforeWidget( )
-        before = Str( widgets( )\BeforeWidget( )\data )
+   If StartEnum(Root())
+      If widget(  )\parent
+      If widget(  )\BeforeWidget( )
+        before = Str( widget(  )\BeforeWidget( )\data )
       EndIf
-      If widgets( )\AfterWidget( )
-        after = Str( widgets( )\AfterWidget( )\data )
+      If widget(  )\AfterWidget( )
+        after = Str( widget(  )\AfterWidget( )\data )
       Else
         after = "  "
       EndIf
       
-      If widgets( )\LastWidget( )
-        last = Str( widgets( )\LastWidget( )\data )
+      If widget(  )\LastWidget( )
+        last = Str( widget(  )\LastWidget( )\data )
       Else
         last = "  "
       EndIf
       
-      parent = Str( widgets( )\parent\data )
-      If widgets( )\parent\FirstWidget( )
-        parentfirst = Str( widgets( )\parent\FirstWidget( )\data )
+      parent = Str( widget(  )\parent\data )
+      If widget(  )\parent\FirstWidget( )
+        parentfirst = Str( widget(  )\parent\FirstWidget( )\data )
       EndIf
-      If widgets( )\parent\LastWidget( )
-        parentlast = Str( widgets( )\parent\LastWidget( )\data )
+      If widget(  )\parent\LastWidget( )
+        parentlast = Str( widget(  )\parent\LastWidget( )\data )
       EndIf
     
-    If widgets( )\FirstWidget( )
-      first = Str( widgets( )\FirstWidget( )\data )
+    If widget(  )\FirstWidget( )
+      first = Str( widget(  )\FirstWidget( )\data )
     EndIf
     
-    Debug  " "+ parentfirst +" ||<< "+ first + " |<< " + before +" << "+ widgets( )\data +" >> "+ after +" >>| "+ last +" >>|| "+ parentlast +" - "+ root()\data +" - "+ parent
+    Debug  " "+ parentfirst +" ||<< "+ first + " |<< " + before +" << "+ widget(  )\data +" >> "+ after +" >>| "+ last +" >>|| "+ parentlast +" - "+ Root()\data +" - "+ parent
      Else
-      Debug " "+widgets( )\data +" - "+ widgets( )\x +" "+ widgets( )\width
+      Debug " "+ widget(  )\data +" - "+ widget(  )\x +" "+ widget(  )\width
     EndIf
      
-  Next
+    StopEnum(Root())
+    EndIf
   
   
   SetParent(*w, *p2)
@@ -107,50 +108,51 @@ If Open(0, 0, 0, 222, 470, "ButtonGadgets", #PB_Window_SystemMenu | #PB_Window_S
   Debug "after " + *bb\AfterWidget( )
   
   Debug ""
-  ForEach widgets( )
-    If widgets( )\parent
-      If widgets( )\BeforeWidget( )
-        before = Str( widgets( )\BeforeWidget( )\data )
+ If StartEnum(Root())
+ If widget(  )\parent
+      If widget(  )\BeforeWidget( )
+        before = Str( widget(  )\BeforeWidget( )\data )
       EndIf
-      If widgets( )\AfterWidget( )
-        after = Str( widgets( )\AfterWidget( )\data )
+      If widget(  )\AfterWidget( )
+        after = Str( widget(  )\AfterWidget( )\data )
       Else
         after = "  "
       EndIf
       
-      If widgets( )\LastWidget( )
-        last = Str( widgets( )\LastWidget( )\data )
+      If widget(  )\LastWidget( )
+        last = Str( widget(  )\LastWidget( )\data )
       Else
         last = "  "
       EndIf
       
-      parent = Str( widgets( )\parent\data )
-      If widgets( )\parent\FirstWidget( )
-      parentfirst = Str( widgets( )\parent\FirstWidget( )\data )
+      parent = Str( widget(  )\parent\data )
+      If widget(  )\parent\FirstWidget( )
+      parentfirst = Str( widget(  )\parent\FirstWidget( )\data )
     EndIf
-    If widgets( )\parent\LastWidget( )
-      parentlast = Str( widgets( )\parent\LastWidget( )\data )
+    If widget(  )\parent\LastWidget( )
+      parentlast = Str( widget(  )\parent\LastWidget( )\data )
     EndIf 
     
-    If widgets( )\FirstWidget( )
-      first = Str( widgets( )\FirstWidget( )\data )
+    If widget(  )\FirstWidget( )
+      first = Str( widget(  )\FirstWidget( )\data )
     EndIf
     
-    Debug  " "+ parentfirst +" ||<< "+ first + " |<< " + before +" << "+ widgets( )\data +" >> "+ after +" >>| "+ last +" >>|| "+ parentlast +" - "+ root()\data +" - "+ parent
+    Debug  " "+ parentfirst +" ||<< "+ first + " |<< " + before +" << "+ widget(  )\data +" >> "+ after +" >>| "+ last +" >>|| "+ parentlast +" - "+ Root()\data +" - "+ parent
      Else
-      Debug " "+widgets( )\data +" - "+ widgets( )\x +" "+ widgets( )\width
+      Debug " "+ widget( )\data +" - "+ widget(  )\x +" "+ widget(  )\width
     EndIf
      
-  Next
-  
+     StopEnum(Root())
+ EndIf
+ 
   Bind(*b, @events_widgets())
   
   WaitClose( )
   ; Repeat : Until WaitWindowEvent() = #PB_Event_CloseWindow
 EndIf
-; IDE Options = PureBasic 6.12 LTS (Windows - x64)
-; CursorPosition = 135
-; FirstLine = 108
+; IDE Options = PureBasic 6.40 (Windows - x64)
+; CursorPosition = 141
+; FirstLine = 132
 ; Folding = ----
 ; EnableXP
 ; DPIAware

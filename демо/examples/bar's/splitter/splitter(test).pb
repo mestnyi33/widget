@@ -1072,8 +1072,8 @@ Procedure new_widget_events( )
                HideBarButtons( ide_TOOLBAR, #False )
                ;
                If StartEnum(*g)
-                  If widgets( )\anchors\group\show
-                     SetItemState( ide_inspector_VIEW, GetData( widgets( )), #PB_Tree_Selected )
+                  If widget( )\anchors\group\show
+                     SetItemState( ide_inspector_VIEW, GetData( widget( )), #PB_Tree_Selected )
                   EndIf
                   StopEnum( )
                EndIf
@@ -1370,9 +1370,9 @@ Procedure   ide_file_new( )
    ;    SetPosition( form, #PB_List_After, ide_design_CODE )
    ;    
    ;    Debug "---"
-   ;    ForEach widgets( )
+   ;    ForEach widget(  )
    ;       If IsChild(widgets( ), ide_design_PANEL) 
-   ;          Debug ""+widgets( )\class +" "+ widgets( )\level +" "+ widgets( )\tabindex
+   ;          Debug ""+widgets( )\class +" "+ widget( )\level +" "+ widget( )\tabindex
    ;       EndIf
    ;    Next
    ;    Debug "---"
@@ -1743,11 +1743,11 @@ Procedure   ide_menu_events(  )
          ;          AddElement( *copy( ) ) 
          ;    *copy.allocate( widget, ( ) )
          ;    CopyStructure( *i, *copy( ), _s_WIDGET)
-         ChangeCurrentElement( widgets( ), a_focused( )\address )
-         ;CopyList( widgets( ), *copy( ))
-         ;MergeLists( widgets( ), *copy( ))
-         SplitList( widgets( ), *copy( ))
-         Debug ListSize(*copy( ))
+         ;ChangeCurrentElement( widget(  ), a_focused( )\address )
+         ;CopyList( widget(  ), *copy( ))
+         ;MergeLists( widget(  ), *copy( ))
+;          SplitList( widget(  ), *copy( ))
+;          Debug ListSize(*copy( ))
          
          ;new_widget_delete( a_focused( ) )
          
@@ -1975,8 +1975,8 @@ DataSection
    image_group_height:     : IncludeBinary "group/group_height.png"
 EndDataSection
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 1862
-; FirstLine = 1851
+; CursorPosition = 1749
+; FirstLine = 1733
 ; Folding = -------------------------------------
 ; EnableXP
 ; DPIAware

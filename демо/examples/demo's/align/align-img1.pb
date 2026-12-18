@@ -87,7 +87,7 @@ CompilerIf #PB_Compiler_IsMainFile
       *g = Button( X,Y,Width,Height, txt$, flags) : SetImage( *g, img )
       ;*g = ButtonImage( X,Y,Width,Height, img, flags) : SetText( *g, txt$ )
       
-      Alignment( *g, align )
+      SetAlignment( *g, align )
       Bind(*g, @Test_Events( ), #__event_LeftClick)
    EndProcedure
    
@@ -112,11 +112,11 @@ CompilerIf #PB_Compiler_IsMainFile
       ;  
       ;  
       change_text = Editor(10, 685, Width, 40)
-      Alignment( change_text, #__FLAG_left|#__FLAG_right)
+      SetAlignment( change_text, #__FLAG_left|#__FLAG_right)
       Bind(change_text, @Change_Events( ), #__event_Change)
       
       change_img = Button(10, 725, Width, 25, "change image size", #PB_Button_Toggle )
-      Alignment( change_img, #__FLAG_left|#__FLAG_right)
+      SetAlignment( change_img, #__FLAG_left|#__FLAG_right)
       Bind(change_img, @Click_Events( ), #__event_LeftClick)
       
       Repeat
@@ -134,8 +134,8 @@ CompilerIf #PB_Compiler_IsMainFile
    EndIf
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 84
-; FirstLine = 81
+; CursorPosition = 118
+; FirstLine = 97
 ; Folding = ---
 ; EnableXP
 ; DPIAware

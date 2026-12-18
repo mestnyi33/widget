@@ -13,24 +13,24 @@ CompilerIf #PB_Compiler_IsMainFile
     End
   EndIf
   
-  a_init(root())
+  a_init(Root())
   
   
   ;\\
   ;Define *g = window(50,50,100,100, "window", #PB_Window_SystemMenu|#__flag_autosize) : SetClass(*g, "window")
-  Define *g = window(50,50,400,400, "window", #PB_Window_SystemMenu) : SetClass(*g, "window")
+  Define *g = Window(50,50,400,400, "window", #PB_Window_SystemMenu) : SetClass(*g, "window")
   
   ;\\
-  Define *g0 = window(10,10,200,200, "form_0-window", #PB_Window_SystemMenu, *g) : SetClass(*g0, "form_0")
+  Define *g0 = Window(10,10,200,200, "form_0-window", #PB_Window_SystemMenu, *g) : SetClass(*g0, "form_0")
   
   ;\\
-  Define *g1 = window(30,10,200,200, "form_1-form_0", #PB_Window_SystemMenu, *g0) : SetClass(*g1, "form_1")
+  Define *g1 = Window(30,10,200,200, "form_1-form_0", #PB_Window_SystemMenu, *g0) : SetClass(*g1, "form_1")
   Button(10,10,100,30,"button_1_0") : SetClass(widget(), GetText(widget()))
   Button(10,50,100,30,"button_1_1") : SetClass(widget(), GetText(widget()))
   Button(10,90,100,30,"button_1_2") : SetClass(widget(), GetText(widget()))
   
   ;\\
-  Define *g2 = window(50,10,200,200, "form_2-form_1", #PB_Window_SystemMenu, *g1) : SetClass(*g2, "form_2")
+  Define *g2 = Window(50,10,200,200, "form_2-form_1", #PB_Window_SystemMenu, *g1) : SetClass(*g2, "form_2")
   Button(10,10,100,30,"button_2_0") : SetClass(widget(), GetText(widget()))
   Button(10,50,100,30,"button_2_1") : SetClass(widget(), GetText(widget()))
   Button(10,90,100,30,"button_2_2") : SetClass(widget(), GetText(widget()))
@@ -44,14 +44,16 @@ CompilerIf #PB_Compiler_IsMainFile
   
   
   Debug "---->>"
-  ForEach widgets( )
-    Debug "  "+ widgets(  )\parent\class +" <- "+ widgets(  )\class
-  Next
+  If StartEnum(Root())
+    Debug "  "+ widget(   )\parent\class +" <- "+ widget(   )\class
+    StopEnum(Root())
+    EndIf
   Debug "<<----"
   
   WaitClose( )
 CompilerEndIf
-; IDE Options = PureBasic 6.21 (Windows - x64)
-; CursorPosition = 7
+; IDE Options = PureBasic 6.40 (Windows - x64)
+; CursorPosition = 48
+; FirstLine = 34
 ; Folding = -
 ; EnableXP

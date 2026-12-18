@@ -37,16 +37,11 @@ CompilerIf #PB_Compiler_IsMainFile
 ;         Debug  ""+Index(EventWidget())+" "+GetClass(EventWidget())+" - event( STATUS ) "+GetState(EventWidget()) +" "+ WidgetEventItem()
         
       Case #__event_LeftClick
-        Debug  ""+Index(EventWidget())+" "+GetClass(EventWidget())+" - event( LEFTCLICK ) "+GetState(EventWidget()) +" "+ WidgetEventItem()
-        
-      Case #__event_Left2Click
-        Debug  ""+Index(EventWidget())+" "+GetClass(EventWidget())+" - event( LEFT2CLICK ) "+GetState(EventWidget()) +" "+ WidgetEventItem()
+        Debug  ""+Index(EventWidget())+" "+GetClass(EventWidget())+" - event( LEFT"+Str(MouseClick( )) +"CLICK ) "+GetState(EventWidget()) +" "+ WidgetEventItem()
         
       Case #__event_RightClick
-        Debug  ""+Index(EventWidget())+" "+GetClass(EventWidget())+" - event( RIGHTCLICK ) "+GetState(EventWidget()) +" "+ WidgetEventItem()
+        Debug  ""+Index(EventWidget())+" "+GetClass(EventWidget())+" - event( RIGHT"+Str(MouseClick( )) +"CLICK ) "+GetState(EventWidget()) +" "+ WidgetEventItem()
         
-      Case #__event_Right2Click
-        Debug  ""+Index(EventWidget())+" "+GetClass(EventWidget())+" - event( RIGHT2CLICK ) "+GetState(EventWidget()) +" "+ WidgetEventItem()
         
     EndSelect
   EndProcedure
@@ -85,9 +80,9 @@ CompilerIf #PB_Compiler_IsMainFile
     Repeat : Until WaitWindowEvent() = #PB_Event_CloseWindow
   EndIf
 CompilerEndIf
-; IDE Options = PureBasic 6.12 LTS (Windows - x64)
-; CursorPosition = 36
-; FirstLine = 21
+; IDE Options = PureBasic 6.40 (Windows - x64)
+; CursorPosition = 44
+; FirstLine = 25
 ; Folding = --
 ; EnableXP
 ; DPIAware

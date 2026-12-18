@@ -41,9 +41,9 @@ CompilerIf #PB_Compiler_IsMainFile
         
         If *eventWidget = *dropbutton And Not MousePress(*EventWidget)
            Button( X(*eventWidget)+5, Y(*eventWidget)+5, 30, 30, "new" )
-           Bind(Widget( ), @events_widgets(), #__event_MouseEnter)
-           Bind(Widget( ), @events_widgets(), #__event_LeftDown)
-           Bind(Widget( ), @events_widgets(), #__event_MouseLeave)
+           Bind(widget( ), @events_widgets(), #__event_MouseEnter)
+           Bind(widget( ), @events_widgets(), #__event_LeftDown)
+           Bind(widget( ), @events_widgets(), #__event_MouseLeave)
         EndIf
       
       Case #__event_LeftDown
@@ -54,8 +54,8 @@ CompilerIf #PB_Compiler_IsMainFile
         AddItem(*view, -1, Space + "down <<" + Trim(GetText(*eventWidget)) + ">>")
         
       Case #__event_LeftUp    : AddItem(*view, -1, Space + " up <<" + Trim(GetText(*eventWidget)) + ">>")
-      Case #__event_LeftClick       : AddItem(*view, -1, Space + "  click <<" + Trim(GetText(*eventWidget)) + ">>") : _2click + 1
-      Case #__event_Left2Click : AddItem(*view, -1, Space + "   2_click <<" + Trim(GetText(*eventWidget)) + ">>") : _2click = 2
+      Case #__event_LeftClick       : AddItem(*view, -1, Space + "  "+Str(MouseClick( )) +"_click <<" + Trim(GetText(*eventWidget)) + ">>") : _2click + 1
+      ;Case #__event_Left 2 Click : AddItem(*view, -1, Space + "   2_click <<" + Trim(GetText(*eventWidget)) + ">>") : _2click = 2
     EndSelect
     
     SetState(*view, CountItems(*view) - 1)
@@ -109,8 +109,8 @@ CompilerEndIf
 ;   leave <<drop>>
 ; enter <<drag>>
 ; leave <<drag>>
-; IDE Options = PureBasic 6.30 (Windows - x64)
-; CursorPosition = 51
-; FirstLine = 37
+; IDE Options = PureBasic 6.40 (Windows - x64)
+; CursorPosition = 57
+; FirstLine = 44
 ; Folding = --
 ; EnableXP

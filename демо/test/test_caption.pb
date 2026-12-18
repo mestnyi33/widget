@@ -33,7 +33,7 @@ CompilerIf #PB_Compiler_IsMainFile
       ;*g\index + 2
       ;SetParent(*g, *this);,#PB_Ignore)
       If Flag & #__FLAG_AutoSize
-         SetAlign( *g, 0, #__FLAG_AutoSize,1,#__FLAG_AutoSize,0, 0 )              
+         SetAlignment( *g, 0, #__FLAG_AutoSize,1,#__FLAG_AutoSize,0, 0 )              
       EndIf
       ;Resize( *this, #PB_Ignore, #PB_Ignore, #PB_Ignore, #PB_Ignore )
    EndProcedure
@@ -83,8 +83,8 @@ CompilerIf #PB_Compiler_IsMainFile
    EndIf
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 27
-; FirstLine = 20
+; CursorPosition = 35
+; FirstLine = 31
 ; Folding = --
 ; EnableXP
 ; DPIAware

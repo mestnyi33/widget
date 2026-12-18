@@ -1,4 +1,4 @@
-XIncludeFile "../../../widgets.pbi"
+XIncludeFile "../../widgets.pbi"
 
 CompilerIf #PB_Compiler_IsMainFile
    UseWidgets( )
@@ -13,22 +13,22 @@ CompilerIf #PB_Compiler_IsMainFile
       If position = 1
          *g = Button( 0,0,Height,0, Text.s, Flag|#__FLAG_Vertical )
          SetParent( *g, *this, #PB_Ignore )
-         SetAlign( *g, 0, 1,#__FLAG_auto,0,#__FLAG_auto, 0 )              
+         SetAlignment( *g, 0, 1,#__FLAG_auto,0,#__FLAG_auto, 0 )              
       EndIf
       If position = 2
          *g = Button( 0,0,0,Height, Text.s, Flag )
          SetParent( *g, *this, #PB_Ignore )
-         SetAlign( *g, 0, #__FLAG_auto,1,#__FLAG_auto,0, 0 )              
+         SetAlignment( *g, 0, #__FLAG_auto,1,#__FLAG_auto,0, 0 )              
       EndIf
       If position = 3
          *g = Button( 0,0,Height,0, Text.s, Flag|#__FLAG_Vertical|#__FLAG_invert )
          SetParent( *g, *this, #PB_Ignore )
-         SetAlign( *g, 0, 0,#__FLAG_auto,1,#__FLAG_auto, 0 )              
+         SetAlignment( *g, 0, 0,#__FLAG_auto,1,#__FLAG_auto, 0 )              
       EndIf
       If position = 4
          *g = Button( 0,80,100,Height, Text.s, Flag )
          SetParent( *g, *this, #PB_Ignore )
-         SetAlign( *g, 0, #__FLAG_auto,0,#__FLAG_auto,1, 0 )              
+         SetAlignment( *g, 0, #__FLAG_auto,0,#__FLAG_auto,1, 0 )              
       EndIf
    EndProcedure
    
@@ -54,8 +54,6 @@ CompilerIf #PB_Compiler_IsMainFile
    WaitClose( )
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 46
-; FirstLine = 23
 ; Folding = --
 ; EnableXP
 ; DPIAware

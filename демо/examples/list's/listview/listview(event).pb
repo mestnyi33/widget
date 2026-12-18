@@ -23,22 +23,22 @@ XIncludeFile "../../../../widgets.pbi"
 ;XIncludeFile "../../empty.pb"
 UseWidgets( )
  
- Procedure ListViewGadget_(gadget, X,Y,Width,Height,Flag=0)
-  Protected g = ListViewGadget(gadget, X,Y,Width,Height,Flagflag)
-  If gadget =- 1 : gadget = g : EndIf
+ Procedure ListViewGadget_(Gadget, X,Y,Width,Height,Flag=0)
+  Protected g = ListViewGadget(Gadget, X,Y,Width,Height,Flagflag)
+  If Gadget =- 1 : Gadget = g : EndIf
   
   CompilerIf #PB_Compiler_OS = #PB_OS_MacOS
     Define RowHeight.CGFloat = 20
     ; CocoaMessage(@RowHeight, GadgetID(0), "rowHeight")
-    CocoaMessage(0, GadgetID(gadget), "setRowHeight:@", @RowHeight)
-    CocoaMessage(0, GadgetID(gadget), "setUsesAlternatingRowBackgroundColors:", #YES)
+    CocoaMessage(0, GadgetID(Gadget), "setRowHeight:@", @RowHeight)
+    CocoaMessage(0, GadgetID(Gadget), "setUsesAlternatingRowBackgroundColors:", #YES)
     
-    CocoaMessage(0, GadgetID(gadget), "sizeLastColumnToFit")
+    CocoaMessage(0, GadgetID(Gadget), "sizeLastColumnToFit")
  
   CompilerElse
   CompilerEndIf
   
-  ProcedureReturn gadget
+  ProcedureReturn Gadget
 EndProcedure
 
 
@@ -71,10 +71,7 @@ Procedure events_widgets()
       Debug  ""+Index(EventWidget( ))+" - widget Change "+GetState(EventWidget( )) +" "+ WidgetEventItem( )
       
     Case #__event_LeftClick
-      Debug  ""+Index(EventWidget( ))+" - widget LeftClick "+GetState(EventWidget( )) +" "+ WidgetEventItem( )
-      
-    Case #__event_Left2Click
-      Debug  ""+Index(EventWidget( ))+" - widget LeftDoubleClick "+GetState(EventWidget( )) +" "+ WidgetEventItem( )
+      Debug  ""+Index(EventWidget( ))+" - widget Left"+Str(MouseClick( )) +"Click "+GetState(EventWidget( )) +" "+ WidgetEventItem( )
       
     Case #__event_RightClick
       Debug  ""+Index(EventWidget( ))+" - widget RightClick "+GetState(EventWidget( )) +" "+ WidgetEventItem( )
@@ -173,9 +170,9 @@ If Open(0, 0, 0, 270+260, 160+150+150, "listviewGadget", #PB_Window_SystemMenu |
   ;
   Repeat : Until WaitWindowEvent() = #PB_Event_CloseWindow
 EndIf
-; IDE Options = PureBasic 6.30 - C Backend (MacOS X - x64)
-; CursorPosition = 93
-; FirstLine = 60
+; IDE Options = PureBasic 6.40 (Windows - x64)
+; CursorPosition = 75
+; FirstLine = 62
 ; Folding = --
 ; EnableXP
 ; DPIAware

@@ -59,26 +59,27 @@ CompilerIf #PB_Compiler_IsMainFile
       Define line.s
       ;\\
       Debug "---->>"
-      ForEach widgets( )
-         ;Debug widgets( )\class
+         If StartEnum(Root())
+        ;Debug widget(  )\class
          line = "  "
          
-         If widgets( )\BeforeWidget( )
-            line + widgets( )\BeforeWidget( )\class +" <<  "    ;  +"_"+widgets( )\BeforeWidget( )\text\string
+         If widget(  )\BeforeWidget( )
+            line + widget(  )\BeforeWidget( )\class +" <<  "    ;  +"_"+widgets( )\BeforeWidget( )\text\string
          Else
             line + "-------- <<  " 
          EndIf
          
-         line + widgets( )\class +"_"+ widgets( )\tabindex;( ) ; TabAddIndex( ) ; tab\page
+         line + widget(  )\class +"_"+ widget(  )\tabindex;( ) ; TabAddIndex( ) ; tab\page
          
-         If widgets( )\AfterWidget( )
-            line +"  >> "+ widgets( )\AfterWidget( )\class ;+"_"+widgets( )\AfterWidget( )\text\string
+         If widget(  )\AfterWidget( )
+            line +"  >> "+ widget(  )\AfterWidget( )\class ;+"_"+widgets( )\AfterWidget( )\text\string
          Else
             line + "  >> --------" 
          EndIf
          
          Debug line
-      Next
+   StopEnum(Root())
+    EndIf
       Debug "<<----"
    EndProcedure
    
@@ -220,7 +221,7 @@ DataSection
 EndDataSection
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 71
-; FirstLine = 67
+; CursorPosition = 61
+; FirstLine = 51
 ; Folding = --
 ; EnableXP
