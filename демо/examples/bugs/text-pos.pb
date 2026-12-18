@@ -44,8 +44,8 @@ CompilerIf #PB_Compiler_IsMainFile
    WaitClose( )
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 23
-; FirstLine = 13
+; CursorPosition = 14
+; FirstLine = 10
 ; Folding = -
 ; EnableXP
 ; DPIAware

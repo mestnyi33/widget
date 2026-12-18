@@ -514,7 +514,7 @@ CompilerIf Not Defined( widgets, #PB_Module )
       ;    Macro PrevRoot( ) : prev[2] : EndMacro
       
       ;-
-      Macro ID( _key_ID_ ) : ( Bool( FindMapElement( widgets::__GUI\KeyID( ), Str(  _key_ID_  ))) * widgets::__GUI\KeyID( )) : EndMacro
+      Macro ID( _index_ = #PB_Default ) : ( Bool( FindMapElement( widgets::__GUI\ptr( ), Str(  _index_  ))) * widgets::__GUI\ptr( )) : EndMacro
       Macro Root( ): widgets::__GUI\root: EndMacro
       Macro Opened( ): widgets::__GUI\opened: EndMacro ; object list opened container
       Macro Closed( ): widgets::__GUI\closed: EndMacro ; object list opened container
@@ -1971,8 +1971,8 @@ CompilerIf Not Defined( DD, #PB_Module )
    XIncludeFile "include/DD.pbi"
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 517
-; FirstLine = 510
+; CursorPosition = 516
+; FirstLine = 513
 ; Folding = ------------------8---------------------
 ; EnableXP
 ; DPIAware

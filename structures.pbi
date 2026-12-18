@@ -562,8 +562,9 @@ CompilerIf Not Defined(Structures, #PB_Module)
          
          ; placing layout
          StructureUnion
+            ID.i         ; index widget
             Index.i
-            createindex.i         ; index widget
+            createindex.i
          EndStructureUnion
          layer.i               ; z-oreder position
          
@@ -723,7 +724,8 @@ CompilerIf Not Defined(Structures, #PB_Module)
          keyboard._s_KEYBOARD          ; keyboard( )\
          Sticky._s_STICKY              ; sticky( )\
          event._s_EVENT
-        Map  KeyID.i( )
+         
+         Map  ptr.i( )
      EndStructure
       ;}
       
@@ -735,8 +737,8 @@ CompilerIf Not Defined(Structures, #PB_Module)
    EndModule
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 726
-; FirstLine = 695
+; CursorPosition = 566
+; FirstLine = 554
 ; Folding = ---------z-
 ; Optimizer
 ; EnableXP

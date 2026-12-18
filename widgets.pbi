@@ -428,7 +428,7 @@ Module widgets
    EndProcedure
    
    ;-
-   Procedure make_mdi_area( *this._s_PARENT, X.l, Y.l, Width.l, Height.l )
+   Procedure  make_mdi_area( *this._s_PARENT, X.l, Y.l, Width.l, Height.l )
       Protected._s_WIDGET *e
       Protected.l sx = 0, sy = 0, sw = Width, sh = Height
       Protected.l ex, ey, right, bottom
@@ -2028,7 +2028,7 @@ Module widgets
       EndIf
       
       ;
-      If event = #__EVENT_MouseMove
+    If event = #__EVENT_MouseMove
          If a_index( ) And 
             *this\mask & #__MASK_Press And 
             *this\anchors\id[a_index( )] And 
@@ -2038,7 +2038,7 @@ Module widgets
             mh = #PB_Ignore
             
             mx = mouse_x - MousePressX( )
-            my = mouse_y - MousePressY( )
+            my = mouse_y - MousePressY( ) ; - *this\parent\scroll_y( ) <TEMP>
             
             If mouse( )\steps
                mx + ( *this\inner_x( ) % mouse( )\steps ) 
@@ -2067,9 +2067,9 @@ Module widgets
                ;\\ vertical
                Select a_index( )
                   Case #__a_top, #__a_left_top, #__a_right_top ; top
-                     mh = ( ( *this\container_y( ) - my ) + *this\container_height( ) ) - *this\parent\scroll_y( )
+                     mh = ( ( *this\container_y( ) - my ) + *this\container_height( ) ) ; - *this\parent\scroll_y( )
                      If mh <= 0
-                        my = ( *this\container_y( ) + *this\container_height( ) ) - *this\parent\scroll_y( )
+                        my = ( *this\container_y( ) + *this\container_height( ) ) ; - *this\parent\scroll_y( )
                         mh      = 0
                      EndIf
                      If *this\fs
@@ -2093,10 +2093,11 @@ Module widgets
                EndIf
             EndIf
             
-            ;Debug " " + mw + " " + mh
             Protected mx1 = mx, my1 = my, mh1 = mh, mw1 = mw
+            
+              ;Debug " " + mw + " " + mh
             If *this\anchors\group\show
-               If StartNext( *e, *this\parent )
+              If StartNext( *e, *this\parent )
                   If *e\anchors\group\show 
                      If mx1 <> #PB_Ignore
                         mx1 = mx+( *e\anchors\group\x-*this\anchors\group\x )
@@ -2124,6 +2125,7 @@ Module widgets
          EndIf
          
       EndIf
+      
       
       ; -\\ widgets::a_key_events
       If event = #__EVENT_KeyDown
@@ -3760,8 +3762,8 @@ Module widgets
    Macro bar_area_create( _parent_, _scroll_step_, _area_width_, _area_height_, _width_, _height_, _scrollbar_size_, _mode_ = #True )
       If Not _parent_\scroll\bars
          _parent_\scroll\bars = 1
-         _parent_\scroll\v    = Create( _parent_, "[" + _parent_\class + "" + _parent_\createindex + "]", #__TYPE_Scroll, 0, 0, DPIScaled( _scrollbar_size_ ), _height_, #Null$, #__FLAG_child | #__FLAG_Vertical, 0, _area_height_, _height_, ( _scrollbar_size_ ), _scrollbar_size_/2, _scroll_step_ )
-         _parent_\scroll\h    = Create( _parent_, "[" + _parent_\class + "" + _parent_\createindex + "]", #__TYPE_Scroll, 0, 0, _width_, DPIScaled( _scrollbar_size_ ), #Null$, #__FLAG_child, 0, _area_width_, _width_, Bool( _mode_ ) * ( _scrollbar_size_ ),  _scrollbar_size_/2, _scroll_step_ )
+         _parent_\scroll\v    = Create( _parent_, "[" + _parent_\class + "" + _parent_\createindex + "]", #__TYPE_Scroll, 0, 0, DPIScaled( _scrollbar_size_ ), _height_, #Null$, #__FLAG_Child | #__FLAG_Vertical, 0, _area_height_, _height_, ( _scrollbar_size_ ), _scrollbar_size_/2, _scroll_step_ )
+         _parent_\scroll\h    = Create( _parent_, "[" + _parent_\class + "" + _parent_\createindex + "]", #__TYPE_Scroll, 0, 0, _width_, DPIScaled( _scrollbar_size_ ), #Null$, #__FLAG_Child, 0, _area_width_, _width_, Bool( _mode_ ) * ( _scrollbar_size_ ),  _scrollbar_size_/2, _scroll_step_ )
       EndIf
    EndMacro
    
@@ -4077,11 +4079,11 @@ Module widgets
                      Else
                         If StartNext( *e, *p )
                            If *p\scroll\v <> *e And *p\scroll\h <> *e And Not *e\align
-                              If *e\child = -1
+;                               If *e\child = -1
                                  Resize( *e, #PB_Ignore, ( *e\container_y( ) + pageChange ), #PB_Ignore, #PB_Ignore, 0 )
-                              Else
-                                 Resize( *e, #PB_Ignore, ( *e\container_y( ) + pageChange ) - *p\scroll_y( ), #PB_Ignore, #PB_Ignore, 0 )
-                              EndIf
+;                               Else
+;                                  Resize( *e, #PB_Ignore, ( *e\container_y( ) + pageChange ) - *p\scroll_y( ), #PB_Ignore, #PB_Ignore, 0 ) <TEMP>
+;                               EndIf
                            EndIf
                            StopNext( *e )
                         EndIf
@@ -5243,7 +5245,7 @@ Module widgets
          EndIf
          
          *this = Create( *parent, "PopupMenu_"+count, #__TYPE_PopupBar,
-                         0,0,0,0, #Null$, Flag|#__FLAG_vertical | #__FLAG_child, 0, 0, 0, 0, 0, 30 ) ; 
+                         0,0,0,0, #Null$, Flag|#__FLAG_vertical | #__FLAG_Child, 0, 0, 0, 0, 0, 30 ) ; 
          
          count + 1
          *this\owner = *menu
@@ -5262,7 +5264,7 @@ Module widgets
          
          ;
          *this = Create( *parent, "["+*parent\class +"]-"+ ClassFromType( Type ), Type,
-                         0, 0, 0, 0, #Null$, Flag | #__FLAG_child, 0, 0, 0, 0, 0, 30 )
+                         0, 0, 0, 0, #Null$, Flag | #__FLAG_Child, 0, 0, 0, 0, 0, 30 )
          
          If *parent\type = #__TYPE_Panel Or Type = #__TYPE_ToolBar
             *parent\tabbar = *this  
@@ -10965,7 +10967,8 @@ Module widgets
                Y + *lastParent\scroll\v\bar\page\pos
             EndIf
             
-            Resize( *this, X - *parent\scroll_x( ), Y - *parent\scroll_y( ), #PB_Ignore, #PB_Ignore, 0 )
+          ;  Resize( *this, X - *parent\scroll_x( ), Y - *parent\scroll_y( ), #PB_Ignore, #PB_Ignore, 0 ) ; <TEMP>
+            Resize( *this, X - *parent\scroll_x( ), Y, #PB_Ignore, #PB_Ignore, 0 )
          EndIf
          
          If *parent\root
@@ -11867,7 +11870,7 @@ EndProcedure
          EndIf
          ;
          *this\countitems + 1 
-         *window = Window( #PB_Ignore, #PB_Ignore, 280, 180, Text, Flag | #__FLAG_child, *this )
+         *window = Window( #PB_Ignore, #PB_Ignore, 280, 180, Text, Flag | #__FLAG_Child, *this )
          ;
          If IsImage( img )
             If constants::BinaryFlag( Flag, #PB_Window_BorderLess ) 
@@ -11897,7 +11900,7 @@ EndProcedure
       If *this\type = #__TYPE_combobox
          If Not *this\ComboBar( )
             *this\ComboBar( ) = Create( *this, "ComboListView", #__TYPE_tree, 0,0,0,0,"",
-                                        #__FLAG_child | #__FLAG_nobuttons | #__FLAG_nolines|*this\flagmask ) 
+                                        #__FLAG_Child | #__FLAG_nobuttons | #__FLAG_nolines|*this\flagmask ) 
             
             *this\ComboBar( )\fs = 2
             Hide( *this\ComboBar( ), #True )
@@ -13407,7 +13410,7 @@ EndProcedure
                      Case "#__FLAG_bordersingle"         : Flag = Flag | #__FLAG_BorderSingle   
                      Case "#__FLAG_borderless"           : Flag = Flag | #__FLAG_Borderless       
                      Case "#__FLAG_borderflat"           : Flag = Flag | #__FLAG_BorderFlat       
-                     Case "#__FLAG_child"                : Flag = Flag | #__FLAG_Child                   
+                     Case "#__FLAG_Child"                : Flag = Flag | #__FLAG_Child                   
                      Case "#__FLAG_invert"               : Flag = Flag | #__FLAG_Invert                 
                      Case "#__FLAG_vertical"             : Flag = Flag | #__FLAG_Vertical             
                      Case "#__FLAG_transparent"          : Flag = Flag | #__FLAG_Transparent       
@@ -17685,8 +17688,8 @@ EndProcedure
                EndIf
             EndIf
          EndIf
+         
          If is_integral_( *this )
-            *this\createindex   =- 1
             ReParent( *this, *parent )
          Else
             SetParent( *this, *parent, #PB_Default )
@@ -17724,14 +17727,14 @@ EndProcedure
          ; If constants::BinaryFlag( *this\flagmask, #PB_ComboBox_Editable )
          If constants::BinaryFlag( *this\flagmask, #__FLAG_Textreadonly, 0 )
             *this\stringbar = Create( *this, "ComboString", #__TYPE_String,
-                                      0, 0, 0, 0, #Null$, #__FLAG_child | #__FLAG_Borderless )
+                                      0, 0, 0, 0, #Null$, #__FLAG_Child | #__FLAG_Borderless )
          EndIf
       EndIf
       If Type = #__TYPE_Spin
          SetAttribute( *this, #__bar_buttonsize, Size + 5 )
          *this\stringbar = Create( *this, *this\class + "_STRING",
                                    #__TYPE_String, 0, 0, 0, 0, "", ;Str( *param_1 ),
-                                   #__FLAG_child | #__FLAG_Textnumeric | #__FLAG_Borderless | *this\flagmask&~( #__FLAG_invert|#__FLAG_vertical ) )
+                                   #__FLAG_Child | #__FLAG_Textnumeric | #__FLAG_Borderless | *this\flagmask&~( #__FLAG_invert|#__FLAG_vertical ) )
       EndIf
       
    EndProcedure
@@ -17739,7 +17742,7 @@ EndProcedure
    ;-
    Procedure.i Create( *parent._s_PARENT, class.s, Type.w, X.l, Y.l, Width.l, Height.l, Text.s = #Null$, Flag.q = #Null, *param_1 = #Null, *param_2 = #Null, *param_3 = #Null, size.l = 0, round.l = 0, ScrollStep.d = 1.0 )
       Protected img
-      Protected flag_AutoSize.b, flag_Child.b
+      Protected flag_AutoSize.b, flag_integral.b
       Protected *this._s_WIDGET
       Protected *root._s_ROOT
       Protected colors.Structures::_s_COLOR 
@@ -17751,7 +17754,7 @@ EndProcedure
       round = DPIScaled( round )
       colors = colors::_get_colors_( )
       flag_AutoSize = constants::BinaryFlag( Flag, #__FLAG_AutoSize )
-      flag_Child = constants::BinaryFlag( Flag, #__FLAG_Child )
+      flag_integral = constants::BinaryFlag( Flag, #__FLAG_Child )
       
       If *parent 
          *root = *parent\root 
@@ -17779,15 +17782,23 @@ EndProcedure
       EndIf
       
       ;\\
-      Static Index : *this\createindex = Index  : Index + 1
-      __GUI\KeyID( Str( *this\createindex )) = *this
+      Static Index
+      If flag_integral
+         *this\child  = 1
+         *this\createindex = #PB_Ignore
+      Else
+         *this\createindex = Index
+         __GUI\ptr( Str( Index ) ) = *this
+         Index + 1
+      EndIf
+       
+     ;\\
       *this\mask | #__MASK_TabStop
       *this\font  = - 1
       *this\type  = Type
       *this\flagmask  = Flag   
       *this\class  = class
       *this\round  = round
-      *this\child  = flag_child
       *this\color  = colors
       
       If *this\type = #__TYPE_TabBar Or
@@ -18817,13 +18828,13 @@ EndProcedure
             *this\container_x( ) = X
          EndIf
          If Y = #PB_Ignore
-            Y = *this\container_y( )
+            Y = *this\container_y( ) 
          ElseIf *this\parent 
-            If Not *this\child And *this\parent\haschildren 
-               If *this\parent\scroll\v ; *this\parent\container ; combobox bug fixed
-                  Y + *this\parent\scroll_y( )
-               EndIf
-            EndIf
+;             If Not is_integral_(*this) ; Not *this\child And *this\parent\haschildren 
+;                If *this\parent\scroll\v ; *this\parent\container ; combobox bug fixed
+;                   Y + *this\parent\scroll_y( ) <TEMP>
+;                EndIf
+;             EndIf
             *this\container_y( ) = Y 
          EndIf
          
@@ -20967,17 +20978,18 @@ EndProcedure
                         EndIf
                         
                         ;\\
-                        If Not Entered( )\child 
+                        If Not  Entered( )\child  
                            Select a_index( )
                               Case #__a_left, #__a_left_top, #__a_left_bottom, #__a_moved ; left
                                  MousePressX( ) + Entered( )\parent\scroll_x( )
                            EndSelect
-                           
-                           Select a_index( )
-                              Case #__a_top, #__a_left_top, #__a_right_top, #__a_moved ; top
-                                 MousePressY( ) + Entered( )\parent\scroll_y( )
-                           EndSelect
                         EndIf
+;                         If Not is_integral_( Entered( ))
+;                            Select a_index( )
+;                               Case #__a_top, #__a_left_top, #__a_right_top, #__a_moved ; top
+;                                  MousePressY( ) + Entered( )\parent\scroll_y( )
+;                            EndSelect
+;                         EndIf
                      EndIf
                      
                      ;\\
@@ -21033,10 +21045,12 @@ EndProcedure
                      MousePressY( ) - Entered( )\container_y( )
                      ;
                      If Entered( )\parent
-                        If Not Entered( )\child
+                        If Not Entered( )\child  
                            MousePressX( ) - Entered( )\parent\scroll_x( )
-                           MousePressY( ) - Entered( )\parent\scroll_y( )
                         EndIf
+;                         If Not is_integral_( Entered( ))
+;                            MousePressY( ) - Entered( )\parent\scroll_y( )
+;                         EndIf
                      EndIf
                   EndIf
                EndIf
@@ -23471,6 +23485,7 @@ EndProcedure
          Select event 
             Case #__EVENT_MouseMove
                If *this\title\mask & #__MASK_Hover And  *this\mask & #__MASK_Press And Not *this\anchors
+                  ; ProcedureReturn Resize( *this, CanvasMouseX( ) - MousePressX( ), CanvasMouseY( ) - MousePressY( ) - *this\parent\scroll_y( ), #PB_Ignore, #PB_Ignore, 0 )<TEMP>
                   ProcedureReturn Resize( *this, CanvasMouseX( ) - MousePressX( ), CanvasMouseY( ) - MousePressY( ), #PB_Ignore, #PB_Ignore, 0 )
                EndIf
                
@@ -23959,7 +23974,7 @@ EndProcedure
          ElseIf event = #__EVENT_LostFocus
             AddEvents( *this, event, *btn, *data )
          Else
-            If *this\child And *this\parent And *this\parent\tabbar And *this\parent\tabbar\type = #__TYPE_tabbar
+            If is_integral_( *this ) And *this\parent\tabbar = *this
                Post( *this\parent, event, *btn, *data )
             Else
                Post( *this, event, *btn, *data )
@@ -24619,8 +24634,8 @@ EndProcedure
       EndIf
       
       ; 8. 
-      If ID( *this\createindex ) = *this 
-         DeleteMapElement( GUI\KeyID( )) 
+      If *this = ID( *this\createindex )  
+         DeleteMapElement( __GUI\ptr( )) 
       EndIf
       FreeStructure( *this )
       ProcedureReturn #True
@@ -24848,6 +24863,8 @@ EndProcedure
       *root = AllocateStructure( _s_ROOT )
       If *root And g
          key::SetData( g, *root )
+         *root\createindex = #PB_Default
+         __GUI\ptr( Str( #PB_Default )) = *root  
          
          ; Связываем новый ROOT в общий список окон программы
          If Root( )
@@ -24872,7 +24889,6 @@ EndProcedure
          *root\root      = *root
          *root\window    = *root
          *root\AutoSize = constants::BinaryFlag( Flag, #__FLAG_AutoSize )
-         *root\createindex = -1
          
          *root\color = colors::_get_colors_( )
          If constants::BinaryFlag( Flag, #__FLAG_Transparent )
@@ -24972,7 +24988,7 @@ EndProcedure
       *this\autosize = constants::BinaryFlag( Flag, #__FLAG_AutoSize )
       *this\color      = colors::_get_colors_( )
       
-      If constants::BinaryFlag( Flag, #__FLAG_child )
+      If constants::BinaryFlag( Flag, #__FLAG_Child )
          If *parent And *parent\type = #__TYPE_MDI
             *this\child =- 1
          Else
@@ -26399,9 +26415,9 @@ CompilerIf #PB_Compiler_IsMainFile
    
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 24623
-; FirstLine = 24564
-; Folding = -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------f--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+; CursorPosition = 18834
+; FirstLine = 18096
+; Folding = -------------+---0-+-----------------------------f4vf---0--ff------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------v---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------8-----------------------87-+0+-f---20-------------------------------------------------f04v0ebf---88---4v----pz---------------------------------------------------------------------------------------------------------------------------------------------------
 ; EnableXP
 ; DPIAware
 ; Executable = widgets-.app.exe
