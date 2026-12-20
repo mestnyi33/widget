@@ -711,17 +711,17 @@ CompilerIf Not Defined( widgets, #PB_Module )
       EndMacro
       
       ;-
-     Macro StartEnum( _parent_, _item_ = #PB_All, _mode_ = 0 )
+      Macro StartEnum( _parent_, _item_ = #PB_All, _mode_ = 0 )
          StartNext(widget(), _parent_, _item_);, _mode_ = 0)
-            EndMacro
-            ;             ;
-            ;             Macro AbortEnum( )
-            ;                Break
-            ;             EndMacro
-            ;             ;
-            Macro StopEnum( _parent_ = 0)
-               StopNext(widget(), _parent_)
-            EndMacro
+      EndMacro
+      ;             ;
+      ;             Macro AbortEnum( )
+      ;                Break
+      ;             EndMacro
+      ;             ;
+      Macro StopEnum( _parent_ = 0)
+         StopNext(widget(), _parent_)
+      EndMacro
       
       ;-
       Macro StartDraw( _root_ )
@@ -866,10 +866,10 @@ CompilerIf Not Defined( widgets, #PB_Module )
       Macro frame_height( ): Height[#__c_frame]: EndMacro
       
       ;-
-      Macro container_x( ): X[#__c_container]: EndMacro
-      Macro container_y( ): Y[#__c_container]: EndMacro
-      Macro container_width( ): Width[#__c_container]: EndMacro
-      Macro container_height( ): Height[#__c_container]: EndMacro
+      Macro cont_x( ): X[#__c_container]: EndMacro
+      Macro cont_y( ): Y[#__c_container]: EndMacro
+      Macro cont_width( ): Width[#__c_container]: EndMacro
+      Macro cont_height( ): Height[#__c_container]: EndMacro
       
       ;-
       Macro scroll_x( ): X[#__c_required]: EndMacro
@@ -1936,7 +1936,7 @@ CompilerIf Not Defined( widgets, #PB_Module )
       
       ;
       Declare.i CloseList( )
-      Declare.i OpenList( *this, item.l = -1 )
+      Declare.i OpenList( *this, tabindex.l =#PB_Default )
       ;
       ;
       Declare   RemoveEvents( *this, event.l )
@@ -1971,8 +1971,8 @@ CompilerIf Not Defined( DD, #PB_Module )
    XIncludeFile "include/DD.pbi"
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 516
-; FirstLine = 513
-; Folding = ------------------8---------------------
+; CursorPosition = 1938
+; FirstLine = 1901
+; Folding = ------------------z---------------------
 ; EnableXP
 ; DPIAware

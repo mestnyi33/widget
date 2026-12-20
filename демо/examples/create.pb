@@ -6,7 +6,7 @@ CompilerIf #PB_Compiler_IsMainFile
    UseWidgets()
    
    Global *MainRoot._s_ROOT
-   Global *Box._s_PARENT ; MDI
+   Global *Box._s_WIDGET ; MDI
    Global ItemCounter = 0
    
    ; =========================================================================
@@ -307,8 +307,8 @@ CompilerIf #PB_Compiler_IsMainFile
    EndIf
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 170
-; FirstLine = 150
+; CursorPosition = 8
+; FirstLine = 4
 ; Folding = -----
 ; EnableXP
 ; DPIAware

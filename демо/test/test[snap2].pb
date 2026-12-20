@@ -6,11 +6,11 @@ CompilerIf #PB_Compiler_IsMainFile
    EnableExplicit
    UseWidgets( )
    
-   Procedure.i Update_Views( *this._s_PARENT )
+   Procedure.i Update_Views( *this._s_WIDGET )
       If Not *this Or Not *this\parent : ProcedureReturn #False : EndIf
       
-      Protected._s_PARENT *current
-      Protected._s_PARENT *parent = *this\parent\root
+      Protected._s_WIDGET *current
+      Protected._s_WIDGET *parent = *this\parent\root
       
       ; Координаты нашего проверяемого виджета
       Protected.i x1 = *this\x
@@ -119,9 +119,9 @@ CompilerIf #PB_Compiler_IsMainFile
    
 CompilerEndIf
 
-; IDE Options = PureBasic 6.30 (Windows - x64)
-; CursorPosition = 97
-; FirstLine = 71
+; IDE Options = PureBasic 6.40 (Windows - x64)
+; CursorPosition = 12
+; FirstLine = 7
 ; Folding = ---
 ; EnableXP
 ; DPIAware

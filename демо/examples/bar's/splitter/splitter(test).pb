@@ -955,7 +955,7 @@ EndProcedure
 Procedure new_widget_events( )
    Protected *new
    Protected __item
-   Protected *g._s_PARENT = EventWidget( )
+   Protected *g._s_WIDGET = EventWidget( )
    Protected __event = WidgetEvent( )
    Static anchors_group_show
    
@@ -1975,8 +1975,8 @@ DataSection
    image_group_height:     : IncludeBinary "group/group_height.png"
 EndDataSection
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 1749
-; FirstLine = 1733
+; CursorPosition = 957
+; FirstLine = 953
 ; Folding = -------------------------------------
 ; EnableXP
 ; DPIAware

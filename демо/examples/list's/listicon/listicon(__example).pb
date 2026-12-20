@@ -165,12 +165,13 @@ CompilerIf #PB_Compiler_IsMainFile
    
    Procedure AddCaption( *this._s_PARENT, Width, Height, Text.s, Flag.q = #__FLAG_AutoSize ) 
       Protected *g._s_WIDGET
+      Width = *this\Width
       OpenList(*this, #PB_Ignore)
       *g = Button( 0,0,Width,Height, Text.s, #__flag_Left )
       CloseList( )
-       *this\fs[2] = *g\height
-     If Flag & #__FLAG_AutoSize
-         SetAlignment( *g, 0, #__FLAG_AutoSize,1,#__FLAG_AutoSize,0, 0 )              
+      *this\fs[2] = *g\height
+      If Flag & #__FLAG_AutoSize
+         SetAlignment( *g, 0, #__FLAG_AutoSize,1,#__FLAG_AutoSize,0, 0 ) 
       EndIf
       ProcedureReturn *g
    EndProcedure
@@ -207,15 +208,15 @@ CompilerIf #PB_Compiler_IsMainFile
       Protected *this._s_WIDGET = *parent\FirstWidget( )
       
       If *this
-         Protected._s_WIDGET *g,*g1,*g2
          Static X, parent
+         Protected._s_WIDGET *g,*g1,*g2
          
          If Not ( parent And IsChild( parent, *this ))
             parent = *this
          EndIf
          
          ;
-         Define *Tree._s_WIDGET=GetAttribute(*this, #PB_Splitter_FirstGadget)
+         Define._s_WIDGET *Tree = GetAttribute(*this, #PB_Splitter_FirstGadget)
          *g2 = GetAttribute(parent, #PB_Splitter_SecondGadget)
          
          *g1 = Tree(0,0,0,0, #__flag_NoLines|(*Tree\flagmask&~#__flag_CheckBoxes)) ; 
@@ -298,15 +299,15 @@ CompilerIf #PB_Compiler_IsMainFile
       If *g
          AddColumn_(*g, -1,"возраст", 50)
          
-         AddItem_(*g, -1,"grid node", -1)
-         AddItem_(*g, -1,"Александр" + #LF$ + "31", -1,1)
-         AddItem_(*g, -1,"Елена" + #LF$ + "24", -1,1)
-         AddItem_(*g, -1,"Дмитрий" + #LF$ + "45" , -1,1)
-         
-         AddItem_(*g, -1,"greed node", -1)
-         AddItem_(*g, -1,"Александр" + #LF$ + "31", -1,1)
-         AddItem_(*g, -1,"Елена" + #LF$ + "24", -1,1)
-         AddItem_(*g, -1,"Дмитрий" + #LF$ + "45", -1,1)
+;          AddItem_(*g, -1,"grid node", -1)
+;          AddItem_(*g, -1,"Александр" + #LF$ + "31", -1,1)
+;          AddItem_(*g, -1,"Елена" + #LF$ + "24", -1,1)
+;          AddItem_(*g, -1,"Дмитрий" + #LF$ + "45" , -1,1)
+;          
+;          AddItem_(*g, -1,"greed node", -1)
+;          AddItem_(*g, -1,"Александр" + #LF$ + "31", -1,1)
+;          AddItem_(*g, -1,"Елена" + #LF$ + "24", -1,1)
+;          AddItem_(*g, -1,"Дмитрий" + #LF$ + "45", -1,1)
       EndIf
       
       WaitClose( )
@@ -314,8 +315,8 @@ CompilerIf #PB_Compiler_IsMainFile
    EndIf
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 124
-; FirstLine = 114
+; CursorPosition = 178
+; FirstLine = 168
 ; Folding = --------
 ; EnableXP
 ; DPIAware

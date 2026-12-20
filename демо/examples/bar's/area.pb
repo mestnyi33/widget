@@ -14,11 +14,11 @@ CompilerIf #PB_Compiler_IsMainFile
       alphatest.i
    EndStructure
    
-   Global MyCanvas, *this.allocate( Widget ) 
+   Global MyCanvas, *this.allocate( widget ) 
    
    Global *current=#False
    Global currentItemXOffset.i, currentItemYOffset.i
-   Global Event.i, drag.i, hole.i
+   Global Event.i, Drag.i, hole.i
    Global X=100,Y=100, Width=420, Height=420 , focus
    
    Global NewList imgs.canvasitem()
@@ -177,8 +177,8 @@ CompilerIf #PB_Compiler_IsMainFile
               ; ProcedureReturn 0
             EndIf
             
-;             Width = *this\container_width( ) 
-;             Height =  *this\container_height( )
+;             Width = *this\cont_width( ) 
+;             Height =  *this\cont_height( )
             
             w = Bool( *this\scroll_width( ) > Width )
             h = Bool( *this\scroll_height( ) > Height )
@@ -240,9 +240,9 @@ CompilerIf #PB_Compiler_IsMainFile
                      resize_v = 1
                   EndIf
                   
-                  If \v\frame_x( ) <> *this\inner_x( ) + (*this\container_width( ) - \v\frame_width( )) 
+                  If \v\frame_x( ) <> *this\inner_x( ) + (*this\cont_width( ) - \v\frame_width( )) 
                      resize_v = 1
-                     x1 = *this\inner_x( ) + (*this\container_width( ) - \v\frame_width( )) 
+                     x1 = *this\inner_x( ) + (*this\cont_width( ) - \v\frame_width( )) 
                   Else
                      x1 = \v\frame_x( )
                      
@@ -271,8 +271,8 @@ CompilerIf #PB_Compiler_IsMainFile
                EndIf
 ;             Else
 ;                If \v\hide
-;                   If \v\frame_height( ) <> *this\container_height( )
-;                      Resize( \v, #PB_Ignore, #PB_Ignore, #PB_Ignore, *this\container_height( ))
+;                   If \v\frame_height( ) <> *this\cont_height( )
+;                      Resize( \v, #PB_Ignore, #PB_Ignore, #PB_Ignore, *this\cont_height( ))
 ;                   EndIf
 ;                EndIf
             EndIf
@@ -286,9 +286,9 @@ CompilerIf #PB_Compiler_IsMainFile
                      resize_h    = 1
                   EndIf
                   
-                  If \h\frame_y( ) <> *this\inner_y( ) + (*this\container_height( ) - \h\frame_height( ))
+                  If \h\frame_y( ) <> *this\inner_y( ) + (*this\cont_height( ) - \h\frame_height( ))
                      resize_h = 1
-                     y1 = *this\inner_y( ) + (*this\container_height( ) - \h\frame_height( ))
+                     y1 = *this\inner_y( ) + (*this\cont_height( ) - \h\frame_height( ))
                   Else
                      y1 = \h\frame_y( )
                      If \h\frame_x( ) <> *this\inner_x( )
@@ -315,8 +315,8 @@ CompilerIf #PB_Compiler_IsMainFile
                EndIf
 ;             Else
 ;                If \h\hide
-;                   If \h\frame_width( ) <> *this\container_width( )
-;                      Resize( \h, #PB_Ignore, #PB_Ignore, *this\container_width( ), #PB_Ignore)
+;                   If \h\frame_width( ) <> *this\cont_width( )
+;                      Resize( \h, #PB_Ignore, #PB_Ignore, *this\cont_width( ), #PB_Ignore)
 ;                   EndIf
 ;                EndIf
             EndIf
@@ -489,8 +489,8 @@ CompilerIf #PB_Compiler_IsMainFile
          DrawImage(ImageID(imgs()\img), imgs()\x, imgs()\y) ; draw all imgs with z-order
       Next
       
-     ; Widget::Draw(*this\scroll\v)
-     ; Widget::Draw(*this\scroll\h)
+     ; Draw(*this\scroll\v)
+     ; Draw(*this\scroll\h)
       
       UnclipOutput()
       DrawingMode(#PB_2DDrawing_Outlined)
@@ -510,10 +510,10 @@ CompilerIf #PB_Compiler_IsMainFile
       Protected MouseX 
       Protected MouseY
       
-      Widget::EventHandler( Canvas, Event )
+      EventHandler( Canvas, Event )
       
-      MouseX = Widget::CanvasMouseX( )
-      MouseY = Widget::CanvasMouseY( )
+      MouseX = CanvasMouseX( )
+      MouseY = CanvasMouseY( )
       
       Width = GadgetWidth(Canvas) - X*2
       Height = GadgetHeight(Canvas) - Y*2
@@ -606,8 +606,8 @@ CompilerIf #PB_Compiler_IsMainFile
    ;    *this\inner_y() = 100
    ; Resize(*this, X, Y, Width, Height)
    Define invert = #__flag_Invert
-   *this\scroll\v = Widget::Scroll((X+Width)-20, (Y), 20, 0, 0, 0, Width-20, #__flag_Vertical|invert, 11)
-   *this\scroll\h = Widget::Scroll((X), (Y+Height)-20, 0,  20, 0, 0, Height-20, invert, 11)
+   *this\scroll\v = Scroll((X+Width)-20, (Y), 20, 0, 0, 0, Width-20, #__flag_Vertical|invert, 11)
+   *this\scroll\h = Scroll((X), (Y+Height)-20, 0,  20, 0, 0, Height-20, invert, 11)
    ; *this\scroll\v\parent = *this
    
    make_area( imgs(), *this, X, Y, Width, Height)
@@ -620,9 +620,9 @@ CompilerIf #PB_Compiler_IsMainFile
       Event = WaitWindowEvent()
    Until Event = #PB_Event_CloseWindow
 CompilerEndIf
-; IDE Options = PureBasic 6.30 - C Backend (MacOS X - x64)
-; CursorPosition = 565
-; FirstLine = 480
-; Folding = ------------z--
+; IDE Options = PureBasic 6.40 (Windows - x64)
+; CursorPosition = 609
+; FirstLine = 589
+; Folding = ---------------
 ; EnableXP
 ; DPIAware

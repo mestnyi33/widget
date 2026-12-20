@@ -22,7 +22,7 @@ CompilerIf #PB_Compiler_IsMainFile
       EndSelect
    EndProcedure
    
-   Procedure AddCaption( *this._s_PARENT, Width, Height, Text.s, Flag.q = #__FLAG_AutoSize ) 
+   Procedure AddCaption( *this._s_WIDGET, Width, Height, Text.s, Flag.q = #__FLAG_AutoSize ) 
       Protected *g._s_WIDGET
       ;SetFrame(*this, 1)
       OpenList(*this, #PB_Ignore)
@@ -83,8 +83,8 @@ CompilerIf #PB_Compiler_IsMainFile
    EndIf
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 35
-; FirstLine = 31
+; CursorPosition = 24
+; FirstLine = 20
 ; Folding = --
 ; EnableXP
 ; DPIAware

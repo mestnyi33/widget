@@ -336,8 +336,9 @@ CompilerIf Not Defined(Structures, #PB_Module)
          color._s_color
       EndStructure
       Structure _s_TABS
-         page.l ; Активная страница (используется если у родителя есть таб бар)
-         
+         Index.l  ; Открытая страница
+         page.l ; Активная страница
+      
          align.a               ; Выравнивание (0-лево, 1-центр, 2-право)
          indent.a              ; ОТСТУП ВКЛАДОК
          spacing.a             ; РАССТОЯНИЕ МЕЖДУ ВКЛАДКАМИ
@@ -476,7 +477,7 @@ CompilerIf Not Defined(Structures, #PB_Module)
       EndStructure
       
 ;       ;--     POPUP
-;       Structure _s_POPUP
+;       Structure _s_WIDGET
 ;          *parent._s_WIDGET
 ;       EndStructure
       
@@ -507,8 +508,10 @@ CompilerIf Not Defined(Structures, #PB_Module)
         
          ColumnsHeight.i 
          RowHeight.i
-         
+         notify.l                   ; оповестить об изменении
+         lineColor.l
          ChangeColor.b
+         
          StructureUnion
             change.b
             textchange.b
@@ -548,17 +551,16 @@ CompilerIf Not Defined(Structures, #PB_Module)
          picturesize.w        ; icon small/large
          Type.w                
          ;
-         
-         notify.l                   ; оповестить об изменении
-         lineColor.l
          haschildren.l            ; if the has children
-         tabindex.l ; Номер страницы родителя к которому будеть привязан          
+         tabindex.l[2] 
+         ; tabindex[0] - Номер страницы родителя к которому будеть привязан          
+         ; tabindex[1] - Номер страницы родителя к который открыть         
          CountItems.l             ; count items
+         
          Y.l[constants::#__c]
          X.l[constants::#__c]
          Height.l[constants::#__c]
          Width.l[constants::#__c]
-         ;                        ;*Draw.DrawFunc          ; Function to Draw
          
          ; placing layout
          StructureUnion
@@ -567,6 +569,7 @@ CompilerIf Not Defined(Structures, #PB_Module)
             createindex.i
          EndStructureUnion
          layer.i               ; z-oreder position
+         
          
          mask.q 
          flagmask.q
@@ -611,11 +614,13 @@ CompilerIf Not Defined(Structures, #PB_Module)
          *combobar._s_WIDGET      ; = ComboBox( ) popup list view widget
          *groupbar._s_WIDGET      ; = Option( ) group widget
          *stringbar._s_WIDGET     ; = Spin( ) string box widget
-         
-         *window._s_PARENT
-         *parent._s_PARENT;[2]   ; [1] - это в лист будем переносить так как он нужен только для родителя  
+            
+         *window._s_WIDGET
+         *parent._s_WIDGET[3]   ; [1] - это в лист будем переносить так как он нужен только для родителя  
                           ; parent[0] - Родитель ; Иерархия - физический (где лежит) 
                           ; parent[1] - Владелец ; Иерархия - логический (кто открыл)
+         ; *owner._s_WIDGET
+         ; *prev_opened._s_WIDGET
          
          ; это в лист будем переносить так как он нужен только для родителя
          *first._s_WIDGET ; Первый ребенок в списке
@@ -645,21 +650,7 @@ CompilerIf Not Defined(Structures, #PB_Module)
          ; \cursor[2]     ; change cursor 1
          ; \cursor[3]     ; change cursor 2
       EndStructure
-      
-       Structure _s_POPUP Extends _s_WIDGET
-          *owner._s_POPUP
-       EndStructure
-      
-       ; Промежуточный тип для тех, кто имеет детей (Панель, Группа, Сплиттер)
-      Structure _s_PARENT Extends _s_WIDGET
-         *opened._s_PARENT
-         openeditem.l
-      EndStructure
-      
-      ; Промежуточный тип для тех, кто имеет детей (Панель, Группа, Сплиттер)
-      Structure _s_WINDOW Extends _s_PARENT
-      EndStructure
-      
+     
       Structure _s_SNAP
          img.i[2]
          *active._s_WIDGET
@@ -679,10 +670,10 @@ CompilerIf Not Defined(Structures, #PB_Module)
       EndStructure
       
       ;--     ROOT
-      Structure _s_ROOT Extends _s_WINDOW
+      Structure _s_ROOT Extends _s_WIDGET
          Repaint.b
          Canvas._s_CANVAS  
-        ; *tail._s_WIDGET ; Хвост видимого списка (последний видимый виджет окна для GetAtPoint)
+         ; *tail._s_WIDGET ; Хвост видимого списка (последний видимый виджет окна для GetAtPoint)
       EndStructure
 
       ;--     STICKY
@@ -701,9 +692,11 @@ CompilerIf Not Defined(Structures, #PB_Module)
          *item             ; eventItem( )
          *data             ; eventData( )
       EndStructure
+      
       Structure _s_BINDDATA Extends _s_EVENTDATA
          *function.EventFunc
       EndStructure
+      
       Structure _s_EVENT Extends _s_EVENTDATA
          loop.b
          mask.q
@@ -718,8 +711,8 @@ CompilerIf Not Defined(Structures, #PB_Module)
          *drawingroot._s_ROOT
          *root._s_ROOT                 ; enumerate root
          *widget._s_WIDGET             ; enumerate widget
-         *popup._s_POPUP
-         *opened._s_PARENT             ; last opened-list element
+         *popup._s_WIDGET
+         *opened._s_WIDGET             ; last opened-list element
         mouse._s_mouse                ; mouse( )\
          keyboard._s_KEYBOARD          ; keyboard( )\
          Sticky._s_STICKY              ; sticky( )\
@@ -737,8 +730,8 @@ CompilerIf Not Defined(Structures, #PB_Module)
    EndModule
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 566
-; FirstLine = 554
-; Folding = ---------z-
+; CursorPosition = 622
+; FirstLine = 608
+; Folding = --------f+-
 ; Optimizer
 ; EnableXP

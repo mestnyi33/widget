@@ -672,8 +672,7 @@
       EndDeclareModule : Module Constants : EndModule
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 498
-; FirstLine = 481
+; CursorPosition = 6
 ; Folding = ----
 ; Optimizer
 ; EnableXP

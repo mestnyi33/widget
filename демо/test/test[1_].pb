@@ -7,12 +7,12 @@ CompilerIf #PB_Compiler_IsMainFile
    EnableExplicit
    UseWidgets( )
    
-   Procedure Restore_Views( *this._s_PARENT, *parent._s_PARENT )
+   Procedure Restore_Views( *this._s_WIDGET, *parent._s_WIDGET )
    ; Вызывается при MouseLeave. Полностью восстанавливает честный видимый Z-Order из абсолютного.
    ; Поля *parent\first и *parent\last не трогаем — они хранят братьев!
    If Not *this Or Not *parent : ProcedureReturn : EndIf
    
-   Protected._s_PARENT *current
+   Protected._s_WIDGET *current
    
    ; Обходим всех братьев текущей ветки по их честному указателю next[2]
    *current = *parent\first
@@ -24,10 +24,10 @@ CompilerIf #PB_Compiler_IsMainFile
       
       ; Если у брата есть свои дети, восстанавливаем цепочку [1] и для их поддерева
       If *current\first
-         Protected._s_PARENT *child = *current\first
-         Protected._s_PARENT *lastChild = GetLast(*current, 0) ; Ищем крайнего потомка по честному Z-Order
+         Protected._s_WIDGET *child = *current\first
+         Protected._s_WIDGET *lastChild = GetLast(*current, 0) ; Ищем крайнего потомка по честному Z-Order
          
-         Protected._s_PARENT *subCurrent = *child
+         Protected._s_WIDGET *subCurrent = *child
          While *subCurrent
             *subCurrent\prev[1] = *subCurrent\prev[0]
             *subCurrent\next[1] = *subCurrent\next[0]
@@ -42,11 +42,11 @@ CompilerIf #PB_Compiler_IsMainFile
 EndProcedure
 
 
-Procedure Update_Views( *this._s_PARENT, *parent._s_PARENT )
+Procedure Update_Views( *this._s_WIDGET, *parent._s_WIDGET )
    ; Вызывается при входе мыши в виджет.
    If Not *this Or Not *parent : ProcedureReturn : EndIf
    
-   Protected._s_PARENT *current
+   Protected._s_WIDGET *current
    
    ; Координаты нашего проверяемого виджета
    Protected.i x1 = *this\x
@@ -82,8 +82,8 @@ Procedure Update_Views( *this._s_PARENT, *parent._s_PARENT )
    ; ШАГ 2: ПЕРЕСЕЧЕНИЙ НЕТ — ИЗОЛИРУЕМ МАТРЕШКУ В ВИДИМОМ Z-ORDER [1]
    ; =========================================================================
    ; Находим честные границы нашей матрешки в абсолютном Z-Order [0]
-   Protected._s_PARENT *exFirst = *this
-   Protected._s_PARENT *exLast  = GetLast( *this, 0 )
+   Protected._s_WIDGET *exFirst = *this
+   Protected._s_WIDGET *exLast  = GetLast( *this, 0 )
    
    ; Полностью обрубаем внешние связи этого блока СТРОГО в массиве видимого Z-Order [1]
    ; Поля first и last у родителя остаются нетронутыми и в безопасности!
@@ -121,7 +121,7 @@ Procedure EventsHandler( )
          ; запускаем непосредственно с активного виджета под мышью (g)
          Define *e._s_WIDGET = g
          While *e
-            Debug "  " + *e\class + " " + *e\text\Str(0)
+            Debug "  " + *e\class + " " + *e\txt\Str
             *e = *e\next[1] ; Обход по ВИДИМОМУ списку отрисовки
          Wend
          
@@ -145,9 +145,9 @@ EndIf
 
 CompilerEndIf
 
-; IDE Options = PureBasic 6.30 (Windows - x64)
-; CursorPosition = 146
-; FirstLine = 103
+; IDE Options = PureBasic 6.40 (Windows - x64)
+; CursorPosition = 123
+; FirstLine = 119
 ; Folding = ---
 ; EnableXP
 ; DPIAware

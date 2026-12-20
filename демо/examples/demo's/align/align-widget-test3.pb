@@ -50,11 +50,11 @@ CompilerIf #PB_Compiler_IsMainFile
             
             ;               ;\\ ?-надо тестировать
             ;                If Not *this\parent\align\width
-            *this\parent\align\x     = *this\parent\container_x( )
+            *this\parent\align\x     = *this\parent\cont_x( )
             *this\parent\align\width = *this\parent\inner_width( )
             ;                EndIf
             ;                If Not *this\parent\align\height
-            *this\parent\align\y      = *this\parent\container_y( )
+            *this\parent\align\y      = *this\parent\cont_y( )
             *this\parent\align\height = *this\parent\inner_height( )
             ;                EndIf
             ;                
@@ -111,8 +111,8 @@ CompilerIf #PB_Compiler_IsMainFile
             ;\\
             ; Debug ""+mode +" - "+ left+" "+top+" "+right+" "+bottom
             If mode = 0
-               *this\align\x = *this\container_x( )
-               *this\align\y = *this\container_y( )
+               *this\align\x = *this\cont_x( )
+               *this\align\y = *this\cont_y( )
                ;\\
                If *this\type = #__type_window
                   *this\align\width  = *this\inner_width( )
@@ -296,44 +296,11 @@ CompilerIf #PB_Compiler_IsMainFile
       SetAlignment(g, #__FLAG_full, 0,1,0,0 )   
    Next
    
-   
-   For i=0 To 9
-   Next
-   
-;    For i=0 To 9
-;       Button(0, 0, 20, 20, Str(i))  
-;    Next
-;    For i1=i To i+9
-;       Button(0, 20, 20, 20, Str(i1))  
-;    Next
-;    
-;    For i=0 To 9
-;       ; SetAlign_(ID(i), #__FLAG_AutoSize, 1,1,0,0 )   
-;       SetAlignment(ID(i), 0, #__FLAG_AutoSize,1,0,0 )   
-;       ;  SetAlignment(ID(i), 0, 0,1,#__FLAG_AutoSize,0 )   
-;    Next
-;    
-;    For i1=i To i+9
-;       ; SetAlign_(ID(i1), #__FLAG_AutoSize, 1,0,0,0 )   
-;       SetAlignment(ID(i1), 0, #__FLAG_AutoSize,1,0,0 )   
-;       ;  SetAlignment(ID(i1), 0, 0,1,#__FLAG_AutoSize,0 )   
-;    Next
-;    
-;    ;    For i=9 To 0 Step - 1
-;    ;      SetAlign_(ID(i), #__FLAG_AutoSize, 0,0,1,0 )   
-;    ;    Next
-;    ;    For i1=i+9 To 9 Step - 1
-;    ;      SetAlign_(ID(i1), #__FLAG_AutoSize, 0,0,1,0 )   
-;    ;    Next
-   ;    ;               
-   
-   
-   
    WaitClose( )
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 295
-; FirstLine = 291
+; CursorPosition = 297
+; FirstLine = 277
 ; Folding = ----------
 ; EnableXP
 ; DPIAware

@@ -42,11 +42,9 @@ CompilerIf #PB_Compiler_IsMainFile
       
       If *row
          If *this
-             result = Resize( *this,
-                             *row\x,
-                             *row\y, ; + *g2\scroll_y( ),
-                             *g2\inner_width( ),
-                             *row\height, 0 )
+;              result = Resize( *this,  *row\x, *row\y,
+;                              *g2\inner_width( ),
+;                              *row\height, 0 )
          EndIf
       EndIf
       
@@ -83,12 +81,12 @@ CompilerIf #PB_Compiler_IsMainFile
          Protected *this._s_WIDGET
          Protected Type = GetItemData( *g2, *row\index )
          Protected X = DesktopUnscaledX(*row\x) + 30
-         Protected Y = DesktopUnscaledY(*row\y );+ *g2\scroll_y( ))
+         Protected Y = DesktopUnscaledY(*row\y + *g2\scroll_y( ) )
          Protected Width = DesktopUnscaledX(*g2\inner_width( )) - 60
          Protected Height = DesktopUnscaledY(*row\height)
-         
+        
          PropertiesButton_Free(*g2)
-         OpenList(*g2)
+         OpenList(*g2, 0)
          *this = Button(X,Y,Width,Height, *row\txt(0)\str)
          CloseList()
          If *this
@@ -315,8 +313,13 @@ CompilerIf #PB_Compiler_IsMainFile
       
       *g = *g2
       ;*g\padding\x = DPIScaled(20)
-      ;*g\fs[1] = DPIScaled(20)
-      ;Resize(*g, #PB_Ignore, #PB_Ignore, 100, #PB_Ignore )
+      ; *g\fs[1] = DPIScaled(20)
+      ; Resize(*g, #PB_Ignore, #PB_Ignore, 100, #PB_Ignore )
+      OpenList(*g2, #PB_Ignore)
+      Button(0,0,80,20, "TITLE")
+      *g2\fs[2] = widget( )\height
+      CloseList()
+     ; Resize(*g2, #PB_Ignore, #PB_Ignore, #PB_Ignore, #PB_Ignore )
       
       Protected *splitter._s_WIDGET = Splitter(X,Y,Width,Height, *g1,*g2, Flag|#__flag_Transparent|#PB_Splitter_Vertical );|#PB_Splitter_firstFixed )
       SetAttribute(*splitter, #PB_Splitter_FirstMinimumSize, position/2+30 )
@@ -461,8 +464,8 @@ CompilerIf #PB_Compiler_IsMainFile
    WaitClose(@all_events())
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 90
-; FirstLine = 44
+; CursorPosition = 301
+; FirstLine = 269
 ; Folding = v4+--------
 ; EnableXP
 ; DPIAware

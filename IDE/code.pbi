@@ -552,7 +552,7 @@ Procedure NumericString( string$ )
 EndProcedure
 
 ;-
-Procedure   MakeID( class$, *rootParent._s_PARENT )
+Procedure   MakeID( class$, *rootParent._s_WIDGET )
    If FindMapElement( GetObject( ), class$ )
       class$ = GetObject( )
    EndIf
@@ -1464,7 +1464,7 @@ Procedure$ Generate_CodePanelItems( *g._s_WIDGET, start, stop, space$ )
    ProcedureReturn result$
 EndProcedure
 
-Procedure$ Generate_CodeCloseList( *g._s_PARENT, Space$ )
+Procedure$ Generate_CodeCloseList( *g._s_WIDGET, Space$ )
    Protected result$, Space2$ = Space$ + Space(codeindent)
    
    If IsContainer(*g) > 2
@@ -1797,7 +1797,7 @@ Procedure$  Generate_CodeObject( *mdi, *g._s_WIDGET, space$ )
    ProcedureReturn result$
 EndProcedure
 
-Procedure.s Generate_Code( *mdi._s_PARENT ) ; 
+Procedure.s Generate_Code( *mdi._s_WIDGET ) ; 
    Protected Type, Count, Image, Parent
    Protected imageScale$, style$
    Protected Space$, id$, Class$, result$, Gadgets$, Windows$, Events$, Functions$
@@ -1807,9 +1807,9 @@ Procedure.s Generate_Code( *mdi._s_PARENT ) ;
              GloballoadFont$, EnumFont$, Enumloadfont$,
              GloballoadImage$, EnumImage$, EnumloadImage$
    
-   Protected *g._s_PARENT
-   Protected *w._s_PARENT
-   Protected *mainWindow._s_PARENT
+   Protected *g._s_WIDGET
+   Protected *w._s_WIDGET
+   Protected *mainWindow._s_WIDGET
    
    If *mdi
       parentlevel = Level(*mdi)
@@ -2356,8 +2356,8 @@ CompilerIf #PB_Compiler_IsMainFile
    
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 1674
-; FirstLine = 370
-; Folding = BAAAAAAAAAAAAAAAAA+--BA+HcBgO-FgAQAQUAAAAEA9OKAeAAAAAAAAA9I+
+; CursorPosition = 1811
+; FirstLine = 414
+; Folding = BAAAAAAAAAAAAAAAQA+--BA+HcBgO-FgAQAQUAAACEA9OKAeEAAAAAAAA9I+
 ; EnableXP
 ; DPIAware

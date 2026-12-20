@@ -1743,7 +1743,7 @@ EndProcedure
 Procedure new_widget_events( )
    Protected *new
    Protected __item
-   Protected *g._s_PARENT = EventWidget( )
+   Protected *g._s_WIDGET = EventWidget( )
    Protected __event = WidgetEvent( )
    Static anchors_group_show
    
@@ -2921,6 +2921,39 @@ Procedure   ide_events( )
    
 EndProcedure
 
+Procedure DebugTree( *root._s_ROOT )
+   Protected *curr._s_WIDGET = *root
+   Protected indent.s, info.s
+   
+   Debug "================ ДЕРЕВО ВИДЖЕТОВ [next[0]] ================"
+   While *curr
+      indent = Space( *curr\level * 3 )
+      info = indent + "[" + Str( *curr\level ) + "] "
+      If *curr\class <> ""
+         info + *curr\class
+      Else
+         info + "Type:" + Str( *curr\type )
+      EndIf
+      
+      info + " | tab=" + Str( *curr\tabindex )
+      info + " | pos=(" + Str( *curr\x ) + "," + Str( *curr\y ) + "," + Str( *curr\width ) + "x" + Str( *curr\height ) + ")"
+      
+      If *curr\mask & #__MASK_Hidden
+         info + " | [HIDDEN]"
+      Else
+         info + " | [VISIBLE]"
+      EndIf
+      
+      If *curr\parent
+         info + " -> parent: " + *curr\parent\class
+      EndIf
+      
+      Debug info
+      *curr = *curr\next[0]
+   Wend
+   Debug "==========================================================="
+EndProcedure
+
 Procedure   ide_open( X=50,Y=75,Width=1000,Height=700 )
    Define Flag = #PB_Window_SystemMenu | #PB_Window_SizeGadget | #PB_Window_MaximizeGadget | #PB_Window_MinimizeGadget | #PB_Window_Invisible | #PB_Window_ScreenCentered
    ide_root = Open( 1, X,Y,Width,Height, "ide", Flag ) 
@@ -3319,6 +3352,7 @@ CompilerIf #PB_Compiler_IsMainFile
       SetActiveGadget( ide_g_canvas )
    EndIf
    
+   ; Debug DebugTree(Root())
    ;\\ 
    WaitClose( )
 CompilerEndIf
@@ -3344,8 +3378,8 @@ DataSection
    image_group_height:     : IncludeBinary "group/group_height.png"
 EndDataSection
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 607
-; FirstLine = 593
+; CursorPosition = 3355
+; FirstLine = 3351
 ; Folding = ------------------------------------------------------------------
 ; EnableXP
 ; DPIAware

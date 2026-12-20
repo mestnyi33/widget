@@ -314,7 +314,7 @@ CompilerIf #PB_Compiler_IsMainFile
    EndIf
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 108
+; CursorPosition = 109
 ; FirstLine = 96
 ; Folding = ---------
 ; EnableXP

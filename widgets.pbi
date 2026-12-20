@@ -1,4 +1,5 @@
-﻿CompilerIf Not Defined( widget, #PB_Module )
+﻿;IncludePath "widget/"
+CompilerIf Not Defined( widget, #PB_Module )
    XIncludeFile "Declares.pbi"
 CompilerEndIf
 
@@ -428,15 +429,15 @@ Module widgets
    EndProcedure
    
    ;-
-   Procedure  make_mdi_area( *this._s_PARENT, X.l, Y.l, Width.l, Height.l )
+   Procedure  make_mdi_area( *this._s_WIDGET, X.l, Y.l, Width.l, Height.l )
       Protected._s_WIDGET *e
       Protected.l sx = 0, sy = 0, sw = Width, sh = Height
       Protected.l ex, ey, right, bottom
       
       If StartNext( *e, *this )
          If Not ( *e\mask & #__MASK_Hidden ) ; Пропускаем скрытые окна
-            ex = *e\container_x( )
-            ey = *e\container_y( )
+            ex = *e\cont_x( )
+            ey = *e\cont_y( )
             right = ex + *e\frame_width( )
             bottom = ey + *e\frame_height( )
             
@@ -609,7 +610,7 @@ Module widgets
          EndIf
          
          ;
-         If \h\container_y( ) <> Height - \h\frame_height( )
+         If \h\cont_y( ) <> Height - \h\frame_height( )
             frame_y = Height - \h\frame_height( )
             change_h = 1
          EndIf
@@ -622,7 +623,7 @@ Module widgets
          EndIf
          
          ;
-         If \v\container_x( ) <> Width - \v\frame_width( )
+         If \v\cont_x( ) <> Width - \v\frame_width( )
             frame_x = Width - \v\frame_width( )
             change_v = 1
          EndIf
@@ -701,8 +702,8 @@ Module widgets
             ProcedureReturn 0
          EndIf
          
-         Width = *this\container_width( ) 
-         Height =  *this\container_height( )
+         Width = *this\cont_width( ) 
+         Height =  *this\cont_height( )
          
          w = Bool( *this\scroll_width( ) > Width )
          h = Bool( *this\scroll_height( ) > Height )
@@ -761,9 +762,9 @@ Module widgets
                   resize_v = 1
                EndIf
                
-               If \v\frame_x( ) <> *this\inner_x( ) + ( *this\container_width( ) - \v\frame_width( ) ) 
+               If \v\frame_x( ) <> *this\inner_x( ) + ( *this\cont_width( ) - \v\frame_width( ) ) 
                   resize_v = 1
-                  x1 = *this\inner_x( ) + ( *this\container_width( ) - \v\frame_width( ) ) 
+                  x1 = *this\inner_x( ) + ( *this\cont_width( ) - \v\frame_width( ) ) 
                Else
                   x1 = \v\frame_x( )
                   
@@ -792,8 +793,8 @@ Module widgets
             EndIf
             ;             Else
             ;                If \v\mask & #__MASK_Hidden
-            ;                   If \v\frame_height( ) <> *this\container_height( )
-            ;                      Resize( \v, #PB_Ignore, #PB_Ignore, #PB_Ignore, *this\container_height( ) )
+            ;                   If \v\frame_height( ) <> *this\cont_height( )
+            ;                      Resize( \v, #PB_Ignore, #PB_Ignore, #PB_Ignore, *this\cont_height( ) )
             ;                   EndIf
             ;                EndIf
          EndIf
@@ -807,9 +808,9 @@ Module widgets
                   resize_h    = 1
                EndIf
                
-               If \h\frame_y( ) <> *this\inner_y( ) + ( *this\container_height( ) - \h\frame_height( ) )
+               If \h\frame_y( ) <> *this\inner_y( ) + ( *this\cont_height( ) - \h\frame_height( ) )
                   resize_h = 1
-                  y1 = *this\inner_y( ) + ( *this\container_height( ) - \h\frame_height( ) )
+                  y1 = *this\inner_y( ) + ( *this\cont_height( ) - \h\frame_height( ) )
                Else
                   y1 = \h\frame_y( )
                   If \h\frame_x( ) <> *this\inner_x( )
@@ -836,8 +837,8 @@ Module widgets
             EndIf
             ;             Else
             ;                If \h\mask & #__MASK_Hidden
-            ;                   If \h\frame_width( ) <> *this\container_width( )
-            ;                      Resize( \h, #PB_Ignore, #PB_Ignore, *this\container_width( ), #PB_Ignore )
+            ;                   If \h\frame_width( ) <> *this\cont_width( )
+            ;                      Resize( \h, #PB_Ignore, #PB_Ignore, *this\cont_width( ), #PB_Ignore )
             ;                   EndIf
             ;                EndIf
          EndIf
@@ -1424,7 +1425,7 @@ Module widgets
       Resize( *this, #PB_Ignore, #PB_Ignore, #PB_Ignore, #PB_Ignore )
    EndProcedure
    
-   Procedure a_enter( *this._s_WIDGET, *data )
+   Procedure _a_enter( *this._s_WIDGET, *data )
       Protected i, a_index
       
       If Not ( *this And *this\parent And Not *this\parent\mask & #__MASK_Hidden );
@@ -1556,7 +1557,113 @@ Module widgets
       EndIf
       
    EndProcedure
+   Procedure a_enter( *this._s_WIDGET, *data )
+   Protected i, new_index
+   Protected mx = CanvasMouseX(  )
+   Protected my = CanvasMouseY(  )
    
+   If Not ( *this And *this\parent And Not ( *this\parent\mask & #__MASK_Hidden ) )
+      ProcedureReturn 0
+   EndIf
+   
+   ; 0. Если кнопка мыши зажата и мы уже тянем/ресайзим якорь — не даём ему сорваться при вылете курсора
+   If MousePress(  ) And a_index(  ) And a_entered(  )
+      ProcedureReturn a_entered(  )
+   EndIf
+   
+   ; 1. Поиск попадания в якорь (сначала у сфокусированного виджета поверх остальных, затем у переданного *this)
+   If a_focused(  ) And a_focused(  )\anchors
+      For i = 1 To #__a_moved
+         If a_focused(  )\anchors\id[i] And is_atpoint_( a_focused(  )\anchors\id[i], mx, my )
+            *this     = a_focused(  )
+            new_index = i
+            Break
+         EndIf
+      Next
+   EndIf
+   
+   If Not new_index And *this\anchors
+      If is_hover( *this, mx, my, [#__c_draw] )
+         For i = 1 To #__a_moved
+            If *this\anchors\id[i] And is_atpoint_( *this\anchors\id[i], mx, my )
+               new_index = i
+               Break
+            EndIf
+         Next
+      EndIf
+   EndIf
+    
+
+   ; 2. Сброс предыдущего якоря, если сменился виджет или курсор ушёл с ручки якоря
+   Protected._s_WIDGET *prev = a_entered(  )
+   If *prev And ( *prev <> *this Or Not new_index )
+      If a_index(  )
+         If *prev\anchors\state <> #__s_0
+            *prev\anchors\state = #__s_0
+            repaint_set( *prev )
+         EndIf
+         a_index(  ) = 0
+         
+         If *prev\mask & #__MASK_Hover_a
+            *prev\mask &~ #__MASK_Hover_a
+            If *prev = *this And
+               is_hover( *prev, mx, my, [#__c_frame] ) And 
+               is_hover( *prev, mx, my, [#__c_draw] )
+               *prev\mask | #__MASK_Hover
+               DoEvents( *prev, #__EVENT_MouseEnter, #PB_All, @"[?+a_enter]" )
+            Else
+               *prev\mask &~ #__MASK_Hover
+            EndIf
+         EndIf
+      EndIf
+   EndIf
+   
+   ; 3. Смена активного виджета якорей (a_entered)
+   If *prev <> *this
+      If *prev
+         If *prev\anchors\state <> #__s_0
+            *prev\anchors\state = #__s_0
+            repaint_set( *prev )
+         EndIf
+         If *prev\mask & #__MASK_Hover_a
+            *prev\mask &~ ( #__MASK_Hover | #__MASK_Hover_a )
+         EndIf
+         If *prev\anchors\group\show And *prev <> a_focused(  )
+            a_group_show( *prev, #__EVENT_MouseLeave )
+         EndIf
+      EndIf
+      
+      If *this\anchors And *this\anchors\group\show And *this <> a_focused(  )
+         a_group_show( *this, #__EVENT_MouseEnter )
+      EndIf
+      
+      a_entered(  ) = *this
+   EndIf
+   
+   ; 4. Установка нового индекса якоря, если курсор на ручке
+   If new_index And *this\anchors\id[new_index]
+      If *this\anchors\state = #__s_0
+         *this\anchors\state = #__s_1
+      EndIf
+      
+      If a_index(  ) <> new_index
+         a_index(  ) = new_index
+         
+         If ( *this\mask & #__MASK_Hover ) And *this = Entered(  )
+            DoEvents( *this, #__EVENT_MouseLeave, #PB_All, @"[?-a_leave]" )
+         EndIf
+         
+         ChangeCursor( *this, a_anchors(  )\cursor[new_index] )
+         *this\mask | #__MASK_Hover_a
+         repaint_set( *this )
+      EndIf
+      
+      ProcedureReturn *this
+   EndIf
+   
+   ProcedureReturn 0
+EndProcedure
+
    Procedure a_free( *this._s_WIDGET )
       a_set( *this\parent )
       FreeStructure( *this\anchors )
@@ -1580,7 +1687,7 @@ Module widgets
    Procedure a_align( *g._s_WIDGET, align )
       Protected._s_WIDGET *e
       Protected.l X,Y,Width,Height
-      Protected *parent._s_PARENT
+      Protected *parent._s_WIDGET
       
       If a_anchors( )\group\show
          If *g And *g\anchors\group\show
@@ -1746,7 +1853,7 @@ Module widgets
       ProcedureReturn *this\anchors
    EndProcedure
    
-   Procedure a_update( *this._s_PARENT )
+   Procedure a_update( *this._s_WIDGET )
       Protected._s_WIDGET *e
       ;
       a_anchors( )\group\x = *this\x+*this\width 
@@ -1842,7 +1949,7 @@ Module widgets
       ProcedureReturn *this
    EndProcedure
    
-   Procedure a_doevents( *this._s_PARENT, event.l )
+   Procedure a_doevents( *this._s_WIDGET, event.l )
       Protected._s_WIDGET *e
       Protected mouse_x.l = CanvasMouseX( )
       Protected mouse_y.l = CanvasMouseY( )
@@ -2029,103 +2136,83 @@ Module widgets
       
       ;
     If event = #__EVENT_MouseMove
-         If a_index( ) And 
-            *this\mask & #__MASK_Press And 
-            *this\anchors\id[a_index( )] And 
-            *this\anchors\state = #__s_2
-            ;
-            mw = #PB_Ignore
-            mh = #PB_Ignore
-            
-            mx = mouse_x - MousePressX( )
-            my = mouse_y - MousePressY( ) ; - *this\parent\scroll_y( ) <TEMP>
-            
-            If mouse( )\steps
-               mx + ( *this\inner_x( ) % mouse( )\steps ) 
-               my + ( *this\inner_y( ) % mouse( )\steps ) 
-            EndIf
-            
-            If a_index( ) <> #__a_moved
-               ;\\ horizontal
-               Select a_index( )
-                  Case #__a_left, #__a_left_top, #__a_left_bottom ; left
-                     mw = ( ( *this\container_x( ) - mx ) + *this\container_width( ) ) - *this\parent\scroll_x( )
-                     If mw <= 0
-                        mx = ( *this\container_x( ) + *this\container_width( ) ) - *this\parent\scroll_x( )
-                        mw      = 0
-                     EndIf
-                     If *this\fs
-                        If *this\type <> #__TYPE_window
-                           mw + *this\fs * 2 + *this\fs[1] + *this\fs[3] ; ( *this\frame_width( ) - *this\inner_width( ) )
-                        EndIf
-                     EndIf
-                     
-                  Case #__a_right, #__a_right_top, #__a_right_bottom ; right
-                     mw = ( mx - *this\container_x( ) ) + IsGrid
-               EndSelect
-               
-               ;\\ vertical
-               Select a_index( )
-                  Case #__a_top, #__a_left_top, #__a_right_top ; top
-                     mh = ( ( *this\container_y( ) - my ) + *this\container_height( ) ) ; - *this\parent\scroll_y( )
-                     If mh <= 0
-                        my = ( *this\container_y( ) + *this\container_height( ) ) ; - *this\parent\scroll_y( )
-                        mh      = 0
-                     EndIf
-                     If *this\fs
-                        If *this\type <> #__TYPE_window
-                           mh + *this\fs * 2 + *this\fs[2] + *this\fs[4] ; ( *this\frame_height( ) - *this\inner_height( ) )
-                        EndIf
-                     EndIf
-                     
-                  Case #__a_bottom, #__a_left_bottom, #__a_right_bottom ; bottom
-                     mh = ( my - *this\container_y( ) ) + IsGrid
-               EndSelect
-               
-               ;\\
-               If a_index( ) <> #__a_left_top
-                  If a_index( ) <> #__a_left And a_index( ) <> #__a_left_bottom
-                     mx = #PB_Ignore
-                  EndIf
-                  If a_index( ) <> #__a_top And a_index( ) <> #__a_right_top
-                     my = #PB_Ignore
-                  EndIf
-               EndIf
-            EndIf
-            
-            Protected mx1 = mx, my1 = my, mh1 = mh, mw1 = mw
-            
-              ;Debug " " + mw + " " + mh
-            If *this\anchors\group\show
-              If StartNext( *e, *this\parent )
-                  If *e\anchors\group\show 
-                     If mx1 <> #PB_Ignore
-                        mx1 = mx+( *e\anchors\group\x-*this\anchors\group\x )
-                     EndIf
-                     If my1 <> #PB_Ignore
-                        my1 = my+( *e\anchors\group\y-*this\anchors\group\y )
-                     EndIf
-                     If mw1 <> #PB_Ignore
-                        mw1 = mw+( *e\anchors\group\width-*this\anchors\group\width )
-                     EndIf
-                     If mh1 <> #PB_Ignore
-                        mh1 = mh+( *e\anchors\group\height-*this\anchors\group\height )
-                     EndIf
-                     ;
-                     Resize( *e, mx1, my1, mw1, mh1, 0 )
-                  EndIf
-                  StopNext( *e )
-                  ;
-                  a_update( *this\parent )
-               EndIf
-            Else
-               Resize( *this, mx1, my1, mw1, mh1, 0 )
-            EndIf
-            
-         EndIf
-         
+   Protected idx = a_index(  )
+   
+   If *this\anchors And idx And ( *this\mask & #__MASK_Press ) And *this\anchors\id[idx] And *this\anchors\state = #__s_2
+      mw = #PB_Ignore
+      mh = #PB_Ignore
+      mx = mouse_x - MousePressX(  )
+      my = mouse_y - MousePressY(  )
+      
+      If mouse(  )\steps
+         mx + ( *this\inner_x(  ) % mouse(  )\steps )
+         my + ( *this\inner_y(  ) % mouse(  )\steps )
       EndIf
       
+      If idx <> #__a_moved
+         ;\\ Горизонтальная ось (X и Width)
+         Select idx
+            Case #__a_left, #__a_left_top, #__a_left_bottom
+               mw = ( ( *this\cont_x(  ) - mx ) + *this\cont_width(  ) ) - *this\parent\scroll_x(  )
+               If mw <= 0
+                  mx = ( *this\cont_x(  ) + *this\cont_width(  ) ) - *this\parent\scroll_x(  )
+                  mw = 0
+               EndIf
+               If *this\fs And *this\type <> #__TYPE_window
+                  mw + *this\fs * 2 + *this\fs[1] + *this\fs[3]
+               EndIf
+               
+            Case #__a_right, #__a_right_top, #__a_right_bottom
+               mw = ( mx - *this\cont_x(  ) ) + IsGrid
+               mx = #PB_Ignore
+               
+            Default
+               mx = #PB_Ignore
+         EndSelect
+         
+         ;\\ Вертикальная ось (Y и Height)
+         Select idx
+            Case #__a_top, #__a_left_top, #__a_right_top
+               mh = ( ( *this\cont_y(  ) - my ) + *this\cont_height(  ) )
+               If mh <= 0
+                  my = ( *this\cont_y(  ) + *this\cont_height(  ) )
+                  mh = 0
+               EndIf
+               If *this\fs And *this\type <> #__TYPE_window
+                  mh + *this\fs * 2 + *this\fs[2] + *this\fs[4]
+               EndIf
+               
+            Case #__a_bottom, #__a_left_bottom, #__a_right_bottom
+               mh = ( my - *this\cont_y(  ) ) + IsGrid
+               my = #PB_Ignore
+               
+            Default
+               my = #PB_Ignore
+         EndSelect
+      EndIf
+      
+      ;\\ Применение размеров: группа или одиночный виджет
+      If *this\anchors\group\show
+         If StartNext( *e, *this\parent )
+            If *e\anchors\group\show
+               Protected mx1 = mx, my1 = my, mw1 = mw, mh1 = mh
+               
+               If mx1 <> #PB_Ignore : mx1 = mx + ( *e\anchors\group\x      - *this\anchors\group\x      ) : EndIf
+               If my1 <> #PB_Ignore : my1 = my + ( *e\anchors\group\y      - *this\anchors\group\y      ) : EndIf
+               If mw1 <> #PB_Ignore : mw1 = mw + ( *e\anchors\group\width  - *this\anchors\group\width  ) : EndIf
+               If mh1 <> #PB_Ignore : mh1 = mh + ( *e\anchors\group\height - *this\anchors\group\height ) : EndIf
+               
+               Resize( *e, mx1, my1, mw1, mh1, 0 )
+            EndIf
+            StopNext( *e )
+            a_update( *this\parent )
+         EndIf
+      Else
+         Resize( *this, mx, my, mw, mh, 0 )
+      EndIf
+   EndIf
+EndIf
+
       
       ; -\\ widgets::a_key_events
       If event = #__EVENT_KeyDown
@@ -2138,13 +2225,13 @@ Module widgets
                mh = a_anchors( )\group\height
             Else
                If is_window_( *this )
-                  mx = *this\container_x( )
-                  my = *this\container_y( )
+                  mx = *this\cont_x( )
+                  my = *this\cont_y( )
                   mw = *this\inner_width( )
                   mh = *this\inner_height( )
                Else
-                  mx = *this\container_x( )
-                  my = *this\container_y( )
+                  mx = *this\cont_x( )
+                  my = *this\cont_y( )
                   mw = *this\frame_width( )
                   mh = *this\frame_height( )
                EndIf
@@ -3318,7 +3405,7 @@ Module widgets
             draw_mode_alpha_( #PB_2DDrawing_Default )
             If is_integral_( *this )
                If *bar\vertical
-                  draw_box_( *this\inner_x( ), *this\inner_y( ), *this\inner_width( ), *this\parent\container_height( ), *this\color\back )
+                  draw_box_( *this\inner_x( ), *this\inner_y( ), *this\inner_width( ), *this\parent\cont_height( ), *this\color\back )
                Else
                   draw_box_( *this\inner_x( ), *this\inner_y( ), *this\inner_width( ) - *this\round / 2, *this\inner_height( ), *this\color\back )
                EndIf
@@ -4055,7 +4142,7 @@ Module widgets
             ;\\
             If *this\parent And *this\parent\scroll
                Protected._s_WIDGET *e
-               Protected._s_PARENT *p = *this\parent
+               Protected._s_WIDGET *p = *this\parent
                Protected.l pageChange = *bar\PageChange( )
                ;
                If *bar\vertical
@@ -4079,11 +4166,7 @@ Module widgets
                      Else
                         If StartNext( *e, *p )
                            If *p\scroll\v <> *e And *p\scroll\h <> *e And Not *e\align
-;                               If *e\child = -1
-                                 Resize( *e, #PB_Ignore, ( *e\container_y( ) + pageChange ), #PB_Ignore, #PB_Ignore, 0 )
-;                               Else
-;                                  Resize( *e, #PB_Ignore, ( *e\container_y( ) + pageChange ) - *p\scroll_y( ), #PB_Ignore, #PB_Ignore, 0 ) <TEMP>
-;                               EndIf
+                               Resize( *e, #PB_Ignore, ( *e\cont_y( ) + pageChange ), #PB_Ignore, #PB_Ignore, 0 )
                            EndIf
                            StopNext( *e )
                         EndIf
@@ -4110,11 +4193,7 @@ Module widgets
                      Else
                         If StartNext( *e, *p )
                            If *p\scroll\v <> *e And *p\scroll\h <> *e And Not *e\align
-                              If *e\child = -1
-                                 Resize( *e, ( *e\container_x( ) + pageChange ), #PB_Ignore, #PB_Ignore, #PB_Ignore, 0 )
-                              Else
-                                 Resize( *e, ( *e\container_x( ) + pageChange ) - *p\scroll_x( ), #PB_Ignore, #PB_Ignore, #PB_Ignore, 0 )
-                              EndIf
+                              Resize( *e, ( *e\cont_x( ) + pageChange ), #PB_Ignore, #PB_Ignore, #PB_Ignore, 0 )
                            EndIf
                            StopNext( *e )
                         EndIf
@@ -5230,7 +5309,7 @@ Module widgets
    ;-
    Procedure   CreateBar( *parent._s_WIDGET, Flag.q = #Null, Type.w = #__TYPE_MenuBar )
       Static count
-      Protected *menu, *this._s_POPUP
+      Protected *menu, *this._s_WIDGET
       
       If Type = #__TYPE_MenuBar
          If Flag
@@ -5248,7 +5327,7 @@ Module widgets
                          0,0,0,0, #Null$, Flag|#__FLAG_vertical | #__FLAG_Child, 0, 0, 0, 0, 0, 30 ) ; 
          
          count + 1
-         *this\owner = *menu
+         *this\parent[1] = *menu
          ;
          SetBackgroundColor( *this, *this\color\back )
          Hide( *this, #True ) 
@@ -5421,14 +5500,14 @@ Module widgets
       EndIf
    EndProcedure
    
-   Procedure   AddBarItem( *this._s_POPUP, item, Text.s, img = - 1 )
+   Procedure   AddBarItem( *this._s_WIDGET, item, Text.s, img = - 1 )
       If *this
          Protected._s_ROW  *item
          Protected._s_TAB  *tab
          ; get the address of the last item
          ; to make it the parent of the current item
-         If *this\owner
-            *tab = *this\owner\__tabs( )
+         If *this\parent[1]
+            *tab = *this\parent[1]\__tabs( )
          EndIf
          ;
          *item = AddItem( *this, item, Text, img ) 
@@ -5475,9 +5554,9 @@ Module widgets
    EndProcedure
    
    Procedure   CloseSubBar( )
-      Protected *popup._s_POPUP =  widget(  )
-      If *popup\owner
-         widget(  ) = *popup\owner
+      Protected *popup._s_WIDGET =  widget(  )
+      If *popup\parent[1]
+         widget(  ) = *popup\parent[1]
       EndIf
    EndProcedure
    
@@ -5671,7 +5750,7 @@ Module widgets
       ProcedureReturn CreateBar( Root( ), _flags_, #__TYPE_PopupBar )
    EndProcedure
    
-   Procedure.i DisplayPopupBar( *this._s_WIDGET, *display._s_PARENT, X.l = #PB_Ignore, Y.l = #PB_Ignore )
+   Procedure.i DisplayPopupBar( *this._s_WIDGET, *display._s_WIDGET, X.l = #PB_Ignore, Y.l = #PB_Ignore )
       Protected Width = #PB_Ignore
       Protected Height = #PB_Ignore
       
@@ -5757,9 +5836,9 @@ Module widgets
          If Not ( *this\root And *this\root\menubar = *this )
             ;
             Protected parentID
-            Protected *popup._s_POPUP = *display
-            While *popup\owner
-               *popup = *popup\owner
+            Protected *popup._s_WIDGET = *display
+            While *popup\parent[1]
+               *popup = *popup\parent[1]
             Wend
             If *popup
                parentID = WindowID( *popup\root\canvas\window )
@@ -5955,7 +6034,7 @@ Module widgets
       EndIf
    EndProcedure
    
-   Procedure HidePopupBar( *this._s_POPUP )
+   Procedure HidePopupBar( *this._s_WIDGET )
       Protected *activedTAB._s_TAB
       
       If *this\type = #__TYPE_MenuBar Or *this\type = #__TYPE_PopupBar Or *this\type = #__TYPE_ToolBar
@@ -5973,8 +6052,8 @@ Module widgets
                Post( *this, #__EVENT_LeftClick, *activedTAB\ID, *activedTAB )
             EndIf
             
-            If *this\owner
-               *this = *this\owner
+            If *this\parent[1]
+               *this = *this\parent[1]
             Else
                Break
             EndIf
@@ -7307,7 +7386,7 @@ Module widgets
       EndIf
    EndProcedure
    
-   Procedure.b Hide( *this._s_PARENT, state.b = #PB_Default, flags.q = 0 )
+   Procedure.b Hide( *this._s_WIDGET, state.b = #PB_Default, flags.q = 0 )
       Protected._s_WIDGET *e
       
       ; 1. Если состояние не передано — возвращаем 1 или 0 ( был ли скрыт изначально )
@@ -7343,7 +7422,7 @@ Module widgets
       ProcedureReturn 0
    EndProcedure
    
-   Procedure.b Disable( *this._s_PARENT, State.b = #PB_Default )
+   Procedure.b Disable( *this._s_WIDGET, State.b = #PB_Default )
       Protected._s_WIDGET *e
       ; Если состояние не передано — возвращаем истину, если установлена базовая маска блокировки
       If State = #PB_Default 
@@ -7489,13 +7568,13 @@ Module widgets
       ProcedureReturn 0
    EndProcedure
    
-   Procedure IsPopupChild( *this._s_POPUP, *parent._s_WIDGET )
-      While *this\owner
-         If *this\owner = *parent
+   Procedure IsPopupChild( *this._s_WIDGET, *parent._s_WIDGET )
+      While *this\parent[1]
+         If *this\parent[1] = *parent
             ; Debug *this\class
             ProcedureReturn *this
          EndIf
-         *this = *this\owner
+         *this = *this\parent[1]
       Wend
    EndProcedure
    
@@ -7596,10 +7675,10 @@ Module widgets
          EndIf
          
          If mode = - 1 ; auto pos
-            Resize( *this, *this\container_x( ) - size, *this\container_y( ) - size, *this\frame_width( ) + size * 2, *this\frame_height( ) + size * 2 )
+            Resize( *this, *this\cont_x( ) - size, *this\cont_y( ) - size, *this\frame_width( ) + size * 2, *this\frame_height( ) + size * 2 )
          ElseIf mode = - 2 ; auto pos
                            ;Resize( *this, #PB_Ignore, #PB_Ignore, #PB_Ignore, #PB_Ignore )
-            Resize( *this, *this\container_x( ) - ( size - result ), *this\container_y( ) - ( size - result ), #PB_Ignore, #PB_Ignore )
+            Resize( *this, *this\cont_x( ) - ( size - result ), *this\cont_y( ) - ( size - result ), #PB_Ignore, #PB_Ignore )
          Else
             Resize( *this, #PB_Ignore, #PB_Ignore, #PB_Ignore, #PB_Ignore )
          EndIf
@@ -8800,10 +8879,10 @@ Module widgets
                   ;
                   If Not *this\mask & #__MASK_Minimize
                      If *this\parent
-                        *this\x[#__c_restore]      = *this\container_x( )
-                        *this\y[#__c_restore]      = *this\container_y( )
-                        *this\width[#__c_restore]  = *this\container_width( )
-                        *this\height[#__c_restore] = *this\container_height( )
+                        *this\x[#__c_restore]      = *this\cont_x( )
+                        *this\y[#__c_restore]      = *this\cont_y( )
+                        *this\width[#__c_restore]  = *this\cont_width( )
+                        *this\height[#__c_restore] = *this\cont_height( )
                      Else
                         *this\x[#__c_restore]      = #PB_Ignore
                         *this\y[#__c_restore]      = #PB_Ignore
@@ -8824,8 +8903,8 @@ Module widgets
                   Else
                      X = mouse( )\steps
                      Y = mouse( )\steps
-                     Width = *this\parent\container_width( ) - *this\bs * 2 - mouse( )\steps
-                     Height = *this\parent\container_height( ) - *this\bs * 2 - mouse( )\steps - *this\fs[2]
+                     Width = *this\parent\cont_width( ) - *this\bs * 2 - mouse( )\steps
+                     Height = *this\parent\cont_height( ) - *this\bs * 2 - mouse( )\steps - *this\fs[2]
                      Resize( *this, X, Y, Width, Height, 0 )
                   EndIf
                   ;
@@ -8842,10 +8921,10 @@ Module widgets
                   ;
                   If Not *this\mask & #__MASK_Maximize
                      If *this\parent
-                        *this\x[#__c_restore]      = *this\container_x( )
-                        *this\y[#__c_restore]      = *this\container_y( )
-                        *this\width[#__c_restore]  = *this\container_width( )
-                        *this\height[#__c_restore] = *this\container_height( )
+                        *this\x[#__c_restore]      = *this\cont_x( )
+                        *this\y[#__c_restore]      = *this\cont_y( )
+                        *this\width[#__c_restore]  = *this\cont_width( )
+                        *this\height[#__c_restore] = *this\cont_height( )
                      EndIf
                   EndIf
                   ;
@@ -8859,7 +8938,7 @@ Module widgets
                   Else
                      Resize( *this,
                              #PB_Ignore,
-                             *this\parent\container_height( ) - *this\bs * 2 - *this\fs[2],
+                             *this\parent\cont_height( ) - *this\bs * 2 - *this\fs[2],
                              #PB_Ignore,
                              0, 0 )
                   EndIf
@@ -9934,9 +10013,9 @@ Module widgets
                         If is_integral_( *this ) And *this\parent And value
                            value + 1
                            If *bar\vertical
-                              Resize( *this, *this\parent\container_width( ) - value, #PB_Ignore, value, #PB_Ignore )
+                              Resize( *this, *this\parent\cont_width( ) - value, #PB_Ignore, value, #PB_Ignore )
                            Else
-                              Resize( *this, #PB_Ignore, *this\parent\container_width( ) - value, #PB_Ignore, value )
+                              Resize( *this, #PB_Ignore, *this\parent\cont_width( ) - value, #PB_Ignore, value )
                            EndIf
                         EndIf
                         
@@ -10474,9 +10553,9 @@ Module widgets
    EndProcedure
    
    ;-
-   Procedure.i GetLast( *this._s_PARENT, tabindex.l = #PB_Default )
-      Protected._s_PARENT *last = #Null
-      Protected._s_PARENT *v = #Null
+   Procedure.i GetLast( *this._s_WIDGET, tabindex.l = #PB_Default )
+      Protected._s_WIDGET *last = #Null
+      Protected._s_WIDGET *v = #Null
       
       If tabindex = #PB_Default
          ; =========================================================================
@@ -10521,7 +10600,7 @@ Module widgets
       EndIf
    EndProcedure
    
-   Procedure.i GetPosition( *this._s_PARENT, position.l, tabindex.l = #PB_Default )
+   Procedure.i GetPosition( *this._s_WIDGET, position.l, tabindex.l = #PB_Default )
       Protected._s_WIDGET *element
       
       If tabindex = #PB_Default
@@ -10655,8 +10734,8 @@ Module widgets
    EndProcedure
    
    ;-
-   Procedure.i ReParent( *this._s_WIDGET, *parent._s_PARENT )
-      Protected *lastParent._s_PARENT = *this\parent
+   Procedure.i ReParent( *this._s_WIDGET, *parent._s_WIDGET )
+      Protected *lastParent._s_WIDGET = *this\parent
       
       ; 1. Уменьшаем счетчики у старого родителя и старого окна (если оно сменилось)
       If *lastParent
@@ -10741,7 +10820,7 @@ Module widgets
       ProcedureReturn *this\parent
    EndProcedure
    
-   Procedure SetParent( *this._s_WIDGET, *parent._s_PARENT, tabindex.l = #PB_Default )
+   Procedure   SetParent( *this._s_WIDGET, *parent._s_WIDGET, tabindex.l = #PB_Default )
       Protected X, Y
       Protected._s_WIDGET *after, *last, *lastParent
       
@@ -10754,24 +10833,35 @@ Module widgets
       Protected *oldRoot._s_ROOT = *this\root
       
       If *parent > 0
-         If *this\parent = *parent
-            If *this\tabindex = tabindex
-               ProcedureReturn 0
+         
+         If *parent\type = #__TYPE_Splitter
+           ; tabindex = - 1
+         EndIf
+         
+          ; 
+         If tabindex < 0 
+;             If Not *parent\container
+;                tabindex = #PB_Ignore
+;                ;             *parent\container = 1
+;                ;             *this\child = 1
+;             EndIf
+            If tabindex <> #PB_Ignore
+;                If *parent\tabbar
+;                   tabindex = *parent\tabbar\tab\index
+;                Else
+;                   tabindex = 0
+;                EndIf
+               If Opened( ) = *parent
+                  tabindex = *parent\tabindex[1]
+               Else
+                  tabindex = 0
+               EndIf
             EndIf
          EndIf
          
-         If Not *parent\container
-            tabindex = #PB_Ignore
-            ; *parent = *parent\parent
-         EndIf
-         
-         If tabindex = #PB_Default
-            If *parent\tabbar And *parent\tabbar\type = #__TYPE_TabBar
-               tabindex = *parent\openeditem
-            ElseIf *parent\openeditem = #PB_Ignore
-               tabindex = *parent\openeditem
-            Else
-               tabindex = 0
+         If *this\parent = *parent
+            If *this\tabindex = tabindex
+               ProcedureReturn 0
             EndIf
          EndIf
          
@@ -10798,8 +10888,8 @@ Module widgets
       ; =========================================================================
       ; ШАГ 1: ПОЛНАЯ ИЗОЛЯЦИЯ ( Вырезаем матрешку из цепочек [0] и [2] )
       ; =========================================================================
-      Protected._s_PARENT *exFirst = *this
-      Protected._s_PARENT *exLast  = GetLast( *this )
+      Protected._s_WIDGET *exFirst = *this
+      Protected._s_WIDGET *exLast  = GetLast( *this )
       
       ; А ) Вырезаем из абсолютного Z-Order [0]
       If *exFirst\prev[0] : *exFirst\prev[0]\next[0] = *exLast\next[0] : EndIf
@@ -10866,7 +10956,7 @@ Module widgets
       ; ШАГ 4: СИНХРОННАЯ ВСТРОЙКА В Z-ORDER ЦЕПОЧКУ [0]
       ; =========================================================================
       If *last
-         Protected._s_PARENT *oldNext0 = *last\next[0]
+         Protected._s_WIDGET *oldNext0 = *last\next[0]
          
          *last\next[0]    = *exFirst
          *exFirst\prev[0] = *last
@@ -10951,11 +11041,11 @@ Module widgets
                Y = ( Y / mouse( )\steps ) * mouse( )\steps
             EndIf
             
-            *this\container_x( ) = X
-            *this\container_y( ) = Y
+            *this\cont_x( ) = X
+            *this\cont_y( ) = Y
          Else
-            X = *this\container_x( )
-            Y = *this\container_y( )
+            X = *this\cont_x( )
+            Y = *this\cont_y( )
             
             If *parent\scroll And *parent\scroll\v And *parent\scroll\h
                X - *parent\scroll\h\bar\page\pos
@@ -10967,8 +11057,7 @@ Module widgets
                Y + *lastParent\scroll\v\bar\page\pos
             EndIf
             
-          ;  Resize( *this, X - *parent\scroll_x( ), Y - *parent\scroll_y( ), #PB_Ignore, #PB_Ignore, 0 ) ; <TEMP>
-            Resize( *this, X - *parent\scroll_x( ), Y, #PB_Ignore, #PB_Ignore, 0 )
+            Resize( *this, X, Y, #PB_Ignore, #PB_Ignore, 0 )
          EndIf
          
          If *parent\root
@@ -10983,8 +11072,94 @@ Module widgets
       ProcedureReturn *this
    EndProcedure
    
+   Procedure.i OpenList( *parent._s_WIDGET, tabindex.l = #PB_Default )
+      If Not *parent : ProcedureReturn #False : EndIf
+      Protected *prev._s_WIDGET = Opened( )
+      
+;       ; 1. Поддержка вкладок ( TabBar )
+;       If *parent\tabbar
+;          If tabindex < 0 And tabindex <> #PB_Ignore
+;             ; Гарантируем, что индекс не отрицательный
+;             If *parent\type = #__TYPE_Panel ; fs[2] ; 
+;                tabindex = #PB_Ignore
+;             Else
+;                tabindex = 0 
+;             EndIf
+;          EndIf
+;          *parent\tabbar\tab\index = tabindex
+;       EndIf
+      If tabindex < 0 And tabindex <> #PB_Ignore
+      tabindex = 0
+   EndIf
+   *parent\tabindex[1] = tabindex
+   
+      ; 2. Переключение системного контекста
+      If *prev <> *parent
+         If *prev
+            ; Логическая связь ( путь назад )
+            *parent\parent[2] = *prev
+            
+            ; Если мы переходим на другой холст ( другое окно )
+            If *parent\root And *prev\root\canvas\window <> *parent\root\canvas\window 
+               ; Указываем в каком окне теперь создавать гаджеты
+               UseGadgetList( WindowID( *parent\root\canvas\window ) )
+               ; Обновляем глобальный указатель на текущий активный холст
+               ChangeCurrentRoot( GadgetID( *parent\root\canvas\gadget ) )
+            EndIf
+         EndIf
+         
+         ; Устанавливаем новый текущий активный элемент ( куда будут падать виджеты )
+         Opened( ) = *parent
+      EndIf        
+      
+      ; Возвращаем указатель на того, кто был активен до этого
+      ProcedureReturn *prev
+   EndProcedure
+   
+   Procedure.i CloseList( )
+      Protected._s_WIDGET *this = Opened( )
+      Protected._s_ROOT *PrevRoot
+      
+      If *this
+;          If *this\tabindex[1] = #PB_Ignore
+;             *this\tabindex[1] = 0
+;          EndIf
+         
+         Protected *prev._s_WIDGET = *this\parent[2]
+         ; Если у текущего элемента есть записанный "путь назад"
+         If *prev
+            *this\parent[2] = #Null ; Очищаем путь назад после закрытия
+            If *prev\root
+               *prevRoot = *prev\root
+            Else
+               *prevRoot = *prev
+            EndIf
+            
+            ; Проверяем, нужно ли переключить системное окно PB назад
+            If *prevRoot
+               If *this\root\canvas\window <> *prevRoot\canvas\window
+                  ; Указываем PureBasic, в каком окне теперь создавать гаджеты
+                  UseGadgetList( WindowID( *prevRoot\canvas\window ) )
+                  ; Обновляем глобальный указатель на текущий активный холст
+                  ChangeCurrentRoot( GadgetID( *prevRoot\canvas\gadget ) )
+               EndIf
+            EndIf
+            
+            ; Делаем шаг назад по логической цепочке
+            Opened( ) = *prev
+         EndIf
+       
+      If  is_root_( *this ) And *this\type <> #__TYPE_Root
+         CloseGadgetList( )
+      EndIf
+      EndIf
+      ; Возвращаем новый текущий контекст
+      ProcedureReturn Opened( )
+   EndProcedure
+
+  
    ;-
-   Procedure.i SetAttach( *this._s_WIDGET, *parent._s_PARENT, mode.a )
+   Procedure.i SetAttach( *this._s_WIDGET, *parent._s_WIDGET, mode.a )
       If *parent
          *this\bounds\attach.allocate( BOUNDAttach )
          
@@ -11014,16 +11189,16 @@ Module widgets
    Procedure   UpdateAlign( *this._s_WIDGET )
       If *this\parent And *this\parent\align
          ;If Not *this\parent\align\width
-         *this\parent\align\x     = *this\parent\container_x( )
+         *this\parent\align\x     = *this\parent\cont_x( )
          *this\parent\align\width = *this\parent\inner_width( )
          ;EndIf
          ;If Not *this\parent\align\height
-         *this\parent\align\y      = *this\parent\container_y( )
+         *this\parent\align\y      = *this\parent\cont_y( )
          *this\parent\align\height = *this\parent\inner_height( )
          ;EndIf
          
-         *this\align\x = *this\container_x( )
-         *this\align\y = *this\container_y( )
+         *this\align\x = *this\cont_x( )
+         *this\align\y = *this\cont_y( )
          ;\\
          If *this\type = #__TYPE_window
             *this\align\width  = *this\inner_width( )
@@ -11178,8 +11353,8 @@ EndProcedure
       ; Выделение структур и пересчёт autodock родителя
       If Not *this\parent\align
          *this\parent\align.allocate( ALIGN )
-         *this\parent\align\x      = *this\parent\container_x( )
-         *this\parent\align\y      = *this\parent\container_y( )
+         *this\parent\align\x      = *this\parent\cont_x( )
+         *this\parent\align\y      = *this\parent\cont_y( )
          *this\parent\align\width  = *this\parent\inner_width( )
          *this\parent\align\height = *this\parent\inner_height( )
       EndIf
@@ -11207,13 +11382,13 @@ EndProcedure
                EndIf
             EndIf
             If *e\align\right > 0 And *e\align\left = 0
-               Protected rEdge = *this\parent\inner_width() - *e\align\x
+               Protected rEdge = *this\parent\inner_width( )- *e\align\x
                If rEdge > *this\parent\align\autodock\width
                   *this\parent\align\autodock\width = rEdge
                EndIf
             EndIf
             If *e\align\bottom > 0 And *e\align\top = 0
-               Protected bEdge = *this\parent\inner_height() - *e\align\y
+               Protected bEdge = *this\parent\inner_height( )- *e\align\y
                If bEdge > *this\parent\align\autodock\height
                   *this\parent\align\autodock\height = bEdge
                EndIf
@@ -11232,8 +11407,8 @@ EndProcedure
       
       ; Расчёт геометрии
       If Not isDockMode
-         *this\align\x = *this\container_x( )
-         *this\align\y = *this\container_y( )
+         *this\align\x = *this\cont_x( )
+         *this\align\y = *this\cont_y( )
          If *this\type = #__TYPE_window
             *this\align\width  = *this\inner_width( )
             *this\align\height = *this\inner_height( )
@@ -11354,7 +11529,7 @@ EndProcedure
          EndIf
       Else
          If MinimumX = #PB_Default
-            *this\bounds\move\min\x = *this\container_x( ) 
+            *this\bounds\move\min\x = *this\cont_x( ) 
          Else
             *this\bounds\move\min\x = DPIScaledX( MinimumX )
          EndIf
@@ -11365,7 +11540,7 @@ EndProcedure
          EndIf
       Else
          If MinimumY = #PB_Default
-            *this\bounds\move\min\y = *this\container_y( ) 
+            *this\bounds\move\min\y = *this\cont_y( ) 
          Else
             *this\bounds\move\min\y = DPIScaledY( MinimumY )
          EndIf
@@ -11380,7 +11555,7 @@ EndProcedure
          EndIf
       Else
          If MaximumX = #PB_Default
-            *this\bounds\move\max\x = *this\container_x( ) + *this\frame_width( ) 
+            *this\bounds\move\max\x = *this\cont_x( ) + *this\frame_width( ) 
          Else
             *this\bounds\move\max\x = DPIScaledX( MaximumX )
          EndIf
@@ -11395,7 +11570,7 @@ EndProcedure
          EndIf
       Else
          If MaximumY = #PB_Default
-            *this\bounds\move\max\y = *this\container_y( ) + *this\frame_height( )
+            *this\bounds\move\max\y = *this\cont_y( ) + *this\frame_height( )
          Else
             *this\bounds\move\max\y = DPIScaledY( MaximumY ) 
          EndIf
@@ -14955,11 +15130,11 @@ EndProcedure
       ProcedureReturn result
    EndProcedure
    
-   Procedure.i UpdateDraw_Snap( *this._s_PARENT )
+   Procedure.i UpdateDraw_Snap( *this._s_WIDGET )
       If Not *this : ProcedureReturn #False : EndIf
       
       Protected._s_ROOT *root
-      Protected._s_PARENT *current
+      Protected._s_WIDGET *current
       Static._s_WIDGET *oldWidget
       
       ; Проверяем, изменился ли виджет под мышью
@@ -15454,7 +15629,7 @@ EndProcedure
                      draw_roundbox_( *this\frame_x( ), *this\frame_y( ), *this\frame_width( ), *this\frame_height( ), *this\round, *this\round, *this\color\back[state * *this\ColorState( )] )
                   Else
                      ;draw_roundbox_( *this\inner_x( ), *this\inner_y( ), *this\inner_width( ), *this\inner_height( ), *this\round, *this\round, *this\color\back[state * *this\ColorState( )] )
-                     draw_roundbox_( *this\inner_x( ), *this\inner_y( ), *this\container_width( ), *this\container_height( ), *this\round, *this\round, *this\color\back[state * *this\ColorState( )] )
+                     draw_roundbox_( *this\inner_x( ), *this\inner_y( ), *this\cont_width( ), *this\cont_height( ), *this\round, *this\round, *this\color\back[state * *this\ColorState( )] )
                   EndIf
                EndIf
             EndIf
@@ -15817,7 +15992,7 @@ EndProcedure
             draw_mode_alpha_( #PB_2DDrawing_Default )
             ;                If *this\fs
             ;draw_roundbox_( *this\inner_x( ), *this\inner_y( ), *this\inner_width( ), *this\inner_height( ), *this\round, *this\round, *this\color\back );[*this\ColorState( )] )
-            draw_roundbox_( *this\inner_x( ), *this\inner_y( ), *this\container_width( ), *this\container_height( ), *this\round, *this\round, *this\color\back );[*this\ColorState( )] )
+            draw_roundbox_( *this\inner_x( ), *this\inner_y( ), *this\cont_width( ), *this\cont_height( ), *this\round, *this\round, *this\color\back );[*this\ColorState( )] )
          EndIf
          
          ; origin position
@@ -17601,12 +17776,12 @@ EndProcedure
                If *this\bar\vertical
                   *this\parent\scroll\v = *this
                   If *this\parent\type <> #__TYPE_String
-                     Resize( *this, *this\parent\container_width( ) - Width, Y, Width, *this\parent\container_height( ) - Width + Bool( *this\Round ) * ( Width / 4 ) )
+                     Resize( *this, *this\parent\cont_width( ) - Width, Y, Width, *this\parent\cont_height( ) - Width + Bool( *this\Round ) * ( Width / 4 ) )
                   EndIf
                Else
                   *this\parent\scroll\h = *this
                   If *this\parent\type <> #__TYPE_String
-                     Resize( *this, X, *this\parent\container_height( ) - Height, *this\parent\container_width( ) - Height + Bool( *this\Round ) * ( Height / 4 ), Height )
+                     Resize( *this, X, *this\parent\cont_height( ) - Height, *this\parent\cont_width( ) - Height + Bool( *this\Round ) * ( Height / 4 ), Height )
                   EndIf
                EndIf
             EndIf
@@ -17676,7 +17851,7 @@ EndProcedure
       EndIf
    EndProcedure
    
-   Procedure InitParent( *this._s_PARENT, *parent._s_PARENT, AutoSize.b )
+   Procedure InitParent( *this._s_WIDGET, *parent._s_WIDGET, AutoSize.b )
       If *parent
          If AutoSize
             If *parent <> *this
@@ -17740,7 +17915,7 @@ EndProcedure
    EndProcedure
    
    ;-
-   Procedure.i Create( *parent._s_PARENT, class.s, Type.w, X.l, Y.l, Width.l, Height.l, Text.s = #Null$, Flag.q = #Null, *param_1 = #Null, *param_2 = #Null, *param_3 = #Null, size.l = 0, round.l = 0, ScrollStep.d = 1.0 )
+   Procedure.i Create( *parent._s_WIDGET, class.s, Type.w, X.l, Y.l, Width.l, Height.l, Text.s = #Null$, Flag.q = #Null, *param_1 = #Null, *param_2 = #Null, *param_3 = #Null, size.l = 0, round.l = 0, ScrollStep.d = 1.0 )
       Protected img
       Protected flag_AutoSize.b, flag_integral.b
       Protected *this._s_WIDGET
@@ -17773,9 +17948,9 @@ EndProcedure
       Else
          Select Type
             Case #__TYPE_Container, #__TYPE_MDI, #__TYPE_Panel, #__TYPE_ScrollArea, #__TYPE_Frame, #__TYPE_Splitter
-               *this = AllocateStructure( _s_PARENT )
+               *this = AllocateStructure( _s_WIDGET )
             Case #__TYPE_PopupBar, #__TYPE_MenuBar, #__TYPE_ToolBar, #__TYPE_ComboBox
-               *this = AllocateStructure( _s_POPUP )
+               *this = AllocateStructure( _s_WIDGET )
             Default
                *this = AllocateStructure( _s_WIDGET )
          EndSelect
@@ -17868,7 +18043,6 @@ EndProcedure
          ;
          *this\row.allocate( ROWS )
          ;
-         ;*this\tab\page = - 1
          *this\LineState( ) = - 1
          ; *this\WidgetChange( ) = 1
          *this\txt\change = 1
@@ -18412,7 +18586,7 @@ EndProcedure
       Protected y1, p_y1
       Protected x2, p_x2
       Protected y2, p_y2
-      Protected *parent._s_PARENT
+      Protected *parent._s_WIDGET
       ;
       If is_root_( *this )
          *this\clip_x( ) = *this\screen_x( ) : *this\clip_width( ) = *this\screen_width( )
@@ -18476,8 +18650,8 @@ EndProcedure
                   p_y1 = *parent\inner_y( )
                   ;
                   If *this\type = #__TYPE_Scroll
-                     p_x2 = p_x1 + *parent\container_width( )
-                     p_y2 = p_y1 + *parent\container_height( )
+                     p_x2 = p_x1 + *parent\cont_width( )
+                     p_y2 = p_y1 + *parent\cont_height( )
                   Else
                      p_x2 = p_x1 + *parent\inner_width( )
                      p_y2 = p_y1 + *parent\inner_height( )
@@ -18542,7 +18716,7 @@ EndProcedure
       ProcedureReturn Bool( *this\clip_width( ) > 0 And *this\clip_height( ) > 0 )
    EndProcedure
    
-   Procedure.b Resize( *this._s_PARENT, X.l, Y.l, Width.l, Height.l, scale.b = 1 )
+   Procedure.b Resize( *this._s_WIDGET, X.l, Y.l, Width.l, Height.l, scale.b = 1 )
       Protected.l Change_x, Change_y, Change_width, Change_height
       Protected.l ix, iy, iwidth, iheight
       Protected.b result
@@ -18579,8 +18753,8 @@ EndProcedure
                If *this\tabindex = #PB_Ignore
                   If *this\parent\fs[1] Or
                      *this\parent\fs[2]
-                     X      = *this\parent\frame_x( ) + *this\parent\fs
-                     Y      = *this\parent\frame_y( ) + *this\parent\fs
+                     X      = *this\parent\frame_x( ) + *this\parent\fs ;+ *this\parent\scroll_x( )
+                     Y      = *this\parent\frame_y( ) + *this\parent\fs ;+ *this\parent\scroll_y( )
                   EndIf
                   If *this\parent\fs[1]
                      Width  = *this\parent\fs[1] 
@@ -18745,8 +18919,8 @@ EndProcedure
                ;\\
                If *this\bounds\move
                   If X = #PB_Ignore
-                     If Width > *this\bounds\size\max\width - ( *this\container_x( ) - *this\bounds\move\min\x ) - h_frame
-                        Width = *this\bounds\size\max\width - ( *this\container_x( ) - *this\bounds\move\min\x ) - h_frame
+                     If Width > *this\bounds\size\max\width - ( *this\cont_x( ) - *this\bounds\move\min\x ) - h_frame
+                        Width = *this\bounds\size\max\width - ( *this\cont_x( ) - *this\bounds\move\min\x ) - h_frame
                      EndIf
                   Else
                      If Width > *this\bounds\size\max\width - ( X - *this\bounds\move\min\x ) - h_frame
@@ -18774,8 +18948,8 @@ EndProcedure
                ;\\
                If *this\bounds\move
                   If Y = #PB_Ignore
-                     If Height > *this\bounds\size\max\height - ( *this\container_y( ) - *this\bounds\move\min\y ) - v_frame
-                        Height = *this\bounds\size\max\height - ( *this\container_y( ) - *this\bounds\move\min\y ) - v_frame
+                     If Height > *this\bounds\size\max\height - ( *this\cont_y( ) - *this\bounds\move\min\y ) - v_frame
+                        Height = *this\bounds\size\max\height - ( *this\cont_y( ) - *this\bounds\move\min\y ) - v_frame
                      EndIf
                   Else
                      If Height > *this\bounds\size\max\height - ( Y - *this\bounds\move\min\y ) - v_frame
@@ -18789,26 +18963,22 @@ EndProcedure
          ;\\
          If Width = #PB_Ignore
             If is_window_( *this )
-               Width = *this\container_width( )
+               Width = *this\cont_width( )
             Else
                Width = *this\frame_width( )
             EndIf
          EndIf
          If Height = #PB_Ignore
             If is_window_( *this )
-               Height = *this\container_height( )
+               Height = *this\cont_height( )
             Else
                Height = *this\frame_height( )
             EndIf
          EndIf
          
          ;\\
-         If Width < 0
-            Width = 0
-         EndIf
-         If Height < 0
-            Height = 0
-         EndIf
+         If Width < 0 : Width = 0 : EndIf
+         If Height < 0 : Height = 0 :  EndIf
          
          ;\\ потому что окну задаются внутренные размеры
          If is_window_( *this )
@@ -18818,24 +18988,14 @@ EndProcedure
          
          ;\\
          If X = #PB_Ignore
-            X = *this\container_x( )
+            X = *this\cont_x( )
          ElseIf *this\parent  
-            If Not *this\child And *this\parent\haschildren
-               If *this\parent\scroll\h ; *this\parent\container ; combobox bug fixed
-                  X + *this\parent\scroll_x( )
-               EndIf
-            EndIf
-            *this\container_x( ) = X
+            *this\cont_x( ) = X
          EndIf
          If Y = #PB_Ignore
-            Y = *this\container_y( ) 
+            Y = *this\cont_y( ) 
          ElseIf *this\parent 
-;             If Not is_integral_(*this) ; Not *this\child And *this\parent\haschildren 
-;                If *this\parent\scroll\v ; *this\parent\container ; combobox bug fixed
-;                   Y + *this\parent\scroll_y( ) <TEMP>
-;                EndIf
-;             EndIf
-            *this\container_y( ) = Y 
+            *this\cont_y( ) = Y 
          EndIf
          
          ; container coordinate
@@ -18854,7 +19014,7 @@ EndProcedure
             EndIf
             If Not ( *this\bounds\attach And *this\bounds\attach\mode = 1 )
                If *this\tabindex = #PB_Ignore
-                  Y + *this\parent\frame_y( ) + *this\parent\fs
+                  Y + *this\parent\frame_y( ) + *this\parent\fs - *this\parent\scroll_y( )
                Else
                   Y + *this\parent\inner_y( )
                EndIf
@@ -18911,22 +19071,22 @@ EndProcedure
          EndIf
       EndIf
       If Change_width
-         *this\container_width( ) = iwidth
+         *this\cont_width( ) = iwidth
          *this\frame_width( )     = Width
          *this\screen_width( )    = Width + ( *this\bs * 2 - *this\fs * 2 )
-         If *this\container_width( ) < 0
-            *this\container_width( ) = 0
+         If *this\cont_width( ) < 0
+            *this\cont_width( ) = 0
          EndIf
-         *this\inner_width( ) = *this\container_width( )
+         *this\inner_width( ) = *this\cont_width( )
       EndIf
       If Change_height
-         *this\container_height( ) = iheight
+         *this\cont_height( ) = iheight
          *this\frame_height( )     = Height
          *this\screen_height( )    = Height + ( *this\bs * 2 - *this\fs * 2 )
-         If *this\container_height( ) < 0
-            *this\container_height( ) = 0
+         If *this\cont_height( ) < 0
+            *this\cont_height( ) = 0
          EndIf
-         *this\inner_height( ) = *this\container_height( )
+         *this\inner_height( ) = *this\cont_height( )
       EndIf
       
       
@@ -18943,8 +19103,8 @@ EndProcedure
                   
                   If *this\child =- 1 
                      Debug "--- "+*this\class +" "+ Change_x +" "+ Change_y +" "+ Change_width +" "+ Change_height
-                     make_mdi_area( *this\parent, *this\container_x( ), *this\container_y( ), *this\frame_width( ), *this\frame_height( ) )
-                     If make_area_max( *this\parent, 0, 0, *this\parent\container_width( ), *this\parent\container_height( ) )
+                     make_mdi_area( *this\parent, *this\cont_x( ), *this\cont_y( ), *this\frame_width( ), *this\frame_height( ) )
+                     If make_area_max( *this\parent, 0, 0, *this\parent\cont_width( ), *this\parent\cont_height( ) )
                         ;\\
                         If StartNext( *e, *this\parent )
                            If *this <> *e
@@ -18963,8 +19123,8 @@ EndProcedure
                   *this\parent\scroll\h = *this
                   
                   If *this\bar\max > *this\bar\page\len
-                     If *this\parent\container_width( ) = *this\parent\inner_width( ) And
-                        *this\parent\container_height( ) = *this\parent\inner_height( )
+                     If *this\parent\cont_width( ) = *this\parent\inner_width( ) And
+                        *this\parent\cont_height( ) = *this\parent\inner_height( )
                         ; example test-scrollarea.pb
                         make_scrollbar_area( *this\parent )
                      EndIf
@@ -18986,7 +19146,7 @@ EndProcedure
          ;\\ if the integral scroll bars
          If *this\scroll And *this\scroll\v And *this\scroll\h
             If *this\type = #__TYPE_MDI
-               make_area_size( *this, 0, 0, *this\container_width( ), *this\container_height( ) )
+               make_area_size( *this, 0, 0, *this\cont_width( ), *this\cont_height( ) )
             Else
                make_scrollbar_area( *this )
             EndIf
@@ -19797,7 +19957,7 @@ EndProcedure
       ProcedureReturn result
    EndProcedure
    
-   Procedure GetAtPoint( *root._s_ROOT, mouse_x.l, mouse_y.l, *startFrom._s_WIDGET = #Null )
+   Procedure _GetAtPoint( *root._s_ROOT, mouse_x.l, mouse_y.l, *startFrom._s_WIDGET = #Null )
       Protected._s_WIDGET *this
       Protected._s_WIDGET *cur
       Protected._s_WIDGET *Leaved
@@ -20031,13 +20191,14 @@ EndProcedure
       EndIf
       
       ;\\ do events entered & leaved
-      If Entered( ) <> *this
-         Protected *parent._s_PARENT
+      If Entered( ) <> *this 
+         Protected *parent._s_WIDGET
          ; Debug ""+*root +" "+ Entered( ) +" "+ *this +" "+ *Leaved
          *Leaved = Entered( ) 
          Entered( ) = #Null
          ;
-         If *Leaved And Not ( *this And *this\parent = *Leaved And is_integral_( *this ) )
+         If *Leaved And Not ( *this And *this\parent = *Leaved And is_integral_( *this ) ) And Not ( *Leaved = Pressed( ) And a_index( ) )
+         ; If *Leaved And Not ( *this And *this\parent = *Leaved And is_integral_( *this ) )
             If *Leaved\mask & #__MASK_Hover > 0
                *Leaved\mask &~ #__MASK_Hover
                ;
@@ -20162,102 +20323,162 @@ EndProcedure
       ProcedureReturn *this
    EndProcedure
    
-   Procedure _GetAtPoint( *root._s_ROOT, mouse_x.l, mouse_y.l, *startFrom._s_WIDGET = #Null )
-      Protected._s_WIDGET *this, *cur, *Leaved
+   Procedure GetAtPoint( *root._s_ROOT, mouse_x.l, mouse_y.l, *startFrom._s_WIDGET = #Null )
+      Protected._s_WIDGET *this, *cur, *Leaved, *chk
+      Protected isDraggingMoved = Bool( MouseDrag(  ) And a_index(  ) = #__a_moved And Pressed(  ) )
+      Protected skipWidget
       
       ; 1. Поиск виджета под курсором по обратной цепочке видимости prev[1] (сверху вниз)
-      ; Проверяем, находится ли вообще курсор мыши в пределах холста (Canvas) этого окна
       If *root\canvas\enter
-         ; Определяем стартовую точку для обратного обхода (сверху вниз по Z-порядку отрисовки):
          If *startFrom
-            ; Если задан конкретный виджет (например, при сквозном поиске под ним), начинаем с элемента сразу под ним
             *cur = *startFrom\prev[1]
-            ;       ElseIf *root\tail
-            ;          *cur = *root\tail
          Else
-            ; Иначе идём по цепочке отрисовки next[1] до самого конца, чтобы найти последний (самый верхний) виджет этого окна
             *cur = *root
             While *cur\next[1] And *cur\next[1]\root = *root
                *cur = *cur\next[1]
             Wend
          EndIf
          
-         ; Идём в обратном направлении по prev[1] (от верхних виджетов к нижним) до самого корня *root
          While *cur
-            ; Проверяем попадание курсора одновременно в рамку виджета (#__c_frame) и в его видимую область (#__c_draw)
-            If is_hover( *cur, mouse_x, mouse_y, [#__c_frame] ) And is_hover( *cur, mouse_x, mouse_y, [#__c_draw] )
-               *this = *cur ; Нашли самый верхний виджет под курсором
-               Break        ; Прерываем поиск, так как нижележащие элементы перекрыты этим виджетом
+            skipWidget = #False
+            
+            ; При перетаскивании пропускаем сам виджет Pressed() и всех его потомков,
+            ; чтобы видеть целевой контейнер под ним (даже если тащим целый Container/Panel с кнопками)
+            If isDraggingMoved
+               *chk = *cur
+               While *chk And *chk <> *root
+                  If *chk = Pressed(  )
+                     skipWidget = #True
+                     Break
+                  EndIf
+                  *chk = *chk\parent
+               Wend
             EndIf
-            *cur = *cur\prev[1] ; Переходим к следующему элементу ниже по слою
+            
+            If Not skipWidget
+               If is_hover( *cur, mouse_x, mouse_y, [#__c_frame] ) And
+                  is_hover( *cur, mouse_x, mouse_y, [#__c_draw] )
+                  *this = *cur
+                  Break
+               EndIf
+            EndIf
+            
+            *cur = *cur\prev[1]
          Wend
       EndIf
       
       ; 2. Проверка вложенных баров и скроллбаров найденного виджета по приоритету перекрытия
       If *this
-         If *this\scroll And *this\scroll\v And Not ( *this\scroll\v\mask & #__MASK_Hidden ) And
-            is_hover( *this\scroll\v, mouse_x, mouse_y, [#__c_frame] ) And is_hover( *this\scroll\v, mouse_x, mouse_y, [#__c_draw] )
-            *this = *this\scroll\v
-            
-         ElseIf *this\scroll And *this\scroll\h And Not ( *this\scroll\h\mask & #__MASK_Hidden ) And
-                is_hover( *this\scroll\h, mouse_x, mouse_y, [#__c_frame] ) And is_hover( *this\scroll\h, mouse_x, mouse_y, [#__c_draw] )
-            *this = *this\scroll\h
-            
-         ElseIf *this\menubar And Not ( *this\menubar\mask & #__MASK_Hidden ) And
-                is_hover( *this\menubar, mouse_x, mouse_y, [#__c_frame] ) And is_hover( *this\menubar, mouse_x, mouse_y, [#__c_draw] )
+         If *this\scroll
+            If *this\scroll\v And Not ( *this\scroll\v\mask & #__MASK_Hidden ) And
+               is_hover( *this\scroll\v, mouse_x, mouse_y, [#__c_frame] ) And
+               is_hover( *this\scroll\v, mouse_x, mouse_y, [#__c_draw] )
+               *this = *this\scroll\v
+               
+            ElseIf *this\scroll\h And Not ( *this\scroll\h\mask & #__MASK_Hidden ) And
+                   is_hover( *this\scroll\h, mouse_x, mouse_y, [#__c_frame] ) And
+                   is_hover( *this\scroll\h, mouse_x, mouse_y, [#__c_draw] )
+               *this = *this\scroll\h
+            EndIf
+         EndIf
+         
+         If *this\menubar And Not ( *this\menubar\mask & #__MASK_Hidden ) And
+            is_hover( *this\menubar, mouse_x, mouse_y, [#__c_frame] ) And
+            is_hover( *this\menubar, mouse_x, mouse_y, [#__c_draw] )
             *this = *this\menubar
             
          ElseIf *this\tabbar And Not ( *this\tabbar\mask & #__MASK_Hidden ) And
-                is_hover( *this\tabbar, mouse_x, mouse_y, [#__c_frame] ) And is_hover( *this\tabbar, mouse_x, mouse_y, [#__c_draw] )
+                is_hover( *this\tabbar, mouse_x, mouse_y, [#__c_frame] ) And 
+                is_hover( *this\tabbar, mouse_x, mouse_y, [#__c_draw] )
             *this = *this\tabbar
             
          ElseIf *this\stringbar And Not ( *this\stringbar\mask & #__MASK_Hidden ) And
-                is_hover( *this\stringbar, mouse_x, mouse_y, [#__c_frame] ) And is_hover( *this\stringbar, mouse_x, mouse_y, [#__c_draw] )
+                is_hover( *this\stringbar, mouse_x, mouse_y, [#__c_frame] ) And
+                is_hover( *this\stringbar, mouse_x, mouse_y, [#__c_draw] )
             *this = *this\stringbar
          EndIf
+         
+         ; ... конец Шага 2 (поиск scroll / menubar / tabbar / stringbar) ...
+         
+         ; 2.5. Проверка и удержание якорей (anchors)
+         If Not MousePress(  )
+            Protected._s_WIDGET *anchorTarget = *this
+            If *this And is_integral_( *this ) And *this\parent
+               *anchorTarget = *this\parent
+            EndIf
+            
+            If Not a_entered(  )
+               a_entered(  ) = a_focused(  )
+            EndIf
+            
+            If *anchorTarget And *anchorTarget\anchors
+               If a_enter( *anchorTarget, 1 )
+                  *this = a_entered(  )
+               EndIf
+            ElseIf a_entered(  ) And Not ( *this And a_entered(  )\root <> *this\root )
+               If a_enter( a_entered(  ), 4 )
+                  If ( *this And a_entered(  )\layer < *this\layer ) And a_entered(  ) <> a_focused(  )
+                     a_index(  ) = 0
+                  Else
+                     *this = a_entered(  )
+                  EndIf
+               EndIf
+            EndIf
+            
+         ElseIf Not MouseDrag(  )
+            ; В момент клика (MousePress = 1, но Drag ещё не начался) удерживаем захваченный якорь,
+            ; чтобы скроллбар под курсором не перезаписал *this и Entered()
+            If a_index(  ) And a_entered(  ) And a_entered(  )\anchors\id[a_index(  )] And a_entered(  )\anchors\state
+               If *this And *this <> a_entered(  ) And *this\root = a_entered(  )\root
+                  *this = a_entered(  )
+               EndIf
+            EndIf
+         EndIf
+         
       EndIf
       
-      ; 3. Сброс внутренних элементов (BTN, TAB, ROW) при переходе на другой виджет или в пустоту
-      Protected._s_BTN *hoverBTN = EnteredButton(  )
-      If Entered(  ) And Entered(  ) <> *this
-         Protected._s_WIDGET *prevEntered = Entered(  )
-         
-         ; Сброс кнопки
-         If *hoverBTN
-            If *hoverBTN\mask & #__MASK_Hover
-               *hoverBTN\mask &~ #__MASK_Hover
-               If *hoverBTN\ColorState(  ) = #__s_1 : *hoverBTN\ColorState(  ) = #__s_0 : EndIf
-               repaint_set( *prevEntered )
+      *Leaved = Entered(  )
+      If *Leaved 
+         ; 3. Сброс внутренних элементов (BTN, TAB, ROW) при переходе на другой виджет или в пустоту
+         If *this <> *Leaved
+            ; Сброс кнопки
+            Protected._s_BTN *hoverBTN = EnteredButton(  )
+            If *hoverBTN
+               If *hoverBTN\mask & #__MASK_Hover
+                  *hoverBTN\mask &~ #__MASK_Hover
+                  If *hoverBTN\ColorState(  ) = #__s_1 : *hoverBTN\ColorState(  ) = #__s_0 : EndIf
+                  repaint_set( *Leaved )
+               EndIf
+               *hoverBTN = #Null
+               EnteredButton(  ) = *hoverBTN
             EndIf
-            *hoverBTN = #Null
-            EnteredButton(  ) = #Null
-         EndIf
-         
-         ; Сброс вкладки / пункта меню
-         If *prevEntered\tab And *prevEntered\tab\entered
-            If *prevEntered\tab\entered\mask & #__MASK_Hover
-               *prevEntered\tab\entered\mask &~ #__MASK_Hover
-               If *prevEntered\tab\entered\ColorState(  ) = #__s_1 : *prevEntered\tab\entered\ColorState(  ) = #__s_0 : EndIf
-               If *prevEntered\type = #__TYPE_PopupBar : *prevEntered\tab\entered\checked = 0 : EndIf
-               repaint_set( *prevEntered )
+            
+            ; Сброс вкладки / пункта меню
+            If *Leaved\tab And *Leaved\tab\entered
+               If *Leaved\tab\entered\mask & #__MASK_Hover
+                  *Leaved\tab\entered\mask &~ #__MASK_Hover
+                  If *Leaved\tab\entered\ColorState(  ) = #__s_1 : *Leaved\tab\entered\ColorState(  ) = #__s_0 : EndIf
+                  If *Leaved\type = #__TYPE_PopupBar : *Leaved\tab\entered\checked = 0 : EndIf
+                  repaint_set( *Leaved )
+               EndIf
+               *Leaved\tab\entered = #Null
             EndIf
-            *prevEntered\tab\entered = #Null
-         EndIf
-         
-         ; Сброс строки списка / дерева
-         If *prevEntered\row And EnteredROW( *prevEntered )
-            Protected *prevRow._s_ROW = EnteredROW( *prevEntered )
-            If *prevRow\mask & #__MASK_Hover
-               *prevRow\mask &~ #__MASK_Hover
-               If *prevRow\ColorState(  ) = #__s_1 : *prevRow\ColorState(  ) = #__s_0 : EndIf
-               repaint_set( *prevEntered )
+            
+            ; Сброс строки списка / дерева
+            If *Leaved\row And EnteredROW( *Leaved )
+               Protected *prevRow._s_ROW = EnteredROW( *Leaved )
+               If *prevRow\mask & #__MASK_Hover
+                  *prevRow\mask &~ #__MASK_Hover
+                  If *prevRow\ColorState(  ) = #__s_1 : *prevRow\ColorState(  ) = #__s_0 : EndIf
+                  repaint_set( *Leaved )
+               EndIf
+               EnteredROW( *Leaved ) = #Null
             EndIf
-            EnteredROW( *prevEntered ) = #Null
          EndIf
       EndIf
       
       ; 4. Поиск внутренних элементов (TAB, ROW, BTN) внутри нового *this
-      If *this And Not MousePress(  )
+      If *this And Not MousePress(  ) And Not a_index(  )
          If *this\tab And Not MouseDrag(  )
             If GetAtPointTab( *this, mouse_x, mouse_y )
                repaint_set( *this )
@@ -20277,31 +20498,60 @@ EndProcedure
       
       ; 5. Смена виджета под курсором (MouseLeave / MouseEnter)
       If Entered(  ) <> *this
-         *Leaved = Entered(  )
          Entered(  ) = #Null
          
-         If *Leaved And ( *Leaved\mask & #__MASK_Hover )
-            *Leaved\mask &~ #__MASK_Hover
-            ;UpdateWidgetStatus( "widget - leave", *Leaved )
-            DoEvents( *Leaved, #__EVENT_MouseLeave, -1, @"[?+leave]" )
+         ; 5.1. Обработка ухода курсора (*Leaved)
+         If *Leaved
+            ; Если переходим с родителя на его встроенный скроллбар/таббар — не снимаем ховер с родителя (якоря остаются)
+            If Not ( *this And *this\parent = *Leaved And is_integral_( *this ) )
+               If ( *Leaved\mask & #__MASK_Hover ) And Not ( *Leaved = Pressed(  ) And a_index(  ) )
+                  *Leaved\mask &~ #__MASK_Hover
+                  DoEvents( *Leaved, #__EVENT_MouseLeave, -1, @"[?+leave]" )
+               EndIf
+               
+               ; Если уходим со скроллбара наружу (не обратно в его родителя ScrollArea) — снимаем ховер и с родителя
+               If is_integral_( *Leaved ) And *Leaved\parent And *Leaved\parent <> *this
+                  If ( *Leaved\parent\mask & #__MASK_Hover ) And Not ( *Leaved\parent = Pressed(  ) And a_index(  ) )
+                     *Leaved\parent\mask &~ #__MASK_Hover
+                     DoEvents( *Leaved\parent, #__EVENT_MouseLeave, -1, @"[?-leave]" )
+                  EndIf
+               EndIf
+            EndIf
          EndIf
          
          Entered(  ) = *this
          
-         If *this And Not ( *this\mask & #__MASK_Hover )
-            *this\mask | #__MASK_Hover
-            ;UpdateWidgetStatus( "widget - enter", *this )
-            DoEvents( *this, #__EVENT_MouseEnter, -1, @"[?+enter]" )
+         ; 5.2. Обработка входа курсора (*this)
+         If *this
+            ; Если зашли сразу на скроллбар извне (минуя тело ScrollArea) — взводим ховер и якоря у родителя
+            If is_integral_( *this ) And 
+               Not ( *this\parent\mask & #__MASK_Hover )
+               *this\parent\mask | #__MASK_Hover
+               If Not MousePress(  ) And Not a_index(  ) And *this\parent\anchors
+                  a_enter( *this\parent, 1 )
+               EndIf
+               If Not a_index(  )
+                  DoEvents( *this\parent, #__EVENT_MouseEnter, -1, @"[?-enter]" )
+               EndIf
+            EndIf
+            
+            If Not ( *this\mask & #__MASK_Hover )
+               If Not MousePress(  ) Or *this = Pressed(  ) Or ( a_index(  ) = #__a_moved And *this\container > 0 )
+                  *this\mask | #__MASK_Hover
+                  DoEvents( *this, #__EVENT_MouseEnter, -1, @"[?+enter]" )
+               EndIf
+            EndIf
          EndIf
       EndIf
       
       ProcedureReturn *this
    EndProcedure
-   
+
    ;-
    ;- EVENTs
    ;-
    Procedure   EventHandler( eventgadget = - 1, eventtype = - 1, eventdata = 0 )
+      Protected._s_WIDGET *this
       Protected._s_ROOT *r
       Protected *root._s_ROOT, Repaint, event, mouse_x , mouse_y
       ;
@@ -20865,38 +21115,35 @@ EndProcedure
       
       ; mouse move event start
       If event = #__EVENT_MouseMove
-         If Pressed( ) 
-            If Pressed( )\mask & #__MASK_Press 
-               ;\\ mouse pressed-move event
-               If MouseDrag( ) 
-                  If Pressed( ) <> Entered( )
-                     If Root( ) <> Pressed( )\root
-                        CanvasMouseX( ) = mouse::GadgetMouseX( Pressed( )\root\canvas\gadget )
-                        CanvasMouseY( ) = mouse::GadgetMouseY( Pressed( )\root\canvas\gadget )
-                     EndIf
-                     ;
-                     DoEvents( Pressed( ), event )
-                     ;
-                     If Root( ) <> Pressed( )\root
-                        CanvasMouseX( ) = mouse::GadgetMouseX( Root( )\canvas\gadget )
-                        CanvasMouseY( ) = mouse::GadgetMouseY( Root( )\canvas\gadget )
-                     EndIf
+      ;\\ 1. Обработка зажатого виджета и старта перетаскивания (Drag)
+         If Pressed( )And ( Pressed( )\mask & #__MASK_Press )
+            If MouseDrag( )
+               If Pressed( ) <> Entered( )
+                  If Root( ) <> Pressed( )\root
+                     CanvasMouseX( ) = mouse::GadgetMouseX( Pressed( )\root\canvas\gadget )
+                     CanvasMouseY( ) = mouse::GadgetMouseY( Pressed( )\root\canvas\gadget )
                   EndIf
-               Else
-                  ; mouse drag event start
-                  MouseMask( ) | ( #__MASK_Update|#__MASK_Drag )
-                  DoEvents( Pressed( ), #__EVENT_DragStart )
+                  
+                  DoEvents( Pressed( ), event )
+                  
+                  If Root( ) <> Pressed( )\root
+                     CanvasMouseX( ) = mouse::GadgetMouseX( Root( )\canvas\gadget )
+                     CanvasMouseY( ) = mouse::GadgetMouseY( Root( )\canvas\gadget )
+                  EndIf
                EndIf
+            Else
+               ; Первый сдвиг с зажатой кнопкой — запускаем Drag
+               MouseMask( ) | ( #__MASK_Update | #__MASK_Drag )
+               DoEvents( Pressed( ), #__EVENT_DragStart )
             EndIf
          EndIf
          
-         ;\\ mouse-entered-widget move event
-         If Entered( ) And
-            Entered( )\mask & #__MASK_Hover
-            DoEvents( Entered( ), event )
+         ;\\ 2. Обычное движение над виджетом под курсором (Hover)
+         If Entered( ) And ( Entered( )\mask & #__MASK_Hover )
+             DoEvents( Entered( ), event )
          EndIf
       EndIf
-      
+
       ; mouse button down event start
       If event = #__EVENT_LeftDown Or
          event = #__EVENT_MiddleDown Or
@@ -20905,190 +21152,128 @@ EndProcedure
          ;mouse( )\delta.allocate( POINT )
          MousePressX( ) = CanvasMouseX( )
          MousePressY( ) = CanvasMouseY( )
-         ; 
-         If Entered( )
-            Pressed( )       = Entered( )
-            ;
+         
+         *this = Entered(  )
+         If *this
+            Pressed(  ) = *this
+            
             If event = #__EVENT_LeftDown
-               If Entered( )\anchors
-                  ; Чтобы можно было переместить например шелкнув 
-                  If Not a_index( ) 
-                     If Entered( )\container
-                        If Entered( )\title And 
-                           Entered( )\title\mask & #__MASK_Hover
-                           ; на загаловке
-                           a_index( )  = #__a_moved
-                        EndIf
-                     Else
-                        ; в любом месте кроме контейнера
-                        a_index( )  = #__a_moved
+               ; Авто-режим перемещения для виджетов с якорями
+               If *this\anchors
+                  If Not a_index(  )
+                     If Not *this\container Or ( *this\title And ( *this\title\mask & #__MASK_Hover ) )
+                        a_index(  ) = #__a_moved
                      EndIf
                   EndIf
                   
-                  ;
-                  If Not Entered( )\autosize 
-                     If mouse( )\steps
-                        MousePressX( ) + ( MousePressX( ) % mouse( )\steps )
-                        MousePressX( ) = ( MousePressX( ) / mouse( )\steps ) * mouse( )\steps
-                        MousePressY( ) + ( MousePressY( ) % mouse( )\steps )
-                        MousePressY( ) = ( MousePressY( ) / mouse( )\steps ) * mouse( )\steps
-                        
-                        MousePressX( ) + ( Entered( )\inner_x( ) % mouse( )\steps ) 
-                        MousePressY( ) + ( Entered( )\inner_y( ) % mouse( )\steps ) 
-                     EndIf
+                  If Not *this\autosize And mouse(  )\steps
+                     Protected stepSize = mouse(  )\steps
+                     MousePressX(  ) + ( MousePressX(  ) % stepSize )
+                     MousePressX(  ) = ( MousePressX(  ) / stepSize ) * stepSize + ( *this\inner_x(  ) % stepSize )
+                     
+                     MousePressY(  ) + ( MousePressY(  ) % stepSize )
+                     MousePressY(  ) = ( MousePressY(  ) / stepSize ) * stepSize + ( *this\inner_y(  ) % stepSize )
                   EndIf
                EndIf
-               ;
-               If EnteredButton( ) > 0
-                  If Not Entered( )\anchors 
-                     If Entered( )\bar 
-                        MousePressX( ) - Entered( )\bar\thumb\pos
-                        MousePressY( ) - Entered( )\bar\thumb\pos
-                        ;                            ;
-                        ;                            If Entered( )\type = #__TYPE_Splitter
-                        ;                               If Entered( )\bar\vertical
-                        ;                                  MousePressY( ) - Entered( )\bar\min[1]
-                        ;                               Else
-                        ;                                  MousePressX( ) - Entered( )\bar\min[1]
-                        ;                               EndIf
-                        ;                            EndIf
-                     EndIf
+               
+               ; calc press delta pos
+               If EnteredButton(  ) > 0
+                  If Not *this\anchors And *this\bar
+                     MousePressX(  ) - *this\bar\thumb\pos
+                     MousePressY(  ) - *this\bar\thumb\pos
                   EndIf
                   
-               ElseIf Entered( )\autosize 
-                  If Entered( )\parent
-                     MousePressX( ) - Entered( )\parent\container_x( )
-                     MousePressY( ) - Entered( )\parent\container_y( )
+               ElseIf *this\autosize
+                  If *this\parent
+                     MousePressX(  ) - *this\parent\cont_x(  )
+                     MousePressY(  ) - *this\parent\cont_y(  )
                   EndIf
                   
-               ElseIf Entered( )\anchors And a_index( )
-                  ;
-                  If Entered( )\anchors\id[a_index( )]
-                     ;
-                     ;\\ set current transformer index state
-                     Entered( )\anchors\state = #__s_2
+               ElseIf *this\anchors And a_index(  )
+                  Protected idx = a_index(  )
+                  If *this\anchors\id[idx] 
                      
-                     ;\\ set delta pos
-                     If Entered( )\parent
-                        If Not ( Entered( )\bounds\attach And Entered( )\bounds\attach\mode = 2 )
-                           MousePressX( ) + Entered( )\parent\inner_x( )
+                     *this\anchors\state = #__s_2
+                     
+                     If *this\parent
+                        If Not ( *this\bounds\attach And *this\bounds\attach\mode = 2 )
+                           MousePressX(  ) + *this\parent\inner_x(  )
                         EndIf
-                        If Not ( Entered( )\bounds\attach And Entered( )\bounds\attach\mode = 1 )
-                           MousePressY( ) + Entered( )\parent\inner_y( )
+                        If Not ( *this\bounds\attach And *this\bounds\attach\mode = 1 )
+                           MousePressY(  ) + *this\parent\inner_y(  )
                         EndIf
-                        
-                        ;\\
-                        If Not  Entered( )\child  
-                           Select a_index( )
-                              Case #__a_left, #__a_left_top, #__a_left_bottom, #__a_moved ; left
-                                 MousePressX( ) + Entered( )\parent\scroll_x( )
-                           EndSelect
-                        EndIf
-;                         If Not is_integral_( Entered( ))
-;                            Select a_index( )
-;                               Case #__a_top, #__a_left_top, #__a_right_top, #__a_moved ; top
-;                                  MousePressY( ) + Entered( )\parent\scroll_y( )
-;                            EndSelect
-;                         EndIf
                      EndIf
                      
-                     ;\\
-                     MousePressX( ) - Entered( )\anchors\id[a_index( )]\x
-                     MousePressY( ) - Entered( )\anchors\id[a_index( )]\y
+                     MousePressX(  ) - *this\anchors\id[idx]\x
+                     MousePressY(  ) - *this\anchors\id[idx]\y
                      
-                     ;\\ window flag - sizeGadgets
-                     If a_index( ) = #__a_moved
-                        MousePressX( ) + ( Entered( )\anchors\id[a_index( )]\x - Entered( )\screen_x( ) )
-                        MousePressY( ) + ( Entered( )\anchors\id[a_index( )]\y - Entered( )\screen_y( ) )
+                     If idx = #__a_moved
+                        MousePressX(  ) + ( *this\anchors\id[idx]\x - *this\screen_x(  ) )
+                        MousePressY(  ) + ( *this\anchors\id[idx]\y - *this\screen_y(  ) )
                      EndIf
                      
-                     ;\\
-                     Select a_index( )
-                        Case #__a_left_top, #__a_moved
-                           MousePressX( ) - Entered( )\anchors\pos
-                           MousePressY( ) - Entered( )\anchors\pos
-                        Case #__a_left
-                           MousePressX( ) - Entered( )\anchors\pos
-                        Case #__a_top
-                           MousePressY( ) - Entered( )\anchors\pos
-                        Case #__a_right, #__a_right_top
-                           MousePressX( ) + Entered( )\anchors\pos - Entered( )\anchors\size
-                           MousePressY( ) - Entered( )\anchors\pos
-                        Case #__a_bottom, #__a_left_bottom
-                           MousePressY( ) + Entered( )\anchors\pos - Entered( )\anchors\size
-                           MousePressX( ) - Entered( )\anchors\pos
-                        Case #__a_right_bottom
-                           MousePressX( ) + Entered( )\anchors\pos - Entered( )\anchors\size
-                           MousePressY( ) + Entered( )\anchors\pos - Entered( )\anchors\size
+                     Protected pos  = *this\anchors\pos
+                     Protected size = *this\anchors\size
+                     
+                     ; Коррекция по оси X ( раздельно от Y — убирает дублирование углов )
+                     Select idx
+                        Case #__a_left, #__a_left_top, #__a_left_bottom, #__a_moved
+                           MousePressX(  ) - pos
+                        Case #__a_right, #__a_right_top, #__a_right_bottom
+                           MousePressX(  ) + pos - size
+                           If *this\type = #__TYPE_window
+                              MousePressX(  ) + *this\fs * 2 + *this\fs[1] + *this\fs[3]
+                           EndIf
                      EndSelect
                      
-                     ;\\
-                     If Entered( )\type = #__TYPE_window
-                        Select a_index( )
-                           Case #__a_right, #__a_right_top
-                              MousePressX( ) + Entered( )\fs * 2 + Entered( )\fs[1] + Entered( )\fs[3]
-                              
-                           Case #__a_bottom, #__a_left_bottom
-                              MousePressY( ) + Entered( )\fs * 2 + Entered( )\fs[2] + Entered( )\fs[4]
-                              
-                           Case #__a_right_bottom
-                              MousePressX( ) + Entered( )\fs * 2 + Entered( )\fs[1] + Entered( )\fs[3]
-                              MousePressY( ) + Entered( )\fs * 2 + Entered( )\fs[2] + Entered( )\fs[4]
-                              
-                        EndSelect
-                     EndIf
+                     ; Коррекция по оси Y
+                     Select idx
+                        Case #__a_top, #__a_left_top, #__a_right_top, #__a_moved
+                           MousePressY(  ) - pos
+                        Case #__a_bottom, #__a_left_bottom, #__a_right_bottom
+                           MousePressY(  ) + pos - size
+                           If *this\type = #__TYPE_window
+                              MousePressY(  ) + *this\fs * 2 + *this\fs[2] + *this\fs[4]
+                           EndIf
+                     EndSelect
                   EndIf
                   
-               Else
-                  If Not Entered( )\anchors 
-                     MousePressX( ) - Entered( )\container_x( )
-                     MousePressY( ) - Entered( )\container_y( )
-                     ;
-                     If Entered( )\parent
-                        If Not Entered( )\child  
-                           MousePressX( ) - Entered( )\parent\scroll_x( )
-                        EndIf
-;                         If Not is_integral_( Entered( ))
-;                            MousePressY( ) - Entered( )\parent\scroll_y( )
-;                         EndIf
-                     EndIf
-                  EndIf
+               ElseIf Not *this\anchors
+                  MousePressX(  ) - *this\cont_x(  )
+                  MousePressY(  ) - *this\cont_y(  )
                EndIf
-               ;  
+               
                ; Это должно сработат только внутри настоящего контейнера
-               ; например ( Window;Container;Panel;ScrollArea ) а не ( Splitter;Frame )
-               If Entered( )\container > 0 And Not a_index( ) And Entered( )\mask & #__MASK_Hover = 2
-                  mouse( )\selector.allocate( SELECTOR )
-                  mouse( )\selector\x = MousePressX( ) 
-                  mouse( )\selector\y = MousePressY( )
-                  mouse( )\selector\width = 0
-                  mouse( )\selector\height = 0
-                  mouse( )\selector\dotted = 1
+               ; например (  Window;Container;Panel;ScrollArea ) а не (  Splitter;Frame )
+               If *this\container > 0 And Not a_index(  ) And ( *this\mask & #__MASK_Hover = 2 )
+                  mouse(  )\selector.allocate( SELECTOR )
+                  mouse(  )\selector\x      = MousePressX(  )
+                  mouse(  )\selector\y      = MousePressY(  )
+                  mouse(  )\selector\width  = 0
+                  mouse(  )\selector\height = 0
+                  mouse(  )\selector\dotted = 1
                Else
-                  mouse( )\selector = #Null
+                  mouse(  )\selector = #Null
                EndIf
-               ;
-               ;\\ set active widget
-               If Entered( )\parent And Entered( )\parent\anchors
-                  If is_integral_( Entered( ) ) 
-                     a_set( Entered( )\parent )
+               
+               ; Установка активного виджета или выделения якорей
+               If *this\parent And *this\parent\anchors
+                  If is_integral_( *this )
+                     a_set( *this\parent )
                   Else
-                     a_set( Entered( ) )
+                     a_set( *this )
                   EndIf
-               Else
-                  If GetActive( ) <> Entered( )
-                     SetActive( Entered( ) )
-                  EndIf
+               ElseIf GetActive(  ) <> *this
+                  SetActive( *this )
                EndIf
             EndIf
-            ;
-            ; 2. ТОЛЬКО ТЕПЕРЬ ВЗВОДИМ МАСКУ НАЖАТИЯ НА ВИДЖЕТЕ
-            Pressed( )\mask | #__MASK_Press 
             
-            DoEvents( Entered( ), #__EVENT_Down )
-            ;
-            If MouseClick( ) = 1
-               DoEvents( Entered( ), event )
+            ; Взводим маску нажатия и рассылаем события
+            *this\mask | #__MASK_Press
+            DoEvents( *this, #__EVENT_Down )
+            
+            If MouseClick(  ) = 1
+               DoEvents( *this, event )
             EndIf
          EndIf
       EndIf
@@ -24151,10 +24336,10 @@ EndProcedure
          If *btn < 0 : ProcedureReturn 0 : EndIf
          
          ; Всплытие от вложенного PopupBar к главному MenuBar / ToolBar
-         Protected *popup._s_POPUP = *this
-         If *popup\owner
-            While *popup\owner
-               *popup = *popup\owner
+         Protected *popup._s_WIDGET = *this
+         If *popup\parent[1]
+            While *popup\parent[1]
+               *popup = *popup\parent[1]
             Wend
             *this = *popup
          ElseIf *hoverTAB And *hoverTAB\childrens
@@ -24517,130 +24702,140 @@ EndProcedure
       ForEver 
    EndProcedure
    
-   Procedure Delete( *this._s_PARENT )
-      Protected *parent._s_PARENT
-      Protected *root._s_ROOT
-      Protected *win._s_PARENT
-      Protected i.i
-      
-      If Not *this : ProcedureReturn : EndIf
-      
-      ; 1. Рекурсивно удаляем всех дочерних виджетов (снизу вверх)
-      While *this\first
-         If Not Delete( *this\first )
-            ProcedureReturn 0 ; Если ребёнок отменил удаление — прерываем удаление родителя
-         EndIf
-      Wend
-
-      
-      If Not Post( *this,  #__EVENT_Free ) : ProcedureReturn 0 : EndIf
-      
-      *parent = *this\parent
-      *root   = *this\root
-      *win    = *this\window
-      
-      ; 2. Сбрасываем все ссылки на удаляемый виджет у Root
-      If *root
-         For i = 0 To 2
-            If *root\gadget[i] = *this : *root\gadget[i] = #Null : EndIf
-         Next
-         If *root\Canvas\snap\active = *this : *root\Canvas\snap\active = #Null : EndIf
-         If *root\opened = *this            : *root\opened = #Null            : EndIf
-         If *root\tabbar = *this            : *root\tabbar = #Null            : EndIf
-         If *root\menubar = *this           : *root\menubar = #Null           : EndIf
-         If *root\combobar = *this          : *root\combobar = #Null          : EndIf
-         If *root\groupbar = *this          : *root\groupbar = #Null          : EndIf
-         If *root\stringbar = *this         : *root\stringbar = #Null         : EndIf
-         
-         ; Сбрасываем глобальные состояния наведения/клика ( если используются )
-         If Entered( ) = *this : Entered( ) = #Null : EndIf
-         If Pressed( )   = *this : Pressed( )   = #Null : EndIf
-         If GetActive( ) = *this : GetActive( ) = #Null : EndIf
-         If a_entered( ) = *this : a_entered( ) = #Null : EndIf
-         If a_focused( ) = *this : a_focused( ) = #Null : EndIf
-         If Sticked( )   = *this : Sticked( )   = #Null : EndIf
-         If widget( ) = *this : widget( ) = #Null : EndIf
-         If EventWidget( ) = *this : EventWidget( ) = #Null : EndIf
+   Procedure Delete( *this._s_WIDGET )
+   Protected *parent._s_WIDGET
+   Protected *root._s_ROOT
+   Protected *win._s_WIDGET
+   Protected i.i
+   
+   If Not *this : ProcedureReturn : EndIf
+   
+   ; 1. Рекурсивно удаляем всех дочерних виджетов (снизу вверх)
+   While *this\first
+      If Not Delete( *this\first )
+         ProcedureReturn 0 ; Если ребёнок отменил удаление — прерываем удаление родителя
       EndIf
-      
-      ; 3. Сбрасываем ссылки у родительского окна и прямого контейнера
-      If *win
-         For i = 0 To 2
-            If *win\gadget[i] = *this : *win\gadget[i] = #Null : EndIf
-         Next
-         If *win\opened = *this : *win\opened = #Null : EndIf
-      EndIf
-      
-      If *parent
-         For i = 0 To 2
-            If *parent\gadget[i] = *this : *parent\gadget[i] = #Null : EndIf
-         Next
-         If *parent\opened = *this : *parent\opened = #Null : EndIf
-         
-         ; 4. Обновляем first / last / haschildren у родителя ДО обнуления цепочек [0..2]
-         If *parent\first = *this : *parent\first = *this\next[2] : EndIf
-         If *parent\last  = *this : *parent\last  = *this\prev[2] : EndIf
-      EndIf
-      
-      ; Обновляем общий счётчик в Root ( если родитель не сам Root )
-      If Not is_integral_( *this )
-         If *parent And Not is_root_( *parent ) And *parent\haschildren > 0
-            *parent\haschildren - 1
-         EndIf
-         If *root And *root\haschildren > 0
-            *root\haschildren - 1
-         EndIf
-      EndIf
-      
-      ; 5. Вырезаем виджет из всех трёх двусвязных цепочек [0..2]
+   Wend
+   
+   If Not Post( *this, #__EVENT_Free ) : ProcedureReturn 0 : EndIf
+   
+   *parent = *this\parent
+   *root   = *this\root
+   *win    = *this\window
+   
+   ; 2. Сбрасываем все ссылки на удаляемый виджет у Root
+   If *root
       For i = 0 To 2
-         If *this\prev[i]
-            *this\prev[i]\next[i] = *this\next[i]
+         If *root\gadget[i] = *this : *root\gadget[i] = #Null : EndIf
+      Next
+      If *root\Canvas\snap\active = *this : *root\Canvas\snap\active = #Null : EndIf
+      If *root\tabbar = *this            : *root\tabbar = #Null            : EndIf
+      If *root\menubar = *this           : *root\menubar = #Null           : EndIf
+      If *root\combobar = *this          : *root\combobar = #Null          : EndIf
+      If *root\groupbar = *this          : *root\groupbar = #Null          : EndIf
+      If *root\stringbar = *this         : *root\stringbar = #Null         : EndIf
+   EndIf
+   
+   ; 3. Сбрасываем глобальные состояния наведения/клика
+   If Entered( ) = *this     : Entered( ) = #Null     : EndIf
+   If Pressed( ) = *this     : Pressed( ) = #Null     : EndIf
+   If GetActive( ) = *this   : GetActive( ) = #Null   : EndIf
+   If a_entered( ) = *this   : a_entered( ) = #Null   : EndIf
+   If a_focused( ) = *this   : a_focused( ) = #Null   : EndIf
+   If Sticked( ) = *this     : Sticked( ) = #Null     : EndIf
+   If widget( ) = *this      : widget( ) = #Null      : EndIf
+   If EventWidget( ) = *this : EventWidget( ) = #Null : EndIf
+   
+   ; Вырезаем *this из цепочки открытых списков (Opened -> prev_opened), если он там есть
+   If Opened( ) = *this
+      Opened( ) = *this\parent[2]
+   Else
+      Protected *op._s_WIDGET = Opened( )
+      While *op
+         If *op\parent[2] = *this
+            *op\parent[2] = *this\parent[2]
+            Break
          EndIf
-         If *this\next[i]
-            *this\next[i]\prev[i] = *this\prev[i]
-         EndIf
-         *this\prev[i] = #Null
-         *this\next[i] = #Null
+         *op = *op\parent[2]
+      Wend
+   EndIf
+   
+   ; 4. Сбрасываем ссылки у родительского окна и прямого контейнера
+   If *win
+      For i = 0 To 2
+         If *win\gadget[i] = *this : *win\gadget[i] = #Null : EndIf
+      Next
+   EndIf
+   
+   If *parent
+      For i = 0 To 2
+         If *parent\gadget[i] = *this : *parent\gadget[i] = #Null : EndIf
       Next
       
-      ; 6. Очищаем вложенные структуры и отвязываем события ( из вашего оригинального _Delete )
-      If *this\bar
-         For i = 0 To 2
-            If EnteredButton( ) = *this\bar\BTN[i] : EnteredButton( ) = #Null : EndIf
-            If *this\bar\BTN[i] : FreeStructure( *this\bar\BTN[i] ) : EndIf
-         Next
-         FreeStructure( *this\bar ) : *this\bar = #Null
-      EndIf
-      
-      If *this\row
-         If *this\row\tt : FreeStructure( *this\row\tt ) : EndIf
-         FreeStructure( *this\row ) : *this\row = #Null
-      EndIf
-      
-      If *this\combobutton   : FreeStructure( *this\combobutton )   : EndIf
-      If *this\togglebox     : FreeStructure( *this\togglebox )     : EndIf
-      If *this\bounds\attach : FreeStructure( *this\bounds\attach ) : EndIf
-      If *this\align : FreeStructure( *this\align ) : *this\align = #Null : EndIf
-
-      CountType( *this, -1 )
-      Unbind( *this, #PB_All )
-      
-      ; 7. Включаем перерисовку холста
-      If *root
-         *root\Repaint = 1
-         *root\Canvas\Repaint = 1
-         PostRepaint2( *root )
-      EndIf
-      
-      ; 8. 
-      If *this = ID( *this\createindex )  
-         DeleteMapElement( __GUI\ptr( )) 
-      EndIf
-      FreeStructure( *this )
-      ProcedureReturn #True
-   EndProcedure
+      ; Обновляем first / last у родителя ДО обнуления цепочек [0..2]
+      If *parent\first = *this : *parent\first = *this\next[2] : EndIf
+      If *parent\last  = *this : *parent\last  = *this\prev[2] : EndIf
+   EndIf
    
+   ; Обновляем общий счётчик в Root ( если родитель не сам Root )
+   If Not is_integral_( *this )
+      If *parent And Not is_root_( *parent ) And *parent\haschildren > 0
+         *parent\haschildren - 1
+      EndIf
+      If *root And *root\haschildren > 0
+         *root\haschildren - 1
+      EndIf
+   EndIf
+   
+   ; 5. Вырезаем виджет из всех трёх двусвязных цепочек [0..2]
+   For i = 0 To 2
+      If *this\prev[i]
+         *this\prev[i]\next[i] = *this\next[i]
+      EndIf
+      If *this\next[i]
+         *this\next[i]\prev[i] = *this\prev[i]
+      EndIf
+      *this\prev[i] = #Null
+      *this\next[i] = #Null
+   Next
+   
+   ; 6. Очищаем вложенные структуры и отвязываем события
+   If *this\bar
+      For i = 0 To 2
+         If EnteredButton( ) = *this\bar\BTN[i] : EnteredButton( ) = #Null : EndIf
+         If *this\bar\BTN[i] : FreeStructure( *this\bar\BTN[i] ) : EndIf
+      Next
+      FreeStructure( *this\bar ) : *this\bar = #Null
+   EndIf
+   
+   If *this\row
+      If *this\row\tt : FreeStructure( *this\row\tt ) : EndIf
+      FreeStructure( *this\row ) : *this\row = #Null
+   EndIf
+   
+   If *this\combobutton   : FreeStructure( *this\combobutton )   : EndIf
+   If *this\togglebox     : FreeStructure( *this\togglebox )     : EndIf
+   If *this\bounds\attach : FreeStructure( *this\bounds\attach ) : EndIf
+   If *this\align         : FreeStructure( *this\align )         : *this\align = #Null : EndIf
+   
+   CountType( *this, -1 )
+   Unbind( *this, #PB_All )
+   
+   ; 7. Включаем перерисовку холста
+   If *root
+      *root\Repaint = 1
+      *root\Canvas\Repaint = 1
+      PostRepaint2( *root )
+   EndIf
+   
+   ; 8. Удаляем из карты указателей и освобождаем память
+   If ID( *this\createindex ) = *this
+      DeleteMapElement( __GUI\ptr( ) )
+   EndIf
+   FreeStructure( *this )
+   ProcedureReturn #True
+EndProcedure
+
    Procedure Close( *root._s_ROOT )
       If Not *root : ProcedureReturn #False : EndIf
       
@@ -24950,20 +25145,20 @@ EndProcedure
       ProcedureReturn *root
    EndProcedure
    
-   Procedure.i Window( X.l, Y.l, Width.l, Height.l, Text.s, Flag.q = 0, *parent._s_PARENT = 0 )
+   Procedure.i Window( X.l, Y.l, Width.l, Height.l, Text.s, Flag.q = 0, *parent._s_WIDGET = 0 )
       Static window_pos_x.l, window_pos_y.l
       Flag = FromPBFlag( #__TYPE_window, Flag )
       
       Protected fs = ( #__window_FrameSize )
       Protected barHeight = ( #__window_CaptionHeight )  ; DPIScaled
-      Protected *this._s_WINDOW
+      Protected *this._s_WIDGET
       
       If Opened( )
          Protected *root._s_ROOT = Opened( )\root
       EndIf
       
       If Root( )
-         *this.allocate( Window )
+         *this.allocate( widget )
       Else
          *this = Open( #PB_Any, X, Y, Width + fs * 2, Height + fs * 2 + barHeight, Text,  #PB_Window_BorderLess, *parent )
          X     = 0
@@ -25046,8 +25241,8 @@ EndProcedure
          Else
             
             If Not *parent\autosize And SetAttach( *this, *parent, 0 )
-               X - DPIUnScaled( *parent\container_x( ) ) - DPIUnScaled( ( *parent\fs + ( *parent\fs[1] + *parent\fs[3] ) ) )
-               Y - DPIUnScaled( *parent\container_y( ) ) - DPIUnScaled( ( *parent\fs + ( *parent\fs[2] + *parent\fs[4] ) ) )
+               X - DPIUnScaled( *parent\cont_x( ) ) - DPIUnScaled( ( *parent\fs + ( *parent\fs[1] + *parent\fs[3] ) ) )
+               Y - DPIUnScaled( *parent\cont_y( ) ) - DPIUnScaled( ( *parent\fs + ( *parent\fs[2] + *parent\fs[4] ) ) )
                
             Else
                ; Debug "888888 "+ *parent +" "+ root( )+" "+Opened( )
@@ -25111,89 +25306,6 @@ EndProcedure
       EndIf
       
       ProcedureReturn g
-   EndProcedure
-   
-   ;-
-   Procedure.i OpenList( *parent._s_PARENT, item.l = -1 )
-      If Not *parent : ProcedureReturn #False : EndIf
-      Protected *prev._s_PARENT = Opened( )
-      
-      ; 2. ПОДДЕРЖКА ВКЛАДОК ( TabBar )
-      ; Гарантируем, что индекс не отрицательный
-      If Item < 0 
-         If Item <> #PB_Ignore
-            If *parent\type = #__TYPE_Panel
-               Item = #PB_Ignore
-            Else
-               Item = 0 
-            EndIf
-         EndIf
-      EndIf
-      *parent\openeditem = Item
-      
-      ; 3. ПЕРЕКЛЮЧЕНИЕ СИСТЕМНОГО КОНТЕКСТА
-      If *prev <> *parent
-         If *prev
-            ; 1. ЛОГИЧЕСКАЯ СВЯЗЬ ( Путь назад )
-            ; Если уже есть открытый контекст — запоминаем его как "предыдущий"
-            *parent\opened = *prev
-            
-            ; Если мы переходим на другой холст ( другое окно )
-            If *prev\root <> *parent\root And *parent\root
-               ; Указываем PureBasic, в каком окне теперь создавать гаджеты
-               UseGadgetList( WindowID( *parent\root\canvas\window ) )
-               ; Обновляем глобальный указатель на текущий активный холст
-               ChangeCurrentRoot( GadgetID( *parent\root\canvas\gadget ) )
-            EndIf
-         EndIf
-         
-         ; Устанавливаем новый текущий активный элемент ( куда будут падать виджеты )
-         Opened( ) = *parent
-      EndIf        
-      
-      ; Возвращаем указатель на того, кто был активен до этого ( удобно для проверок )
-      ProcedureReturn *prev
-   EndProcedure
-   
-   Procedure.i CloseList( )
-      Protected._s_PARENT *this = Opened( )
-      Protected._s_ROOT *PrevRoot
-      
-      If *this
-         If *this\openeditem = #PB_Ignore
-            *this\openeditem = 0
-         EndIf      
-         Protected *prev._s_PARENT = *this\opened
-         ; Если у текущего элемента есть записанный "путь назад"
-         If *prev
-            If *prev\root
-               *prevRoot = *prev\root
-            Else
-               *prevRoot = *prev
-            EndIf
-            
-            ; Проверяем, нужно ли переключить системное окно PB назад
-            ; ( если родитель находится на другом холсте )
-            If *prevRoot
-               If *this\root <> *prevRoot
-                  ; Указываем PureBasic, в каком окне теперь создавать гаджеты
-                  UseGadgetList( WindowID( *prevRoot\canvas\window ) )
-                  ; Обновляем глобальный указатель на текущий активный холст
-                  ChangeCurrentRoot( GadgetID( *prevRoot\canvas\gadget ) )
-               EndIf
-            EndIf
-            
-            ; Делаем шаг назад по логической цепочке
-            Opened( ) = *prev
-         EndIf
-      EndIf
-      
-      If is_root_( *this ) And *this\type <> #__TYPE_Root
-         CloseGadgetList( )
-      EndIf
-      
-      ; Возвращаем новый текущий контекст
-      ProcedureReturn Opened( )
    EndProcedure
    
    ;-
@@ -26070,7 +26182,7 @@ CompilerIf #PB_Compiler_IsMainFile
    
    
    ;-\\ OPENROOT1
-   Global._s_PARENT *c, *p, *panel
+   Global._s_WIDGET *c, *p, *panel
    OpenList( *root1 )
    *panel = Panel( 20, 20, 250, 180 + 60, editable|#__Panel_Right|#__FLAG_Vertical ) : SetText( *panel, "1" )
    AddItem( *panel, -1, "item_1" )
@@ -26415,9 +26527,9 @@ CompilerIf #PB_Compiler_IsMainFile
    
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 18834
-; FirstLine = 18096
-; Folding = -------------+---0-+-----------------------------f4vf---0--ff------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------v---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------8-----------------------87-+0+-f---20-------------------------------------------------f04v0ebf---88---4v----pz---------------------------------------------------------------------------------------------------------------------------------------------------
+; CursorPosition = 19016
+; FirstLine = 18781
+; Folding = ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------4XY080--+--r8---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 ; EnableXP
 ; DPIAware
 ; Executable = widgets-.app.exe

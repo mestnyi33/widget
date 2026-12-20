@@ -397,7 +397,7 @@ Structure _s_WIDGET Extends _s_COORDINATE
    *areabar._s_WIDGET          ; Виджет-контейнер для скроллинга контента
 EndStructure
 
-Structure _s_PARENT Extends _s_WIDGET
+Structure _s_WIDGET Extends _s_WIDGET
 EndStructure
 
 Structure _s_SNAP
@@ -3304,7 +3304,7 @@ Procedure.i GetLast(*this._s_WIDGET, tabindex.l = #PB_Default)
    ProcedureReturn *this
 EndProcedure
 
-Procedure.i GetPosition( *this._s_PARENT, position.l, tabindex.l = #PB_Default )
+Procedure.i GetPosition( *this._s_WIDGET, position.l, tabindex.l = #PB_Default )
    Protected *g._s_WIDGET
    
    If tabindex = #PB_Default
@@ -4954,8 +4954,8 @@ CompilerEndIf
 ; EnableXP
 ; DPIAware
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 4732
-; FirstLine = 4652
+; CursorPosition = 3306
+; FirstLine = 3206
 ; Folding = --------------------------------------------------------------------87rt0------------------------------------------------------
 ; EnableXP
 ; DPIAware

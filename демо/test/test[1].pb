@@ -7,11 +7,11 @@ CompilerIf #PB_Compiler_IsMainFile
    EnableExplicit
    UseWidgets( )
    
-   Procedure Restore_Views( *this._s_PARENT, *parent._s_PARENT )
+   Procedure Restore_Views( *this._s_WIDGET, *parent._s_WIDGET )
    ; Вызывается при MouseLeave. Восстанавливает видимый Z-Order [1] из честного [0]
    If Not *this Or Not *parent : ProcedureReturn : EndIf
    
-   Protected._s_PARENT *current
+   Protected._s_WIDGET *current
    
    ; Обходим всех братьев по честной локальной цепочке [2]
    *current = *parent\first
@@ -23,10 +23,10 @@ CompilerIf #PB_Compiler_IsMainFile
       
       ; Если у брата есть свои дети, возвращаем честные связи [1] и для его поддерева
       If *current\first
-         Protected._s_PARENT *child = *current\first
-         Protected._s_PARENT *lastChild = GetLast(*current, 0) ; Ищем крайнего потомка по честному Z-Order [0]
+         Protected._s_WIDGET *child = *current\first
+         Protected._s_WIDGET *lastChild = GetLast(*current, 0) ; Ищем крайнего потомка по честному Z-Order [0]
          
-         Protected._s_PARENT *subCurrent = *child
+         Protected._s_WIDGET *subCurrent = *child
          While *subCurrent
             *subCurrent\prev[1] = *subCurrent\prev[0]
             *subCurrent\next[1] = *subCurrent\next[0]
@@ -40,11 +40,11 @@ CompilerIf #PB_Compiler_IsMainFile
    Wend
 EndProcedure
 
-Procedure Update_Views( *this._s_PARENT, *parent._s_PARENT )
+Procedure Update_Views( *this._s_WIDGET, *parent._s_WIDGET )
    ; Вызывается при входе мыши в виджет.
    If Not *this Or Not *parent : ProcedureReturn : EndIf
    
-   Protected._s_PARENT *current
+   Protected._s_WIDGET *current
    
    ; Координаты нашего проверяемого виджета
    Protected.i x1 = *this\x
@@ -83,9 +83,9 @@ Procedure Update_Views( *this._s_PARENT, *parent._s_PARENT )
    ; =========================================================================
    ; ШАГ 2: ПЕРЕСЕЧЕНИЙ НЕТ — СРЕЗАЕМ ВИДИМУЮ ЦЕПОЧКУ В ОБХОД ЛИШНИХ ЭЛЕМЕНТОВ
    ; =========================================================================
-   Protected._s_PARENT *firstVisible = *parent\first ; Наша неизменяемая голова списка (B1)
-   Protected._s_PARENT *exFirst = *this             ; Начало нашей матрешки
-   Protected._s_PARENT *exLast  = GetLast( *this, 1 ) ; Хвост нашей матрешки в слое
+   Protected._s_WIDGET *firstVisible = *parent\first ; Наша неизменяемая голова списка (B1)
+   Protected._s_WIDGET *exFirst = *this             ; Начало нашей матрешки
+   Protected._s_WIDGET *exLast  = GetLast( *this, 1 ) ; Хвост нашей матрешки в слое
    
    ; Если мы и так являемся самым первым элементом в списке, перед нами никого нет
    If *firstVisible = *this
@@ -136,7 +136,7 @@ Procedure EventsHandler( )
             EndIf
          EndIf
          While *e
-            Debug "  " + *e\class + " " + *e\text\Str(0)
+            Debug "  " + *e\class + " " + *e\txt\Str
             *e = *e\next[1] ; Обход строго по видимой цепочке [1]
          Wend
          
@@ -160,9 +160,9 @@ EndIf
 
 CompilerEndIf
 
-; IDE Options = PureBasic 6.30 (Windows - x64)
-; CursorPosition = 143
-; FirstLine = 12
-; Folding = d---
+; IDE Options = PureBasic 6.40 (Windows - x64)
+; CursorPosition = 138
+; FirstLine = 134
+; Folding = ----
 ; EnableXP
 ; DPIAware

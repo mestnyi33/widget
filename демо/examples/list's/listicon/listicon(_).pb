@@ -1,4 +1,4 @@
-; Debug #PB_ListIcon_CheckBoxes           ; = 1           ; = 2
+п»ї; Debug #PB_ListIcon_CheckBoxes           ; = 1           ; = 2
 ; Debug #PB_ListIcon_ThreeState           ; = 4           ; = 8
 ; Debug #PB_ListIcon_MultiSelect          ; = 4           ; = 1
 ; Debug #PB_ListIcon_AlwaysShowSelection  ; = 8           ; = 0
@@ -37,7 +37,7 @@ CompilerIf #PB_Compiler_IsMainFile
    
    UsePNGImageDecoder()
    ;Debug #PB_Compiler_Home+"examples/sources/Data/Toolbar/Paste.png"
-   If Not LoadImage(0, #PB_Compiler_Home + "examples/sources/Data/ToolBar/Paste.png") ; world.png") ; File.bmp") ; Измените путь/имя файла на собственное изображение 32x32 пикселя
+   If Not LoadImage(0, #PB_Compiler_Home + "examples/sources/Data/ToolBar/Paste.png") ; world.png") ; File.bmp") ; Г€Г§Г¬ГҐГ­ГЁГІГҐ ГЇГіГІГј/ГЁГ¬Гї ГґГ Г©Г«Г  Г­Г  Г±Г®ГЎГ±ГІГўГҐГ­Г­Г®ГҐ ГЁГ§Г®ГЎГ°Г Г¦ГҐГ­ГЁГҐ 32x32 ГЇГЁГЄГ±ГҐГ«Гї
       End
    EndIf
    
@@ -57,7 +57,7 @@ CompilerIf #PB_Compiler_IsMainFile
          PopItem( *this)
       EndIf
       
-      ; чтобы не виделялся
+      ; Г·ГІГ®ГЎГ» Г­ГҐ ГўГЁГ¤ГҐГ«ГїГ«Г±Гї
       If MouseDrag( )
          If *this\RowFocused( ) = *row 
             *row\focus = 1
@@ -116,13 +116,10 @@ CompilerIf #PB_Compiler_IsMainFile
             Protected._s_ROW *row = WidgetEventData( )
             
             If StartEnum( *area )
-               If *g = widget( )
-                  Continue
-               EndIf
-               If widget( )\type = #__type_Tree
+               If widget( )\type = #__type_Tree And widget( ) <> *g
                   StatusChange( widget( ), *row )
                EndIf
-               StopEnum(*area)
+               StopEnum( *area )
             EndIf
             
          Case #__event_MouseWheel
@@ -163,7 +160,7 @@ CompilerIf #PB_Compiler_IsMainFile
       
    EndProcedure
    
-   Procedure AddCaption( *this._s_PARENT, Width, Height, Text.s, Flag.q = #__FLAG_AutoSize ) 
+   Procedure AddCaption( *this._s_WIDGET, Width, Height, Text.s, Flag.q = #__FLAG_AutoSize ) 
       Protected *g._s_WIDGET
       OpenList(*this, #PB_Ignore)
       *g = Button( 0,0,Width,Height, Text.s, #__FLAG_Left )
@@ -216,9 +213,12 @@ CompilerIf #PB_Compiler_IsMainFile
          
          ;
          Define *Tree._s_WIDGET=GetAttribute(*this, #PB_Splitter_FirstGadget)
+         If Not *Tree : ProcedureReturn 0 : EndIf
+         
          *g2 = GetAttribute(parent, #PB_Splitter_SecondGadget)
          
          *g1 = Tree(0,0,0,0, #__FLAG_NoLines|(*Tree\flagmask&~#__FLAG_CheckBoxes)) ; 
+        
          Bind(*g1, @listicon_tree_events())
          Hide(*g1\scroll\v, 1)
          Hide(*g1\scroll\h, 1)
@@ -419,8 +419,8 @@ CompilerIf #PB_Compiler_IsMainFile
    EndIf
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 124
-; FirstLine = 114
+; CursorPosition = 169
+; FirstLine = 159
 ; Folding = ---------
 ; EnableXP
 ; DPIAware

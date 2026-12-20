@@ -50,11 +50,11 @@ CompilerIf #PB_Compiler_IsMainFile
                
                ;               ;\\ ?-надо тестировать
                ;                If Not *this\parent\align\width
-               *this\parent\align\x     = *this\parent\container_x( )
+               *this\parent\align\x     = *this\parent\cont_x( )
                *this\parent\align\width = *this\parent\inner_width( )
                ;                EndIf
                ;                If Not *this\parent\align\height
-               *this\parent\align\y      = *this\parent\container_y( )
+               *this\parent\align\y      = *this\parent\cont_y( )
                *this\parent\align\height = *this\parent\inner_height( )
                ;                EndIf
                ;                
@@ -111,8 +111,8 @@ CompilerIf #PB_Compiler_IsMainFile
                ;\\
                ; Debug ""+mode +" - "+ left+" "+top+" "+right+" "+bottom
                If mode = 0
-                  *this\align\x = *this\container_x( )
-                  *this\align\y = *this\container_y( )
+                  *this\align\x = *this\cont_x( )
+                  *this\align\y = *this\cont_y( )
                   ;\\
                   If *this\type = #__type_window
                      *this\align\width  = *this\inner_width( )
@@ -325,7 +325,8 @@ CompilerIf #PB_Compiler_IsMainFile
    WaitClose( )
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 9
+; CursorPosition = 304
+; FirstLine = 294
 ; Folding = ----------
 ; EnableXP
 ; DPIAware
