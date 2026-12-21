@@ -22,7 +22,7 @@ CompilerIf #PB_Compiler_IsMainFile
       Resize(*box2, #PB_Ignore, #PB_Ignore, #PB_Ignore, #PB_Ignore)
       CloseList( ) ; Сразу закрыли Box2!
       
-      OpenList( *box2 )
+      OpenList( *box2, #PB_Ignore )
       Define._s_WIDGET *box2btn = Button( 180, 1, 80, 22, "Общая" )
       CloseList( )
       
@@ -79,8 +79,8 @@ CompilerIf #PB_Compiler_IsMainFile
 CompilerEndIf
 
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 65
-; FirstLine = 54
+; CursorPosition = 24
+; FirstLine = 9
 ; Folding = -
 ; EnableXP
 ; DPIAware

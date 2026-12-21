@@ -15,7 +15,7 @@ CompilerIf #PB_Compiler_IsMainFile
    Global Event.i, Drag.i, hole.i
    Global X=200,Y=150, Width=320, Height=320
    
-   Global *this.allocate( Widget )
+   Global *this.allocate( widget )
    Global NewList _images_.IMAGES( )
    Declare Canvas_Events( )
    Declare Canvas_Draw( Canvas.i, List _images_.IMAGES( ) )
@@ -56,10 +56,10 @@ CompilerIf #PB_Compiler_IsMainFile
       
       
       If Not _this_\scroll\v\hide
-         ; widget::Draw( _this_\scroll\v )
+         ; Draw( _this_\scroll\v )
       EndIf
       If Not _this_\scroll\h\hide
-         ; widget::Draw( _this_\scroll\h )
+         ; Draw( _this_\scroll\h )
       EndIf
       
       UnclipOutput( )
@@ -81,8 +81,8 @@ CompilerIf #PB_Compiler_IsMainFile
       _parent_\class = "Area"
       _parent_\fs = _frame_size_
       
-      _parent_\scroll\v = Widget::Scroll( _x_+_width_-_scrollbar_size_, _y_, _scrollbar_size_, 0, 0, 0, 0, #__FLAG_Vertical|_flag_, 11 )
-      _parent_\scroll\h = Widget::Scroll( _x_, _y_+_height_-_scrollbar_size_, 0,  _scrollbar_size_, 0, 0, 0, _flag_, 11 )
+      _parent_\scroll\v = Scroll( _x_+_width_-_scrollbar_size_, _y_, _scrollbar_size_, 0, 0, 0, 0, #__FLAG_Vertical|_flag_, 11 )
+      _parent_\scroll\h = Scroll( _x_, _y_+_height_-_scrollbar_size_, 0,  _scrollbar_size_, 0, 0, 0, _flag_, 11 )
    EndMacro                                                  
    
    Macro Area_Bind( _parent_, _callback_)
@@ -120,7 +120,7 @@ CompilerIf #PB_Compiler_IsMainFile
    
    ;   Procedure bUpdate( )
    ;     Debug "  "+*this\scroll\h\x +" "+ *this\scroll\v\y +" "+ Str((*this\scroll\v\x+*this\scroll\v\width)-*this\scroll\h\x) +" "+ Str((*this\scroll\h\y+*this\scroll\h\height)-*this\scroll\v\y)
-   ;     ;widget::bar_Updates( *this, *this\scroll\h\x, *this\scroll\v\y, (*this\scroll\v\x+*this\scroll\v\width)-*this\scroll\h\x, (*this\scroll\h\y+*this\scroll\h\height)-*this\scroll\v\y )
+   ;     ;bar_Updates( *this, *this\scroll\h\x, *this\scroll\v\y, (*this\scroll\v\x+*this\scroll\v\width)-*this\scroll\h\x, (*this\scroll\h\y+*this\scroll\h\height)-*this\scroll\v\y )
    ;   
    ;   EndProcedure
    ;   
@@ -164,8 +164,8 @@ CompilerIf #PB_Compiler_IsMainFile
       Protected scroll_y ;= *this\scroll\v\bar\Page\Pos
       
       If LastElement( _images_( ) ) And 
-         Not is_mouse_enter( *this\scroll\v, mouse_x, mouse_y ) And
-         Not is_mouse_enter( *this\scroll\h, mouse_x, mouse_y ) ; And AtBox( *this\scroll\h\x, *this\scroll\v\y, *this\scroll\h\bar\page\len,*this\scroll\v\bar\page\len, mouse_x, mouse_y )
+         Not is_atpoint_( *this\scroll\v, mouse_x, mouse_y ) And
+         Not is_atpoint_( *this\scroll\h, mouse_x, mouse_y ) ; And AtBox( *this\scroll\h\x, *this\scroll\v\y, *this\scroll\h\bar\page\len,*this\scroll\v\bar\page\len, mouse_x, mouse_y )
                                                                 ; search for hit, starting from end ( z-order )
          Repeat
             If mouse_x >= _images_( )\x - scroll_x And mouse_x < _images_( )\x+ _images_( )\width - scroll_x 
@@ -214,11 +214,11 @@ CompilerIf #PB_Compiler_IsMainFile
       Protected Event = WidgetEventType( ) ; EventType( )
       Protected Canvas = GetCanvasGadget(Root())      ; EventGadget( )
       
-      Protected MouseX = Widget::CanvasMouseX( )
-      Protected MouseY = Widget::CanvasMouseY( )
+      Protected MouseX = CanvasMouseX( )
+      Protected MouseY = CanvasMouseY( )
       
-      Width = Widget::Root( )\width - X*2
-      Height = Widget::Root( )\height - Y*2
+      Width = Root( )\width - X*2
+      Height = Root( )\height - Y*2
       Width = GadgetWidth( Canvas ) - X*2
       Height = GadgetHeight( Canvas ) - Y*2
       
@@ -414,8 +414,8 @@ CompilerIf #PB_Compiler_IsMainFile
    Until Event = #PB_Event_CloseWindow
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 392
-; FirstLine = 368
+; CursorPosition = 220
+; FirstLine = 198
 ; Folding = --------
 ; EnableXP
 ; DPIAware

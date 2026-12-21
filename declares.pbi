@@ -514,7 +514,6 @@ CompilerIf Not Defined( widgets, #PB_Module )
       ;    Macro PrevRoot( ) : prev[2] : EndMacro
       
       ;-
-      Macro ID( _index_ = #PB_Default ) : ( Bool( FindMapElement( widgets::__GUI\ptr( ), Str(  _index_  ))) * widgets::__GUI\ptr( )) : EndMacro
       Macro Root( ): widgets::__GUI\root: EndMacro
       Macro Opened( ): widgets::__GUI\opened: EndMacro ; object list opened container
       Macro Closed( ): widgets::__GUI\closed: EndMacro ; object list opened container
@@ -1698,7 +1697,6 @@ CompilerIf Not Defined( widgets, #PB_Module )
       ;-  
       ;-\\  DECLARE_globals
       ;-  
-      Declare.i ExpandRow(*this, *row, mode.b = #PB_Default )
       
       Declare a_grid_image( Steps = 5, line = 0, Color = 0, startx = 0, starty = 0 )
       Declare a_init( *this, grid_size.a = 7, grid_type.b = 0 )
@@ -1717,7 +1715,6 @@ CompilerIf Not Defined( widgets, #PB_Module )
       Declare   make_area_max( *this, X.l, Y.l, Width.l, Height.l )
       Declare   make_area_size( *this, X.l, Y.l, Width.l, Height.l )
       
-      ;Declare   GetAtPoint( *root._s_ROOT, mouse_x, mouse_y, *startFrom = #Null), List *List._s_WIDGET( ) )
       Declare   GetAtPoint(*root._s_ROOT, mouse_x.l, mouse_y.l, *startFrom._s_WIDGET = #Null)
       Declare.i Sticky( *window = #PB_Default, state.b = #PB_Default )
       
@@ -1748,20 +1745,21 @@ CompilerIf Not Defined( widgets, #PB_Module )
       Declare.l UpdateDraw_Rows( *this )
       
       ;-
+      Declare.i ID( Index )
+      Declare.l Index( *this )
       Declare.l Level( *this )
+      Declare.l Type( *this )
+      Declare.l GetType( *this )
       Declare.i CountType( *this, mode.b = 0 )
+      
       Declare   IsChild( *this, *parent )
       Declare   IsChildrens( *this )
       Declare.b IsContainer( *this )
-      Declare.l Type( *this )
-      Declare.l GetType( *this )
-      ; Declare.i ID( Index )
-      Declare.l Index( *this )
       
       Declare.b HideItem( *this, item.l, state.b )
-      Declare.b Hide( *this, State.b = #PB_Default, flags.q = 0 )
       Declare.b DisableItem( *this, item.l, state.b )
       Declare.b Disable( *this, State.b = #PB_Default )
+      Declare.b Hide( *this, State.b = #PB_Default, flags.q = 0 )
       
       Declare.l X( *this, mode.l = #PB_Default )
       Declare.l Y( *this, mode.l = #PB_Default )
@@ -1769,8 +1767,8 @@ CompilerIf Not Defined( widgets, #PB_Module )
       Declare.l Height( *this, mode.l = #PB_Default )
       
       Declare   ReClip( *this._s_WIDGET )
-      Declare   ResizeRootWindow( *this, X.l, Y.l, Width.l, Height.l )
       Declare.b Resize( *this, ix.l, iy.l, iwidth.l, iheight.l, scale.b = 1 )
+      Declare   ResizeRootWindow( *this, X.l, Y.l, Width.l, Height.l )
       ;
       Declare.q GetAlignment( *this._s_WIDGET )
       Declare   SetAlignment( *this._s_WIDGET, mode.q, left.q = 0, top.q = 0, right.q = 0, bottom.q = 0, update.b = 1 )
@@ -1779,6 +1777,7 @@ CompilerIf Not Defined( widgets, #PB_Module )
       Declare   SetMoveBounds( *this, MinimumX.l = #PB_Ignore, MinimumY.l = #PB_Ignore, MaximumX.l = #PB_Ignore, MaximumY.l = #PB_Ignore )
       Declare   SetSizeBounds( *this, MinimumWidth.l = #PB_Ignore, MinimumHeight.l = #PB_Ignore, MaximumWidth.l = #PB_Ignore, MaximumHeight.l = #PB_Ignore )
       
+      Declare.i ExpandRow(*this, *row, mode.b = #PB_Default )
       Declare   ChangeItemState( *this, Item.l, State.b )
       Declare   StatusChange( *this, *row )
       Declare.l CountItems( *this )
@@ -1791,11 +1790,6 @@ CompilerIf Not Defined( widgets, #PB_Module )
       Declare   RemoveItem( *this, Item.l )
       Declare   AddItem( *this, Item.l, Text.s, img.i = -1, Flag.q = 0 )
       Declare   AddColumn( *this, position.l, Text.s, Width.l, img.i = - 1 )
-      
-      Declare.i GetRoot( *this )
-      Declare.i GetWindow( *this )
-      Declare.i GetCanvasGadget( *this )
-      Declare.i GetCanvasWindow( *this )
       
       ;Declare.i SetFocus( *this )
       Declare.i SetActive( *this )
@@ -1834,9 +1828,9 @@ CompilerIf Not Defined( widgets, #PB_Module )
       Declare.i GetItemAttribute( *this, Item.l, Attribute.l, Column.l = 0 )
       Declare.i SetItemAttribute( *this, Item.l, Attribute.l, value, Column.l = 0 )
       
+      Declare   ChangeCursor( *this, *cursor )
       Declare.i GetCursor( *this = #PB_All, Type.a = 0 )
       Declare   SetCursor( *this, *cursor, Type.a = 0 )
-      Declare   ChangeCursor( *this, *cursor )
       ;
       Declare.i GetFont( *this )
       Declare.i SetFont( *this, Font.i )
@@ -1896,8 +1890,6 @@ CompilerIf Not Defined( widgets, #PB_Module )
       Declare.i HBar( *this )
       
       ;
-      Declare.i Create( *parent, class.s, Type.w, X.l, Y.l, Width.l, Height.l, Text.s = #Null$, Flag.q = #Null, *param_1 = #Null, *param_2 = #Null, *param_3 = #Null, size.l = 0, round.l = 0, ScrollStep.d = 1.0 )
-      
       ; bar
       Declare.i Spin( X.l, Y.l, Width.l, Height.l, Min.l, Max.l, Flag.q = 0, round.l = 0, increment.d = 1.0 )
       Declare.i Tab( X.l, Y.l, Width.l, Height.l, Flag.q = 0, round.l = 0 )
@@ -1935,10 +1927,6 @@ CompilerIf Not Defined( widgets, #PB_Module )
       Declare.i MDI( X.l, Y.l, Width.l, Height.l, Flag.q = 0 )
       
       ;
-      Declare.i CloseList( )
-      Declare.i OpenList( *this, tabindex.l =#PB_Default )
-      ;
-      ;
       Declare   RemoveEvents( *this, event.l )
       Declare   ResetEvents( *this )
       Declare   AddEvents( *this, event.l, *button = #PB_All, *data = #Null )
@@ -1951,19 +1939,28 @@ CompilerIf Not Defined( widgets, #PB_Module )
       Declare   WaitQuit( *address = #Null )
       Declare   WaitClose( *callback = #Null )
       ;
-      Declare   Open( Window, X.l = 0, Y.l = 0, Width.l = #PB_Ignore, Height.l = #PB_Ignore, title$ = #Null$, Flag.q = #Null, *parentID = #Null, Canvas = #PB_Ignore )
-      Declare   Delete( *this )
-      Declare   Free( *this )
-      Declare   Close( *root )
-      ;
       Declare   DoEvents( *this, event.l, *button = #PB_All, *data = #Null )
       Declare   EventHandler( Canvas.i = - 1, event.i = - 1, eventdata = 0 )
       ;
       Declare   AddButtons( *this, *g, Flag.q = 0 )
       Declare   UpdateButtons( *this, change.b = 1 )
       ;
+      Declare.i GetRoot( *this )
+      Declare.i GetWindow( *this )
+      Declare.i GetCanvasGadget( *this )
+      Declare.i GetCanvasWindow( *this )
+      
+      ;
+      Declare.i Create( *parent, class.s, Type.w, X.l, Y.l, Width.l, Height.l, Text.s = #Null$, Flag.q = #Null, *param_1 = #Null, *param_2 = #Null, *param_3 = #Null, size.l = 0, round.l = 0, ScrollStep.d = 1.0 )
+      Declare   Open( Window, X.l = 0, Y.l = 0, Width.l = #PB_Ignore, Height.l = #PB_Ignore, title$ = #Null$, Flag.q = #Null, *parentID = #Null, Canvas = #PB_Ignore )
       Declare.i Window( X.l, Y.l, Width.l, Height.l, Text.s, Flag.q = 0, *parent = 0 )
       Declare.i Gadget( Type.w, Gadget.i, X.l, Y.l, Width.l, Height.l, Text.s = "", param1.q = #Null, param2.q = #Null, param3.q = #Null, param4.q = #Null )
+      ;
+      Declare   Delete( *this )
+      Declare   Free( *this )
+      Declare   Close( *root )
+      Declare.i CloseList( )
+      Declare.i OpenList( *this, tabindex.l =#PB_Default )
    EndDeclareModule
 CompilerEndIf
 
@@ -1971,8 +1968,8 @@ CompilerIf Not Defined( DD, #PB_Module )
    XIncludeFile "include/DD.pbi"
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 1938
-; FirstLine = 1901
-; Folding = ------------------z---------------------
+; CursorPosition = 1751
+; FirstLine = 1719
+; Folding = ------------------6---------------------
 ; EnableXP
 ; DPIAware

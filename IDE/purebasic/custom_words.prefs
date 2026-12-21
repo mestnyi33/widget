@@ -1,7 +1,20 @@
 ﻿
 
+First
+Last
+root
+GetRoot
+;NextRoot
+;PrevRoot
+ChangeCurrentRoot
 
-Type
+
+EventHandler
+AddButtons
+UpdateButtons
+GetAtPoint
+
+;Type
 Is
 ID
 X
@@ -100,12 +113,6 @@ CanvasMouseY
 GetCanvasWindow
 GetCanvasGadget
 GetWindow
-
-Root
-GetRoot
-NextRoot
-PrevRoot
-ChangeCurrentRoot
 
 PressedButton
 EnteredButton
@@ -209,6 +216,7 @@ UnbindBarEvent
 BarBar
 BarSeparator
 BarPosition
+UpdateBar
 HBar
 VBar
 

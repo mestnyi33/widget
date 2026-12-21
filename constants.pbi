@@ -467,7 +467,7 @@
       #__FLAG_NoButtons       = 1<<39
       #__FLAG_NoGadgets       = 1<<40
       ;#__FLAG_NoScrollBars    = 1<<41
-      ;
+      ; #__FLAG_InLine
       #__FLAG_TextPassword    = 1<<42
       #__FLAG_TextWordWrap    = 1<<43
       #__FLAG_TextMultiLine   = 1<<44
@@ -672,7 +672,8 @@
       EndDeclareModule : Module Constants : EndModule
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 6
+; CursorPosition = 469
+; FirstLine = 460
 ; Folding = ----
 ; Optimizer
 ; EnableXP

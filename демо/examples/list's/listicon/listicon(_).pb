@@ -265,7 +265,7 @@ CompilerIf #PB_Compiler_IsMainFile
       ;ProcedureReturn 
       Protected *this._s_WIDGET
       
-      If Type(*parent) = #__type_ScrollArea
+      If GetType(*parent) = #__type_ScrollArea
          *this = *parent\FirstWidget( )
       Else
          *this = *parent
@@ -275,10 +275,10 @@ CompilerIf #PB_Compiler_IsMainFile
          Protected._s_WIDGET *g1 = GetAttribute(*this, #PB_Splitter_FirstGadget)
          Protected._s_WIDGET *g2 = GetAttribute(*this, #PB_Splitter_SecondGadget)
          
-         If Type(*g1) = #__type_tree
+         If GetType(*g1) = #__type_tree
             AddItem( *g1, Item, StringField(Text.s, GetData(*g1), #LF$), Image, Flag )
          EndIf
-         If Type(*g2) = #__type_tree
+         If GetType(*g2) = #__type_tree
             AddItem( *g2, Item, StringField(Text.s, GetData(*g2), #LF$), -1, 0 )
          Else
             AddItem_( *g2, Item, Text.s, -1,0)
@@ -389,13 +389,13 @@ CompilerIf #PB_Compiler_IsMainFile
                ;         Case #PB_Event_Widget
                ;           Select EventGadget()
                ;             Case 13
-               ;               Select EventType()
+               ;               Select EventGetType()
                ;                 Case #__event_ScrollChange : Debug "widget ScrollChange" +" "+ EventData()
                ;                 Case #__event_DragStart : Debug "widget dragStart"
                ;                 Case #__event_Change, #__event_LeftClick
                ;                   Debug "widget id = " + GetState(EventGadget())
                ;                   
-               ;                   If EventType() = #__event_Change
+               ;                   If EventGetType() = #__event_Change
                ;                     Debug "  widget change"
                ;                   EndIf
                ;               EndSelect
@@ -419,8 +419,8 @@ CompilerIf #PB_Compiler_IsMainFile
    EndIf
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 169
-; FirstLine = 159
+; CursorPosition = 411
+; FirstLine = 394
 ; Folding = ---------
 ; EnableXP
 ; DPIAware

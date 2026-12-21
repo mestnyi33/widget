@@ -141,7 +141,7 @@ CompilerIf #PB_Compiler_IsMainFile
          CloseList( ) 
       EndIf
       
-      If Type( ide_toolbar ) = #__type_ToolBar
+      If GetType( ide_toolbar ) = #__type_ToolBar
          ;       BindBarEvent( ide_menu, -1, @ide_events( ) )
          ;       BindBarEvent( ide_toolbar, -1, @ide_events( ) )
          ;       BindBarEvent( ide_popup_lenguage, -1, @ide_events( ) )
@@ -195,8 +195,8 @@ DataSection
 EndDataSection
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 113
-; FirstLine = 89
+; CursorPosition = 152
+; FirstLine = 143
 ; Folding = --
 ; EnableXP
 ; DPIAware

@@ -1,6 +1,6 @@
 ﻿CompilerIf #PB_Compiler_IsMainFile
    XIncludeFile "../../ide.pb"
-   XIncludeFile "../../code.pbi"
+   ;XIncludeFile "../../code.pbi"
 CompilerEndIf
 
 DisableExplicit
@@ -28,13 +28,13 @@ If Not img
    End
 EndIf
 
-CompilerIf #PB_Compiler_DPIAware
-   ResizeImage(0, DesktopScaledX(ImageWidth(0)), DesktopScaledY(ImageHeight(0)), #PB_Image_Raw )
-   ResizeImage(1, DesktopScaledX(ImageWidth(1)), DesktopScaledY(ImageHeight(1)), #PB_Image_Raw )
-   ResizeImage(2, DesktopScaledX(ImageWidth(2)), DesktopScaledY(ImageHeight(2)), #PB_Image_Raw )
-   ResizeImage(3, DesktopScaledX(ImageWidth(3)), DesktopScaledY(ImageHeight(3)), #PB_Image_Raw )
-   ResizeImage(img, DesktopScaledX(ImageWidth(img)), DesktopScaledY(ImageHeight(img)), #PB_Image_Raw )
-CompilerEndIf
+; CompilerIf #PB_Compiler_DPIAware
+;    ResizeImage(0, DesktopScaledX(ImageWidth(0)), DesktopScaledY(ImageHeight(0)), #PB_Image_Raw )
+;    ResizeImage(1, DesktopScaledX(ImageWidth(1)), DesktopScaledY(ImageHeight(1)), #PB_Image_Raw )
+;    ResizeImage(2, DesktopScaledX(ImageWidth(2)), DesktopScaledY(ImageHeight(2)), #PB_Image_Raw )
+;    ResizeImage(3, DesktopScaledX(ImageWidth(3)), DesktopScaledY(ImageHeight(3)), #PB_Image_Raw )
+;    ResizeImage(img, DesktopScaledX(ImageWidth(img)), DesktopScaledY(ImageHeight(img)), #PB_Image_Raw )
+; CompilerEndIf
 
 Global my_font_2 = LoadFont(#PB_Any, "Consolas", 13, #PB_Font_Bold|#PB_Font_Underline )
 
@@ -42,13 +42,13 @@ If Open( 0, 0, 0, 592, 532, "main", #PB_Window_SystemMenu | #PB_Window_ScreenCen
    
    WINDOW_1 = Window( 10, 10, 392, 232, "Редактор изображения", #PB_Window_SystemMenu | #PB_Window_ScreenCentered ) 
    IMAGE_VIEW = Image(7, 7, 253, 218, ( 0 ), #__flag_Borderflat|#__FLAG_center )
-   BUTTON_OPEN = Button(266, 7, 119, 22, "Открыть", #__FLAG_left )
-   BUTTON_SAVE = Button(266, 35, 119, 22, "Сохранить", #__FLAG_left )
-   BUTTON_COPY = Button(266, 77, 119, 22, "Копировать", #__FLAG_left )
-   BUTTON_CUT = Button(266, 105, 119, 22, "Вырезать", #__FLAG_left )
-   BUTTON_PASTE = Button(266, 133, 119, 22, "Вставить", #__FLAG_left )
-   BUTTON_OK = Button(266, 175, 119, 22, "Ок", #__FLAG_left )
-   BUTTON_CANCEL = Button(266, 203, 119, 22, "Отмена", #__FLAG_left )
+   BUTTON_OPEN = Button(266, 7, 119, 22, "Открыть");, #__FLAG_left )
+   BUTTON_SAVE = Button(266, 35, 119, 22, "Сохранить");, #__FLAG_left )
+   BUTTON_COPY = Button(266, 77, 119, 22, "Копировать");, #__FLAG_left )
+   BUTTON_CUT = Button(266, 105, 119, 22, "Вырезать");, #__FLAG_left )
+   BUTTON_PASTE = Button(266, 133, 119, 22, "Вставить");, #__FLAG_left )
+   BUTTON_OK = Button(266, 175, 119, 22, "Ок");, #__FLAG_left )
+   BUTTON_CANCEL = Button(266, 203, 119, 22, "Отмена");, #__FLAG_left )
    
    ;
    SetImage(BUTTON_OPEN, (0))
@@ -67,8 +67,8 @@ CompilerIf #PB_Compiler_IsMainFile
    WaitClose( )
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 50
-; FirstLine = 40
+; CursorPosition = 49
+; FirstLine = 33
 ; Folding = --
 ; EnableXP
 ; DPIAware

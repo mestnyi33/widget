@@ -55,7 +55,7 @@ CompilerIf #PB_Compiler_IsMainFile
          ; create elements
          Select type$
             Case "window"    
-               If Type( *parent ) = #__Type_MDI
+               If GetType( *parent ) = #__Type_MDI
                   *new = AddItem( *parent, #PB_Any, text$, - 1, Flag | #PB_Window_NoActivate )
                   Resize( *new, X, Y, Width, Height )
                Else
@@ -285,7 +285,7 @@ CompilerIf #PB_Compiler_IsMainFile
                   
                   If *g_OBJECT
                      Flag = Flag(*g_OBJECT)
-                     Type = Type(*g_OBJECT)
+                     Type = GetType(*g_OBJECT)
                   EndIf
                   
                   Add( PBFlagString( GetState(*g_TYPE)))
@@ -303,7 +303,7 @@ CompilerIf #PB_Compiler_IsMainFile
             
          Case #__event_LeftClick
             If EnteredButton( )
-               Type = Type(*g_OBJECT)
+               Type = GetType(*g_OBJECT)
                If *g_FLAG
                   Define check_flag$ = GetCheckedText(*g_FLAG)
                EndIf
@@ -345,8 +345,8 @@ CompilerIf #PB_Compiler_IsMainFile
    EndIf
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 311
-; FirstLine = 287
+; CursorPosition = 57
+; FirstLine = 54
 ; Folding = --------
 ; EnableXP
 ; DPIAware

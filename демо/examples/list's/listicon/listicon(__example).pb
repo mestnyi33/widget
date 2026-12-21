@@ -163,7 +163,7 @@ CompilerIf #PB_Compiler_IsMainFile
       
    EndProcedure
    
-   Procedure AddCaption( *this._s_PARENT, Width, Height, Text.s, Flag.q = #__FLAG_AutoSize ) 
+   Procedure AddCaption( *this._s_WIDGET, Width, Height, Text.s, Flag.q = #__FLAG_AutoSize ) 
       Protected *g._s_WIDGET
       Width = *this\Width
       OpenList(*this, #PB_Ignore)
@@ -266,7 +266,7 @@ CompilerIf #PB_Compiler_IsMainFile
       ;ProcedureReturn 
       Protected *this._s_WIDGET
       
-      If Type(*parent) = #__type_ScrollArea
+      If GetType(*parent) = #__type_ScrollArea
          *this = *parent\FirstWidget( )
       Else
          *this = *parent
@@ -276,10 +276,10 @@ CompilerIf #PB_Compiler_IsMainFile
          Protected._s_WIDGET *g1 = GetAttribute(*this, #PB_Splitter_FirstGadget)
          Protected._s_WIDGET *g2 = GetAttribute(*this, #PB_Splitter_SecondGadget)
          
-         If Type(*g1) = #__type_tree
+         If GetType(*g1) = #__type_tree
             AddItem( *g1, Item, StringField(Text.s, GetData(*g1), #LF$), Image, Flag )
          EndIf
-         If Type(*g2) = #__type_tree
+         If GetType(*g2) = #__type_tree
             AddItem( *g2, Item, StringField(Text.s, GetData(*g2), #LF$), -1, 0 )
          Else
             AddItem_( *g2, Item, Text.s, -1,0)
@@ -315,8 +315,8 @@ CompilerIf #PB_Compiler_IsMainFile
    EndIf
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 178
-; FirstLine = 168
+; CursorPosition = 165
+; FirstLine = 161
 ; Folding = --------
 ; EnableXP
 ; DPIAware

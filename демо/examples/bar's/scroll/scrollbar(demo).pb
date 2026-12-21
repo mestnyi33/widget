@@ -52,8 +52,8 @@ CompilerIf #PB_Compiler_IsMainFile
       Scroll   (270, 10,  25, 120 ,0, 300, 50, #PB_ScrollBar_Vertical)
       SetState (ID(1), 100)   ; set 2nd scrollbar (ID = 1) to 100 of 300
       
-      Text     (10, 10, 250,  30, "ScrollBar Standard  (start=50, page=30/100)",#__flag_TextCenter)
-      Text     (10,105, 250,  30, "ScrollBar Vertical  (start=100, page=50/300)",#__flag_TextRight)
+      Text     (10, 10, 255,  30, "ScrollBar Standard  (start=50, page=30/100)",#PB_Text_Center)
+      Text     (10,105, 255,  30, "ScrollBar Vertical  (start=100, page=50/300)",#PB_Text_Right)
       
       For i = 0 To 1
          Bind  (ID(i), @events_widgets())
@@ -63,8 +63,8 @@ CompilerIf #PB_Compiler_IsMainFile
    WaitClose( )
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 63
-; FirstLine = 41
+; CursorPosition = 54
+; FirstLine = 40
 ; Folding = --
 ; Optimizer
 ; EnableXP

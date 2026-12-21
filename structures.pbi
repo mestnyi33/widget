@@ -336,7 +336,6 @@ CompilerIf Not Defined(Structures, #PB_Module)
          color._s_color
       EndStructure
       Structure _s_TABS
-         Index.l  ; Открытая страница
          page.l ; Активная страница
       
          align.a               ; Выравнивание (0-лево, 1-центр, 2-право)
@@ -730,8 +729,8 @@ CompilerIf Not Defined(Structures, #PB_Module)
    EndModule
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 622
-; FirstLine = 608
+; CursorPosition = 338
+; FirstLine = 325
 ; Folding = --------f+-
 ; Optimizer
 ; EnableXP

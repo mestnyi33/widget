@@ -166,20 +166,20 @@ Global NewMap EventsString.s( )
 Global NewMap GetObject.s( )
 ;
 
-Structure _s_LINE
-   type$
-   pos.i
-   len.i
-   String.s
-   
-   ; id$
-   func$
-   arg$
-EndStructure
-Structure _s_PARSER
-   List *line._s_LINE( )
-EndStructure
-Global *parser._s_PARSER = AllocateStructure( _s_PARSER )
+; Structure _s_LINE
+;    type$
+;    pos.i
+;    len.i
+;    String.s
+;    
+;    ; id$
+;    func$
+;    arg$
+; EndStructure
+; Structure _s_PARSER
+;    List *line._s_LINE( )
+; EndStructure
+; Global *parser._s_PARSER = AllocateStructure( _s_PARSER )
 ;*parser\Line( ) = AllocateStructure( _s_LINE )
 
 ;
@@ -633,7 +633,7 @@ Procedure   Properties_Events( )
       Case #__EVENT_Up
          If Not EnteredButton( )
             If MouseDrag( ) 
-               *row = *g\RowEntered( )
+               *row = EnteredRow(*g)
                If *row 
                   If *row\data
                      *test = Properties_Display( *g\parent, *g, *row\index )
@@ -830,7 +830,7 @@ Procedure new_widget_create( *parent._s_widget, type$, X.l,Y.l, Width.l=#PB_Igno
       ; create elements
       Select type$
          Case "window"   
-            If Type( *parent ) = #__type_MDI
+            If GetType( *parent ) = #__type_MDI
                *new = AddItem( *parent, #PB_Any, text$, - 1, Flag | #PB_Window_NoActivate )
                Resize( *new, X, Y, Width, Height )
             Else
@@ -967,7 +967,7 @@ Procedure new_widget_events( )
       Case #__EVENT_Free
          If Not ( ide_design_MDI = *g )
             ; Debug "  do free "+item
-            Define key$ = RemoveString( GetClass(*g), "#"+ClassFromType( Type(*g))+"_" )
+            Define key$ = RemoveString( GetClass(*g), "#"+ClassFromType( GetType(*g))+"_" )
             ; remove items 
             RemoveItem( ide_inspector_VIEW, GetData(*g)) 
             ; after remove items 
@@ -1558,7 +1558,7 @@ Procedure   ide_inspector_VIEW_ADD_ITEMS( *new._s_widget )
          Protected img =- 1
          count = CountItems( ide_all_ELEMENTS )
          For i = 0 To count - 1
-            If LCase( ClassFromType( Type(*new))) = LCase( GetItemText( ide_all_ELEMENTS, i ))
+            If LCase( ClassFromType( GetType(*new))) = LCase( GetItemText( ide_all_ELEMENTS, i ))
                img = GetItemData( ide_all_ELEMENTS, i )
                Break
             EndIf
@@ -1754,7 +1754,7 @@ Procedure   ide_menu_events(  )
          
          
       Case #_tb_group_select
-         If Type(*g) = #__type_ToolBar
+         If GetType(*g) = #__type_ToolBar
             If GetItemState( *g, BarButton )  
                ; group
                group_select = *g
@@ -1975,8 +1975,8 @@ DataSection
    image_group_height:     : IncludeBinary "group/group_height.png"
 EndDataSection
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 957
-; FirstLine = 953
+; CursorPosition = 635
+; FirstLine = 631
 ; Folding = -------------------------------------
 ; EnableXP
 ; DPIAware

@@ -130,7 +130,7 @@ Global pb_object$ = "";"Gadget"
 ;- DECLAREs
 Declare   PropertiesItems_SetText( *splitter, item, Text.s )
 Declare.s PropertiesItems_GetText( *splitter, item )
-XIncludeFile #ide_path + "widgets.pbi"
+XIncludeFile #ide_path + "../widgets.pbi"
 ;
 ;- USES
 UseWidgets( )
@@ -176,7 +176,7 @@ Procedure   PropertiesButton_Resize( *second._s_WIDGET )
       *this = PropertiesButton_Get( )
       ;
       If *this
-         If *row\hide
+         If *row\mask & #__MASK_Hidden
             If Not Hide( *this )
                Hide( *this, #True )
             EndIf
@@ -223,17 +223,17 @@ Procedure   PropertiesButton_Display( *second._s_WIDGET )
             Select Type( *this )
                Case #__type_String
                   If GetData( *this ) = #_pi_class
-                     *this\text\upper = 1
+                    ; *this\text\upper = 1
                   Else
-                     *this\text\upper = 0
+                    ; *this\text\upper = 0
                   EndIf
-                  SetText( *this, *row\text\string )
+                  SetText( *this, *row\txt(0)\str )
                   
                Case #__type_Spin
-                  SetState( *this, Val(*row\text\string) )
+                  SetState( *this, Val(*row\txt(0)\str) )
                   
                Case #__type_ComboBox
-                  Select LCase(*row\text\string)
+                  Select LCase(*row\txt(0)\str)
                      Case "false" : SetState( *this, 0)
                      Case "true"  : SetState( *this, 1)
                   EndSelect
@@ -283,7 +283,7 @@ Procedure   PropertiesButton_Events( )
          PropertiesItems_StatusChange( *first, __item, 2 )
          PropertiesItems_StatusChange( *second, __item, 2 )
          ;
-         SetText( EventWidget( ), *first\RowFocused( )\text\string )
+         SetText( EventWidget( ), *first\RowFocused( )\txt(0)\str )
          
           
          
@@ -491,9 +491,9 @@ Procedure   Properties_Create( X,Y,Width,Height, Flag=0 )
    SetAttribute(*splitter, #PB_Splitter_FirstMinimumSize, position )
    SetAttribute(*splitter, #PB_Splitter_SecondMinimumSize, position )
    ;
-   *splitter\bar\button\size = DPIScaled(1)
-   *splitter\bar\button\size + Bool( *splitter\bar\button\size % 2 )
-   *Splitter\bar\button\round = 0;  DPIScaled(1)
+   *splitter\bar\btn\size = DPIScaled(1)
+   *splitter\bar\btn\size + Bool( *splitter\bar\btn\size % 2 )
+   *Splitter\bar\btn\round = 0;  DPIScaled(1)
    SetState(*splitter, DPIScaled(position) ) ; похоже ошибка DPI
    
    ;
@@ -584,9 +584,9 @@ CompilerIf #PB_Compiler_IsMainFile
    ;\\ 
    WaitClose( )
 CompilerEndIf
-; IDE Options = PureBasic 6.30 - C Backend (MacOS X - x64)
-; CursorPosition = 384
-; FirstLine = 361
+; IDE Options = PureBasic 6.40 (Windows - x64)
+; CursorPosition = 494
+; FirstLine = 489
 ; Folding = ----------
 ; EnableXP
 ; DPIAware

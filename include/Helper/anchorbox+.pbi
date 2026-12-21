@@ -114,7 +114,7 @@ Module AnchorBox
             widgets::Resize(*this, restoreX, restoreY, restoreW, restoreH)
          EndIf
          
-         ; Формируем флаги для widgets::Alignment()
+         ; Формируем флаги для widgets::SetAlignment()
          Protected align.q = 0
          If MaskH & #Side_Left   : align | constants::#__FLAG_Left   : EndIf
          If MaskH & #Side_Right  : align | constants::#__FLAG_Right  : EndIf
@@ -123,20 +123,20 @@ Module AnchorBox
          
          If CurrentMask = 0
             If IsDock
-               widgets::Alignment(*this, #Side_Auto) ; В режиме Dock: ставит строго в середину
+               widgets::SetAlignment(*this, #Side_Auto) ; В режиме Dock: ставит строго в середину
             Else
-               widgets::Alignment(*this, 0);constants::#__FLAG_Center)                          ; Без Dock: оставляет на месте и плавает за центром
+               widgets::SetAlignment(*this, 0);constants::#__FLAG_Center)                          ; Без Dock: оставляет на месте и плавает за центром
             EndIf
          ElseIf IsDock
             ;             If CurrentMask = #Side_Full
-            ;                widgets::Alignment(*this, constants::#__FLAG_Full)
+            ;                widgets::SetAlignment(*this, constants::#__FLAG_Full)
             ;             Else
-            widgets::Alignment(*this, align | #Side_Auto)
+            widgets::SetAlignment(*this, align | #Side_Auto)
             ;             EndIf
          Else
             If PropH : align | constants::#__FLAG_ProportionalX : EndIf
             If PropV : align | constants::#__FLAG_ProportionalY : EndIf
-            widgets::Alignment(*this, align)
+            widgets::SetAlignment(*this, align)
          EndIf
    EndProcedure
    
@@ -426,8 +426,8 @@ CompilerIf #PB_Compiler_IsMainFile
    widgets::WaitClose( )
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 382
-; FirstLine = 370
+; CursorPosition = 138
+; FirstLine = 116
 ; Folding = -----------
 ; EnableXP
 ; DPIAware

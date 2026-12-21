@@ -37,7 +37,7 @@ CompilerIf #PB_Compiler_IsMainFile
       
       *g2 = GetAttribute(parent, #PB_Splitter_SecondGadget)
       If *g2 > 0
-         If Type(*g2) <> #__type_Splitter
+         If GetType(*g2) <> #__type_Splitter
             *g1 = Button(0,0,0,0,Str(count))
             SetData(*g1, Count)
          EndIf
@@ -129,7 +129,7 @@ CompilerIf #PB_Compiler_IsMainFile = 99
       
       If *g2 > 0
          Static X
-         If Type(*g2) = #__type_Splitter
+         If GetType(*g2) = #__type_Splitter
             X + GetState(*g2 )
          Else
             X = GetState(*this)
@@ -211,7 +211,7 @@ CompilerIf #PB_Compiler_IsMainFile = 99
       SetData(*g1, count)
       
       Static X
-      If Type(*g2) = #__type_Splitter
+      If GetType(*g2) = #__type_Splitter
          X + GetState(*g2 )
       Else
          X = GetState(*this)
@@ -291,10 +291,10 @@ CompilerIf #PB_Compiler_IsMainFile = 99
       ;          AddItem( *g1, Item, StringField(Text.s, i, #LF$), Image, flag )
       ;       Next
       
-      If Type(*g1) = #__type_tree
+      If GetType(*g1) = #__type_tree
          AddItem( *g1, Item, StringField(Text.s, GetData(*g1), #LF$), Image, Flag )
       EndIf
-      If Type(*g2) = #__type_tree
+      If GetType(*g2) = #__type_tree
          AddItem( *g2, Item, StringField(Text.s, GetData(*g2), #LF$), -1, 0 )
       Else
          ;*g2 = GetAttribute(*g2, #PB_Splitter_FirstGadget)
@@ -345,8 +345,8 @@ CompilerIf #PB_Compiler_IsMainFile = 99
   EndIf
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 82
-; FirstLine = 65
+; CursorPosition = 296
+; FirstLine = 277
 ; Folding = 8----
 ; EnableXP
 ; DPIAware

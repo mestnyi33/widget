@@ -298,6 +298,7 @@ CompilerIf #PB_Compiler_IsMainFile
    EndProcedure
    
    Procedure   Properties_Create( X,Y,Width,Height, Flag=0 )
+      Protected splitter_size = 5
       Protected position = Width/2-30
       Protected tflag.q = #__flag_BorderLess|#PB_Tree_NoLines|#__flag_Transparent;|#__flag_gridlines
       Protected *g._s_WIDGET
@@ -316,7 +317,7 @@ CompilerIf #PB_Compiler_IsMainFile
       ; *g\fs[1] = DPIScaled(20)
       ; Resize(*g, #PB_Ignore, #PB_Ignore, 100, #PB_Ignore )
       OpenList(*g2, #PB_Ignore)
-      Button(0,0,80,20, "TITLE")
+      Button(0,0,Width-position-splitter_size,20, "TITLE")
       *g2\fs[2] = widget( )\height
       CloseList()
      ; Resize(*g2, #PB_Ignore, #PB_Ignore, #PB_Ignore, #PB_Ignore )
@@ -327,7 +328,7 @@ CompilerIf #PB_Compiler_IsMainFile
       SetAttribute(*splitter, #PB_Splitter_SecondMinimumSize, position/2+30 )
       ;
       *splitter\bar\btn\round = 0
-      *splitter\bar\btn\size = DPIScaled(5)
+      *splitter\bar\btn\size = DPIScaled(splitter_size)
       *splitter\bar\btn\size + Bool( *splitter\bar\btn\size % 2 )
       SetState(*splitter, (position) ) 
       
@@ -510,7 +511,7 @@ CompilerEndIf
 ; CompilerEndIf
 
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 323
+; CursorPosition = 318
 ; FirstLine = 311
 ; Folding = -----------
 ; EnableXP

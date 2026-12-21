@@ -212,9 +212,9 @@ Declare   ide_inspector_VIEW_ADD_ITEMS( *new )
 XIncludeFile #ide_path + "widgets.pbi"
 XIncludeFile #ide_path + "include/helper/anchorbox.pbi"
 XIncludeFile #ide_path + "IDE/include/helper/imageeditor.pbi"
-CompilerIf #PB_Compiler_IsMainFile
+;CompilerIf #PB_Compiler_IsMainFile
    XIncludeFile #ide_path + "IDE/code.pbi"
-CompilerEndIf
+;CompilerEndIf
 
 ;
 ;- USES
@@ -3378,8 +3378,8 @@ DataSection
    image_group_height:     : IncludeBinary "group/group_height.png"
 EndDataSection
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 3355
-; FirstLine = 3351
+; CursorPosition = 216
+; FirstLine = 210
 ; Folding = ------------------------------------------------------------------
 ; EnableXP
 ; DPIAware

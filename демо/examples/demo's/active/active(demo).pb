@@ -26,14 +26,14 @@ CompilerIf #PB_Compiler_IsMainFile
         EndIf
        
       Case #__Event_Focus   
-        If Type(*g) > 0
+        If GetType(*g) > 0
           Debug "Focus "+ GetData(*g)
         Else
           Debug "Active "+ GetData(*g)
         EndIf
         
       Case #__Event_LostFocus 
-        If Type(*g) > 0
+        If GetType(*g) > 0
           Debug " LostFocus "+ GetData(*g) 
         Else
           Debug " DeActive "+ GetData(*g)
@@ -304,15 +304,15 @@ CompilerIf #PB_Compiler_IsMainFile
     EndSelect
     
     If Root()\repaint
-      PostEventRepaint( Root( ) )
+      PostRepaint( Root( ) )
     EndIf
     
     ;Repaint()
   Until gQuit
 CompilerEndIf
-; IDE Options = PureBasic 6.30 - C Backend (MacOS X - x64)
-; CursorPosition = 35
-; FirstLine = 28
+; IDE Options = PureBasic 6.40 (Windows - x64)
+; CursorPosition = 306
+; FirstLine = 148
 ; Folding = -40-
 ; EnableXP
 ; DPIAware
