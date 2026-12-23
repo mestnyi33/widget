@@ -3382,8 +3382,8 @@ DataSection
    image_group_height:     : IncludeBinary "group/group_height.png"
 EndDataSection
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 1247
-; FirstLine = 1227
+; CursorPosition = 427
+; FirstLine = 426
 ; Folding = -------------------------------------------------------------------
 ; EnableXP
 ; DPIAware

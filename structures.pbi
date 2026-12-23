@@ -40,7 +40,7 @@ CompilerIf Not Defined(Structures, #PB_Module)
          fore.l[4]
          back.l[4]
          Frame.l[4]
-        ; state.b ; default=0; entered=1; selected=2; disabled=3;
+        state.b ; default=0; entered=1; selected=2; disabled=3;
          StructureUnion
             ialpha.a
             _alpha.a
@@ -98,7 +98,7 @@ CompilerIf Not Defined(Structures, #PB_Module)
       ;--     BUTTONS
       Structure _s_BTN Extends _s_BOX
          color._s_color
-         colorstate.b
+        colorstate.b
          
          arrow._s_arrow
          Type.l       
@@ -593,7 +593,7 @@ CompilerIf Not Defined(Structures, #PB_Module)
          Scroll._s_SCROLL            ; vertical & horizontal scrollbars
          
          
-         *color._s_COLOR
+         color._s_COLOR
         colorstate.b
           padding._s_POINT
          edit._s_STRINFO[3]
@@ -740,8 +740,8 @@ CompilerIf Not Defined(Structures, #PB_Module)
    EndModule
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 719
-; FirstLine = 700
+; CursorPosition = 595
+; FirstLine = 578
 ; Folding = --------f+-
 ; Optimizer
 ; EnableXP

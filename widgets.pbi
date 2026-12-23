@@ -897,9 +897,9 @@ Module widgets
          EndIf
          
          If _address_\mask & #__MASK_Press 
-            _address_\ColorState( ) = #__s_2
+            _address_\_ColorState_( ) = #__s_2
          ElseIf _address_\mask & #__MASK_Hover
-            _address_\ColorState( ) = #__s_1
+            _address_\_ColorState_( ) = #__s_1
          EndIf
          
       ElseIf _address_
@@ -914,7 +914,7 @@ Module widgets
          EndIf
          
          If _address_\mask & #__MASK_Press = #False
-            _address_\ColorState( ) = #__s_0
+            _address_\_ColorState_( ) = #__s_0
          EndIf
       EndIf
    EndMacro
@@ -2276,6 +2276,7 @@ Module widgets
       ProcedureReturn *this\root\canvas\repaint
    EndProcedure
    
+  
    ;-
    ;-  BARs
    ;-
@@ -2404,12 +2405,12 @@ Module widgets
       ; reset color state
       If _this_\mask & #__MASK_Hover
          If _this_\mask & #__MASK_Disabled
-            If _this_\ColorState( ) <> #__s_0
-               _this_\ColorState( ) = #__s_0
+            If _this_\_ColorState_( ) <> #__s_0
+               _this_\_ColorState_( ) = #__s_0
             EndIf
          Else
-            If _this_\ColorState( ) <> #__s_1
-               _this_\ColorState( ) = #__s_1
+            If _this_\_ColorState_( ) <> #__s_1
+               _this_\_ColorState_( ) = #__s_1
             EndIf
          EndIf
       EndIf
@@ -2705,7 +2706,7 @@ Module widgets
       ;\\
       ;Debug ""+*this\class +" "+ item
       *tab\ID     = ID
-      *tab\color       = colors::_get_colors_( )
+      *tab\color  = GetColors( )
       *tab\txt\str = Text.s
       
       ;\\ set default selected tab
@@ -3172,7 +3173,7 @@ Module widgets
             ;
             If *hoverTAB\ID <> #PB_Ignore
                draw_font( *hoverTAB, *hoverTAB\txt, GetFontID( *this ), *hoverTAB\txt\change )
-               bar_draw_item_( *this\bar\vertical, *hoverTAB, *hoverTAB\txt, X, Y, *hoverTAB\ColorState( ), round )
+               bar_draw_item_( *this\bar\vertical, *hoverTAB, *hoverTAB\txt, X, Y, *hoverTAB\_ColorState_( ), round )
             EndIf
          EndIf
       EndIf
@@ -3253,7 +3254,8 @@ Module widgets
       Protected Color, X, Y
       Protected forecolor
       Protected backcolor
-      
+      Protected._s_COLOR *color = GetPalette( *this )
+     
       With *this
          Protected._s_TAB *activeTAB = *this\tab\active
          Protected._s_BAR *bar = *this\bar
@@ -3271,7 +3273,7 @@ Module widgets
          EndIf               
          
          ;\\
-         If Not *this\mask & #__MASK_Hidden And *this\color\_alpha
+         If Not *this\mask & #__MASK_Hidden And *color\_alpha
             If is_integral_( *this )
                If ChangeFontID( *this, CurrentFontID( ) )
                EndIf
@@ -3287,26 +3289,26 @@ Module widgets
                      ;                         If is_root_( *this\parent\parent )
                      ;                            backcolor = $FFf0f0f0
                      ;                         Else
-                     backcolor = *this\parent\parent\color\back[\parent\ColorState( )]
+                     backcolor = *this\parent\parent\color\back[\parent\_ColorState_( )]
                      ;                         EndIf
                   Else
-                     backcolor = *this\parent\color\back[\parent\ColorState( )]
+                     backcolor = *this\parent\color\back[\parent\_ColorState_( )]
                   EndIf
                   If Not backcolor
-                     backcolor = *BB2\color\back[\ColorState( )]
+                     backcolor = *BB2\color\back[\_ColorState_( )]
                   EndIf
                Else
                   If *this\parent\type = #__TYPE_Splitter
-                     backcolor = *this\root\color\back[\parent\ColorState( )]
+                     backcolor = *this\root\color\back[\parent\_ColorState_( )]
                   Else
-                     backcolor = *this\parent\color\back[\parent\ColorState( )]
+                     backcolor = *this\parent\color\back[\parent\_ColorState_( )]
                   EndIf
                EndIf
             EndIf
             
-            If *this\color\back <> - 1
+            If Not *this\mask & #__MASK_Transparent
                draw_mode_alpha_( #PB_2DDrawing_Default )
-               draw_roundbox_( *this\frame_x( ), *this\frame_y( ), *this\frame_width( ), *this\frame_height( ), *this\round, *this\round, *this\color\back & AlphaState( *this\color\_alpha ) )
+               draw_roundbox_( *this\frame_x( ), *this\frame_y( ), *this\frame_width( ), *this\frame_height( ), *this\round, *this\round, *color\back & AlphaState( *color\_alpha ) )
             EndIf
             
             ;\\
@@ -3391,7 +3393,8 @@ Module widgets
       ;
       Protected size1.l = DPIScaled( 1 )
       Protected size3.l = DPIScaled( 3 )
-      Protected color.l = *SB\color\front[*SB\ColorState( )] & AlphaState( *this\color\_alpha )
+      Protected._s_COLOR *color = GetPalette( *this )
+      Protected color.l = *SB\color\front[*SB\_ColorState_( )] & AlphaState( *color\_alpha )
       
       ;\\
       If is_integral_( *this )
@@ -3399,18 +3402,18 @@ Module widgets
       EndIf
       
       ;\\
-      If *this\color\_alpha
+      If *color\_alpha
          ; Draw scroll bar background
-         If *this\color\back <> - 1
+         If Not *this\mask & #__MASK_Transparent
             draw_mode_alpha_( #PB_2DDrawing_Default )
             If is_integral_( *this )
                If *bar\vertical
-                  draw_box_( *this\inner_x( ), *this\inner_y( ), *this\inner_width( ), *this\parent\cont_height( ), *this\color\back )
+                  draw_box_( *this\inner_x( ), *this\inner_y( ), *this\inner_width( ), *this\parent\cont_height( ), *color\back )
                Else
-                  draw_box_( *this\inner_x( ), *this\inner_y( ), *this\inner_width( ) - *this\round / 2, *this\inner_height( ), *this\color\back )
+                  draw_box_( *this\inner_x( ), *this\inner_y( ), *this\inner_width( ) - *this\round / 2, *this\inner_height( ), *color\back )
                EndIf
             Else
-               draw_roundbox_( *this\inner_x( ), *this\inner_y( ), *this\inner_width( ), *this\inner_height( ), *this\round, *this\round, *this\color\back )
+               draw_roundbox_( *this\inner_x( ), *this\inner_y( ), *this\inner_width( ), *this\inner_height( ), *this\round, *this\round, *color\back )
             EndIf
          EndIf
          
@@ -3420,7 +3423,7 @@ Module widgets
          If *bar\thumb\len
             ; Draw thumb
             draw_mode_alpha_( #PB_2DDrawing_Gradient )
-            __draw_gradient( *bar\vertical, *SB, 0,0, *SB\ColorState( ) )
+            __draw_gradient( *bar\vertical, *SB, 0,0, *SB\_ColorState_( ) )
             ;
             ; Draw thumb lines
             draw_mode_alpha_( #PB_2DDrawing_Default )
@@ -3436,7 +3439,7 @@ Module widgets
             ;
             ; Draw thumb frame
             draw_mode_alpha_( #PB_2DDrawing_Outlined )
-            __draw_box( *SB, color\frame )
+            __draw_box( *SB, *SB\color\frame )
          EndIf
       EndIf
       
@@ -3470,14 +3473,15 @@ Module widgets
       EndMacro
       
       Protected *bar._s_BAR = *this\bar
-      
+      Protected._s_COLOR *color = GetPalette( *this )
+     
       
       Protected x1, y1, _position_, _frame_size_ = 1, _gradient_ = 1
       Protected _vertical_ = *bar\vertical
       Protected _reverse_ = *bar\invert
       Protected _round_ = *this\round
       Protected alpha = 230
-      Protected _frame_color_ = *this\color\frame
+      Protected _frame_color_ = *color\frame
       Protected _fore_color1_
       Protected _back_color1_
       Protected _fore_color2_
@@ -3487,12 +3491,12 @@ Module widgets
       Protected state2 = Bool( *bar\invert ) * #__s_2
       
       alpha         = 230
-      _fore_color1_ = *this\color\fore[state1] & $FFFFFF | alpha << 24 ; $f0E9BA81 ;
-      _back_color1_ = *this\color\back[state1] & $FFFFFF | alpha << 24 ; $f0E89C3D ;
+      _fore_color1_ = *color\fore[state1] & $FFFFFF | alpha << 24 ; $f0E9BA81 ;
+      _back_color1_ = *color\back[state1] & $FFFFFF | alpha << 24 ; $f0E89C3D ;
       
       alpha - 15
-      _fore_color2_ = *this\color\fore[state2] & $FFFFFF | alpha << 24 ; $e0F8F8F8 ;
-      _back_color2_ = *this\color\back[state2] & $FFFFFF | alpha << 24 ; $e0E2E2E2 ;
+      _fore_color2_ = *color\fore[state2] & $FFFFFF | alpha << 24 ; $e0F8F8F8 ;
+      _back_color2_ = *color\back[state2] & $FFFFFF | alpha << 24 ; $e0E2E2E2 ;
       
       If _vertical_
          
@@ -3662,7 +3666,8 @@ Module widgets
    EndProcedure
    
    Procedure.i bar_draw_spin( *this._s_WIDGET )
-      Protected state = *this\ColorState( )
+      Protected._s_COLOR *color = GetPalette( *this )
+      Protected state = *this\_ColorState_( )
       Protected *bar._s_BAR = *this\bar
       Protected._s_BTN *BB1, *BB2
       *BB1 = *bar\BTN[1]
@@ -3670,8 +3675,8 @@ Module widgets
       
       ;\\ draw spin-buttons back
       draw_mode_alpha_( #PB_2DDrawing_Gradient )
-      __draw_gradient( *bar\vertical, *BB1, 0,0, *BB1\ColorState( ) )
-      __draw_gradient( *bar\vertical, *BB2, 0,0, *BB2\ColorState( ) )
+      __draw_gradient( *bar\vertical, *BB1, 0,0, *BB1\_ColorState_( ) )
+      __draw_gradient( *bar\vertical, *BB2, 0,0, *BB2\_ColorState_( ) )
       
       ;\\
       draw_mode_( #PB_2DDrawing_Outlined )
@@ -3691,35 +3696,36 @@ Module widgets
       
       ;\\ draw spin-bar frame
       If *this\fs[1]
-         draw_box_( *this\frame_x( ), *this\frame_y( ), *this\fs[1] + 1, *this\frame_height( ), *this\color\frame[state] )
+         draw_box_( *this\frame_x( ), *this\frame_y( ), *this\fs[1] + 1, *this\frame_height( ), *color\frame[state] )
       EndIf
       If *this\fs[2]
-         draw_box_( *this\frame_x( ), *this\frame_y( ), *this\frame_width( ), *this\fs[2] + 1, *this\color\frame[state] )
+         draw_box_( *this\frame_x( ), *this\frame_y( ), *this\frame_width( ), *this\fs[2] + 1, *color\frame[state] )
       EndIf
       If *this\fs[3]
-         draw_box_( *this\frame_x( ) + *this\frame_width( ) - *this\fs[3] - 1, *this\frame_y( ), *this\fs[3] + 1, *this\frame_height( ), *this\color\frame[state] )
+         draw_box_( *this\frame_x( ) + *this\frame_width( ) - *this\fs[3] - 1, *this\frame_y( ), *this\fs[3] + 1, *this\frame_height( ), *color\frame[state] )
       EndIf
       If *this\fs[4]
-         draw_box_( *this\frame_x( ), *this\frame_y( ) + *this\frame_height( ) - *this\fs[4] - 1, *this\frame_width( ), *this\fs[4] + 1, *this\color\frame[state] )
+         draw_box_( *this\frame_x( ), *this\frame_y( ) + *this\frame_height( ) - *this\fs[4] - 1, *this\frame_width( ), *this\fs[4] + 1, *color\frame[state] )
       EndIf
       
       ;\\ draw spin-buttons frame
       Protected._s_BTN *hoverBTN = EnteredButton( )
       If *hoverBTN <> *BB1
-         draw_box_( *BB1\x, *BB1\y, *BB1\width, *BB1\height, *BB1\color\frame[*BB1\ColorState( )] )
+         draw_box_( *BB1\x, *BB1\y, *BB1\width, *BB1\height, *BB1\color\frame[*BB1\_ColorState_( )] )
       EndIf
       If *hoverBTN <> *BB2
-         draw_box_( *BB2\x, *BB2\y, *BB2\width, *BB2\height, *BB2\color\frame[*BB2\ColorState( )] )
+         draw_box_( *BB2\x, *BB2\y, *BB2\width, *BB2\height, *BB2\color\frame[*BB2\_ColorState_( )] )
       EndIf
       If *hoverBTN
-         draw_box_( *hoverBTN\x, *hoverBTN\y, *hoverBTN\width, *hoverBTN\height, *hoverBTN\color\frame[*hoverBTN\ColorState( )] )
+         draw_box_( *hoverBTN\x, *hoverBTN\y, *hoverBTN\width, *hoverBTN\height, *hoverBTN\color\frame[*hoverBTN\_ColorState_( )] )
       EndIf
       
       ;\\ draw split-string frame
-      draw_box_( *this\frame_x( ) + *this\fs[1], *this\frame_y( ) + *this\fs[2], *this\frame_width( ) - *this\fs[1] - *this\fs[3], *this\frame_height( ) - *this\fs[2] - *this\fs[4], *this\color\frame[state] )
+      draw_box_( *this\frame_x( ) + *this\fs[1], *this\frame_y( ) + *this\fs[2], *this\frame_width( ) - *this\fs[1] - *this\fs[3], *this\frame_height( ) - *this\fs[2] - *this\fs[4], *color\frame[state] )
    EndProcedure
    
    Procedure.b bar_draw_track( *this._s_WIDGET )
+      Protected._s_COLOR *color = GetPalette( *this )
       Protected i, X, Y, size = DPIScaled( 7 )
       Protected *bar._s_BAR = *this\bar
       Protected._s_BTN *BB1, *BB2, *SB
@@ -3727,13 +3733,13 @@ Module widgets
       *BB1 = *bar\BTN[1]
       *BB2 = *bar\BTN[2]
       
-      If *this\color\_alpha
+      If *color\_alpha
          __draw_bar_BTNs( *this )
          ;
          If *bar\thumb\len
             ; Draw thumb
             draw_mode_alpha_( #PB_2DDrawing_Gradient )
-            __draw_gradient( *bar\vertical, *SB, 0,0, *SB\ColorState( ) )
+            __draw_gradient( *bar\vertical, *SB, 0,0, *SB\_ColorState_( ) )
             ;
             If *SB\arrow\type
                If *SB\arrow\size
@@ -3744,7 +3750,7 @@ Module widgets
             
             ; Draw thumb frame
             draw_mode_alpha_( #PB_2DDrawing_Outlined )
-            __draw_box( *SB, color\frame )
+            __draw_box( *SB, *SB\color\frame )
          EndIf
          
          draw_mode_( #PB_2DDrawing_XOr )
@@ -3785,6 +3791,7 @@ Module widgets
    EndProcedure
    
    Procedure.b bar_draw_splitter( *this._s_WIDGET )
+      Protected._s_COLOR *color = GetPalette( *this )
       Protected circle_x, circle_y
       Protected min_circle = DPIScaled( 20 )
       Protected max_circle = DPIScaled( 35 )
@@ -3795,23 +3802,23 @@ Module widgets
       *SB1 = *bar\BTN[1]
       *SB2 = *bar\BTN[2]
       
-      If Not ( *this\flagmask & #__FLAG_Transparent And Not *SB\ColorState( ) )
+      If Not ( *this\flagmask & #__FLAG_Transparent And Not *SB\_ColorState_( ) )
          draw_mode_alpha_( #PB_2DDrawing_Default )
          
          ; draw the splitter background
-         draw_box_( *SB\x, *SB\y, *SB\width, *SB\height, *this\color\back[*SB\ColorState( )] & $ffffff | 210 << 24 )
+         draw_box_( *SB\x, *SB\y, *SB\width, *SB\height, *color\back[*SB\_ColorState_( )] & $ffffff | 210 << 24 )
          
          ; draw the first\second background
-         If Not *SB1\mask & #__MASK_Hidden : draw_box_( *SB1\x, *SB1\y, *SB1\width, *SB1\height, *this\color\frame[*SB1\ColorState( )] ) : EndIf
-         If Not *SB2\mask & #__MASK_Hidden : draw_box_( *SB2\x, *SB2\y, *SB2\width, *SB2\height, *this\color\frame[*SB2\ColorState( )] ) : EndIf
+         If Not *SB1\mask & #__MASK_Hidden : draw_box_( *SB1\x, *SB1\y, *SB1\width, *SB1\height, *color\frame[*SB1\_ColorState_( )] ) : EndIf
+         If Not *SB2\mask & #__MASK_Hidden : draw_box_( *SB2\x, *SB2\y, *SB2\width, *SB2\height, *color\frame[*SB2\_ColorState_( )] ) : EndIf
       EndIf
       
       draw_mode_( #PB_2DDrawing_Outlined )
       
       If Not *this\flagmask & #__FLAG_Transparent
          ; draw the frame
-         If Not *SB1\mask & #__MASK_Hidden : draw_box_( *SB1\x, *SB1\y, *SB1\width, *SB1\height, *this\color\frame[*SB1\ColorState( )] ) : EndIf
-         If Not *SB2\mask & #__MASK_Hidden : draw_box_( *SB2\x, *SB2\y, *SB2\width, *SB2\height, *this\color\frame[*SB2\ColorState( )] ) : EndIf
+         If Not *SB1\mask & #__MASK_Hidden : draw_box_( *SB1\x, *SB1\y, *SB1\width, *SB1\height, *color\frame[*SB1\_ColorState_( )] ) : EndIf
+         If Not *SB2\mask & #__MASK_Hidden : draw_box_( *SB2\x, *SB2\y, *SB2\width, *SB2\height, *color\frame[*SB2\_ColorState_( )] ) : EndIf
       EndIf
       
       ;
@@ -4018,13 +4025,13 @@ Module widgets
          If *BB1\mask & #__MASK_Disabled = #False
             *BB1\mask | #__MASK_Disabled
             ;
-            *BB1\ColorState( ) = #__s_3
+            *BB1\_ColorState_( ) = #__s_3
          EndIf
       Else
          If *BB1\mask & #__MASK_Disabled
             *BB1\mask &~ #__MASK_Disabled
             ;
-            *BB1\ColorState( ) = #__s_0
+            *BB1\_ColorState_( ) = #__s_0
          EndIf
       EndIf
       ;
@@ -4033,31 +4040,31 @@ Module widgets
          If *BB2\mask & #__MASK_Disabled = #False
             *BB2\mask | #__MASK_Disabled
             ;
-            *BB2\ColorState( ) = #__s_3
+            *BB2\_ColorState_( ) = #__s_3
          EndIf
       Else
          If *BB2\mask & #__MASK_Disabled
             *BB2\mask &~ #__MASK_Disabled
             ;
-            *BB2\ColorState( ) = #__s_0
+            *BB2\_ColorState_( ) = #__s_0
          EndIf
       EndIf
       
       ;\\ disable/enable thumb-button state
       If *bar\thumb\len
-         If *BB1\ColorState( ) = #__s_3 And
-            *BB2\ColorState( ) = #__s_3
+         If *BB1\_ColorState_( ) = #__s_3 And
+            *BB2\_ColorState_( ) = #__s_3
             
             If *SB\mask & #__MASK_Disabled = #False
                *SB\mask | #__MASK_Disabled
                
-               *SB\ColorState( ) = #__s_3
+               *SB\_ColorState_( ) = #__s_3
             EndIf
          Else
             If *SB\mask & #__MASK_Disabled
                *SB\mask &~ #__MASK_Disabled
                
-               *SB\ColorState( ) = #__s_0
+               *SB\_ColorState_( ) = #__s_0
             EndIf
          EndIf
       EndIf
@@ -4816,13 +4823,13 @@ Module widgets
          If *BB1\mask & #__MASK_Disabled = #False
             *BB1\mask | #__MASK_Disabled
             
-            *BB1\ColorState( ) = #__s_3
+            *BB1\_ColorState_( ) = #__s_3
          EndIf
       Else
          If *BB1\mask & #__MASK_Disabled
             *BB1\mask &~ #__MASK_Disabled
             
-            *BB1\ColorState( ) = #__s_0
+            *BB1\_ColorState_( ) = #__s_0
          EndIf
       EndIf
       ;
@@ -4831,13 +4838,13 @@ Module widgets
          If *BB2\mask & #__MASK_Disabled = #False
             *BB2\mask | #__MASK_Disabled
             ;
-            *BB2\ColorState( ) = #__s_3
+            *BB2\_ColorState_( ) = #__s_3
          EndIf
       Else
          If *BB2\mask & #__MASK_Disabled
             *BB2\mask &~ #__MASK_Disabled
             ;
-            *BB2\ColorState( ) = #__s_0
+            *BB2\_ColorState_( ) = #__s_0
          EndIf
       EndIf
       ;
@@ -5106,14 +5113,14 @@ Module widgets
                *BB1\mask | #__MASK_Disabled
                ;
                *BB1\mask | #__MASK_Hidden
-               *BB1\ColorState( ) = #__s_3
+               *BB1\_ColorState_( ) = #__s_3
             EndIf
          Else
             If *BB1\mask & #__MASK_Disabled
                *BB1\mask &~ #__MASK_Disabled
                ;
                *BB1\mask &~ #__MASK_Hidden
-               *BB1\ColorState( ) = #__s_0
+               *BB1\_ColorState_( ) = #__s_0
             EndIf
          EndIf
          
@@ -5123,14 +5130,14 @@ Module widgets
                *BB2\mask | #__MASK_Disabled
                ;
                *BB2\mask | #__MASK_Hidden 
-               *BB2\ColorState( ) = #__s_3
+               *BB2\_ColorState_( ) = #__s_3
             EndIf
          Else
             If *BB2\mask & #__MASK_Disabled
                *BB2\mask &~ #__MASK_Disabled
                ;
                *BB2\mask &~ #__MASK_Hidden 
-               *BB2\ColorState( ) = #__s_0
+               *BB2\_ColorState_( ) = #__s_0
             EndIf
          EndIf
          
@@ -5310,7 +5317,8 @@ Module widgets
    Procedure   CreateBar( *parent._s_WIDGET, Flag.q = #Null, Type.w = #__TYPE_MenuBar )
       Static count
       Protected *menu, *this._s_WIDGET
-      
+      Protected._s_COLOR *color = GetPalette( *this )
+     
       If Type = #__TYPE_MenuBar
          If Flag
             Type = #__TYPE_ToolBar
@@ -5329,7 +5337,7 @@ Module widgets
          count + 1
          *this\parent[1] = *menu
          ;
-         SetBackgroundColor( *this, *this\color\back )
+         SetBackgroundColor( *this, *color\back )
          Hide( *this, #True ) 
       Else
          If Not *parent
@@ -5781,16 +5789,16 @@ Module widgets
             If *display\Combo( )
                If *this\mask & #__MASK_Hidden
                   *display\Combo( )\arrow\direction = #__bottom
-                  *display\Combo( )\ColorState( ) = 2
-                  *display\ColorState( ) = 2
+                  *display\Combo( )\_ColorState_( ) = 2
+                  *display\_ColorState_( ) = 2
                Else
                   *display\Combo( )\arrow\direction = #__right
-                  If *display\ColorState( ) = 2
-                     *display\Combo( )\ColorState( ) = 0
+                  If *display\_ColorState_( ) = 2
+                     *display\Combo( )\_ColorState_( ) = 0
                      If *display\Combo( )\mask & #__MASK_Hover
-                        *display\ColorState( ) = 1
+                        *display\_ColorState_( ) = 1
                      Else
-                        *display\ColorState( ) = 0
+                        *display\_ColorState_( ) = 0
                      EndIf
                   EndIf
                EndIf
@@ -6241,12 +6249,12 @@ Module widgets
    ;-
    Macro edit_select_line_( _this_, _lines_, _address_, _index_ )
       _address_\mask &~ #__MASK_Active
-      _address_\ColorState( ) = 0
+      _address_\_ColorState_( ) = 0
       
       _address_ = SelectElement( _lines_, _index_ )
       
       If _address_
-         _address_\ColorState( ) = 1
+         _address_\_ColorState_( ) = 1
          _address_\mask | #__MASK_Active
       EndIf
    EndMacro
@@ -6354,7 +6362,7 @@ Module widgets
       edit_redraw_start( *this )
       
       repaint_set( *this )
-      ;\\ *rowLine\ColorState( ) = #__s_2
+      ;\\ *rowLine\_ColorState_( ) = #__s_2
       *rowLine\mask | #__MASK_Active
       *rowLine\selector = 0
       
@@ -6362,7 +6370,7 @@ Module widgets
          
          CaretLeftPos         = 0
          CaretRightPos        = 0
-         *rowLine\ColorState( ) = #__s_0
+         *rowLine\_ColorState_( ) = #__s_0
          *rowLine\mask &~ #__MASK_Active
          
       ElseIf mode = #__sel_to_set
@@ -7041,7 +7049,7 @@ Module widgets
       *lines( )\height = *lines( )\txt(0)\height
       *lines( )\width  = *this\inner_width( )
       
-      *lines( )\color  = colors::_get_colors_( )
+      *lines( )\color  = GetColors( )
       
       If add_index >= 0
          *lines( )\txt(0)\pos = add_pos
@@ -7157,7 +7165,7 @@ Module widgets
                   *this\row\active[0]\mask &~ #__MASK_Active
                EndIf
                
-               ;*this\row\active[0]\ColorState( ) = #__s_0
+               ;*this\row\active[0]\_ColorState_( ) = #__s_0
             EndIf
             
             *this\row\active[0] = *line
@@ -7167,7 +7175,7 @@ Module widgets
             EndIf
             
             ;
-           *line\ColorState( ) = #__s_2
+           *line\_ColorState_( ) = #__s_2
          EndIf
          
          ;
@@ -7206,7 +7214,7 @@ Module widgets
                         *this\row\active[0]\mask &~ #__MASK_Active
                      EndIf
                      
-                     *this\row\active[0]\ColorState( ) = #__s_0
+                     *this\row\active[0]\_ColorState_( ) = #__s_0
                   EndIf
                   
                   *this\row\active[0] = *line
@@ -7216,7 +7224,7 @@ Module widgets
                     *line\mask | #__MASK_Active
                   EndIf
                   
-                  *line\ColorState( ) = #__s_2
+                  *line\_ColorState_( ) = #__s_2
                EndIf
                Break
             EndIf
@@ -7974,63 +7982,80 @@ Module widgets
       
    EndMacro
    
-   Procedure.i GetColor( *this._s_WIDGET, ColorType.l, ColorState.a = 0 )
+   Procedure.i EnsureWidgetColor( *this._s_WIDGET )
+   If Not *this : ProcedureReturn #Null : EndIf
+   If Not *this\color
+;       *this\color = AllocateStructure( _s_COLOR )
+;       If *this\color And __GUI\color
+;          CopyStructure( __GUI\color, *this\color, _s_COLOR )
+;       EndIf
+   EndIf
+   ProcedureReturn *this\color
+EndProcedure
+
+   Procedure.i GetPalette( *this._s_WIDGET )
+      If *this And *this\color
+         ProcedureReturn *this\color
+      Else
+         ProcedureReturn __GUI\color
+      EndIf
+   EndProcedure
+ 
+   Procedure.i GetColor( *this._s_WIDGET, ColorType.l, _ColorState_.a = 0 )
       Protected result
-      
+      Protected._s_COLOR *color = GetPalette( *this )
+     
       Select ColorType
          Case #__LineColor  : result = *this\LineColor
-         Case #__BackColor  : result = *this\color\back[ColorState]
-         Case #__FrontColor : result = *this\color\front[ColorState]
-         Case #__FrameColor : result = *this\color\frame[ColorState]
-         Case #__ForeColor  : result = *this\color\fore[ColorState]
+         Case #__BackColor  : result = *color\back[_ColorState_]
+         Case #__FrontColor : result = *color\front[_ColorState_]
+         Case #__FrameColor : result = *color\frame[_ColorState_]
+         Case #__ForeColor  : result = *color\fore[_ColorState_]
       EndSelect
       
       ProcedureReturn result
    EndProcedure
    
-   Procedure.l SetColor( *this._s_WIDGET, ColorType.l, color.i, ColorState.b = 0 )
-      ;          *this\color\alpha.allocate( COLOR )
-      Protected result.l, alpha.a = Alpha( Color )
+  Procedure.l SetColor( *this._s_WIDGET, ColorType.l, color.i, ColorState.b = 0 )
+   If Not *this : ProcedureReturn #False : EndIf
+   
+   Protected result.l, alpha.a = Alpha( Color )
+   EnsureWidgetColor( *this )
+   If Not *this\color : ProcedureReturn #False : EndIf
+   
+   If ColorState = #PB_All
+      result | SetColor( *this, ColorType, color, 0 )
+      result | SetColor( *this, ColorType, color, 1 )
+      result | SetColor( *this, ColorType, color, 2 )
+      result | SetColor( *this, ColorType, color, 3 )
+   Else
+      If Not alpha
+         Color = (Color & $FFFFFF) | ($FF << 24)
+         alpha = Alpha( Color )
+      EndIf
       
-      If ColorState = #PB_All
-         SetColor( *this, ColorType, color, 0 )
-         SetColor( *this, ColorType, color, 1 )
-         SetColor( *this, ColorType, color, 2 )
-         SetColor( *this, ColorType, color, 3 )
-      Else
-         If Not alpha
-            Color = Color & $FFFFFF | 255 << 24
-            alpha.a = Alpha( Color )
-         EndIf
-         
-         add_color( result, *this\color, ColorType, Color, alpha, [ColorState] )
-         If ColorType = #__LineColor
-            If *this\LineColor <> Color
-               *this\LineColor = Color
-               result = #True
-            EndIf
-         EndIf
-         
-         If *this\scroll
-            If ColorType = #__BackColor
-               If *this\scroll\v
-                  *this\scroll\v\color\back[ColorState] = color
-               EndIf
-               If *this\scroll\h
-                  *this\scroll\h\color\back[ColorState] = color
-               EndIf
-            EndIf
-         EndIf
-         
-         If result
-            PostEventsRepaint( *this\root )
+      add_color( result, *this\color, ColorType, Color, alpha, [ColorState] )
+      If ColorType = #__LineColor
+         If *this\LineColor <> Color
+            *this\LineColor = Color
+            result = #True
          EndIf
       EndIf
       
-      ProcedureReturn result
-   EndProcedure
+      If *this\scroll And ColorType = #__BackColor
+         If *this\scroll\v : SetColor( *this\scroll\v, #__BackColor, color, ColorState ) : EndIf
+         If *this\scroll\h : SetColor( *this\scroll\h, #__BackColor, color, ColorState ) : EndIf
+      EndIf
+      
+      If result
+         PostEventsRepaint( *this\root )
+      EndIf
+   EndIf
    
-   Procedure.l GetItemColor( *this._s_WIDGET, Item.l, ColorType.l, Column.l = 0, ColorState.a = 0 )
+   ProcedureReturn result
+EndProcedure
+
+   Procedure.l GetItemColor( *this._s_WIDGET, Item.l, ColorType.l, Column.l = 0, _ColorState_.a = 0 )
       Protected result, *color._s_color
       
       Select *this\type
@@ -8044,16 +8069,16 @@ Module widgets
       EndSelect
       
       Select ColorType
-         Case #__BackColor  : result = *color\back[ColorState]
-         Case #__FrontColor : result = *color\front[ColorState]
-         Case #__FrameColor : result = *color\frame[ColorState]
-         Case #__ForeColor  : result = *color\fore[ColorState]
+         Case #__BackColor  : result = *color\back[_ColorState_]
+         Case #__FrontColor : result = *color\front[_ColorState_]
+         Case #__FrameColor : result = *color\frame[_ColorState_]
+         Case #__ForeColor  : result = *color\fore[_ColorState_]
       EndSelect
       
       ProcedureReturn result
    EndProcedure
    
-   Procedure.l SetItemColor( *this._s_WIDGET, Item.l, ColorType.l, color.i, Column.l = 0, ColorState.b = 0 )
+   Procedure.l SetItemColor( *this._s_WIDGET, Item.l, ColorType.l, color.i, Column.l = 0, _ColorState_.b = 0 )
       Protected result, alpha.a 
       Protected._s_ROW *row
       ;
@@ -8068,7 +8093,7 @@ Module widgets
          Else
             If SelectItem( *this, Item )
                *row = @*this\row\__s( )
-               If ColorState = #PB_All
+               If _ColorState_ = #PB_All
                   add_color( result, *row\color, ColorType, Color, alpha, [0] )
                   add_color( result, *row\color, ColorType, Color, alpha, [1] )
                   add_color( result, *row\color, ColorType, Color, alpha, [2] )
@@ -8078,7 +8103,7 @@ Module widgets
                      Color = Color & $FFFFFF | 255 << 24
                      alpha.a = Alpha( Color )
                   EndIf
-                  add_color( result, *row\color, ColorType, Color, alpha, [ColorState] )
+                  add_color( result, *row\color, ColorType, Color, alpha, [_ColorState_] )
                EndIf
             EndIf
          EndIf
@@ -8107,12 +8132,12 @@ Module widgets
          Else
             If IsItem( *this, Item )
                If SelectElement( *this\__tabs( ), Item )
-                  If ColorState = #PB_All
+                  If _ColorState_ = #PB_All
                      add_color( result, *this\__tabs( )\color, ColorType, Color, alpha, [0] )
                      add_color( result, *this\__tabs( )\color, ColorType, Color, alpha, [1] )
                      add_color( result, *this\__tabs( )\color, ColorType, Color, alpha, [2] )
                   Else
-                     add_color( result, *this\__tabs( )\color, ColorType, Color, alpha, [ColorState] )
+                     add_color( result, *this\__tabs( )\color, ColorType, Color, alpha, [_ColorState_] )
                   EndIf
                EndIf
             EndIf
@@ -8324,13 +8349,13 @@ Module widgets
       EndIf
       
       ; Применяем изменения и отправляем событие
-      If *this\ColorState(  ) = new_state
+      If *this\_ColorState_(  ) = new_state
          If *this\mask & #__MASK_Active
             PostEvents( *this, #__EVENT_StatusChange, Index, *this )
          EndIf
       Else
          repaint_set( *this )
-         *this\ColorState(  ) = new_state
+         *this\_ColorState_(  ) = new_state
          PostEvents( *this, #__EVENT_StatusChange, Index, *this )
       EndIf
    EndProcedure
@@ -8368,7 +8393,7 @@ Module widgets
       EndIf
       
       ; Применяем изменения и отправляем событие
-      If *tab\ColorState( ) = new_state
+      If *tab\_ColorState_( ) = new_state
          ; Если цвет не изменился, но строка активна — всё равно извещаем об изменении hover-статуса
          ; ( срабатывает и при наведении на активную строку, и при уходе курсора с неё )
          If *tab\mask & #__MASK_Active
@@ -8376,7 +8401,7 @@ Module widgets
          EndIf
       Else
          repaint_set( *this )
-         *tab\ColorState( ) = new_state
+         *tab\_ColorState_( ) = new_state
          ; PostEvents( *this, #__EVENT_StatusChange, Tab_index, *tab )
       EndIf
       
@@ -8417,7 +8442,7 @@ Module widgets
       EndIf
       
       ; Применяем изменения и отправляем событие
-      If *row\ColorState( ) = new_state
+      If *row\_ColorState_( ) = new_state
          ; Если цвет не изменился, но строка активна — всё равно извещаем об изменении hover-статуса
          ; ( срабатывает и при наведении на активную строку, и при уходе курсора с неё )
          If *row\mask & #__MASK_Active
@@ -8425,7 +8450,7 @@ Module widgets
          EndIf
       Else
          repaint_set( *this )
-         *row\ColorState( ) = new_state
+         *row\_ColorState_( ) = new_state
          PostEvents( *this, #__EVENT_StatusChange, row_index, *row )
       EndIf
       
@@ -8595,7 +8620,7 @@ Module widgets
          *row_sel = SelectElement( *this\row\__s( ), *row\index )
          If *row_sel
             *row_sel\mask = *row\mask
-            *row_sel\ColorState( ) = *row\ColorState( )
+            *row_sel\_ColorState_( ) = *row\_ColorState_( )
             If *row_sel\mask & #__MASK_Active
                *this\RowFocused( ) = *row_sel
             EndIf
@@ -8783,12 +8808,12 @@ Module widgets
             
             If *this\type = #__TYPE_Button Or *this\type = #__TYPE_ButtonImage
                If state
-                  *this\ColorState( ) = #__s_2
+                  *this\_ColorState_( ) = #__s_2
                Else
                   If *this\mask & #__MASK_Hover
-                     *this\ColorState( ) = #__s_1
+                     *this\_ColorState_( ) = #__s_1
                   Else
-                     *this\ColorState( ) = #__s_0
+                     *this\_ColorState_( ) = #__s_0
                   EndIf
                EndIf
             EndIf
@@ -9079,7 +9104,7 @@ Module widgets
          
          If SelectItem( *this, Item )
             *row = @*this\row\__s( )
-            If *row\mask & #__MASK_Active ; ColorState( )
+            If *row\mask & #__MASK_Active ; _ColorState_( )
                result | #PB_Tree_Selected
             EndIf
             ;
@@ -9140,15 +9165,15 @@ Module widgets
                If *row_sel\mask & #__MASK_Active = 0
                   *row_sel\mask | #__MASK_Active
                   If *this\mask & #__MASK_Active
-                     *row_sel\ColorState( ) = #__s_2
+                     *row_sel\_ColorState_( ) = #__s_2
                   Else
-                     *row_sel\ColorState( ) = #__s_3
+                     *row_sel\_ColorState_( ) = #__s_3
                   EndIf
                EndIf
             Else
                If *row_sel\mask & #__MASK_Active
                   *row_sel\mask &~ #__MASK_Active
-                  *row_sel\ColorState( ) = #__s_0
+                  *row_sel\_ColorState_( ) = #__s_0
                EndIf
             EndIf
             ;
@@ -9220,8 +9245,8 @@ Module widgets
             *row_sel = SelectElement( *this\row\__s( ), item )
             If *row_sel
                ;
-               If *row_sel\ColorState( ) <> state
-                  *row_sel\ColorState( ) = state
+               If *row_sel\_ColorState_( ) <> state
+                  *row_sel\_ColorState_( ) = state
                   result = 1
                EndIf
                ;
@@ -11964,8 +11989,8 @@ Module widgets
             EndIf
          EndIf
          
-         *row\color         = colors::_get_colors_( )
-         *row\ColorState( ) = 0
+         *row\color         = GetColors( )
+         *row\_ColorState_( ) = 0
          *row\color\back    = 0
          *row\color\frame   = 0
          
@@ -11991,11 +12016,11 @@ Module widgets
             
             If *this\RowFocused( )
                ;                      *this\RowFocused( )\mask &~ #__MASK_Active
-               ;                      *this\RowFocused( )\ColorState( ) = #__s_0
+               ;                      *this\RowFocused( )\_ColorState_( ) = #__s_0
                ;                      
                ;                      *this\RowFocused( )             = *row
                ;                      *this\RowFocused( )\mask | #__MASK_Active
-               ;                      *this\RowFocused( )\ColorState( ) = #__s_2 + Bool( *this\mask & #__MASK_Active = 0 )
+               ;                      *this\RowFocused( )\_ColorState_( ) = #__s_2 + Bool( *this\mask & #__MASK_Active = 0 )
                SetState( *this, position )
             EndIf
             
@@ -14484,12 +14509,13 @@ Module widgets
    ;- UPDATEs
    ;-
    Procedure   UpdateDraw_MultiLineText( *this._s_WIDGET, indent )
-      Protected textchange.b = 1
+      Protected._s_COLOR *color = GetPalette( *this )
+     Protected textchange.b = 1
       Protected *str.Character
       Protected *end.Character
       Protected String.s, String1.s, CountString
       Protected IT, len.l, Position.l, Width, gridlines
-      Protected ColorFont = *this\color\front[*this\ColorState( )]
+      Protected ColorFont = *color\front[*this\_ColorState_( )]
       ; 
       
       ; *this\max
@@ -14655,7 +14681,7 @@ Module widgets
                
                *line\height = *line\txt(0)\height
                *line\width  = *this\inner_width( )
-               *line\color  = colors::_get_colors_( )
+               *line\color  = GetColors( )
                ;
                If *line\lindex <> *this\countitems - 1 
                   gridlines = Bool( *this\flagmask & #__FLAG_gridLines )
@@ -15188,7 +15214,7 @@ Module widgets
    
    ;-
    Procedure DrawBTN( *this._s_WIDGET, *btn._s_BTN )
-      Protected.l crossColor ;= *btn\color\frame[*btn\ColorState( )] & AlphaState( *btn\color\_alpha )
+      Protected.l crossColor ;= *btn\color\frame[*btn\_ColorState_( )] & AlphaState( *btn\color\_alpha )
       Protected symbolColor
       Protected paddingX.l, paddingY.l, vertical.b, size.l, round = *btn\Height/2
       
@@ -15306,6 +15332,7 @@ Module widgets
    EndProcedure
    
    Procedure DrawTitleBar( *this._s_WIDGET, state )
+      Protected._s_COLOR *color = GetPalette( *this )
       Protected._s_TITLE *title = *this\title
       Protected._s_BTN *closeBTN = *title\bar\btn[#__BTN_Close]
       Protected._s_BTN *maxiBTN = *title\bar\btn[#__BTN_Maximize]
@@ -15345,7 +15372,7 @@ Module widgets
          EndIf
          
          draw_mode_alpha_( #PB_2DDrawing_Transparent )
-         DrawText( *this\TitleText( )\x, *this\TitleText( )\y, *this\TitleText( )\str, *this\color\front[state] & AlphaState( *this\color\_alpha ) )
+         DrawText( *this\TitleText( )\x, *this\TitleText( )\y, *this\TitleText( )\str, *color\front[state] & AlphaState( *color\_alpha ) )
          ; Debug Str( *this\title\y-*this\y )
          ;                                        draw_mode_alpha_( #PB_2DDrawing_Outlined )
          ;                                        draw_roundbox_( *this\title\x, *this\title\y, *this\title\width, *this\title\height, *this\round, *this\round, $FF000000 )
@@ -15443,9 +15470,9 @@ Module widgets
       
       *title\bar\spacing = DPIScaled( 4 )
       
-      *closeBTN\color = colors::PALETTE\red ; colors::_get_colors_( );
-      *maxiBTN\color = colors::PALETTE\blue ; colors::_get_colors_( ) ; 
-      *miniBTN\color = colors::PALETTE\green; colors::_get_colors_( ) ; 
+      *closeBTN\color = colors::PALETTE\red ; GetColors( );
+      *maxiBTN\color = colors::PALETTE\blue ; GetColors( ) ; 
+      *miniBTN\color = colors::PALETTE\green; GetColors( ) ; 
       
       *closeBTN\width    = DPIScaled( #__bar_button_size )
       *closeBTN\height   = *closeBTN\width
@@ -15603,28 +15630,30 @@ Module widgets
    EndProcedure
    
    Procedure   Draw_BackGround( *this._s_WIDGET, state )
-      If *this\color\back <> - 1
+     Protected._s_COLOR *color = GetPalette( *this )
+     
+     If Not *this\mask & #__MASK_Transparent
          If *this\type = #__TYPE_Window
             draw_mode_alpha_( #PB_2DDrawing_Default )
-            If *this\color\back[state * *this\ColorState( )]
+            If *color\back[state * *this\_ColorState_( )]
                If *this\fs > *this\round / 3 And *this\round
-                  draw_box_( *this\inner_x( ), *this\inner_y( ), *this\inner_width( ), *this\inner_height( ), *this\color\back[state * *this\ColorState( )] )
+                  draw_box_( *this\inner_x( ), *this\inner_y( ), *this\inner_width( ), *this\inner_height( ), *color\back[state * *this\_ColorState_( )] )
                Else
                   If *this\round
-                     draw_roundbox_( *this\frame_x( ), *this\frame_y( ), *this\frame_width( ), *this\frame_height( ), *this\round, *this\round, *this\color\back[state * *this\ColorState( )] )
+                     draw_roundbox_( *this\frame_x( ), *this\frame_y( ), *this\frame_width( ), *this\frame_height( ), *this\round, *this\round, *color\back[state * *this\_ColorState_( )] )
                   Else
-                     ;draw_roundbox_( *this\inner_x( ), *this\inner_y( ), *this\inner_width( ), *this\inner_height( ), *this\round, *this\round, *this\color\back[state * *this\ColorState( )] )
-                     draw_roundbox_( *this\inner_x( ), *this\inner_y( ), *this\cont_width( ), *this\cont_height( ), *this\round, *this\round, *this\color\back[state * *this\ColorState( )] )
+                     ;draw_roundbox_( *this\inner_x( ), *this\inner_y( ), *this\inner_width( ), *this\inner_height( ), *this\round, *this\round, *color\back[state * *this\_ColorState_( )] )
+                     draw_roundbox_( *this\inner_x( ), *this\inner_y( ), *this\cont_width( ), *this\cont_height( ), *this\round, *this\round, *color\back[state * *this\_ColorState_( )] )
                   EndIf
                EndIf
             EndIf
          Else
-            If *this\color\fore <> - 1
+            If *this\mask & #__MASK_Gradient
                draw_mode_alpha_( #PB_2DDrawing_Gradient )
                __draw_gradient( *this\txt\vertical, *this, *this\fs[1], *this\fs[2], state, 0, 0, [#__c_frame] )
             Else
                draw_mode_alpha_( #PB_2DDrawing_Default )
-               __draw_box( *this, color\back, [#__c_frame] )
+               __draw_box( *this, *color\back, [#__c_frame] )
             EndIf
          EndIf
       EndIf
@@ -15638,6 +15667,8 @@ Module widgets
    EndProcedure
    
    Procedure   Draw_Frames( *this._s_WIDGET, state )
+      Protected._s_COLOR *color = GetPalette( *this )
+      
       If *this\type = #__TYPE_Window
          ; чтобы закруглять только у окна с титлебаром
          Protected gradient = 1
@@ -15646,8 +15677,8 @@ Module widgets
          If Not *this\round
             If gradient
                draw_mode_alpha_( #PB_2DDrawing_Gradient )
-               BackColor( *this\color\fore[state] & $FFFFFF | 255 << 24 )
-               FrontColor( *this\color\frame[state] & $FFFFFF | 255 << 24 )
+               BackColor( *color\fore[state] & $FFFFFF | 255 << 24 )
+               FrontColor( *color\frame[state] & $FFFFFF | 255 << 24 )
             EndIf
             
             ; Draw title frame
@@ -15661,20 +15692,20 @@ Module widgets
                If gradient
                   LinearGradient( *this\frame_x( ) + *this\fs, *this\frame_y( ), *this\frame_x( ) + *this\fs, *this\frame_y( ) + ( *this\fs[2] + *this\fs ) * 2 )
                EndIf
-               draw_roundbox_( *this\frame_x( ), *this\frame_y( ), *this\frame_width( ), *this\fs[2] + *this\fs, r, r, *this\color\frame[state] )
+               draw_roundbox_( *this\frame_x( ), *this\frame_y( ), *this\frame_width( ), *this\fs[2] + *this\fs, r, r, *color\frame[state] )
                
                If *this\fs[2]
                   draw_mode_alpha_( #PB_2DDrawing_Outlined )
-                  draw_roundbox_( *this\frame_x( ), *this\frame_y( ), *this\frame_width( ), *this\fs[2] + *this\fs, r, r, *this\color\frame[state] )
+                  draw_roundbox_( *this\frame_x( ), *this\frame_y( ), *this\frame_width( ), *this\fs[2] + *this\fs, r, r, *color\frame[state] )
                EndIf
                
                If gradient
                   draw_mode_alpha_( #PB_2DDrawing_Gradient )
-                  BackColor( *this\color\fore[state] & $FFFFFF | 255 << 24 )
-                  FrontColor( *this\color\frame[state] & $FFFFFF | 255 << 24 )
+                  BackColor( *color\fore[state] & $FFFFFF | 255 << 24 )
+                  FrontColor( *color\frame[state] & $FFFFFF | 255 << 24 )
                   LinearGradient( *this\frame_x( ) + *this\fs, *this\frame_y( ), *this\frame_x( ) + *this\fs, *this\frame_y( ) + ( *this\fs[2] + *this\fs ) * 2 )
                EndIf
-               draw_box_( *this\frame_x( ), *this\frame_y( ) + *this\fs[2] - r, *this\frame_width( ), r + *this\fs, *this\color\frame[state] )
+               draw_box_( *this\frame_x( ), *this\frame_y( ) + *this\fs[2] - r, *this\frame_width( ), r + *this\fs, *color\frame[state] )
             EndIf
             
             ; Draw frame
@@ -15690,47 +15721,47 @@ Module widgets
                   If gradient
                      LinearGradient( *this\frame_x( ), *this\frame_y( ) + *this\fs * 2, *this\frame_x( ), *this\frame_y( ) - *this\fs )
                   EndIf
-                  draw_box_( *this\frame_x( ) + *this\fs, *this\frame_y( ), *this\frame_width( ) - *this\fs * 2, *this\fs, *this\color\frame[state] )
+                  draw_box_( *this\frame_x( ) + *this\fs, *this\frame_y( ), *this\frame_width( ) - *this\fs * 2, *this\fs, *color\frame[state] )
                   ; left&top
                   If gradient
                      BoxedGradient( *this\frame_x( ), *this\frame_y( ), *this\fs * 2, *this\fs * 2 )
                   EndIf
-                  draw_box_( *this\frame_x( ), *this\frame_y( ), *this\fs, *this\fs, *this\color\frame[state] )
+                  draw_box_( *this\frame_x( ), *this\frame_y( ), *this\fs, *this\fs, *color\frame[state] )
                   
                   ; right&top
                   If gradient
                      BoxedGradient( *this\frame_x( ) + *this\frame_width( ) - *this\fs * 2, *this\frame_y( ), *this\fs * 2, *this\fs * 2 )
                   EndIf
-                  draw_box_( *this\frame_x( ) + *this\frame_width( ) - *this\fs, *this\frame_y( ), *this\fs, *this\fs, *this\color\frame[state] )
+                  draw_box_( *this\frame_x( ) + *this\frame_width( ) - *this\fs, *this\frame_y( ), *this\fs, *this\fs, *color\frame[state] )
                EndIf
                
                ; left
                If gradient
                   LinearGradient( *this\frame_x( ) + *this\fs * 2, *this\frame_y( ) + *this\fs + ch, *this\frame_x( ) - *this\fs, *this\frame_y( ) + *this\fs + ch )
                EndIf
-               draw_box_( *this\frame_x( ), *this\frame_y( ) + *this\fs + ch, *this\fs, *this\frame_height( ) - *this\fs * 2 - ch, *this\color\frame[state] )
+               draw_box_( *this\frame_x( ), *this\frame_y( ) + *this\fs + ch, *this\fs, *this\frame_height( ) - *this\fs * 2 - ch, *color\frame[state] )
                ; right
                If gradient
                   LinearGradient( *this\frame_x( ) + *this\frame_width( ) - *this\fs * 2, *this\frame_y( ) + *this\fs + ch, *this\frame_x( ) + *this\frame_width( ) + *this\fs, *this\frame_y( ) + *this\fs + ch )
                EndIf
-               draw_box_( *this\frame_x( ) + *this\frame_width( ) - *this\fs, *this\frame_y( ) + *this\fs + ch, *this\fs, *this\frame_height( ) - *this\fs * 2 - ch, *this\color\frame[state] )
+               draw_box_( *this\frame_x( ) + *this\frame_width( ) - *this\fs, *this\frame_y( ) + *this\fs + ch, *this\fs, *this\frame_height( ) - *this\fs * 2 - ch, *color\frame[state] )
                ; bottom
                If gradient
                   LinearGradient( *this\frame_x( ) + *this\fs, *this\frame_y( ) + *this\frame_height( ) - *this\fs * 2, *this\frame_x( ) + *this\fs, *this\frame_y( ) + *this\frame_height( ) + *this\fs )
                EndIf
-               draw_box_( *this\frame_x( ) + *this\fs, *this\frame_y( ) + *this\frame_height( ) - *this\fs, *this\frame_width( ) - *this\fs * 2, *this\fs, *this\color\frame[state] )
+               draw_box_( *this\frame_x( ) + *this\fs, *this\frame_y( ) + *this\frame_height( ) - *this\fs, *this\frame_width( ) - *this\fs * 2, *this\fs, *color\frame[state] )
                
                ; left&bottom
                If gradient
                   BoxedGradient( *this\frame_x( ), *this\frame_y( ) + *this\frame_height( ) - *this\fs * 2, *this\fs * 2, *this\fs * 2 )
                EndIf
-               draw_box_( *this\frame_x( ), *this\frame_y( ) + *this\frame_height( ) - *this\fs, *this\fs, *this\fs, *this\color\frame[state] )
+               draw_box_( *this\frame_x( ), *this\frame_y( ) + *this\frame_height( ) - *this\fs, *this\fs, *this\fs, *color\frame[state] )
                
                ; right&bottom
                If gradient
                   BoxedGradient( *this\frame_x( ) + *this\frame_width( ) - *this\fs * 2, *this\frame_y( ) + *this\frame_height( ) - *this\fs * 2, *this\fs * 2, *this\fs * 2 )
                EndIf
-               draw_box_( *this\frame_x( ) + *this\frame_width( ) - *this\fs, *this\frame_y( ) + *this\frame_height( ) - *this\fs, *this\fs, *this\fs, *this\color\frame[state] )
+               draw_box_( *this\frame_x( ) + *this\frame_width( ) - *this\fs, *this\frame_y( ) + *this\frame_height( ) - *this\fs, *this\fs, *this\fs, *color\frame[state] )
                
             EndIf
          EndIf
@@ -15739,38 +15770,38 @@ Module widgets
             If *this\fs
                draw_mode_alpha_( #PB_2DDrawing_Default )
                ; inner top
-               Line( *this\frame_x( ) + *this\fs + *this\fs[1], *this\frame_y( ) + *this\fs + *this\fs[2] - 1, *this\frame_width( ) - *this\fs[1] - *this\fs[3] - *this\fs * 2, 1, *this\color\frame[state] )
+               Line( *this\frame_x( ) + *this\fs + *this\fs[1], *this\frame_y( ) + *this\fs + *this\fs[2] - 1, *this\frame_width( ) - *this\fs[1] - *this\fs[3] - *this\fs * 2, 1, *color\frame[state] )
                ; inner left
-               Line( *this\frame_x( ) + *this\fs + *this\fs[1] - 1, *this\frame_y( ) + *this\fs + *this\fs[2] - 1, 1, *this\frame_height( ) - *this\fs[2] - *this\fs[4] - *this\fs * 2 + 1, *this\color\frame[state] )
+               Line( *this\frame_x( ) + *this\fs + *this\fs[1] - 1, *this\frame_y( ) + *this\fs + *this\fs[2] - 1, 1, *this\frame_height( ) - *this\fs[2] - *this\fs[4] - *this\fs * 2 + 1, *color\frame[state] )
                ; inner right
-               Line( *this\frame_x( ) + *this\frame_width( ) - *this\fs[3] - *this\fs, *this\frame_y( ) + *this\fs + *this\fs[2] - 1, 1, *this\frame_height( ) - *this\fs[2] - *this\fs[4] - *this\fs * 2 + 1, *this\color\frame[state] )
+               Line( *this\frame_x( ) + *this\frame_width( ) - *this\fs[3] - *this\fs, *this\frame_y( ) + *this\fs + *this\fs[2] - 1, 1, *this\frame_height( ) - *this\fs[2] - *this\fs[4] - *this\fs * 2 + 1, *color\frame[state] )
                ; inner bottom
-               Line( *this\frame_x( ) + *this\fs + *this\fs[1], *this\frame_y( ) + *this\frame_height( ) - *this\fs[4] - *this\fs, *this\frame_width( ) - *this\fs[1] - *this\fs[3] - *this\fs * 2, 1, *this\color\frame[state] )
+               Line( *this\frame_x( ) + *this\fs + *this\fs[1], *this\frame_y( ) + *this\frame_height( ) - *this\fs[4] - *this\fs, *this\frame_width( ) - *this\fs[1] - *this\fs[3] - *this\fs * 2, 1, *color\frame[state] )
             EndIf
             
             If Not *this\round
                If *this\fs
                   If Not *this\fs[2]
                      ; frame top
-                     Line( *this\frame_x( ), *this\frame_y( ), *this\frame_width( ), 1, *this\color\frame[state] )
+                     Line( *this\frame_x( ), *this\frame_y( ), *this\frame_width( ), 1, *color\frame[state] )
                   EndIf
                   ; frame bottom
-                  Line( *this\frame_x( ), *this\frame_y( ) + *this\frame_height( ) - 1, *this\frame_width( ), 1, *this\color\frame[state] )
+                  Line( *this\frame_x( ), *this\frame_y( ) + *this\frame_height( ) - 1, *this\frame_width( ), 1, *color\frame[state] )
                   ; frame left
-                  Line( *this\frame_x( ), *this\frame_y( ) + *this\fs[2] - r, 1, *this\frame_height( ) - *this\fs[2] + r, *this\color\frame[state] )
+                  Line( *this\frame_x( ), *this\frame_y( ) + *this\fs[2] - r, 1, *this\frame_height( ) - *this\fs[2] + r, *color\frame[state] )
                   ; frame right
-                  Line( *this\frame_x( ) + *this\frame_width( ) - 1, *this\frame_y( ) + *this\fs[2] - r, 1, *this\frame_height( ) - *this\fs[2] + r, *this\color\frame[state] )
+                  Line( *this\frame_x( ) + *this\frame_width( ) - 1, *this\frame_y( ) + *this\fs[2] - r, 1, *this\frame_height( ) - *this\fs[2] + r, *color\frame[state] )
                ElseIf *this\fs[2]
                   ; frame left
-                  Line( *this\frame_x( ), *this\frame_y( ) + *this\fs[2] - r, 1, r + *this\fs, *this\color\frame[state] )
+                  Line( *this\frame_x( ), *this\frame_y( ) + *this\fs[2] - r, 1, r + *this\fs, *color\frame[state] )
                   ; frame right
-                  Line( *this\frame_x( ) + *this\frame_width( ) - 1, *this\frame_y( ) + *this\fs[2] - r, 1, r + *this\fs, *this\color\frame[state] )
+                  Line( *this\frame_x( ) + *this\frame_width( ) - 1, *this\frame_y( ) + *this\fs[2] - r, 1, r + *this\fs, *color\frame[state] )
                EndIf
             EndIf
          Else
             If *this\round
                draw_mode_alpha_( #PB_2DDrawing_Outlined )
-               draw_roundbox_( *this\frame_x( ), *this\frame_y( ), *this\frame_width( ), *this\frame_height( ), *this\round, *this\round, *this\color\back[state] )
+               draw_roundbox_( *this\frame_x( ), *this\frame_y( ), *this\frame_width( ), *this\frame_height( ), *this\round, *this\round, *color\back[state] )
             EndIf
          EndIf
          
@@ -15789,7 +15820,7 @@ Module widgets
                ;                Debug " - "+ *this\inner_x( ) +" "+ *this\inner_y( ) +" "+ *this\inner_width( ) +" "+ *this\inner_height( ) ;+ 
                ;                Debug "   - "+ *this\frame_x( ) +" "+ *this\frame_y( ) +" "+ *this\frame_width( ) +" "+ *this\frame_height( )
                
-               ;draw_roundbox_( *this\frame_x( ), *this\frame_y( ), *this\frame_width( ), *this\frame_height( ), *this\round, *this\round, *this\color\frame )
+               ;draw_roundbox_( *this\frame_x( ), *this\frame_y( ), *this\frame_width( ), *this\frame_height( ), *this\round, *this\round, *color\frame )
                ;               If *this\fs[1] Or
                ;                  *this\fs[2] Or
                ;                  *this\fs[3] Or
@@ -15797,7 +15828,7 @@ Module widgets
                ;                  ;
                ;                 If *this\inner_width( ) And 
                ;                    *this\inner_height( ) 
-               ;                   draw_roundbox_( *this\inner_x( ) - 1, *this\inner_y( ) - 1, *this\inner_width( ) + 2, *this\inner_height( ) + 2, *this\round, *this\round, *this\color\frame )
+               ;                   draw_roundbox_( *this\inner_x( ) - 1, *this\inner_y( ) - 1, *this\inner_width( ) + 2, *this\inner_height( ) + 2, *this\round, *this\round, *color\frame )
                ;                 EndIf
                ;               EndIf
                
@@ -15805,12 +15836,12 @@ Module widgets
                   ;                   If *this\inner_width( ) And 
                   ;                      *this\inner_height( ) 
                   ;                      ;If *this\type <> #__TYPE_Panel
-                  ;                         draw_roundbox_( *this\frame_x( )+*this\fs[1], *this\frame_y( )+*this\fs[2], *this\frame_width( )-*this\fs[1]-*this\fs[3], *this\frame_height( )-*this\fs[2]-*this\fs[4], *this\round, *this\round, $fff00fff );*this\color\frame )
+                  ;                         draw_roundbox_( *this\frame_x( )+*this\fs[1], *this\frame_y( )+*this\fs[2], *this\frame_width( )-*this\fs[1]-*this\fs[3], *this\frame_height( )-*this\fs[2]-*this\fs[4], *this\round, *this\round, $fff00fff );*color\frame )
                   ;                      ;EndIf
                   ;                   EndIf
                   ;                   If *this\type = #__TYPE_Container
                   If Not ( *this\fs[1] Or *this\fs[2] Or *this\fs[3] Or *this\fs[4] )
-                     draw_roundbox_( *this\frame_x( ), *this\frame_y( ), *this\frame_width( ), *this\frame_height( ), *this\round, *this\round, *this\color\frame[state] )
+                     draw_roundbox_( *this\frame_x( ), *this\frame_y( ), *this\frame_width( ), *this\frame_height( ), *this\round, *this\round, *color\frame[state] )
                   EndIf
                   ;                   EndIf
                   
@@ -15834,7 +15865,7 @@ Module widgets
                   Line( *this\frame_x( )+*this\fs[1]+1, *this\frame_y( )+*this\frame_height( )-2, *this\frame_width( )-*this\fs[1]-*this\fs[3]-2, 1, $FFAAAAAA )
                   Line( *this\frame_x( )+*this\frame_width( )-2, *this\frame_y( )+*this\fs[2]+1, 1, *this\frame_height( )-*this\fs[2]-*this\fs[4]-2, $FFAAAAAA )
                Else
-                  draw_roundbox_( *this\frame_x( ), *this\frame_y( ), *this\frame_width( ), *this\frame_height( ), *this\round, *this\round, *this\color\frame[state] )
+                  draw_roundbox_( *this\frame_x( ), *this\frame_y( ), *this\frame_width( ), *this\frame_height( ), *this\round, *this\round, *color\frame[state] )
                EndIf
                
                If constants::BinaryFlag( *this\flagmask, #__FLAG_BorderDouble )
@@ -15854,6 +15885,8 @@ Module widgets
    EndProcedure
    
    Procedure   Draw_Content( *this._s_WIDGET, state )
+      Protected._s_COLOR *color = GetPalette( *this )
+      
       ;\\ origin position
       Protected i, X, Y, FontID, UnderLineSize
       X = *this\inner_x( ) + *this\scroll_x( )
@@ -15862,7 +15895,7 @@ Module widgets
       ;\\ draw picture
       If *this\img And *this\img\imageID 
          draw_mode_alpha_( #PB_2DDrawing_Transparent )
-         DrawAlphaImage( *this\img\imageID, X + *this\img\x, Y + *this\img\y, *this\color\ialpha )
+         DrawAlphaImage( *this\img\imageID, X + *this\img\x, Y + *this\img\y, *color\ialpha )
       EndIf
       
       ;\\ draw text
@@ -15882,12 +15915,12 @@ Module widgets
                ;\\ draw items text
                If *this\row
                   ForEach *this\__lines( )
-                     __draw_rotatedtext( *this\__lines( )\txt(0), X + *this\__lines( )\x, Y + *this\__lines( )\y, *this\txt\rotate, *this\color\front[state], UnderLineSize )
+                     __draw_rotatedtext( *this\__lines( )\txt(0), X + *this\__lines( )\x, Y + *this\__lines( )\y, *this\txt\rotate, *color\front[state], UnderLineSize )
                   Next
                EndIf
             Else
                ;\\ draw text
-               __draw_rotatedtext( *this\txt, X, Y, *this\txt\rotate, *this\color\front[state], UnderLineSize )
+               __draw_rotatedtext( *this\txt, X, Y, *this\txt\rotate, *color\front[state], UnderLineSize )
             EndIf
          EndIf
       EndIf
@@ -15942,6 +15975,7 @@ Module widgets
    EndProcedure
    
    Procedure   Draw_Container( *this._s_WIDGET )
+      Protected._s_COLOR *color = GetPalette( *this )
       Protected i,X,Y
       
       With *this
@@ -15964,20 +15998,20 @@ Module widgets
             ;                If *this\type <> #__TYPE_panel And *this\type <> #__TYPE_Frame
             ;                   draw_mode_alpha_( #PB_2DDrawing_Outlined )
             ;                   For i = 0 To *this\fs - 1
-            ;                      draw_roundbox_( *this\frame_x( ) + i, *this\frame_y( ) + i, *this\frame_width( ) - i * 2, *this\frame_height( ) - i * 2, *this\round, *this\round, *this\color\frame[*this\ColorState( )] )
+            ;                      draw_roundbox_( *this\frame_x( ) + i, *this\frame_y( ) + i, *this\frame_width( ) - i * 2, *this\frame_height( ) - i * 2, *this\round, *this\round, *color\frame[*this\_ColorState_( )] )
             ;                      If *this\round
-            ;                         draw_roundbox_( *this\frame_x( ) + i, *this\frame_y( ) + i + 1, *this\frame_width( ) - i * 2, *this\frame_height( ) - i * 2 - 2, *this\round, *this\round, *this\color\frame[*this\ColorState( )] )
+            ;                         draw_roundbox_( *this\frame_x( ) + i, *this\frame_y( ) + i + 1, *this\frame_width( ) - i * 2, *this\frame_height( ) - i * 2 - 2, *this\round, *this\round, *color\frame[*this\_ColorState_( )] )
             ;                      EndIf
             ;                   Next
             ;                EndIf
          EndIf
          
          ; backcolor
-         If *this\color\back <> - 1
+         If Not *this\mask & #__MASK_Transparent
             draw_mode_alpha_( #PB_2DDrawing_Default )
             ;                If *this\fs
-            ;draw_roundbox_( *this\inner_x( ), *this\inner_y( ), *this\inner_width( ), *this\inner_height( ), *this\round, *this\round, *this\color\back );[*this\ColorState( )] )
-            draw_roundbox_( *this\inner_x( ), *this\inner_y( ), *this\cont_width( ), *this\cont_height( ), *this\round, *this\round, *this\color\back );[*this\ColorState( )] )
+            ;draw_roundbox_( *this\inner_x( ), *this\inner_y( ), *this\inner_width( ), *this\inner_height( ), *this\round, *this\round, *color\back );[*this\_ColorState_( )] )
+            draw_roundbox_( *this\inner_x( ), *this\inner_y( ), *this\cont_width( ), *this\cont_height( ), *this\round, *this\round, *color\back );[*this\_ColorState_( )] )
          EndIf
          
          ; origin position
@@ -15999,24 +16033,24 @@ Module widgets
          
          ; scroll img draw
          If *this\img\imageID 
-            DrawAlphaImage( *this\img\imageID, X + *this\img\x, Y + *this\img\y, *this\color\ialpha )
-            ; DrawAlphaImage( ImageID( *this\img\image ), X + *this\img\x, Y + *this\img\y, *this\color\ialpha )
+            DrawAlphaImage( *this\img\imageID, X + *this\img\x, Y + *this\img\y, *color\ialpha )
+            ; DrawAlphaImage( ImageID( *this\img\image ), X + *this\img\x, Y + *this\img\y, *color\ialpha )
          EndIf
          
          ;
          If *this\txt\str
             draw_mode_alpha_( #PB_2DDrawing_Transparent )
-            DrawText( X + *this\txt\x, Y + *this\txt\y, *this\txt\str, *this\color\front[*this\ColorState( )] & AlphaState( *this\color\_alpha ) )
+            DrawText( X + *this\txt\x, Y + *this\txt\y, *this\txt\str, *color\front[*this\_ColorState_( )] & AlphaState( *color\_alpha ) )
          EndIf
          
          ;Clip( *this, [#__c_draw] )
-         Draw_Frames( *this, *this\ColorState( ) )
+         Draw_Frames( *this, *this\_ColorState_( ) )
          If *this\fs = 99999
             draw_mode_alpha_( #PB_2DDrawing_Outlined )
             ;                Debug " - "+ *this\inner_x( ) +" "+ *this\inner_y( ) +" "+ *this\inner_width( ) +" "+ *this\inner_height( ) ;+ 
             ;                Debug "   - "+ *this\frame_x( ) +" "+ *this\frame_y( ) +" "+ *this\frame_width( ) +" "+ *this\frame_height( )
             
-            ;draw_roundbox_( *this\frame_x( ), *this\frame_y( ), *this\frame_width( ), *this\frame_height( ), *this\round, *this\round, *this\color\frame )
+            ;draw_roundbox_( *this\frame_x( ), *this\frame_y( ), *this\frame_width( ), *this\frame_height( ), *this\round, *this\round, *color\frame )
             ;               If *this\fs[1] Or
             ;                  *this\fs[2] Or
             ;                  *this\fs[3] Or
@@ -16024,7 +16058,7 @@ Module widgets
             ;                  ;
             ;                 If *this\inner_width( ) And 
             ;                    *this\inner_height( ) 
-            ;                   draw_roundbox_( *this\inner_x( ) - 1, *this\inner_y( ) - 1, *this\inner_width( ) + 2, *this\inner_height( ) + 2, *this\round, *this\round, *this\color\frame )
+            ;                   draw_roundbox_( *this\inner_x( ) - 1, *this\inner_y( ) - 1, *this\inner_width( ) + 2, *this\inner_height( ) + 2, *this\round, *this\round, *color\frame )
             ;                 EndIf
             ;               EndIf
             
@@ -16032,12 +16066,12 @@ Module widgets
                ;                   If *this\inner_width( ) And 
                ;                      *this\inner_height( ) 
                ;                      ;If *this\type <> #__TYPE_Panel
-               ;                         draw_roundbox_( *this\frame_x( )+*this\fs[1], *this\frame_y( )+*this\fs[2], *this\frame_width( )-*this\fs[1]-*this\fs[3], *this\frame_height( )-*this\fs[2]-*this\fs[4], *this\round, *this\round, $fff00fff );*this\color\frame )
+               ;                         draw_roundbox_( *this\frame_x( )+*this\fs[1], *this\frame_y( )+*this\fs[2], *this\frame_width( )-*this\fs[1]-*this\fs[3], *this\frame_height( )-*this\fs[2]-*this\fs[4], *this\round, *this\round, $fff00fff );*color\frame )
                ;                      ;EndIf
                ;                   EndIf
                ;                   If *this\type = #__TYPE_Container
                If Not ( *this\fs[1] Or *this\fs[2] Or *this\fs[3] Or *this\fs[4] )
-                  draw_roundbox_( *this\frame_x( ), *this\frame_y( ), *this\frame_width( ), *this\frame_height( ), *this\round, *this\round, *this\color\frame )
+                  draw_roundbox_( *this\frame_x( ), *this\frame_y( ), *this\frame_width( ), *this\frame_height( ), *this\round, *this\round, *color\frame )
                EndIf
                ;                   EndIf
                
@@ -16082,13 +16116,9 @@ Module widgets
    EndProcedure
    
    Procedure   Draw_Button( *this._s_WIDGET )
-      ;          Draw_BackGround( *this, *this\ColorState( ) )
-      ;                   Draw_Content( *this, *this\ColorState( ) )
-      ;                   Draw_Frames( *this, *this\ColorState( ) )
-      ;                   ProcedureReturn
-      
+      Protected._s_COLOR *color = GetPalette( *this )
       Protected X, Y, state
-      state = *this\ColorState( )
+      state = *this\_ColorState_( )
       ;\\ origin position
       X = *this\inner_x( ) + *this\scroll_x( )
       Y = *this\inner_y( ) + *this\scroll_y( )
@@ -16102,13 +16132,13 @@ Module widgets
          If *this\img[#__IMAGE_BackGround]\imageID
             draw_image_( *this, X, Y, [#__IMAGE_BackGround] )
          Else
-            If *this\color\back <> - 1
-               If *this\color\fore <> - 1
+            If Not *this\mask & #__MASK_Transparent
+               If *this\mask & #__MASK_Gradient
                   draw_mode_alpha_( #PB_2DDrawing_Gradient )
                   __draw_gradient( *this\txt\vertical, *this, 0,0, state, 0, 0, [#__c_frame] )
                Else
                   draw_mode_alpha_( #PB_2DDrawing_Default )
-                  __draw_box( *this, color\back, [#__c_frame] )
+                  __draw_box( *this, *color\back, [#__c_frame] )
                EndIf
             EndIf
          EndIf
@@ -16134,7 +16164,7 @@ Module widgets
       ;          If *this\fs
       ;             draw_mode_( #PB_2DDrawing_Outlined )
       ;             draw_roundbox_( *this\frame_x( ), *this\frame_y( ), *this\frame_width( ), *this\frame_height( ),
-      ;                             *this\round, *this\round, *this\color\frame[state] & AlphaState( *this\color\_alpha ) )
+      ;                             *this\round, *this\round, *color\frame[state] & AlphaState( *color\_alpha ) )
       ;          EndIf
       
       ;\\ draw frame defaul focus widget
@@ -16145,7 +16175,7 @@ Module widgets
             If state = 2
                c = $ffffffff
             Else
-               c = *this\color\frame[1] & AlphaState( *this\color\_alpha )
+               c = *color\frame[1] & AlphaState( *color\_alpha )
             EndIf
             
             draw_mode_( #PB_2DDrawing_Outlined )
@@ -16224,7 +16254,7 @@ Module widgets
          ;\\ init real drawing font
          draw_font( *row, *row\txt(0), 0, *row\TextChange( ) )
          
-         state = *row\ColorState( )
+         state = *row\_ColorState_( )
          
          X = row_x_( *this, *row )
          Y = row_y_( *this, *row ) - _scroll_y_
@@ -16395,9 +16425,9 @@ Module widgets
                      Y + *row\buttonbox\y
                      
                      ; Передаем флаг checked ( раскрыто/свернуто ) для изменения направления стрелки
-                     If *row\ColorState( ) = 1
+                     If *row\_ColorState_( ) = 1
                         Draw_Arrow( #__bottom - Bool( *row\buttonbox\checked ), X - DPIScaled( 1 ), Y - Bool( *row\buttonbox\checked = 0 ) * DPIScaled( 2 ), DPIScaled( 10 ), 1 )
-                     ElseIf *row\ColorState( ) = 2
+                     ElseIf *row\_ColorState_( ) = 2
                         Draw_Arrow( #__bottom - Bool( *row\buttonbox\checked ), X + Bool( *row\buttonbox\checked ) * DPIScaled( 2 ), Y + DPIScaled( Bool( *row\buttonbox\checked = 0 ) ), DPIScaled( 8 ), 1, 2 )
                      Else
                         Draw_Arrow( #__bottom - Bool( *row\buttonbox\checked ), X + DPIScaled( 1 ), Y + DPIScaled( 1 ), DPIScaled( 6 ), 1 )
@@ -16413,6 +16443,7 @@ Module widgets
    EndProcedure
    
    Procedure   Draw_Tree( *this._s_WIDGET )
+      Protected._s_COLOR *color = GetPalette( *this )
       Protected state.b, X.l, Y.l, scroll_x, scroll_y
       
       If Not *this\mask & #__MASK_Hidden
@@ -16443,15 +16474,15 @@ Module widgets
          EndIf
          
          ;\\ Draw background
-         If *this\color\_alpha
+         If *color\_alpha
             draw_mode_alpha_( #PB_2DDrawing_Default )
-            draw_roundbox_( *this\frame_x( ), *this\frame_y( ), *this\frame_width( ), *this\frame_height( ), *this\round, *this\round, *this\color\back )
+            draw_roundbox_( *this\frame_x( ), *this\frame_y( ), *this\frame_width( ), *this\frame_height( ), *this\round, *this\round, *color\back )
          EndIf
          
          ;\\ Draw background img
          If *this\img\imageID
             draw_mode_alpha_( #PB_2DDrawing_Transparent )
-            DrawAlphaImage( *this\img\imageID, *this\img\x, *this\img\y, *this\color\ialpha )
+            DrawAlphaImage( *this\img\imageID, *this\img\x, *this\img\y, *color\ialpha )
          EndIf
          
          ;\\
@@ -16465,14 +16496,15 @@ Module widgets
          ;\\ draw frames
          If *this\fs
             draw_mode_( #PB_2DDrawing_Outlined )
-            draw_roundbox_( *this\frame_x( ), *this\frame_y( ), *this\frame_width( ), *this\frame_height( ), *this\round, *this\round, *this\color\frame[*this\ColorState( )] )
-            If *this\round : draw_roundbox_( *this\frame_x( ), *this\frame_y( ) - 1, *this\frame_width( ), *this\frame_height( ) + 2, *this\round, *this\round, *this\color\front[*this\ColorState( )] ) : EndIf  ; Сглаживание краев ) ) )
+            draw_roundbox_( *this\frame_x( ), *this\frame_y( ), *this\frame_width( ), *this\frame_height( ), *this\round, *this\round, *color\frame[*this\_ColorState_( )] )
+            If *this\round : draw_roundbox_( *this\frame_x( ), *this\frame_y( ) - 1, *this\frame_width( ), *this\frame_height( ) + 2, *this\round, *this\round, *color\front[*this\_ColorState_( )] ) : EndIf  ; Сглаживание краев ) ) )
          EndIf
       EndIf
       
    EndProcedure
    
    Procedure   Draw_EditorLines( *this._s_WIDGET, c_state = 0 )
+      Protected._s_COLOR *color = GetPalette( *this )
       Protected._s_ROW *row_line, *hover_line = *this\LineEntered( )
       Protected Y, Text_x, Text_y, visible_y, visible_height
       Protected gridlines = Bool( *this\flagmask & #__FLAG_gridLines )
@@ -16527,14 +16559,14 @@ Module widgets
                ;                     draw_mode_alpha_( #PB_2DDrawing_Default )
                ;                     draw_roundbox_( sel_x,Y,sel_width ,*row_line\height, *row_line\round,*row_line\round, *row_line\color\back[0] )
                
-               If *this\color\back And
-                  *this\color\back <> *row_line\color\back
+               If *color\back And
+                  *color\back <> *row_line\color\back
                   ; Draw margin back color
                   If *this\MarginLine( )\width > 0
                      ; то рисуем вертикальную линию на границе поля нумерации и начало итема
                      draw_mode_alpha_( #PB_2DDrawing_Default )
                      draw_box_( *this\MarginLine( )\x, *row_line\y, *this\MarginLine( )\width, *row_line\height, *this\MarginLine( )\color\back )
-                     Line( *this\inner_x( ) + *this\MarginLine( )\width, *row_line\y, 1, *row_line\height, *this\color\back ) ; $FF000000 );
+                     Line( *this\inner_x( ) + *this\MarginLine( )\width, *row_line\y, 1, *row_line\height, *color\back ) ; $FF000000 );
                   EndIf
                EndIf
             EndIf
@@ -16550,7 +16582,7 @@ Module widgets
             
             ; Draw text string
             If text_sel_width
-               If *row_line\color\front[2] = *this\color\front 
+               If *row_line\color\front[2] = *color\front 
                   draw_box_( sel_text_x2, Y, text_sel_width, *row_line\height, *row_line\color\back[c_state] )
                EndIf
             EndIf 
@@ -16560,7 +16592,7 @@ Module widgets
             EndIf
             
             If text_sel_width
-               If *row_line\color\front[2] <> *this\color\front
+               If *row_line\color\front[2] <> *color\front
                   draw_box_( sel_text_x2, Y, text_sel_width, *row_line\height, *row_line\color\back[c_state] )
                   
                   If *this\mask & #__MASK_Press And #PB_Compiler_OS = #PB_OS_MacOS
@@ -16619,6 +16651,7 @@ Module widgets
    EndProcedure
    
    Procedure   Draw_Editor( *this._s_WIDGET )
+      Protected._s_COLOR *color = GetPalette( *this )
       Protected String.s, StringWidth
       Protected IT, Text_Y, Text_x, X, Y, Width, Drawing
       Protected update = Bool( *this\txt\change Or *this\ResizeChange( ) )
@@ -16631,11 +16664,11 @@ Module widgets
          
          ;\\
          If *this = GetActive( )
-            *this\ColorState( ) = #__s_2
+            *this\_ColorState_( ) = #__s_2
          Else
-            *this\ColorState( ) = #__s_3
+            *this\_ColorState_( ) = #__s_3
          EndIf
-         Protected c_state = *this\ColorState( ) 
+         Protected c_state = *this\_ColorState_( ) 
          
          
          ;
@@ -16692,8 +16725,8 @@ Module widgets
          
          ; Draw back color
          draw_mode_alpha_( #PB_2DDrawing_Default )
-         ; draw_roundbox_( *this\frame_x( ), *this\frame_y( ), *this\frame_width( ), *this\frame_height( ), *this\round, *this\round, *this\color\back )
-         draw_roundbox_( *this\inner_x( ), *this\inner_y( ), *this\inner_width( ), *this\inner_height( ), *this\round, *this\round, *this\color\back )
+         ; draw_roundbox_( *this\frame_x( ), *this\frame_y( ), *this\frame_width( ), *this\frame_height( ), *this\round, *this\round, *color\back )
+         draw_roundbox_( *this\inner_x( ), *this\inner_y( ), *this\inner_width( ), *this\inner_height( ), *this\round, *this\round, *color\back )
          
          ; Draw margin back color
          If *this\MarginLine( )\width > 0
@@ -16718,7 +16751,7 @@ Module widgets
             Draw_EditorLines( *this, c_state )
          EndIf
          ;                Else
-         ;                   __draw_rotatedtext( *this\str, X, Y, *this\txt\rotate, *this\color\front[state], UnderLineSize )
+         ;                   __draw_rotatedtext( *this\str, X, Y, *this\txt\rotate, *color\front[state], UnderLineSize )
          ;                EndIf
          X = *this\inner_x( ) + *this\scroll_x( )
          Y = *this\inner_y( ) + *this\scroll_y( )
@@ -16726,7 +16759,7 @@ Module widgets
          ;\\ draw picture
          If *this\img And *this\img\imageID 
             draw_mode_alpha_( #PB_2DDrawing_Transparent )
-            DrawAlphaImage( *this\img\imageID, X + *this\img\x, Y + *this\img\y, *this\color\ialpha )
+            DrawAlphaImage( *this\img\imageID, X + *this\img\x, Y + *this\img\y, *color\ialpha )
          EndIf
          
          
@@ -16745,8 +16778,8 @@ Module widgets
             If *this\round : draw_roundbox_( *this\frame_x( ), *this\frame_y( ) - 1, *this\frame_width( ), *this\frame_height( ) + 2, *this\round, *this\round, $FF0000FF ) : EndIf  ; Сглаживание краев ) ) )
          ElseIf *this\fs
             draw_mode_( #PB_2DDrawing_Outlined )
-            draw_roundbox_( *this\frame_x( ), *this\frame_y( ), *this\frame_width( ), *this\frame_height( ), *this\round, *this\round, *this\color\frame[c_state] )
-            If *this\round : draw_roundbox_( *this\frame_x( ), *this\frame_y( ) - 1, *this\frame_width( ), *this\frame_height( ) + 2, *this\round, *this\round, *this\color\front[c_state] ) : EndIf  ; Сглаживание краев ) ) )
+            draw_roundbox_( *this\frame_x( ), *this\frame_y( ), *this\frame_width( ), *this\frame_height( ), *this\round, *this\round, *color\frame[c_state] )
+            If *this\round : draw_roundbox_( *this\frame_x( ), *this\frame_y( ) - 1, *this\frame_width( ), *this\frame_height( ) + 2, *this\round, *this\round, *color\front[c_state] ) : EndIf  ; Сглаживание краев ) ) )
          EndIf
          
          ;\\
@@ -16758,6 +16791,7 @@ Module widgets
    EndProcedure
    
    Procedure   Draw_ListIcon( *this._s_WIDGET )
+      Protected._s_COLOR *color = GetPalette( *this )
       Protected *column._s_COLUMN
       Protected coll_index.i, state.b, X.l, Y.l, scroll_x, scroll_y
       
@@ -16776,15 +16810,15 @@ Module widgets
          EndIf
          
          ;\\ Draw background
-         If *this\color\back
+         If *color\back
             draw_mode_alpha_( #PB_2DDrawing_Default )
-            draw_roundbox_( *this\inner_x( ), *this\inner_y( ), *this\inner_width( ), *this\inner_height( ), *this\round, *this\round, *this\color\back )
+            draw_roundbox_( *this\inner_x( ), *this\inner_y( ), *this\inner_width( ), *this\inner_height( ), *this\round, *this\round, *color\back )
          EndIf
          
          ;\\ Draw background img
          If *this\img\imageID
             draw_mode_alpha_( #PB_2DDrawing_Transparent )
-            DrawAlphaImage( *this\img\imageID, *this\img\x, *this\img\y, *this\color\ialpha )
+            DrawAlphaImage( *this\img\imageID, *this\img\x, *this\img\y, *color\ialpha )
          EndIf
          
          Protected gridlines = Bool( *this\flagmask & #__FLAG_gridLines )
@@ -16805,25 +16839,25 @@ Module widgets
             Draw_TreeRows( *this, coll_index )
             
             ;\\ Draw columns selector back
-            If *this\color\back
+            If *color\back
                draw_mode_alpha_( #PB_2DDrawing_Default )
                If coll_index = 0
-                  draw_roundbox_( X - sublevelwidth, Y, *column\size + sublevelwidth, *this\ColumnsHeight, *this\round, *this\round, *this\color\frame )
+                  draw_roundbox_( X - sublevelwidth, Y, *column\size + sublevelwidth, *this\ColumnsHeight, *this\round, *this\round, *color\frame )
                Else
-                  draw_roundbox_( X, Y, *column\size, *this\ColumnsHeight, *this\round, *this\round, *this\color\frame )
+                  draw_roundbox_( X, Y, *column\size, *this\ColumnsHeight, *this\round, *this\round, *color\frame )
                EndIf
             EndIf
             
             ;                   ;\\ Draw columns img
             ;                If *column\img\imageID
             ;                   draw_mode_alpha_( #PB_2DDrawing_Transparent )
-            ;                   DrawAlphaImage( *column\img\imageID, X + *column\img\x, Y + *column\img\y, *this\color\ialpha )
+            ;                   DrawAlphaImage( *column\img\imageID, X + *column\img\x, Y + *column\img\y, *color\ialpha )
             ;                EndIf
             
             ;\\ Draw columns text
             If *column\txt\str
                draw_mode_( #PB_2DDrawing_Transparent )
-               DrawRotatedText( X + *this\padding\x, Y + ( *this\ColumnsHeight - *this\txt\height ) / 2, *column\txt\str, *this\txt\rotate, *this\color\front ) 
+               DrawRotatedText( X + *this\padding\x, Y + ( *this\ColumnsHeight - *this\txt\height ) / 2, *column\txt\str, *this\txt\rotate, *color\front ) 
             EndIf
             
             ;\\ draw vertical grid line
@@ -16842,7 +16876,8 @@ Module widgets
    
    Procedure.b Draw( *this._s_WIDGET )
       Protected arrow_right
-      
+      Protected._s_COLOR *color = GetPalette( *this )
+     
       With *this
          If *this\root\canvas\drawmode & 1<<2
             ;\\ init drawing font
@@ -16903,8 +16938,8 @@ Module widgets
                         
                      Case #__TYPE_Window     
                         Draw_BackGround( *this, 0 )
-                        ; Draw_Content( *this, *this\ColorState( ) )
-                        Draw_Frames( *this, *this\ColorState( ) )
+                        ; Draw_Content( *this, *this\_ColorState_( ) )
+                        Draw_Frames( *this, *this\_ColorState_( ) )
                         
                      Case #__TYPE_Tree       : Draw_Tree( *this )
                      Case #__TYPE_Properties : Draw_Tree( *this )
@@ -16956,11 +16991,11 @@ Module widgets
                         ;                            ElseIf *this\flagmask = #PB_Frame_Flat
                         ;                               draw_roundbox_( *this\inner_x( ) - 1, *this\inner_y( ) - 1, *this\inner_width( ) + 2, *this\inner_height( ) + 2, *this\round, *this\round, $FFAAAAAA )
                         ;                            Else
-                        ;                               draw_roundbox_( *this\inner_x( ) - 1, *this\inner_y( ) - 1, *this\inner_width( ) + 2, *this\inner_height( ) + 2, *this\round, *this\round, *this\color\frame )
+                        ;                               draw_roundbox_( *this\inner_x( ) - 1, *this\inner_y( ) - 1, *this\inner_width( ) + 2, *this\inner_height( ) + 2, *this\round, *this\round, *color\frame )
                         ;                            EndIf
                         ;                            
                         ;                            draw_mode_alpha_( #PB_2DDrawing_Default )
-                        ;                            draw_roundbox_( *this\inner_x( ), *this\inner_y( ), *this\inner_width( ), *this\inner_height( ), *this\round, *this\round, *this\color\back )
+                        ;                            draw_roundbox_( *this\inner_x( ), *this\inner_y( ), *this\inner_width( ), *this\inner_height( ), *this\round, *this\round, *color\back )
                         ;                            
                         ;                         EndIf
                         Draw_Container( *this )
@@ -16973,13 +17008,13 @@ Module widgets
                            ;
                            draw_mode_alpha_( #PB_2DDrawing_Outlined )
                            draw_roundbox_( *this\inner_x( ) + *this\scroll_x( ) + *this\txt\x - 6,
-                                           *this\inner_y( ) + *this\scroll_y( ) + *this\txt\y + 1, *this\txt\width + 12, *this\txt\height, *this\round, *this\round, *this\color\frame )
+                                           *this\inner_y( ) + *this\scroll_y( ) + *this\txt\y + 1, *this\txt\width + 12, *this\txt\height, *this\round, *this\round, *color\frame )
                            
                            ;
                            draw_mode_alpha_( #PB_2DDrawing_Transparent )
                            DrawText( *this\inner_x( ) + *this\scroll_x( ) + *this\txt\x,
                                      *this\inner_y( ) + *this\scroll_y( ) + *this\txt\y,
-                                     *this\txt\str, *this\color\front & AlphaState( *this\color\_alpha ) )
+                                     *this\txt\str, *color\front & AlphaState( *color\_alpha ) )
                         EndIf
                         
                   EndSelect
@@ -17678,77 +17713,83 @@ Module widgets
       *this\bs = *this\fs
    EndProcedure
    
-   Procedure InitColor( *this._s_WIDGET, Type.w, Flag.q, Color  )
-      If constants::BinaryFlag( Flag, #__FLAG_Transparent )
-         *this\color\back =- 1
-      Else
-         If Type = #__TYPE_Text Or
-            Type = #__TYPE_Editor Or
-            Type = #__TYPE_String Or
-            Type = #__TYPE_Button Or Type = #__TYPE_ButtonImage Or
-            Type = #__TYPE_Option Or
-            Type = #__TYPE_checkBox Or
-            Type = #__TYPE_HyperLink
-            
-            *this\lineColor = $FFC0C0C0
-            If Type = #__TYPE_HyperLink
-               If Color
-                  If Not Alpha( Color )
-                     Color = Color & $FFFFFF | 255 << 24
-                  EndIf
-                  *this\color\front[#__s_1] = Color
-               EndIf
-            EndIf
-            
-            If Type = #__TYPE_Editor Or  Type = #__TYPE_String
-               If Bool( Not constants::BinaryFlag( Flag, #__FLAG_TextReadOnly ) )
-                  *this\color\back = colors::Extract( *this\color\fore, 0.25, #True );*this\color\fore
-               Else
-                  *this\color\back = *this\color\fore
-               EndIf
-            EndIf
-         EndIf    
-         If Type = #__TYPE_Scroll
-            *this\color\back = colors::Extract( *this\color\fore, 0.15, #True );*this\color\fore
+   Procedure InitColor( *this._s_WIDGET, Type.w, Flag.q, Color = 0)
+      Protected *color._s_COLOR
+      
+      Select Type
+         Case #__TYPE_Button, #__TYPE_ButtonImage, #__TYPE_Scroll, #__TYPE_TabBar
+            *this\mask | #__MASK_Gradient
+      EndSelect
+      
+      ; 1. Виджеты с прозрачным фоном: НЕ трогаем палитру, просто ставим флаг!
+      If constants::BinaryFlag( Flag, #__FLAG_Transparent ) Or
+         Type = #__TYPE_Text Or
+         Type = #__TYPE_Option Or
+         Type = #__TYPE_checkBox Or
+         Type = #__TYPE_HyperLink Or
+         Type = #__TYPE_MenuBar Or
+         Type = #__TYPE_Track Or 
+         Type = #__TYPE_Splitter Or 
+         Type = #__TYPE_PopupBar Or
+         Type = #__TYPE_ToolBar Or
+         Type = #__TYPE_TabBar
+         
+         *this\mask | #__MASK_Transparent ; Фон не рисуется, личный *color не нужен!
+         
+         If Type = #__TYPE_HyperLink And Color
+            If Not Alpha( Color ) : Color = (Color & $FFFFFF) | ($FF << 24) : EndIf
+            *color = EnsureWidgetColor( *this )
+            If *color : *color\front[#__s_1] = Color : EndIf
          EndIf
-         If Type = #__TYPE_Tree Or
-            Type = #__TYPE_ListView Or
-            Type = #__TYPE_ListIcon Or
-            Type = #__TYPE_ExplorerList
-            
-            *this\lineColor = $FFC0C0C0
-            *this\color\back = *this\color\fore
-         EndIf
-         If Type = #__TYPE_Container Or
-            Type = #__TYPE_ScrollArea Or
-            Type = #__TYPE_Panel Or
-            Type = #__TYPE_MDI Or
-            Type = #__TYPE_Frame
-            
-            If Type = #__TYPE_Frame
-               *this\color\back = *this\color\fore ; $96D8D8D8
-            Else
-               *this\color\back = colors::Extract( *this\color\fore, 0.15, #True );*this\color\fore ; $FFF9F9F9
-            EndIf
-         EndIf
-         If Type = #__TYPE_Text Or
-            Type = #__TYPE_Option Or
-            Type = #__TYPE_checkBox Or
-            Type = #__TYPE_HyperLink Or
-            Type = #__TYPE_MenuBar Or
-            Type = #__TYPE_Track Or 
-            Type = #__TYPE_Splitter Or 
-            Type = #__TYPE_PopupBar Or
-            Type = #__TYPE_ToolBar Or
-            Type = #__TYPE_TabBar 
-            ;
-            *this\color\back = - 1
-         EndIf
+         
+         ProcedureReturn Color
       EndIf
+      
+      ; 2. Линии разделителей у текстовых и списочных виджетов
+      If Type = #__TYPE_Editor Or Type = #__TYPE_String Or Type = #__TYPE_Button Or Type = #__TYPE_ButtonImage Or ;Type = #__TYPE_Progress Or
+         Type = #__TYPE_Tree Or Type = #__TYPE_ListView Or Type = #__TYPE_ListIcon Or Type = #__TYPE_ExplorerList
+         *this\lineColor = $FFC0C0C0
+      EndIf
+      
+      ; 3. Индивидуальный фон (выделяем *color только тем, кто отличается от базовой темы)
+      Select Type
+         Case #__TYPE_Window;, #__TYPE_Root
+            *color = EnsureWidgetColor( *this )
+            If *color
+               *color\back = colors::Extract( *color\back, 0.60 )
+            EndIf
+            
+         Case #__TYPE_MDI
+            *color = EnsureWidgetColor( *this )
+            If *color : *color\back = colors::Extract( *color\back, 0.15, 0 ) : EndIf
+            
+         Case #__TYPE_Container, #__TYPE_ScrollArea, #__TYPE_Panel;, #__TYPE_MDI
+            *color = EnsureWidgetColor( *this )
+            If *color : *color\back = colors::Extract( *color\back, 0.80, #True ) : EndIf
+            
+         Case #__TYPE_Scroll
+            *color = EnsureWidgetColor( *this )
+            If *color : *color\back[0] = colors::Extract( *color\fore[0], 0.15, #True ) : EndIf
+            
+;          Case #__TYPE_Editor, #__TYPE_String
+;             *color = EnsureWidgetColor( *this )
+;             If *color
+;                If Not constants::BinaryFlag( Flag, #__FLAG_TextReadOnly )
+;                   *color\back[0] = colors::Extract( *color\fore[0], 0.25, #True )
+;                Else
+;                   *color\back[0] = *color\fore[0]
+;                EndIf
+;             EndIf
+            
+         Case #__TYPE_Editor, #__TYPE_String, #__TYPE_Tree, #__TYPE_ListView, #__TYPE_ListIcon, #__TYPE_ExplorerList, #__TYPE_Frame
+            *color = EnsureWidgetColor( *this )
+             If *color : *color\back = colors::Extract( *color\back, 0.90, #True ) : EndIf
+           
+      EndSelect
       
       ProcedureReturn Color
    EndProcedure
-   
+
    Procedure InitResize( *this._s_WIDGEt, X, Y, Width, Height )
       If is_integral_( *this )
          If *this\type = #__TYPE_Scroll
@@ -17907,7 +17948,7 @@ Module widgets
       ;
       size = DPIScaled( size )
       round = DPIScaled( round )
-      colors = colors::_get_colors_( )
+      colors = GetColors( )
       flag_AutoSize = constants::BinaryFlag( Flag, #__FLAG_AutoSize )
       flag_integral = constants::BinaryFlag( Flag, #__FLAG_Child )
       
@@ -18131,9 +18172,6 @@ Module widgets
          
          ; - Create Scroll
          If *this\type = #__TYPE_Scroll
-            ;             *this\color\back  = $FFF9F9F9 ; - 1
-            ;             *this\color\front = $FFFFFFFF
-            
             If is_integral_( *this )
                If *this\bar\vertical
                   *this\class = class + "-v"
@@ -18200,13 +18238,13 @@ Module widgets
             EndIf
             
             ; button draw color
-            *SB\ColorState( ) = #__s_2
+            *SB\_ColorState_( ) = #__s_2
             
             If Not constants::BinaryFlag( *this\flagmask, #PB_TrackBar_Ticks )
                If *this\bar\invert
-                  *BB2\ColorState( ) = #__s_2
+                  *BB2\_ColorState_( ) = #__s_2
                Else
-                  *BB1\ColorState( ) = #__s_2
+                  *BB1\_ColorState_( ) = #__s_2
                EndIf
             EndIf
          EndIf
@@ -19678,72 +19716,51 @@ Module widgets
       ; ------------------------------------------------
       If Not is_DD Or *this\drop
          If MouseEnter( *this, 2 )
-            ;             mouse_x - *this\inner_x( )
-            ;             If *this\type = #__TYPE_ListIcon
-            ;                mouse_x - *this\scroll_x( ) ; Горизонтальный скролл учитываем только для таблиц
-            ;             EndIf
-            ;             mouse_y  - *this\inner_y( ) - *this\scroll_y( ) 
+            *tab = *tab_hovered
             mouse_x - *this\bar\BTN\x
             mouse_y - *this\bar\BTN\y
             
             ; Проверяем, остался ли курсор на прежней строке ( быстрый путь )
             If Not ( *tab_hovered And is_hover( *tab_hovered, mouse_x, mouse_y ) )
-               *tab_hovered = #Null
-               
-               ; Ищем новую строку среди видимых элементов
-               ;                If StartNextRow( *tab, *this\tab )
-               ;                   If is_hover( *tab, mouse_x, mouse_y )
-               ;                      *tab_hovered = *tab
-               ;                      Break
-               ;                   EndIf
-               ;                   StopNextRow( *tab, *this\tab )
                If ListSize( *this\tab\__s(  ))
                   LastElement( *this\tab\__s(  ))
                   Repeat
-                     *tab = @*this\tab\__s(  )
-                     If ( Not *tab\mask & #__MASK_Hidden ) And is_hover(*tab , mouse_x, mouse_y )
-                        *tab_hovered = *tab
+                     If ( Not *this\tab\__s(  )\mask & #__MASK_Hidden ) And is_hover(*this\tab\__s(  ) , mouse_x, mouse_y )
+                       *tab = @*this\tab\__s(  )
                         Break
                      EndIf
                   Until Not PreviousElement( *this\tab\__s(  ) )
                EndIf
-               ;             EndIf
             EndIf
-         Else
-            ; Курсор вышел за пределы рабочей области виджета
-            *tab_hovered = #Null
          EndIf
       EndIf
       
       ; Если строка под курсором не изменилась — выходим без перерисовки
-      If *this\tab\entered = *tab_hovered
-         ProcedureReturn *tab_hovered
-      EndIf
+      If *tab_hovered = *tab : ProcedureReturn *tab : EndIf
       
       ; ---------------------------------------------------------------
       ; 3. ЛОГИКА LEAVE ( Мышь покинула предыдущую строку )
       ; ---------------------------------------------------------------
-      If *this\tab\entered 
-         *tab_leaved = *this\tab\entered
-         *this\tab\entered = #Null
+      If *tab_hovered 
+          *this\tab\entered = #Null
          
-         If ( *tab_leaved\mask & #__MASK_Hover )
-            *tab_leaved\mask &~ #__MASK_Hover
+         If ( *tab_hovered\mask & #__MASK_Hover )
+            *tab_hovered\mask &~ #__MASK_Hover
             
             If is_pressed
                If Not is_multiselect
                   ; Снимаем визуальное нажатие при уходе курсора только в обычном одиночном режиме
                   ; ( при перетаскивании DD и в ClickSelect нажатие должно оставаться на исходной строке )
                   If Not is_clickselect And Not is_DD
-                     *tab_leaved\mask &~ #__MASK_Press
+                     *tab_hovered\mask &~ #__MASK_Press
                   EndIf
                   
-                  UpdateTabStatus( "status - press-leave-item", *this, *tab_leaved\ID, *tab_leaved )
+                  UpdateTabStatus( "status - press-leave-item", *this, *tab_hovered\ID, *tab_hovered )
                EndIf
-            ElseIf *tab_actived = *tab_leaved
-               UpdateTabStatus( "status - active-leave-item", *this, *tab_leaved\ID, *tab_leaved )
+            ElseIf *tab_actived = *tab_hovered
+               UpdateTabStatus( "status - active-leave-item", *this, *tab_hovered\ID, *tab_hovered )
             Else
-               UpdateTabStatus( "status - leave-item", *this, *tab_leaved\ID, *tab_leaved )
+               UpdateTabStatus( "status - leave-item", *this, *tab_hovered\ID, *tab_hovered )
             EndIf
          EndIf
       EndIf
@@ -19751,18 +19768,18 @@ Module widgets
       ; -------------------------------------------------------
       ; 4. ЛОГИКА ENTER ( Мышь зашла на новую строку )
       ; -------------------------------------------------------
-      If *tab_hovered
-         *this\tab\entered = *tab_hovered
+      If *tab
+         *this\tab\entered = *tab
          
-         If ( *tab_hovered\mask & #__MASK_Hover ) = 0
-            *tab_hovered\mask | #__MASK_Hover
+         If ( *tab\mask & #__MASK_Hover ) = 0
+            *tab\mask | #__MASK_Hover
             
             If is_pressed
                ; Выделение диапазоном ( MultiSelect ) срабатывает только при зажатой кнопке без системного DD
                If is_multiselect And Not is_DD
                   If *tab_pressed
                      Protected idx_min = *tab_pressed\ID
-                     Protected idx_max = *tab_hovered\ID
+                     Protected idx_max = *tab\ID
                      If idx_min > idx_max : Swap idx_min, idx_max : EndIf
                      
                      PushListPosition( *this\tab\__s( ) )
@@ -19787,91 +19804,26 @@ Module widgets
                   ; В обычном одиночном режиме «скользящее» нажатие переходит на новую строку вслед за курсором.
                   ; При Drag & Drop ( is_DD ) и в ClickSelect бит нажатия остается на исходной строке.
                   If Not is_clickselect And Not is_DD
-                     *tab_hovered\mask | #__MASK_Press
+                     *tab\mask | #__MASK_Press
                   EndIf
                   
-                  UpdateTabStatus( "status - press-enter-item", *this, *tab_hovered\ID, *tab_hovered )
+                  UpdateTabStatus( "status - press-enter-item", *this, *tab\ID, *tab )
                EndIf
                
-            ElseIf *tab_actived = *tab_hovered
-               UpdateTabStatus( "status - active-enter-item", *this, *tab_hovered\ID, *tab_hovered )
+            ElseIf *tab_actived = *tab
+               UpdateTabStatus( "status - active-enter-item", *this, *tab\ID, *tab )
             Else
-               UpdateTabStatus( "status - enter-item", *this, *tab_hovered\ID, *tab_hovered )
-            EndIf
-         EndIf
-      EndIf
-      
-      ProcedureReturn *tab_hovered
-   EndProcedure
-   
-   Procedure.b _GetAtPointTab( *this._s_WIDGET, mouse_x.l, mouse_y.l )
-      Protected result.b
-      Protected._s_TAB *tab, *hoverTAB
-      
-      If Not *this\tab
-         ProcedureReturn #False
-      EndIf
-      
-      *hoverTAB = *this\tab\entered
-      
-      ; Вычитаем смещение скроллбара, если он есть
-      If *this\bar And *this\bar\BTN
-         mouse_x - *this\bar\BTN\x
-         mouse_y - *this\bar\BTN\y
-      EndIf
-      
-      ; Ищем видимый элемент под курсором
-      If MouseEnter( *this, 2 ) And ListSize( *this\__tabs(  ) )
-         If *hoverTAB And ( *hoverTAB\mask & #__MASK_Visible ) And is_hover( *hoverTAB, mouse_x, mouse_y )
-            *tab = *hoverTAB
-         Else
-            LastElement( *this\__tabs(  ) )
-            Repeat
-               If ( *this\__tabs(  )\mask & #__MASK_Visible ) And is_hover( *this\__tabs(  ), mouse_x, mouse_y )
-                  *tab = @*this\__tabs(  )
-                  Break
-               EndIf
-            Until Not PreviousElement( *this\__tabs(  ) )
-         EndIf
-      EndIf
-      
-      If *tab And ( *tab\mask & #__MASK_Disabled )
-         *tab = #Null
-      EndIf
-      
-      ; Обновляем состояние Enter / Leave через UpdateTabStatus
-      If *hoverTAB <> *tab
-         If *hoverTAB
-            If *hoverTAB\mask & #__MASK_Hover
-               *hoverTAB\mask &~ #__MASK_Hover
-               If *this\type = #__TYPE_PopupBar
-                  *hoverTAB\checked = 0
-               EndIf
-               UpdateTabStatus( "status - leave-item", *this, *hoverTAB\ID, *hoverTAB )
-               result = #True
-            EndIf
-         EndIf
-         
-         *this\tab\entered = *tab
-         *this\tab\entered = *tab
-         
-         If *tab And ( *this\mask & #__MASK_Hover )
-            If Not ( *tab\mask & #__MASK_Hover )
-               *tab\mask | #__MASK_Hover
                UpdateTabStatus( "status - enter-item", *this, *tab\ID, *tab )
-               result = #True
             EndIf
          EndIf
       EndIf
       
-      ProcedureReturn result
+      ProcedureReturn *tab
    EndProcedure
    
    Procedure.b GetAtPointBtn( *this._s_WIDGET, mouse_x.l, mouse_y.l )
-      Protected result.b
-      Protected._s_BTN *hoverBTN = EnteredButton(  )
-      Protected._s_BTN *EnteredButton, *BB1, *BB2, *BB0
-      Protected btn_x.l = mouse_x, btn_y.l = mouse_y
+      Protected result.b,  btn_mouse_x.l = mouse_x, btn_mouse_y.l = mouse_y
+      Protected._s_BTN *btn, *BB1, *BB2, *BB0
       
       ; 1. Определяем доступные кнопки в зависимости от типа виджета
       If *this\type = #__TYPE_window
@@ -19886,8 +19838,8 @@ Module widgets
             If EnteredROW( *this )\childrens
                *BB2 = EnteredROW( *this )\buttonbox
             EndIf
-            btn_x = CanvasMouseX(  ) - *this\inner_x(  ) - EnteredROW( *this )\x - *this\scroll_x(  )
-            btn_y = CanvasMouseY(  ) - *this\inner_y(  ) - EnteredROW( *this )\y - *this\scroll_y(  )
+            btn_mouse_x - *this\inner_x(  ) - EnteredROW( *this )\x - *this\scroll_x(  )
+            btn_mouse_y - *this\inner_y(  ) - EnteredROW( *this )\y - *this\scroll_y(  )
          EndIf
          
          If *this\bar
@@ -19900,35 +19852,39 @@ Module widgets
       EndIf
       
       ; 2. Проверяем попадание курсора в кнопки
-      If *BB1 And is_hover( *BB1, btn_x, btn_y )
-         *EnteredButton = *BB1
-      ElseIf *BB2 And is_hover( *BB2, btn_x, btn_y )
-         *EnteredButton = *BB2
-      ElseIf *BB0 And is_hover( *BB0, btn_x, btn_y )
-         *EnteredButton = *BB0
+      If *BB1 And is_hover( *BB1, btn_mouse_x, btn_mouse_y )
+         *btn = *BB1
+      ElseIf *BB2 And is_hover( *BB2, btn_mouse_x, btn_mouse_y )
+         *btn = *BB2
+      ElseIf *BB0 And is_hover( *BB0, btn_mouse_x, btn_mouse_y )
+         *btn = *BB0
       EndIf
       
       ; 3. Обновляем состояние Enter / Leave для кнопки
-      If *hoverBTN <> *EnteredButton
-         If *hoverBTN And ( *hoverBTN\mask & #__MASK_Hover )
+      Protected._s_BTN *hoverBTN = EnteredButton(  )
+      If *hoverBTN <> *btn
+         If *hoverBTN And
+            ( *hoverBTN\mask & #__MASK_Hover )
             *hoverBTN\mask &~ #__MASK_Hover
-            If *hoverBTN\ColorState(  ) = #__s_1 : *hoverBTN\ColorState(  ) = #__s_0 : EndIf
+            If *hoverBTN\_ColorState_(  ) = #__s_1 : *hoverBTN\_ColorState_(  ) = #__s_0 : EndIf
             result = #True
          EndIf
          
-         *hoverBTN = *EnteredButton
-         EnteredButton(  ) = *hoverBTN
+         *hoverBTN = *btn
+         EnteredButton(  ) = *btn
          
-         If *hoverBTN And Not ( *hoverBTN\mask & #__MASK_Disabled ) And Not ( *hoverBTN\mask & #__MASK_Hover )
-            *hoverBTN\mask | #__MASK_Hover
-            If *hoverBTN\ColorState(  ) = #__s_0 : *hoverBTN\ColorState(  ) = #__s_1 : EndIf
+         If *btn And
+            Not ( *btn\mask & #__MASK_Disabled ) And 
+            Not ( *btn\mask & #__MASK_Hover )
+            *btn\mask | #__MASK_Hover
+            If *btn\_ColorState_(  ) = #__s_0 : *btn\_ColorState_(  ) = #__s_1 : EndIf
             result = #True
          EndIf
       EndIf
       
       ; 4. Обновляем ховер области перетаскивания заголовка (если мышь не на кнопке окна)
-      If Not *hoverBTN And *this\title
-         If Bool( *this\title\mask & #__MASK_Hover ) <> is_hover( *this\title, CanvasMouseX(  ), CanvasMouseY(  ) )
+      If *this\title And Not *hoverBTN
+         If Bool( *this\title\mask & #__MASK_Hover ) <> is_hover( *this\title, mouse_x, mouse_y )
             *this\title\mask ! #__MASK_Hover
             result = #True
          EndIf
@@ -19937,48 +19893,38 @@ Module widgets
       ProcedureReturn result
    EndProcedure
    
-   Procedure GetAtPoint( *root._s_ROOT, mouse_x.l, mouse_y.l, *startFrom._s_WIDGET = #Null )
-      Protected._s_WIDGET *this, *cur, *Leaved
-      Protected isDraggingMoved = Bool( MouseDrag(  ) And a_index(  ) = #__a_moved And Pressed(  ) )
+   Procedure GetAtPoint( *startFrom._s_WIDGET, mouse_x.l, mouse_y.l )
+      If Not *startFrom : ProcedureReturn 0 : EndIf
+      Protected._s_WIDGET *this, *Leaved
       
-      ; 1. Поиск виджета под курсором по обратной цепочке видимости prev[1] (сверху вниз по Z-порядку)
-      If *root\canvas\enter
-         
-         ; --- Определение начальной точки для обратного прохода ---
-         If *startFrom
-            *cur = *startFrom\prev[1]
-         Else
-            *cur = *root
-            While *cur\next[1] And *cur\next[1]\root = *root
-               *cur = *cur\next[1]
-            Wend
-         EndIf
-         
-         ; --- Основной цикл проверки попадания курсора (без лишних проверок внутри) ---
-         While *cur
-            If is_hover( *cur, mouse_x, mouse_y, [#__c_frame] ) And 
-               is_hover( *cur, mouse_x, mouse_y, [#__c_draw] )
-               *this = *cur
-               Break
-            EndIf
-            *cur = *cur\prev[1]
+      ; --- 1. Определение начальной точки для обратного прохода ---
+      If is_root_( *startFrom )
+         While *startFrom\next[1]
+            *startFrom = *startFrom\next[1]
          Wend
-         
-         ; --- Фильтрация при перетаскивании ---
-         ; Если уперлись в сам перетаскиваемый виджет Pressed() или любого его потомка —
-         ; перезапускаем поиск строго ПОД ним, передав *cur (Pressed) как *startFrom
-         If isDraggingMoved And *this
-            *cur = *this
-            While *cur And *cur <> *root
-               If *cur = Pressed()
-                  ProcedureReturn GetAtPoint( *root, mouse_x, mouse_y, *cur )
-               EndIf
-               *cur = *cur\parent
-            Wend
-         EndIf
-         
+      Else
+         *startFrom = *startFrom\prev[1] ; Начинаем строго ПОД переданным виджетом (защита от зацикливания при рекурсии)
       EndIf
-
+      
+      ; --- Основной цикл проверки попадания курсора (сверху вниз по Z-порядку) ---
+      While *startFrom
+         If is_hover( *startFrom, mouse_x, mouse_y, [#__c_frame] ) And 
+            is_hover( *startFrom, mouse_x, mouse_y, [#__c_draw] )
+            *this = *startFrom
+            Break
+         EndIf
+         *startFrom = *startFrom\prev[1]
+      Wend
+      
+      ; --- Фильтрация при перетаскивании ---
+      Protected isDraggingMoved = Bool( MouseDrag(  ) And a_index(  ) = #__a_moved And Pressed(  ) )
+      If isDraggingMoved And *this
+         ; Если упёрлись в сам Pressed( ) или любого его потомка — перезапускаем поиск строго ПОД ним
+         If *this = Pressed(  ) Or IsChild( *this, Pressed(  ) )
+            ProcedureReturn GetAtPoint( Pressed(  ), mouse_x, mouse_y )
+         EndIf
+      EndIf
+      
       ; 2. Проверка вложенных баров и скроллбаров найденного виджета по приоритету перекрытия
       If *this
          If *this\scroll
@@ -20058,7 +20004,7 @@ Module widgets
             If *hoverBTN
                If *hoverBTN\mask & #__MASK_Hover
                   *hoverBTN\mask &~ #__MASK_Hover
-                  If *hoverBTN\ColorState(  ) = #__s_1 : *hoverBTN\ColorState(  ) = #__s_0 : EndIf
+                  If *hoverBTN\_ColorState_(  ) = #__s_1 : *hoverBTN\_ColorState_(  ) = #__s_0 : EndIf
                   repaint_set( *Leaved )
                EndIf
                *hoverBTN = #Null
@@ -20069,7 +20015,7 @@ Module widgets
             If *Leaved\tab And *Leaved\tab\entered
                If *Leaved\tab\entered\mask & #__MASK_Hover
                   *Leaved\tab\entered\mask &~ #__MASK_Hover
-                  If *Leaved\tab\entered\ColorState(  ) = #__s_1 : *Leaved\tab\entered\ColorState(  ) = #__s_0 : EndIf
+                  If *Leaved\tab\entered\_ColorState_(  ) = #__s_1 : *Leaved\tab\entered\_ColorState_(  ) = #__s_0 : EndIf
                   If *Leaved\type = #__TYPE_PopupBar : *Leaved\tab\entered\checked = 0 : EndIf
                   repaint_set( *Leaved )
                EndIf
@@ -20081,7 +20027,7 @@ Module widgets
                Protected *prevRow._s_ROW = EnteredROW( *Leaved )
                If *prevRow\mask & #__MASK_Hover
                   *prevRow\mask &~ #__MASK_Hover
-                  If *prevRow\ColorState(  ) = #__s_1 : *prevRow\ColorState(  ) = #__s_0 : EndIf
+                  If *prevRow\_ColorState_(  ) = #__s_1 : *prevRow\_ColorState_(  ) = #__s_0 : EndIf
                   repaint_set( *Leaved )
                EndIf
                EnteredROW( *Leaved ) = #Null
@@ -20159,6 +20105,9 @@ Module widgets
       ProcedureReturn *this
    EndProcedure
    
+   ;-
+   ;- EVENTs
+   ;-
    ;-
    ;- EVENTs
    ;-
@@ -20715,7 +20664,7 @@ Module widgets
                      DrawingMode( #PB_2DDrawing_AlphaChannel )
                      
                      If Not Alpha( Point( CanvasMouseX( ) - Entered( )\inner_x( ), CanvasMouseY( ) - Entered( )\inner_y( ) ) )
-                        GetAtPoint( root( ), CanvasMouseX( ), CanvasMouseY( ), Entered( ) );, widget( ) )
+                        GetAtPoint( Entered( ), CanvasMouseX( ), CanvasMouseY( ))
                      EndIf
                      
                      StopDrawing( )
@@ -21371,23 +21320,23 @@ Module widgets
                   ;               If *this\RowFocused( ) <> *this\row\_v_last
                   ;                 ;                 If EnteredROW( *this )
                   ;                 ;                   EnteredROW( *this )\mask &~ #__MASK_Hover
-                  ;                 ;                   EnteredROW( *this )\ColorState( ) = 0
+                  ;                 ;                   EnteredROW( *this )\_ColorState_( ) = 0
                   ;                 ;                 EndIf
                   ;                 ;                 EnteredROW( *this )= *this\row\_v_last
                   ;                 ;                 EnteredROW( *this )\mask | #__MASK_Hover
-                  ;                 ;                 EnteredROW( *this )\ColorState( ) = 1
+                  ;                 ;                 EnteredROW( *this )\_ColorState_( ) = 1
                   ;
                   ;                 If *this\RowFocused( )
                   ;                   ; Debug "scroll v bottom "+ scroll_y +" "+ *this\row\_v_last\rindex +" "+ *this\RowFocused( )\rindex
                   ;                   *this\RowFocused( )\mask &~ #__MASK_Active
-                  ;                   *this\RowFocused( )\ColorState( ) = 0
+                  ;                   *this\RowFocused( )\_ColorState_( ) = 0
                   ;                 EndIf
                   ;
                   ;                 ; edit_sel__( *this, *this\row\_v_last, *this\row\active[1], *this\RowFocused( ), 0, *this\RowFocused( )\txt(0)\len )
                   ;                 *this\RowFocused( ) = *this\row\_v_last
                   ;                 ;*this\RowFocused( ) = SelectElement( *this\row\__s( ), *this\row\_v_last\rindex )
                   ;                 *this\RowFocused( )\mask | #__MASK_Active
-                  ;                 *this\RowFocused( )\ColorState( ) = 1
+                  ;                 *this\RowFocused( )\_ColorState_( ) = 1
                   ;                 repaint_set( *this\RowFocused( ) )
                   ;
                   ;                 Debug *this\RowFocused( )\rindex
@@ -21468,9 +21417,9 @@ Module widgets
                            *this\caret\start = *row\txt(0)\pos
                         Else
                            *this\caret\start - *row\txt(0)\pos
-                           *row\ColorState( )  = #__s_0
+                           *row\_ColorState_( )  = #__s_0
                            *row                = SelectElement( *this\__lines( ), *row\lindex - 1 )
-                           *row\ColorState( )  = #__s_1
+                           *row\_ColorState_( )  = #__s_1
                            *this\caret\start + *row\txt(0)\pos 
                            *this\row\active[0] = *row
                         EndIf
@@ -21503,9 +21452,9 @@ Module widgets
                            *this\caret\start = *row\txt(0)\pos+*row\txt(0)\len
                         Else
                            *this\caret\start - *row\txt(0)\pos
-                           *row\ColorState( )  = #__s_0
+                           *row\_ColorState_( )  = #__s_0
                            *row                = SelectElement( *this\__lines( ), *row\lindex + 1 )
-                           *row\ColorState( )  = #__s_1
+                           *row\_ColorState_( )  = #__s_1
                            *this\caret\start + *row\txt(0)\pos
                            *this\row\active[0] = *row
                         EndIf
@@ -21750,8 +21699,8 @@ Module widgets
                If *hover_line\mask & #__MASK_Hover
                   *hover_line\mask &~ #__MASK_Hover
                   
-                  If *hover_line\ColorState( ) = #__s_1
-                     *hover_line\ColorState( ) = #__s_0
+                  If *hover_line\_ColorState_( ) = #__s_1
+                     *hover_line\_ColorState_( ) = #__s_0
                   EndIf
                   
                   If dragged 
@@ -21786,8 +21735,8 @@ Module widgets
                      *this\row\active[0] = *line
                   EndIf
                   
-                  If *line\ColorState( ) = #__s_0
-                     *line\ColorState( ) = #__s_1
+                  If *line\_ColorState_( ) = #__s_0
+                     *line\_ColorState_( ) = #__s_1
                   EndIf
                EndIf
             EndIf
@@ -21870,8 +21819,8 @@ Module widgets
                         *row_line = @*this\__lines( )
                         *row_line\mask &~ #__MASK_Active
                         
-                        If *row_line\ColorState( ) <> #__s_0
-                           *row_line\ColorState( ) = #__s_0
+                        If *row_line\_ColorState_( ) <> #__s_0
+                           *row_line\_ColorState_( ) = #__s_0
                         EndIf
                      Next
                      PopListPosition( *this\__lines( ) )
@@ -21881,7 +21830,7 @@ Module widgets
                      If *hover_line\mask & #__MASK_Active = 0
                         *hover_line\mask | #__MASK_Active
                      EndIf
-                     *hover_line\ColorState( ) = #__s_2
+                     *hover_line\_ColorState_( ) = #__s_2
                      *this\row\active[0] = *hover_line
                   EndIf
                   
@@ -21938,9 +21887,9 @@ Module widgets
                      ;
                      If Not *this\row\active[1]\mask & #__MASK_Active
                         If *this\row\active[1]\mask & #__MASK_Hover
-                           *this\row\active[1]\ColorState( ) = #__s_1
+                           *this\row\active[1]\_ColorState_( ) = #__s_1
                         Else
-                           *this\row\active[1]\ColorState( ) = #__s_0
+                           *this\row\active[1]\_ColorState_( ) = #__s_0
                         EndIf
                      EndIf
                   EndIf
@@ -22451,12 +22400,12 @@ Module widgets
       Select event
          Case #__EVENT_Down
             If MouseButtons(  ) & #PB_Canvas_LeftButton
-               If *btn And Not ( *btn\mask & #__MASK_Press ) And Not ( *btn\mask & #__MASK_Disabled ) And *btn\ColorState(  ) <> #__s_3
+               If *btn And Not ( *btn\mask & #__MASK_Press ) And Not ( *btn\mask & #__MASK_Disabled ) And *btn\_ColorState_(  ) <> #__s_3
                   *btn\mask | #__MASK_Press
                   PressedButton(  ) = *btn
                   
                   If Not ( *this\type = #__TYPE_Track Or ( *this\type = #__TYPE_Splitter And *btn <> *SB ) )
-                     *btn\ColorState(  ) = #__s_2
+                     *btn\_ColorState_(  ) = #__s_2
                   EndIf
                   
                   ; Обработка кнопок прокрутки бара ( если *bar существует )
@@ -22487,12 +22436,12 @@ Module widgets
             If *pressBTN And ( *pressBTN\mask & #__MASK_Press )
                *pressBTN\mask &~ #__MASK_Press
                
-               If Not ( *pressBTN\mask & #__MASK_Disabled ) And *pressBTN\ColorState(  ) <> #__s_3
-                  If *pressBTN\ColorState(  ) = #__s_2 And Not ( *this\type = #__TYPE_Track Or ( *this\type = #__TYPE_Splitter And *pressBTN <> *SB ) )
+               If Not ( *pressBTN\mask & #__MASK_Disabled ) And *pressBTN\_ColorState_(  ) <> #__s_3
+                  If *pressBTN\_ColorState_(  ) = #__s_2 And Not ( *this\type = #__TYPE_Track Or ( *this\type = #__TYPE_Splitter And *pressBTN <> *SB ) )
                      If *pressBTN\mask & #__MASK_Hover
-                        *pressBTN\ColorState(  ) = #__s_1
+                        *pressBTN\_ColorState_(  ) = #__s_1
                      Else
-                        *pressBTN\ColorState(  ) = #__s_0
+                        *pressBTN\_ColorState_(  ) = #__s_0
                      EndIf
                   EndIf
                   result = #True
@@ -22808,7 +22757,7 @@ Module widgets
                   *tab_pressed = *tab_hovered
                   *this\tab\pressed = *tab_hovered
                   *tab_pressed\mask | #__MASK_Press
-                  *tab_pressed\ColorState(  ) = #__s_2
+                  *tab_pressed\_ColorState_(  ) = #__s_2
                   
                   If *tab_hovered\childrens And *tab_hovered\popupbar
                      isMenuMode ! 1
@@ -22842,7 +22791,7 @@ Module widgets
                
                If *tab_pressed\mask & #__MASK_Press
                   *tab_pressed\mask &~ #__MASK_Press
-                  *tab_pressed\ColorState(  ) = Bool( *tab_pressed\mask & #__MASK_Hover )
+                  *tab_pressed\_ColorState_(  ) = Bool( *tab_pressed\mask & #__MASK_Hover )
                   result = #True
                EndIf
                
@@ -22904,7 +22853,7 @@ Module widgets
                   *tab_pressed = *tab_hovered
                   *this\tab\pressed = *tab_hovered
                   *tab_pressed\mask | #__MASK_Press
-                  *tab_pressed\ColorState(  ) = #__s_2
+                  *tab_pressed\_ColorState_(  ) = #__s_2
                   result = #True
                EndIf
             EndIf
@@ -22915,7 +22864,7 @@ Module widgets
                
                If *tab_pressed\mask & #__MASK_Press
                   *tab_pressed\mask &~ #__MASK_Press
-                  *tab_pressed\ColorState(  ) = Bool( *tab_pressed\mask & #__MASK_Hover )
+                  *tab_pressed\_ColorState_(  ) = Bool( *tab_pressed\mask & #__MASK_Hover )
                   result = #True
                EndIf
                
@@ -22991,8 +22940,8 @@ Module widgets
                      If *hoverTAB\mask & #__MASK_Hover
                         *hoverTAB\mask &~ #__MASK_Hover
                         
-                        If *hoverTAB\ColorState( ) = #__s_1
-                           *hoverTAB\ColorState( ) = #__s_0
+                        If *hoverTAB\_ColorState_( ) = #__s_1
+                           *hoverTAB\_ColorState_( ) = #__s_0
                         EndIf
                         ;
                         If *this\type = #__TYPE_PopupBar 
@@ -23018,8 +22967,8 @@ Module widgets
                         If Not *tab\mask & #__MASK_Hover And Not *tab\mask & #__MASK_Disabled
                            *tab\mask | #__MASK_Hover
                            
-                           If *tab\ColorState( ) = #__s_0
-                              *tab\ColorState( ) = #__s_1
+                           If *tab\_ColorState_( ) = #__s_0
+                              *tab\_ColorState_( ) = #__s_1
                            EndIf
                            ;
                            repaint_set( *this )
@@ -23206,7 +23155,7 @@ Module widgets
                      *hoverTAB\mask & #__MASK_Press = #False
                      *hoverTAB\mask | #__MASK_Press
                      
-                     *hoverTAB\ColorState( ) = #__s_2
+                     *hoverTAB\_ColorState_( ) = #__s_2
                      repaint_set( *this )
                   EndIf
                EndIf
@@ -23251,9 +23200,9 @@ Module widgets
                   *PressedTAB\mask &~ #__MASK_Press 
                   
                   If *PressedTAB\mask & #__MASK_Hover
-                     *PressedTAB\ColorState( ) = #__s_1
+                     *PressedTAB\_ColorState_( ) = #__s_1
                   Else
-                     *PressedTAB\ColorState( ) = #__s_0
+                     *PressedTAB\_ColorState_( ) = #__s_0
                   EndIf
                EndIf
             EndIf
@@ -23395,8 +23344,8 @@ Module widgets
                If *this\parent\Combo( )
                   If *this\parent\Combo( )\mask & #__MASK_Hover
                      *this\parent\Combo( )\mask &~ #__MASK_Hover
-                     If *this\ColorState( ) = 1
-                        *this\ColorState( ) = 0
+                     If *this\_ColorState_( ) = 1
+                        *this\_ColorState_( ) = 0
                      EndIf
                      repaint_set( *this )
                   EndIf
@@ -23408,16 +23357,16 @@ Module widgets
          If is_hover( *this\Combo( ), CanvasMouseX( ), CanvasMouseY( ) )
             If *this\Combo( )\mask & #__MASK_Hover = 0
                *this\Combo( )\mask | #__MASK_Hover
-               If *this\ColorState( ) = 0
-                  *this\ColorState( ) = 1
+               If *this\_ColorState_( ) = 0
+                  *this\_ColorState_( ) = 1
                EndIf
                repaint_set( *this )
             EndIf
          Else
             If *this\Combo( )\mask & #__MASK_Hover
                *this\Combo( )\mask &~ #__MASK_Hover
-               If *this\ColorState( ) = 1
-                  *this\ColorState( ) = 0
+               If *this\_ColorState_( ) = 1
+                  *this\_ColorState_( ) = 0
                EndIf
                repaint_set( *this )
             EndIf
@@ -23500,7 +23449,7 @@ Module widgets
       EndIf
       
       ;      If *this\row And *this\RowFocused( )
-      ;          Debug "set "+*this\RowFocused( )\index +"  " + *this\RowFocused( )\ColorState( ) +" "+ EventString( event )
+      ;          Debug "set "+*this\RowFocused( )\index +"  " + *this\RowFocused( )\_ColorState_( ) +" "+ EventString( event )
       ;       EndIf
       ;
       ;\\
@@ -23565,12 +23514,12 @@ Module widgets
          Select *this\type
             Case #__TYPE_Window
                If event = #__EVENT_Focus
-                  *this\ColorState( ) = #__s_2
+                  *this\_ColorState_( ) = #__s_2
                EndIf
                
                If event = #__EVENT_LostFocus
-                  If *this\ColorState( ) = #__s_2
-                     *this\ColorState( ) = #__s_0
+                  If *this\_ColorState_( ) = #__s_2
+                     *this\_ColorState_( ) = #__s_0
                   EndIf
                EndIf
                
@@ -23580,21 +23529,21 @@ Module widgets
                      Case #__EVENT_MouseEnter
                         If *this\mask & #__MASK_Hover 
                            If *this\mask & #__MASK_Press
-                              *this\ColorState( ) = #__s_2
+                              *this\_ColorState_( ) = #__s_2
                            Else
-                              *this\ColorState( ) = #__s_1
+                              *this\_ColorState_( ) = #__s_1
                            EndIf
                         EndIf
                         
                      Case #__EVENT_MouseLeave
                         ; If Not *this\mask & #__MASK_Press
-                        *this\ColorState( ) = #__s_0
+                        *this\_ColorState_( ) = #__s_0
                         ; EndIf
                         
                      Case #__EVENT_Down
                         If *this\mask & #__MASK_Hover 
                            If MouseButtons( ) & #PB_Canvas_LeftButton
-                              *this\ColorState( ) = #__s_2
+                              *this\_ColorState_( ) = #__s_2
                            EndIf
                            
                            If *this\img[#__IMAGE_Pressed]\imageID
@@ -23605,9 +23554,9 @@ Module widgets
                      Case #__EVENT_Up
                         If MouseButtons( ) & #PB_Canvas_LeftButton
                            If *this\mask & #__MASK_Hover
-                              *this\ColorState( ) = #__s_1
+                              *this\_ColorState_( ) = #__s_1
                            Else
-                              *this\ColorState( ) = #__s_0
+                              *this\_ColorState_( ) = #__s_0
                            EndIf
                         EndIf
                         
@@ -23656,13 +23605,13 @@ Module widgets
                   event = #__EVENT_MouseLeave
                   
                   If MouseEnter( *this, 2 )
-                     If *this\ColorState( ) <> #__s_1
-                        *this\ColorState( ) = #__s_1
+                     If *this\_ColorState_( ) <> #__s_1
+                        *this\_ColorState_( ) = #__s_1
                      EndIf
                      repaint_set( *this )
                   Else
-                     If *this\ColorState( ) <> #__s_0
-                        *this\ColorState( ) = #__s_0
+                     If *this\_ColorState_( ) <> #__s_0
+                        *this\_ColorState_( ) = #__s_0
                      EndIf
                   EndIf
                EndIf
@@ -24025,27 +23974,33 @@ Module widgets
                Close( *this )
             EndIf
          Else
+;             If result = #PB_All
+;                If Not PostQuit( )
+;                   Protected._s_ROOT *next, *curr = *this\root\first
+;                   While *curr 
+;                      *next = *curr\next[2] 
+;                      PostFree( *curr )
+;                      *curr = *next
+;                   Wend
+;                EndIf
+;             Else
+;                PostFree( *this )
+;             EndIf
+            
+            
             If result = #PB_All
                If Not PostQuit( )
-                  ;                   If StartNext( widget( ), *this\root )
-                  ;                      If widget( ) = *this 
-                  ;                        Delete( *this )
-                  ;                      Else
-                  ;                         Post( widget( ), event )
-                  ;                      EndIf
-                  ;                      StopNext( widget( ) )
-                  ;                   EndIf
-                  
-                  ; 1. Сохраняем в локальную переменную
                   Protected._s_ROOT *prev, *r = *this\root\last
                   If *r 
                      While *r 
-                        *prev = *r\prev[2] 
+                       *prev = *r\prev[2] 
+                        ;*prev = *r\next[2] 
                         If *r = *this 
                            PostFree( *this )
                         Else
-                           Post( *r, event )
-                        EndIf
+                         ;  Post( *r, event )
+                         PostFree( *r )
+                          EndIf
                         *r = *prev
                      Wend
                   EndIf
@@ -24423,8 +24378,7 @@ Module widgets
       EndIf
       
       ; 8. Удаляем из карты указателей и освобождаем память
-      Debug ""+ *this\createindex +" "+ FindMapElement( __GUI\ptr( ), Hex(  *this\createindex  )) ; Str( ID( *this\createindex )) ;
-      If ID( *this\createindex ) ; FindMapElement( __GUI\ptr( ), Hex(  *this\createindex  ))
+      If FindMapElement( __GUI\ptr( ), Hex(  *this\createindex  ))
          DeleteMapElement( __GUI\ptr( ))
       EndIf
       FreeStructure( *this )
@@ -24539,7 +24493,7 @@ Module widgets
    EndProcedure
    
    ;-
-   Procedure Open( Window, X.l = 0, Y.l = 0, Width.l = #PB_Ignore, Height.l = #PB_Ignore, title$ = #Null$, Flag.q = #Null, *parentID = #Null, Canvas = #PB_Ignore )
+  Procedure Open( Window, X.l = 0, Y.l = 0, Width.l = #PB_Ignore, Height.l = #PB_Ignore, title$ = #Null$, Flag.q = #Null, *parentID = #Null, Canvas = #PB_Ignore )
       Protected result, w, g, canvasflag = #PB_Canvas_Keyboard, UseGadgetList
       Protected IsWindow.b
       Protected._s_ROOT *root
@@ -24674,11 +24628,9 @@ Module widgets
          *root\window    = *root
          *root\AutoSize = constants::BinaryFlag( Flag, #__FLAG_AutoSize )
          
-         *root\color = colors::_get_colors_( )
-         If constants::BinaryFlag( Flag, #__FLAG_Transparent )
-            *root\color\back = -1
-         EndIf
-         
+         *root\color = GetColors( )
+         initColor( *root, *root\type, Flag )
+     
          *root\img\image = -1
          *root\font      = -1
          SetFont( *root, #PB_Default )
@@ -24770,7 +24722,6 @@ Module widgets
       *this\img\image   = - 1
       *this\flagmask      = Flag
       *this\autosize = constants::BinaryFlag( Flag, #__FLAG_AutoSize )
-      *this\color      = colors::_get_colors_( )
       
       If constants::BinaryFlag( Flag, #__FLAG_Child )
          If *parent And *parent\type = #__TYPE_MDI
@@ -24780,11 +24731,9 @@ Module widgets
          EndIf
       EndIf
       
-      If constants::BinaryFlag( Flag, #__FLAG_Transparent ) 
-         *this\color\back = - 1
-      Else
-         *this\color\back = colors::Extract( *this\color\fore, 0.30, #True ); $FFF9F9F9
-      EndIf
+      *this\color      = GetColors( );GetPalette( *this )
+      
+      InitColor( *this, *this\type, Flag )
       
       ; border frame size
       *this\fs = constants::BinaryFlag( *this\flagmask, #__FLAG_Borderless, #False ) * DPIScaled( fs )
@@ -26116,9 +26065,9 @@ CompilerIf #PB_Compiler_IsMainFile
    
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 19939
-; FirstLine = 19922
-; Folding = --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------f----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+; CursorPosition = 16118
+; FirstLine = 1883
+; Folding = CAAAAAAAAA9e9AAAAAAAAAAAAAAQAAAw---------------------------------HgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwGAAAAADAAAAAAAAgBAAAAAAAAMAAwAAAADAAAAAAADAAAgAADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAUFAAAAAAIAAAAAAAAAAAAAAAQjBDAAAAAAAAIABIAMAgAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwqIAAAoK-wKAAAAAvBA+BAIAAA60onfuj4QCPq+gCUAAAAAAgAAAAAAAAAAAAAAgDMAAAAAAAAAAAAg-----P+--------------fAAAAAAAAAAAAAAAAOAAA5fAAAAAAAAAAAAAAAAA9eAAAAAAAAQBYBAAAAAAAAAAAGAAAAnAAAAABFAgAACAAAAABAAAAAAADAAAAAAAAAAAAAAAAAAAAAAAAAY9AAAAAAAAAAAAAAAAAAAAAAA+---BAAAAAAAAAAgBA+HAAAAAAAAAAAAAAAQFAAEEEACAQRAAAkJAAAAAAAAAAAAAwBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQGEAiQRIkRKAAAAAAAAAAAAAAAAAAMAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAhAAAAAAAQ0-f1B3HhJAADwAAAAAAQAAAAAAAAAAAA9
 ; EnableXP
 ; DPIAware
 ; Executable = widgets-.app.exe

@@ -299,6 +299,19 @@ CompilerIf Not Defined( widgets, #PB_Module )
       Global no_resize_mdi_child 
       
       Global __GUI._s_GUI
+      Global palette_colors._s_COLOR = colors::_get_colors_( )
+      __GUI\color = palette_colors
+      Macro GetColors( _address_=0 )
+          palette_colors
+      EndMacro
+      
+;       Macro SetColors( _address_, _colors_ )
+;          GetPalette2(_address_) = _colors_   ;   \__rows( )
+;       EndMacro
+      
+      Macro GetPalette2( _address_ )
+     _address_\color ;  __GUI\color ; 
+      EndMacro
       Global NewMap fonts._s_FONTS( )
       Global NewList images._s_images( )
       
@@ -407,13 +420,6 @@ CompilerIf Not Defined( widgets, #PB_Module )
       Macro GetItemAddress( _this_ )
          _this_\__rows( )
       EndMacro
-      Macro GetColors( _address_ )
-         _address_\color  ;  \__rows( )
-      EndMacro
-      
-      Macro SetColors( _address_, _colors_ )
-         _address_\color = _colors_   ;   \__rows( )
-      EndMacro
       
       Macro SetBounds( _this_, _mode_ = #__bounds_Parentsize )
          If _mode_ = #__bounds_Parentsize 
@@ -459,7 +465,7 @@ CompilerIf Not Defined( widgets, #PB_Module )
       Macro WidgetChange( ): change: EndMacro        ; temp
       
       ;-
-      Macro ColorState( ): color\state: EndMacro
+      Macro _ColorState_( ): color\state: EndMacro
       Macro MarginLine( ): row\margin: EndMacro ; temp
       
       ;
@@ -506,15 +512,15 @@ CompilerIf Not Defined( widgets, #PB_Module )
       Macro split_2( ) : Gadget[2] : EndMacro ; temp
       
       ;-
-      Macro FirstWidget( ): first: EndMacro
-      Macro LastWidget( ): last: EndMacro
+      Macro FirstWidget( ): First: EndMacro
+      Macro LastWidget( ): Last: EndMacro
       Macro AfterWidget( ): Next[2]: EndMacro
       Macro BeforeWidget( ): prev[2]: EndMacro
       ;    Macro NextRoot( ) : Next[2] : EndMacro
       ;    Macro PrevRoot( ) : prev[2] : EndMacro
       
       ;-
-      Macro Root( ): widgets::__GUI\root: EndMacro
+      Macro root( ): widgets::__GUI\root: EndMacro
       Macro Opened( ): widgets::__GUI\opened: EndMacro ; object list opened container
       Macro Closed( ): widgets::__GUI\closed: EndMacro ; object list opened container
       Macro Sticked( ): widgets::__GUI\sticky\window: EndMacro
@@ -737,18 +743,6 @@ CompilerIf Not Defined( widgets, #PB_Module )
          EndIf
          If _root_\canvas\drawmode & 1<<2
             StartDrawing( CanvasOutput( _root_\canvas\gadget ))
-            ;             ; Box( 0,0, OutputWidth( ), OutputHeight( ), _root_\color\back )
-            ;             CompilerIf #PB_Compiler_OS = #PB_OS_MacOS
-            ;                FillMemory( DrawingBuffer( ), DrawingBufferPitch( ) * OutputHeight( ))
-            ;             CompilerElseIf #PB_Compiler_OS = #PB_OS_Windows
-            ;                If GetWindowColor( _root_\canvas\window ) = - 1
-            ;                   FillMemory( DrawingBuffer( ), DrawingBufferPitch( ) * OutputHeight( ), GetSysColor_(#COLOR_BTNFACE) )
-            ;                Else
-            ;                   FillMemory( DrawingBuffer( ), DrawingBufferPitch( ) * OutputHeight( ), GetWindowColor( _root_\canvas\window ) )
-            ;                EndIf
-            ;             CompilerElse
-            ;                FillMemory( DrawingBuffer( ), DrawingBufferPitch( ) * OutputHeight( ), $f0 )
-            ;             CompilerEndIf
          EndIf
          
          widgets::__GUI\DrawingRoot = _root_
@@ -1005,7 +999,7 @@ CompilerIf Not Defined( widgets, #PB_Module )
       EndMacro
       Macro ChangeCurrentRoot( _canvasID_ )
          If key::GetData(_canvasID_)
-            widgets::Root( ) = key::GetData(_canvasID_)
+            widgets::root( ) = key::GetData(_canvasID_)
          EndIf
       EndMacro
       
@@ -1386,7 +1380,7 @@ CompilerIf Not Defined( widgets, #PB_Module )
       
       Macro draw_image_( _this_, _x_, _y_, _mode_ = )
          ; draw_mode_alpha_( #PB_2DDrawing_Transparent )
-         DrawAlphaImage( _this_\img#_mode_\imageID, _x_ + _this_\img#_mode_\x + _this_\scroll_x( ), _y_ + _this_\img#_mode_\y + _this_\scroll_y( ), _this_\color\ialpha )
+         DrawAlphaImage( _this_\img#_mode_\imageID, _x_ + _this_\img#_mode_\x + _this_\scroll_x( ), _y_ + _this_\img#_mode_\y + _this_\scroll_y( ), GetPalette2( _this_ )\ialpha )
       EndMacro
       
       Macro draw_font( _address_, _text_ptr_, _font_id_ = 0, _update_ = 0, draw_font=0 )
@@ -1489,13 +1483,13 @@ CompilerIf Not Defined( widgets, #PB_Module )
                      _address_\x + ( _address_\width - _address_\arrow\size ) / 2,
                      _address_\y + ( _address_\height - _address_\arrow\size ) / 2, 
                      _address_\arrow\size, _address_\arrow\type, 0,
-                     _address_\color\front[_address_\ColorState( )] & AlphaState(_address_\color\_alpha ) )
+                     GetPalette2(_address_)\front[_address_\_ColorState_( )] & AlphaState(GetPalette2(_address_)\_alpha ) )
       EndMacro
       
       ;-
       Macro __draw_gradient( _vertical_, _address_, _x_,_y_, _state_, _round_ = 0, _alpha_ = 255, _mode_ = )
-         BackColor( _address_\color\fore[_state_] & AlphaState(_address_\color\_alpha ) )
-         FrontColor( _address_\color\back[_state_] & AlphaState(_address_\color\_alpha ) )
+         BackColor( GetPalette2(_address_)\fore[_state_] & AlphaState(GetPalette2(_address_)\_alpha ) )
+         FrontColor( GetPalette2(_address_)\back[_state_] & AlphaState(GetPalette2(_address_)\_alpha ) )
          
          If _vertical_  ; _address_\vertical
             LinearGradient( (_x_+_address_\x#_mode_), (_y_+_address_\y#_mode_), ( (_x_+_address_\x#_mode_) + _address_\width#_mode_ ), (_y_+_address_\y#_mode_) )
@@ -1514,9 +1508,9 @@ CompilerIf Not Defined( widgets, #PB_Module )
       EndMacro
       
       Macro __draw_plus( _address_, _plus_, _size_ = DPIScaled( #__draw_plus_size ))
-         Line(_address_\x + (_address_\width - _size_) / 2, _address_\y + (_address_\height - 1) / 2, _size_, 1, _address_\color\front[_address_\ColorState( )])
+         Line(_address_\x + (_address_\width - _size_) / 2, _address_\y + (_address_\height - 1) / 2, _size_, 1, GetPalette2(_address_)\front[_address_\_ColorState_( )])
          If _plus_
-            Line(_address_\x + (_address_\width - 1) / 2, _address_\y + (_address_\height - _size_) / 2, 1, _size_, _address_\color\front[_address_\ColorState( )])
+            Line(_address_\x + (_address_\width - 1) / 2, _address_\y + (_address_\height - _size_) / 2, 1, _size_, GetPalette2(_address_)\front[_address_\_ColorState_( )])
          EndIf
       EndMacro
       
@@ -1534,14 +1528,14 @@ CompilerIf Not Defined( widgets, #PB_Module )
       
       Macro __draw_box( _address_, _color_type_, _mode_ = )
          draw_roundbox_( _address_\x#_mode_, _address_\y#_mode_, _address_\width#_mode_, _address_\height#_mode_,
-                         _address_\round, _address_\round, _address_\_color_type_[_address_\ColorState( )] & AlphaState(_address_\color\_alpha ) )
+                         _address_\round, _address_\round, _color_type_[_address_\_ColorState_( )] & AlphaState(GetPalette2(_address_)\_alpha ) )
       EndMacro
       
-      Macro __draw_roundbox( _address_, _color_type_ )
-         draw_roundbox_( _address_\x, _address_\y, _address_\width, _address_\height, _address_\round, _address_\round, _address_\_color_type_[_address_\ColorState( )] & AlphaState(_address_\color\_alpha ) )
-         draw_roundbox_( _address_\x, _address_\y + 1, _address_\width, _address_\height - 2, _address_\round, _address_\round, _address_\_color_type_[_address_\ColorState( )] & AlphaState(_address_\color\_alpha ) )
-         draw_roundbox_( _address_\x + 1, _address_\y, _address_\width - 2, _address_\height, _address_\round, _address_\round, _address_\_color_type_[_address_\ColorState( )] & AlphaState(_address_\color\_alpha ) )
-      EndMacro
+;       Macro __draw_roundbox( _address_, _color_type_ )
+;          draw_roundbox_( _address_\x, _address_\y, _address_\width, _address_\height, _address_\round, _address_\round, _address_\_color_type_[_address_\_ColorState_( )] & AlphaState(GetPalette2(_address_)\_alpha ) )
+;          draw_roundbox_( _address_\x, _address_\y + 1, _address_\width, _address_\height - 2, _address_\round, _address_\round, _address_\_color_type_[_address_\_ColorState_( )] & AlphaState(GetPalette2(_address_)\_alpha ) )
+;          draw_roundbox_( _address_\x + 1, _address_\y, _address_\width - 2, _address_\height, _address_\round, _address_\round, _address_\_color_type_[_address_\_ColorState_( )] & AlphaState(GetPalette2(_address_)\_alpha ) )
+;       EndMacro
       
       
       ;-
@@ -1630,23 +1624,21 @@ CompilerIf Not Defined( widgets, #PB_Module )
       Macro __draw_bar_BTNs( _this_ )
          ; background buttons draw
          If Not _this_\bar\BTN[1]\mask & #__MASK_hidden
-            If _this_\bar\BTN[1]\color\fore <> - 1
+            If _this_\mask & #__MASK_Gradient
                draw_mode_alpha_( #PB_2DDrawing_Gradient )
-               __draw_gradient(_this_\bar\vertical, _this_\bar\BTN[1], 0,0, _this_\bar\BTN[1]\ColorState( ))
+               __draw_gradient(_this_\bar\vertical, _this_\bar\BTN[1], 0,0, _this_\bar\BTN[1]\_ColorState_( ))
             Else
                draw_mode_alpha_( #PB_2DDrawing_Default )
-               __draw_box(_this_\bar\BTN[1], color\back)
-               ; draw_roundbox_( _this_\bar\BTN[1]\x, _this_\bar\BTN[1]\y, _this_\bar\BTN[1]\width, _this_\bar\BTN[1]\height, _this_\bar\BTN[1]\round, _this_\bar\BTN[1]\round, _this_\bar\BTN[1]\color\frame[_this_\bar\BTN[1]\ColorState( )] & $FFFFFF | _this_\bar\BTN[1]\AlphaState24( ) )
+               __draw_box(_this_\bar\BTN[1], GetPalette2(_this_\bar\BTN[1])\back)
             EndIf
          EndIf
          If Not _this_\bar\BTN[2]\mask & #__MASK_hidden
-            If _this_\bar\BTN[2]\color\fore <> - 1
+            If _this_\mask & #__MASK_Gradient
                draw_mode_alpha_( #PB_2DDrawing_Gradient )
-               __draw_gradient(_this_\bar\vertical, _this_\bar\BTN[2], 0,0, _this_\bar\BTN[2]\ColorState( ))
+               __draw_gradient(_this_\bar\vertical, _this_\bar\BTN[2], 0,0, _this_\bar\BTN[2]\_ColorState_( ))
             Else
                draw_mode_alpha_( #PB_2DDrawing_Default )
-               __draw_box(_this_\bar\BTN[2], color\back)
-               ; draw_roundbox_( _this_\bar\BTN[2]\x, _this_\bar\BTN[2]\y, _this_\bar\BTN[2]\width, _this_\bar\BTN[2]\height, _this_\bar\BTN[2]\round, _this_\bar\BTN[2]\round, _this_\bar\BTN[2]\color\frame[_this_\bar\BTN[2]\ColorState( )] & $FFFFFF | _this_\bar\BTN[2]\AlphaState24( ) )
+               __draw_box(_this_\bar\BTN[2], GetPalette2(_this_\bar\BTN[2])\back)
             EndIf
          EndIf
          
@@ -1656,15 +1648,15 @@ CompilerIf Not Defined( widgets, #PB_Module )
          If _this_\type = #__type_Scroll
             If _this_\bar\vertical
                If (_this_\bar\page\len + Bool(_this_\round ) * (_this_\frame_width( ) / 4 )) = _this_\frame_height( )
-                  Line(_this_\frame_x( ), _this_\frame_y( ), 1, _this_\bar\page\len + 1, _this_\color\front & AlphaState( _this_\color\_alpha ) ) ; $FF000000 ) ;
+                  Line(_this_\frame_x( ), _this_\frame_y( ), 1, _this_\bar\page\len + 1, GetPalette2( _this_ )\front & AlphaState( GetPalette2( _this_ )\_alpha ) ) ; $FF000000 ) ;
                Else
-                  Line(_this_\frame_x( ), _this_\frame_y( ) + _this_\bar\BTN[1]\round, 1, _this_\frame_height( ) - _this_\bar\BTN[1]\round - _this_\bar\BTN[2]\round, _this_\color\front & AlphaState( _this_\color\_alpha ) ) ; $FF000000 ) ;
+                  Line(_this_\frame_x( ), _this_\frame_y( ) + _this_\bar\BTN[1]\round, 1, _this_\frame_height( ) - _this_\bar\BTN[1]\round - _this_\bar\BTN[2]\round, GetPalette2( _this_ )\front & AlphaState( GetPalette2( _this_ )\_alpha ) ) ; $FF000000 ) ;
                EndIf
             Else
                If (_this_\bar\page\len + Bool(_this_\round ) * (_this_\frame_height( ) / 4 )) = _this_\frame_width( )
-                  Line(_this_\frame_x( ), _this_\frame_y( ), _this_\bar\page\len + 1, 1, _this_\color\front & AlphaState( _this_\color\_alpha ) ) ; $FF0000ff ) ;
+                  Line(_this_\frame_x( ), _this_\frame_y( ), _this_\bar\page\len + 1, 1, GetPalette2( _this_ )\front & AlphaState( GetPalette2( _this_ )\_alpha ) ) ; $FF0000ff ) ;
                Else
-                  Line(_this_\frame_x( ) + _this_\bar\BTN[1]\round, _this_\frame_y( ), _this_\frame_width( ) - _this_\bar\BTN[1]\round - _this_\bar\BTN[2]\round, 1, _this_\color\front & AlphaState( _this_\color\_alpha ) ) ; $FF000000 ) ;
+                  Line(_this_\frame_x( ) + _this_\bar\BTN[1]\round, _this_\frame_y( ), _this_\frame_width( ) - _this_\bar\BTN[1]\round - _this_\bar\BTN[2]\round, 1, GetPalette2( _this_ )\front & AlphaState( GetPalette2( _this_ )\_alpha ) ) ; $FF000000 ) ;
                EndIf
             EndIf
          EndIf
@@ -1678,8 +1670,7 @@ CompilerIf Not Defined( widgets, #PB_Module )
                   __draw_arrows( _this_\bar\BTN[1], Bool(_this_\bar\vertical ) + (Bool(_this_\type <> #__type_Scroll)*2)+1)
                EndIf
             EndIf
-            __draw_box(_this_\bar\BTN[1], color\frame)
-            ; draw_roundbox_( _this_\bar\BTN[1]\x, _this_\bar\BTN[1]\y, _this_\bar\BTN[1]\width, _this_\bar\BTN[1]\height, _this_\bar\BTN[1]\round, _this_\bar\BTN[1]\round, _this_\bar\BTN[1]\color\frame[_this_\bar\BTN[1]\ColorState( )] & $FFFFFF | _this_\bar\BTN[1]\AlphaState24( ) )
+            __draw_box(_this_\bar\BTN[1], GetPalette2(_this_\bar\BTN[1])\frame)
          EndIf
          If Not _this_\bar\BTN[2]\mask & #__MASK_hidden
             If _this_\bar\BTN[2]\arrow\size
@@ -1689,12 +1680,11 @@ CompilerIf Not Defined( widgets, #PB_Module )
                   __draw_arrows( _this_\bar\BTN[2], Bool(_this_\bar\vertical ) + (Bool(_this_\type = #__type_Scroll)*2)+1 )
                EndIf
             EndIf
-            __draw_box(_this_\bar\BTN[2], color\frame)
-            ; draw_roundbox_( _this_\bar\BTN[2]\x, _this_\bar\BTN[2]\y, _this_\bar\BTN[2]\width, _this_\bar\BTN[2]\height, _this_\bar\BTN[2]\round, _this_\bar\BTN[2]\round, _this_\bar\BTN[2]\color\frame[_this_\bar\BTN[2]\ColorState( )] & $FFFFFF | _this_\bar\BTN[2]\AlphaState24( ) )
-         EndIf
+            __draw_box(_this_\bar\BTN[2], GetPalette2(_this_\bar\BTN[2])\frame)
+          EndIf
       EndMacro     
       
-      ;-  
+     ;-  
       ;-\\  DECLARE_globals
       ;-  
       
@@ -1715,7 +1705,7 @@ CompilerIf Not Defined( widgets, #PB_Module )
       Declare   make_area_max( *this, X.l, Y.l, Width.l, Height.l )
       Declare   make_area_size( *this, X.l, Y.l, Width.l, Height.l )
       
-      Declare   GetAtPoint(*root._s_ROOT, mouse_x.l, mouse_y.l, *startFrom._s_WIDGET = #Null)
+      Declare   GetAtPoint(*startFrom._s_WIDGET, mouse_x.l, mouse_y.l)
       Declare.i Sticky( *window = #PB_Default, state.b = #PB_Default )
       
       Declare$  PBEventString( event.i )
@@ -1839,7 +1829,7 @@ CompilerIf Not Defined( widgets, #PB_Module )
       
       Declare.i GetFontColor( *this )
       Declare   SetFontColor( *this, color.i )
-      
+      Declare.i GetPalette( *this._s_WIDGET )
       Declare   SetBackgroundColor( *this, color.i )
       Declare.i GetColor( *this, ColorType.l, ColorState.a = 0 )
       Declare.l SetColor( *this, ColorType.l, color.i, ColorState.b = 0 )
@@ -1968,8 +1958,8 @@ CompilerIf Not Defined( DD, #PB_Module )
    XIncludeFile "include/DD.pbi"
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 1751
-; FirstLine = 1719
-; Folding = ------------------6---------------------
+; CursorPosition = 312
+; FirstLine = 297
+; Folding = ----------------------------------------
 ; EnableXP
 ; DPIAware
