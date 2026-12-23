@@ -473,7 +473,7 @@ CompilerIf #PB_Compiler_IsMainFile
                         img = CreateImage(#PB_Any, EventWidget( )\__rows( )\txt(0)\width, EventWidget( )\__rows( )\txt(0)\height, 32, #PB_Image_Transparent )
                         StartDrawing(ImageOutput(img))
                         DrawingMode( #PB_2DDrawing_AllChannels)
-                        DrawText(0, 0, EventWidget( )\__rows( )\txt(0)\text, $ff000000)
+                        DrawText(0, 0, EventWidget( )\__rows( )\txt(0)\str, $ff000000)
                         StopDrawing()
                         
                         If IsImage(img)
@@ -697,7 +697,7 @@ CompilerIf #PB_Compiler_IsMainFile
                      ;ClearDebugOutput()
                      Define *this._s_widget = GADGET_TargetItem
                      ForEach *this\__rows( )
-                        Debug ""+ *this\__rows( )\index +" "+ ListIndex(*this\__rows( )) +" "+ *this\__rows( )\txt(0)\text +""
+                        Debug ""+ *this\__rows( )\index +" "+ ListIndex(*this\__rows( )) +" "+ *this\__rows( )\txt(0)\str +""
                      Next
                   EndIf
                   

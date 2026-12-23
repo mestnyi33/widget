@@ -424,6 +424,10 @@ Procedure   SetFlag_( *this._s_WIDGET, flags.q )
    Flag( *this, flags, 1 )
 EndProcedure
 
+Procedure IsDark( )
+   ProcedureReturn 1
+EndProcedure
+
 ;-
 Declare   Properties_Events( )
 Declare   PropertiesButton_Events( )
@@ -695,17 +699,17 @@ Procedure   PropertiesButton_ChangeItemState( *this._s_WIDGET, Item.l, State.b )
    If ListSize( *this\__rows( ))
       PushListPosition( *this\__rows( ))
       If SelectElement( *this\__rows( ), item )
-         If *this\__rows( )\ColorState( ) <> state
+         If *this\__rows( )\_ColorState_( ) <> state
             If state = #__s_2
                If *this\RowFocused( )
                   *this\RowFocused( )\focus = 0
-                  *this\RowFocused( )\ColorState( ) = 0
+                  *this\RowFocused( )\_ColorState_( ) = 0
                EndIf
                *this\RowFocused( ) = *this\__rows( )
                *this\RowFocused( )\focus = state
             EndIf
             
-            *this\__rows( )\ColorState( ) = state
+            *this\__rows( )\_ColorState_( ) = state
          EndIf
       EndIf
       PopListPosition( *this\__rows( ) )
@@ -1012,10 +1016,10 @@ Procedure   Properties_Status( *splitter._s_WIDGET, *this._s_WIDGET, item )
    If MouseDrag( )
       If *this\RowFocused( ) = *row 
          *row\focus = 1
-         *row\ColorState( ) = #__s_2
+         *row\_ColorState_( ) = #__s_2
       Else
          *row\focus = 0
-         *row\ColorState( ) = #__s_0
+         *row\_ColorState_( ) = #__s_0
       EndIf
       ProcedureReturn
    EndIf
@@ -1026,11 +1030,11 @@ Procedure   Properties_Status( *splitter._s_WIDGET, *this._s_WIDGET, item )
       Select *this
          Case *g1 
             If GetState( *g2 ) <> *row\index
-               PropertiesButton_ChangeItemState( *g2, *row\index, *row\ColorState( ))
+               PropertiesButton_ChangeItemState( *g2, *row\index, *row\_ColorState_( ))
             EndIf
          Case *g2 
             If GetState( *g1 ) <> *row\index
-               PropertiesButton_ChangeItemState( *g1, *row\index, *row\ColorState( ))
+               PropertiesButton_ChangeItemState( *g1, *row\index, *row\_ColorState_( ))
             EndIf   
       EndSelect
       
@@ -1039,13 +1043,13 @@ Procedure   Properties_Status( *splitter._s_WIDGET, *this._s_WIDGET, item )
          Case *g1 
             If *g2\RowFocused( )
                item = *g2\RowFocused( )\index
-               state = *g2\RowFocused( )\ColorState( ) 
+               state = *g2\RowFocused( )\_ColorState_( ) 
             EndIf
             
          Case *g2 
             If *g1\RowFocused( )
                item = *g1\RowFocused( )\index
-               state = *g1\RowFocused( )\ColorState( ) 
+               state = *g1\RowFocused( )\_ColorState_( ) 
             EndIf
       EndSelect
       
@@ -1054,7 +1058,7 @@ Procedure   Properties_Status( *splitter._s_WIDGET, *this._s_WIDGET, item )
       EndIf
       
       *row\focus = 0
-      *row\ColorState( ) = #__s_0
+      *row\_ColorState_( ) = #__s_0
    EndIf
    
 EndProcedure
@@ -1240,8 +1244,8 @@ Procedure   Properties_Events( )
                EndIf
                ;
                If *g\RowFocused( )
-                  If *g\RowFocused( )\ColorState( ) = #__s_3
-                     *g\RowFocused( )\ColorState( ) = #__s_2
+                  If *g\RowFocused( )\_ColorState_( ) = #__s_3
+                     *g\RowFocused( )\_ColorState_( ) = #__s_2
                   EndIf
                EndIf
             EndIf
@@ -1712,7 +1716,7 @@ Procedure new_widget_create( *parent._s_widget, type$, X.l,Y.l, Width.l=#PB_Igno
                ;                If Not flag & #__FLAG_NoFocus 
                ;                   a_set(*new, #__a_full, (14))
                ;                EndIf
-               SetBackColor( *new, $FFECECEC )
+               If Not IsDark( ) : SetBackColor( *new, $FFECECEC ) : EndIf
                ;
                Properties_Updates( *new, "Resize" )
                Bind( *new, @new_widget_events( ) )
@@ -3047,12 +3051,12 @@ Procedure   ide_open( X=50,Y=75,Width=1000,Height=700 )
    AddItem( ide_design_PANEL, -1, lng(#lng_FORM$) )
    ide_design_MDI = MDI( 0,0,0,0, #__FLAG_AutoSize|#__FLAG_BorderLess ) : SetClass(ide_design_MDI, "ide_design_MDI" ) ;: SetFrame(ide_design_MDI, 10)
    EnableDrop( ide_design_MDI, #PB_Drop_Private, #PB_Drag_Copy, #_DD_CreateNew|#_DD_reParent|#_DD_CreateCopy|#_DD_Group )
-   SetColor( ide_design_MDI, #PB_Gadget_BackColor, $FFD3D3D3 )
+   If Not IsDark( ) : SetColor( ide_design_MDI, #PB_Gadget_BackColor, $FFD3D3D3 ) : EndIf
    a_init( ide_design_MDI);, 0 )
    
    AddItem( ide_design_PANEL, -1, lng(#lng_CODE$) )
    ide_design_CODE = Editor( 0,0,0,0, #__FLAG_AutoSize|#__FLAG_BorderLess ) : SetClass(ide_design_CODE, "ide_design_CODE" ) ; bug then move anchors window
-   SetBackColor( ide_design_CODE, $FFDCF9F6)
+    If Not IsDark( ) : SetBackColor( ide_design_CODE, $FFDCF9F6) : EndIf
    
    AddItem( ide_design_PANEL, -1, "V-"+lng(#lng_CODE$) )
    
@@ -3295,7 +3299,7 @@ CompilerIf #PB_Compiler_IsMainFile
    ide_open( )
    
    ;\\
-   currentFONT = GetFont( Root( ))
+   currentFONT = GetFont( root( ))
    AddFont( Str(currentFONT), "Courier", 9, 0 )
    
    ;\\
@@ -3378,9 +3382,9 @@ DataSection
    image_group_height:     : IncludeBinary "group/group_height.png"
 EndDataSection
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 216
-; FirstLine = 210
-; Folding = ------------------------------------------------------------------
+; CursorPosition = 1247
+; FirstLine = 1227
+; Folding = -------------------------------------------------------------------
 ; EnableXP
 ; DPIAware
 ; Executable = ..\..\2_621.exe

@@ -40,11 +40,12 @@ CompilerIf Not Defined(Structures, #PB_Module)
          fore.l[4]
          back.l[4]
          Frame.l[4]
-         state.b ; default=0; entered=1; selected=2; disabled=3;
+        ; state.b ; default=0; entered=1; selected=2; disabled=3;
          StructureUnion
             ialpha.a
             _alpha.a
          EndStructureUnion
+         dark.b
       EndStructure
       ;--     D&D
       Structure _s_DROP
@@ -97,6 +98,8 @@ CompilerIf Not Defined(Structures, #PB_Module)
       ;--     BUTTONS
       Structure _s_BTN Extends _s_BOX
          color._s_color
+         colorstate.b
+         
          arrow._s_arrow
          Type.l       
       EndStructure
@@ -233,6 +236,8 @@ CompilerIf Not Defined(Structures, #PB_Module)
       ;;--    margin
       Structure _s_margin Extends _s_COORDINATE
          color._s_color
+         colorstate.b
+         
          Hide.b
       EndStructure
       
@@ -303,6 +308,7 @@ CompilerIf Not Defined(Structures, #PB_Module)
          Array txt._s_TXT(0)       ; Динамический массив ячеек данных
          img._s_IMG
          color._s_color
+         colorstate.b
          
          *parent._s_ROW
          *data  ; set/get item data
@@ -334,6 +340,8 @@ CompilerIf Not Defined(Structures, #PB_Module)
          childrens.w ; Row( )\ ; rows( )\ ; row\
          *popupbar._s_WIDGET
          color._s_color
+         colorstate.b
+         
       EndStructure
       Structure _s_TABS
          page.l ; Активная страница
@@ -473,6 +481,8 @@ CompilerIf Not Defined(Structures, #PB_Module)
          txt._s_TXT
          img._s_IMG
          color._s_color
+         colorstate.b
+         
       EndStructure
       
 ;       ;--     POPUP
@@ -583,8 +593,9 @@ CompilerIf Not Defined(Structures, #PB_Module)
          Scroll._s_SCROLL            ; vertical & horizontal scrollbars
          
          
-         color._s_COLOR
-         padding._s_POINT
+         *color._s_COLOR
+        colorstate.b
+          padding._s_POINT
          edit._s_STRINFO[3]
          txt._s_TXT
          img._s_IMG[4]
@@ -706,7 +717,7 @@ CompilerIf Not Defined(Structures, #PB_Module)
       ;--     GUI
       Structure _s_GUI
          fontID.i                         ; current drawing fontID
-                                              ;
+         *color._s_COLOR                            ;
          *drawingroot._s_ROOT
          *root._s_ROOT                 ; enumerate root
          *widget._s_WIDGET             ; enumerate widget
@@ -729,8 +740,8 @@ CompilerIf Not Defined(Structures, #PB_Module)
    EndModule
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 338
-; FirstLine = 325
+; CursorPosition = 719
+; FirstLine = 700
 ; Folding = --------f+-
 ; Optimizer
 ; EnableXP

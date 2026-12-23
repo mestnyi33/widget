@@ -354,7 +354,7 @@
        ;#__maskflag_wordwrap  = 1 << 29
       ;#__maskflag_tokken    = 1 << 28
       #__MASK_UpdateTotalSize = 1<<26
-      
+      #__MASK_Transparent = 1<<28
        
       
       
@@ -672,8 +672,8 @@
       EndDeclareModule : Module Constants : EndModule
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 469
-; FirstLine = 460
+; CursorPosition = 356
+; FirstLine = 339
 ; Folding = ----
 ; Optimizer
 ; EnableXP

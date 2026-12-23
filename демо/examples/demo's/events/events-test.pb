@@ -1,4 +1,4 @@
-#ide_path = "../../../"
+п»ї#ide_path = "../../../"
 ;
 EnableExplicit
 ;
@@ -258,10 +258,18 @@ Procedure   PropertiesButton_Events( )
    Protected __item = WidgetEventItem( )
    Protected __data = WidgetEventData( )
    
-   Protected *splitter._s_WIDGET = GetParent( *g )
+   Protected *splitter._s_WIDGET = GetParent( *g\parent )
    Protected *first._s_WIDGET = GetAttribute(*splitter, #PB_Splitter_FirstGadget)
    Protected *second._s_WIDGET = GetAttribute(*splitter, #PB_Splitter_SecondGadget)
    
+   If Not *first 
+      Debug "not *first"
+     ProcedureReturn 0
+    EndIf
+   If Not *second 
+      Debug "not *second"
+      ProcedureReturn 0
+   EndIf
    ; Debug ""+widget::EventString(__event) +" "+ widget::GetClass( *g) +" "+ GetData(*g)
    
    If Not a_focused( )
@@ -315,6 +323,7 @@ EndProcedure
 
 ;-
 Procedure   PropertiesItems_StatusChange( *this._s_WIDGET, item, state )
+   ProcedureReturn
    Protected._s_ROW *item = ItemID( *this, item )
    If *item 
       *item\ColorState( ) = state
@@ -347,7 +356,7 @@ Procedure   PropertiesItems_Events( )
          
       Case #__event_LostFocus
          If PropertiesButton_Get( ) = GetActive( )
-            Debug "wy"
+            Debug "wy?"
          EndIf
          
       Case #__event_Down
@@ -358,7 +367,7 @@ Procedure   PropertiesItems_Events( )
             
             ;
             If SetActive( PropertiesButton_Get( ) ) 
-               Debug "wyy"
+               Debug "wyy?"
             EndIf
          EndIf
          
@@ -494,7 +503,7 @@ Procedure   Properties_Create( X,Y,Width,Height, Flag=0 )
    *splitter\bar\btn\size = DPIScaled(1)
    *splitter\bar\btn\size + Bool( *splitter\bar\btn\size % 2 )
    *Splitter\bar\btn\round = 0;  DPIScaled(1)
-   SetState(*splitter, DPIScaled(position) ) ; похоже ошибка DPI
+   SetState(*splitter, DPIScaled(position) ) ; ГЇГ®ГµГ®Г¦ГҐ Г®ГёГЁГЎГЄГ  DPI
    
    ;
    SetClass(*first\scroll\v, "first_v")
@@ -517,7 +526,7 @@ Procedure   Properties_Create( X,Y,Width,Height, Flag=0 )
    Bind(*first, @PropertiesItems_Events( ))
    Bind(*second, @PropertiesItems_Events( ))
    
-   ; draw и resize отдельно надо включать пока поэтому вот так
+   ; draw ГЁ resize Г®ГІГ¤ГҐГ«ГјГ­Г® Г­Г Г¤Г® ГўГЄГ«ГѕГ·Г ГІГј ГЇГ®ГЄГ  ГЇГ®ГЅГІГ®Г¬Гі ГўГ®ГІ ГІГ ГЄ
    Bind(*second, @PropertiesItems_Events( ), #__event_Resize)
    Bind(*second, @PropertiesItems_Events( ), #__event_Draw)
    ProcedureReturn *splitter
@@ -585,8 +594,8 @@ CompilerIf #PB_Compiler_IsMainFile
    WaitClose( )
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 494
-; FirstLine = 489
+; CursorPosition = 264
+; FirstLine = 254
 ; Folding = ----------
 ; EnableXP
 ; DPIAware

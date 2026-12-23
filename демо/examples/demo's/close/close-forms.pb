@@ -15,7 +15,6 @@ CompilerIf #PB_Compiler_IsMainFile
    EndProcedure
    
    Procedure.s GetText1( *this._s_WIDGET );, column.l = 0 )
-      Debug *this\txt\str
       ProcedureReturn *this\txt\str
    EndProcedure
    
@@ -23,8 +22,8 @@ CompilerIf #PB_Compiler_IsMainFile
    Procedure CallBack( )
       Select WidgetEvent( )
          Case #__event_leftclick
-            Debug EventWidget()\txt\str
-            Debug GetText1( EventWidget())
+            ;Debug EventWidget()\txt\str
+            ;Debug GetText1( EventWidget())
      
             Select GetText( EventWidget())
                Case "window_0_close" 
@@ -70,9 +69,15 @@ CompilerIf #PB_Compiler_IsMainFile
             EndIf
             
          Case #__event_free
-            Debug "    do free - [" + EventWidget( )\class +"]"
+            Select GetText( EventWidget())
+               Case "window_0_close" 
+               Case "window_1_close" 
+                  ProcedureReturn 0
+               Case "window_2_close" 
+            EndSelect
             
-            ;\\ to send not free
+             Debug "    do free - [" + EventWidget( )\class +"]"
+           ;\\ to send not free
             If is_root_(EventWidget( ))
              ;  ProcedureReturn 0
             EndIf
@@ -111,8 +116,8 @@ CompilerIf #PB_Compiler_IsMainFile
    EndIf
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 20
-; FirstLine = 7
+; CursorPosition = 79
+; FirstLine = 64
 ; Folding = ---
 ; EnableXP
 ; DPIAware

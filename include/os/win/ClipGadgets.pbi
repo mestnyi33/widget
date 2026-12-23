@@ -1,6 +1,6 @@
 ﻿CompilerIf #PB_Compiler_IsMainFile
   EnableExplicit
-  XIncludeFile "id.pbi"
+  XIncludeFile "../id.pbi"
 CompilerEndIf
 
 Procedure GadgetsClipCallBack( GadgetID, lParam )
@@ -17,12 +17,12 @@ Procedure GadgetsClipCallBack( GadgetID, lParam )
       If IsGadget( Gadget ) 
         Select GadgetType( Gadget )
           Case #PB_GadgetType_Spin
-            Protected SpinNext = GetWindow_( GadgetID( gadget ), #GW_HWNDNEXT )
+            Protected SpinNext = GetWindow_( GadgetID( Gadget ), #GW_HWNDNEXT )
             SetWindowLongPtr_( SpinNext, #GWL_STYLE, GetWindowLongPtr_( SpinNext, #GWL_STYLE ) | #WS_CLIPSIBLINGS | #WS_CLIPCHILDREN )
             SetWindowPos_( SpinNext, #GW_HWNDFIRST, 0,0,0,0, #SWP_NOMOVE|#SWP_NOSIZE )
             
           Case #PB_GadgetType_Panel
-           SetWindowLongPtr_( GadgetID( gadget ), #GWL_EXSTYLE, GetWindowLongPtr_( GadgetID( gadget ), #GWL_EXSTYLE ) | #WS_EX_COMPOSITED )
+           SetWindowLongPtr_( GadgetID( Gadget ), #GWL_EXSTYLE, GetWindowLongPtr_( GadgetID( Gadget ), #GWL_EXSTYLE ) | #WS_EX_COMPOSITED )
          Case #PB_GadgetType_ComboBox
             Protected Height = GadgetHeight( Gadget )
             
@@ -58,7 +58,7 @@ Procedure GadgetsClipCallBack( GadgetID, lParam )
     
   EndIf
   
-  ProcedureReturn GadgetID
+  ProcedureReturn #True
 EndProcedure
 Procedure ClipGadgets( WindowID )
   CompilerIf #PB_Compiler_OS = #PB_OS_Windows
@@ -130,7 +130,8 @@ CompilerIf #PB_Compiler_IsMainFile = 1
   Repeat:Until WaitWindowEvent()=#PB_Event_CloseWindow
 CompilerEndIf
 
-; IDE Options = PureBasic 5.73 LTS (MacOS X - x64)
-; CursorPosition = 4
+; IDE Options = PureBasic 6.40 (Windows - x64)
+; CursorPosition = 60
+; FirstLine = 48
 ; Folding = -4+
 ; EnableXP

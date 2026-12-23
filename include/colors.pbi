@@ -5,10 +5,10 @@ CompilerIf #PB_Compiler_IsMainFile
    CompilerEndIf
 CompilerEndIf
 ;
+
 DeclareModule colors
-   ;    Светлая тема (Light) 
-   ;    Тёмная тема (Dark).
    Structure _s_PALETTE 
+      isdark.b ; #False = активна светлая тема, #True = активна тёмная тема
       light.structures::_s_color
       dark.structures::_s_color
       black.structures::_s_color
@@ -23,282 +23,195 @@ DeclareModule colors
    Macro _get_colors_( ) 
       colors::PALETTE\light
    EndMacro
-   Declare  Init()
-   Declare.l Extract(SourceColor.l, Factor.f, MakeLight.b = #True)
+   
+   Declare   Init()
+    ; В DeclareModule colors:
+Declare.i GetPalette(DarkMode.b = -1)
+
+Declare.l Extract(SourceColor.l, Factor.f, MakeLight.b = #True)
+   Declare   BuildTheme(*C.structures::_s_color, BaseBack.l, AccentColor.l = 0)
 EndDeclareModule
 
 Module colors
-   Procedure Init()
-      Protected i 
-      With PALETTE                        
-         \Light\_alpha = 255
-         \green\_alpha = 255
-         \red\_alpha = 255
-         \blue\_alpha = 255
-         \gray\_alpha = 255
-         \black\_alpha = 255
-         
-         ; Светлая тема (Light) 
-         ; Цвета по умолчанию
-         \Light\front[0] = $ff2C2C2C ; $ff000001
-         \Light\back[0] = $ffE2E2E2
-         \Light\fore[0] = colors::Extract(\Light\back[0], 0.75, #True ) ; $ffF8F8F8
-         \Light\frame[0] = $DE777D7E
-         ; Debug Hex(colors::Extract(\Light\back[0], 0.75, #True ) , #PB_Long) 
-         
-         ; Цвета если мышь на виджете
-         \Light\front[1] = $ff000000
-         \Light\fore[1] = $FFFAF8F8
-         \Light\back[1] = $ffFCEADA
-         \Light\frame[1] = $ffFFC288
-         
-         ; Цвета если нажали на виджет
-         \Light\front[2] = $FFFEFEFE
-         \Light\fore[2] = $FFE9BA81
-         \Light\back[2] = $FFE89C3D
-         \Light\frame[2] = $FFDC9338
-         
-         ; Цвета если отключили виджет
-         \Light\front[3] = $FFBABABA
-         \Light\fore[3] = $FFF6F6F6 
-         \Light\back[3] = $FFE2E2E2
-         \Light\frame[3] = $FFCECECE
-         
-         ;- Dark - (Правильная темная тема с оранжевым акцентом)
-         ; Цвета по умолчанию (Спокойный благородный темный стиль)
-         i=0
-         \Dark\front[i] = $FFF8F8F8   ; Белый текст
-         \Dark\fore[i]  = $FF2A2A2A   ; Темное тело виджета
-         \Dark\back[i]  = $FF1E1E1E   ; Глубокий фон
-         \Dark\frame[i] = $FF454545   ; Аккуратная рамка
-         
-         ; Цвета если мышь на виджете (Появляется мягкий оранжевый акцент)
-         i=1
-         \Dark\front[i] = $FFFFFFFF   ; Текст горит белым
-         \Dark\fore[i]  = $FF353535   ; Тело виджета чуть светлеет
-         \Dark\back[i]  = $FF1E1E1E 
-         \Dark\frame[i] = $FF0070E5   ; НАСТОЯЩАЯ оранжевая рамка в PureBasic (BB=00, GG=70, RR=E5)
-         
-         ; Цвета если нажали на виджет (Интенсивный клик)
-         i=2
-         \Dark\front[i] = $FFFFFFFF 
-         \Dark\fore[i]  = $FF0050B5   ; Темно-оранжевое зажатое тело виджета
-         \Dark\back[i]  = $FF1E1E1E 
-         \Dark\frame[i] = $FF0080FF   ; Яркая оранжевая вспышка на рамке
-         
-         ; Цвета если отключили виджет
-         i=3
-         \Dark\front[i] = $FF5A5A5A   ; Выключенный текст
-         \Dark\fore[i]  = $FF222222 
-         \Dark\back[i]  = $FF1E1E1E 
-         \Dark\frame[i] = $FF333333   ; Оранжевый полностью пропадает, виджет «тухнет»
-
-         ;- green - (зеленые цвета)
-         ; Цвета по умолчанию (Мягкий пастельно-зеленый фон, четкая рамка)
-         \green\front[0] = $FF000000  ; Черный текст (отлично читается на светлом фоне)
-         \green\fore[0]  = $FFFFFFFF  ; Белый внутренний элемент
-         \green\back[0]  = $FFB4E1B4  ; Светло-салатовый / пастельно-зеленый фон (GG = E1)
-         \green\frame[0] = $FF78E178  ; Чистый зеленый для рамки (темнее и строже фона)
-         
-         ; Цвета если мышь на виджете (Цвета становятся сочнее и ярче)
-         \green\front[1] = $FF000000  ; Черный текст
-         \green\fore[1]  = $FFE7FFE7  ; Очень светлый, почти белый мятный оттенок
-         \green\back[1]  = $FF96E196  ; Насыщенный салатовый фон
-         \green\frame[1] = $FF46E146  ; Яркая, сочная зеленая рамка
-         
-         ; Цвета если нажали на виджет (Инверсия: глубокий темно-зеленый фон, белый текст)
-         \green\front[2] = $FFFEFEFE  ; Белый текст (для контраста на темном)
-         \green\fore[2]  = $FFB7FDB7  ; Светло-зеленый элемент
-         \green\back[2]  = $FF5FE15F  ; Глубокий, плотный зеленый фон
-         \green\frame[2] = $FF33F033  ; Очень темная, изумрудно-зеленая рамка (GG = F0)
-         
-         ; Цвета если отключили виджет (Полупрозрачный блекло-зеленый)
-         \green\front[3] = $FFBABABA  ; Серый неактивный текст
-         \green\fore[3]  = $FFFFFFFF  ; Белый элемент
-         \green\back[3]  = $FFDAFCDA  ; Выцветший, приглушенный серо-зеленый фон
-         \green\frame[3] = $CA6AF06A  ; Полупрозрачная ($CA) аккуратная зеленая рамка (GG = F0)
-
-         ;- red - (красные цвета)
-         ; Цвета по умолчанию (Мягкий красный фон, четкая рамка)
-         \red\front[0] = $FF000000  ; Черный текст (максимально читаемый)
-         \red\fore[0]  = $FFFFFFFF  ; Белый внутренний элемент
-         \red\back[0]  = $FFB4B4E1  ; Светло-розово-красный фон
-         \red\frame[0] = $FF7878E1  ; Приглушенный красный для рамки (темнее фона)
-         
-         ; Цвета если мышь на виджете (Цвета становятся ярче и сочнее)
-         \red\front[1] = $FF000000  ; Черный текст
-         \red\fore[1]  = $FFE7E7FF  ; Очень светлый розовый (вместо зеленоватого $FFE7FFEC)
-         \red\back[1]  = $FF9696E1  ; Насыщенный красный фон
-         \red\frame[1] = $FF4646E1  ; Яркая, глубокая красная рамка
-         
-         ; Цвета если нажали на виджет (Инверсия: темный фон, белый текст)
-         \red\front[2] = $FFFEFEFE  ; Белый текст (чтобы читался на темном)
-         \red\fore[2]  = $FFB7C3FD  ; Светло-багровый элемент (вместо зеленого $FFC3FDB7)
-         \red\back[2]  = $FF5E5FE1  ; Глубокий, плотный красный фон (исправили $FF5F5EEE, где доминировал синий)
-         \red\frame[2] = $FF3333F0  ; Очень темная, почти бордовая рамка ($F0 на конце — максимум красного!)
-         
-         ; Цвета если отключили виджет (Полупрозрачный блекло-красный)
-         \red\front[3] = $FFBABABA  ; Серый неактивный текст
-         \red\fore[3]  = $FFFFFFFF  ; Белый элемент
-         \red\back[3]  = $FFE1DAFC  ; Выцветший, пастельный красно-серый фон (исправили зеленый $FFDAFCE1)
-         \red\frame[3] = $CA706AF0  ; Полупрозрачная ($CA) аккуратная красная рамка ($F0 на конце вместо $70)
-
-        ;- blue - (синие цвета)
-         ; Цвета по умолчанию (Нежный пастельно-синий фон, четкая рамка)
-         i=0
-         \blue\front[i] = $FF000000  ; Черный текст (отлично читается на светлом фоне)
-         \blue\fore[i]  = $FFFFFFFF  ; Белый внутренний элемент
-         \blue\back[i]  = $FFE1B4B4  ; Светло-голубой / пастельно-синий фон (BB = E1)
-         \blue\frame[i] = $FFE17878  ; Спокойный синий для рамки (темнее и строже фона)
-         
-         ; Цвета если мышь на виджете (Цвета становятся глубже и сочнее)
-         i=1
-         \blue\front[i] = $FF000000  ; Черный текст
-         \blue\fore[i]  = $FFFFE7E7  ; Очень светлый, почти белый ледяной оттенок
-         \blue\back[i]  = $FFE19696  ; Насыщенный сине-голубой фон
-         \blue\frame[i] = $FFE14646  ; Яркая, выразительная синяя рамка
-         
-         ; Цвета если нажали на виджет (Инверсия: глубокий темно-синий фон, белый текст)
-         i=2
-         \blue\front[i] = $FFFEFEFE  ; Белый текст (для контраста на темном фоне)
-         \blue\fore[i]  = $FFFDB7B7  ; Светло-синий элемент
-         \blue\back[i]  = $FFE15F5F  ; Глубокий, плотный синий фон
-         \blue\frame[i] = $FFF03333  ; Очень темная, ультрамариновая рамка (BB = F0)
-         
-         ; Цвета если отключили виджет (Полупрозрачный блекло-синий)
-         i=3
-         \blue\front[i] = $FFBABABA  ; Серый неактивный текст
-         \blue\fore[i]  = $FFFFFFFF  ; Белый элемент
-         \blue\back[i]  = $FFFCDADA  ; Выцветший, приглушенный серо-синий фон
-         \blue\frame[i] = $CAF06A6A  ; Полупрозрачная ($CA) аккуратная синяя рамка (BB = F0)
-         
-         ;- gray - (серые цвета)
-         ; Цвета по умолчанию (Светло-серый офисный стиль)
-         i=0
-         \gray\front[i] = $FF000000  ; Черный текст (максимальный контраст)
-         \gray\fore[i]  = $FFFFFFFF  ; Белый внутренний элемент
-         \gray\back[i]  = $FFE0E0E0  ; Светло-серый фон кнопки
-         \gray\frame[i] = $FFA0A0A0  ; Умеренно-серый цвет для аккуратной рамки
-         
-         ; Цвета если мышь на виджете (Кнопка слегка темнеет, показывая фокус)
-         i=1
-         \gray\front[i] = $FF000000  ; Черный текст
-         \gray\fore[i]  = $FFF5F5F5  ; Почти белый элемент
-         \gray\back[i]  = $FFCCCCCC  ; Более насыщенный серый фон
-         \gray\frame[i] = $FF888888  ; Четкая темно-серая рамка
-         
-         ; Цвета если нажали на виджет (Инверсия: темно-серый/графитовый виджет)
-         i=2
-         \gray\front[i] = $FFFEFEFE  ; Белый текст (чтобы отлично читался на темном)
-         \gray\fore[i]  = $FFE0E0E0  ; Светло-серый элемент внутри кнопки
-         \gray\back[i]  = $FF555555  ; Темно-серый (графитовый) фон
-         \gray\frame[i] = $FF333333  ; Очень темная, почти черная рамка
-         
-         ; Цвета если отключили виджет (Полупрозрачный размытый серый)
-         i=3
-         \gray\front = $FFBABABA  ; Серый неактивный текст
-         \gray\fore  = $FFFFFFFF  ; Белый элемент
-         \gray\back  = $FFF0F0F0  ; Очень блеклый, почти белый фон
-         \gray\frame = $CA888888  ; Полупрозрачная ($CA) аккуратная серая рамка
-         
-         ;- black - (Правильная строгая темная тема)
-         ; Цвета по умолчанию (Кнопка слегка выделяется на фоне окна)
-         i=2
-         \black\front[i] = $FFDDDDDD   ; Светло-серый читаемый текст
-         \black\fore[i]  = $FF252525   ; Тело виджета (чуть светлее фона окна)
-         \black\back[i]  = $FF1E1E1E   ; Общий фон подложки/окна
-         \black\frame[i] = $FF555555   ; Четкая, видимая серая рамка
-         
-         ; Цвета если курсор на виджете (Эффект подсветки)
-         i=0
-         \black\front[i] = $FFFFFFFF   ; Чистый белый текст
-         \black\fore[i]  = $FF353535   ; Тело виджета заметно светлеет
-         \black\back[i]  = $FF1E1E1E 
-         \black\frame[i] = $FF888888   ; Рамка ярко подсвечивается
-         
-         ; Цвета если нажали на виджет (Эффект ухода в тень / нажатия)
-         i=1
-         \black\front[i] = $FFAAAAAA   ; Текст чуть приглушается
-         \black\fore[i]  = $FF151515   ; Тело виджета становится очень темным (вдавилось)
-         \black\back[i]  = $FF1E1E1E 
-         \black\frame[i] = $FF3A3A3A   ; Рамка темнеет
-         
-         ; Цвета если отключили виджет (Блеклый, плоский вид)
-         i=3
-         \black\front[i] = $FF666666   ; Заблокированный серый текст
-         \black\fore[i]  = $FF1E1E1E   ; Сливается с фоном окна
-         \black\back[i]  = $FF1E1E1E 
-         \black\frame[i] = $FF2A2A2A   ; Едва заметный контур
-
-;          ;- black - (настоящие черные/темные цвета)
-;          ; Цвета по умолчанию (темная тема)
-;          i = 0
-;          \black\front[i] = $FFDDDDDD   ; Светло-серый текст на темном фоне
-;          \black\fore[i]  = $FF2D2D2D   ; Внутренние элементы
-;          \black\back[i]  = $FF1E1E1E   ; Глубокий темно-серый/черный фон
-;          \black\frame[i] = $FF3F3F3F   ; Темная рамка
-;          i=1
-;          ; Цвета если курсор на виджете (чуть светлее)
-;          \black\front[i] = $FFFFFFFF   ; Белый текст
-;          \black\fore[i]  = $FF3D3D3D 
-;          \black\back[i]  = $FF2D2D2D   ; Фон подсвечивается
-;          \black\frame[i] = $FF555555   ; Рамка светлеет
-;          i=2
-;          ; Цвета если нажали на виджет (акцентный серый)
-;          \black\front[i] = $FFFFFFFF
-;          \black\fore[i]  = $FF4A4A4A
-;          \black\back[i]  = $FF3A3A3A
-;          \black\frame[i] = $FF6E6E6E
-;          i=3
-;          ; Цвета если отключили виджет (блеклый темный)
-;          \black\front[i] = $FF666666   ; Заблокированный текст
-;          \black\fore[i]  = $FF222222 
-;          \black\back[i]  = $FF1A1A1A 
-;          \black\frame[i] = $FF2A2A2A
-      EndWith
+   ; Проверка яркости цвета (0..255): #True если цвет тёмный
+   Procedure.b IsDark(Color.l)
+      Protected.l r = Color & $FF
+      Protected.l g = (Color >> 8) & $FF
+      Protected.l b = (Color >> 16) & $FF
       
-      
+      ; Быстрый целочисленный расчёт яркости (0..255) без Float:
+      ; (0.299 * R + 0.587 * G + 0.114 * B)
+      ProcedureReturn Bool(((r * 77 + g * 150 + b * 29) >> 8) < 128)
    EndProcedure
    
-   ; Универсальная функция изменения яркости цвета
+  ; В Module colors:
+Procedure.i GetPalette(DarkMode.b = -1)
+;    If DarkMode = -1 : DarkMode = PALETTE\isDark : EndIf
+;    If DarkMode
+   ;   ProcedureReturn @PALETTE\dark
+;    Else
+  ;  Debug "             "+ PALETTE\light\back
+      ProcedureReturn @PALETTE\light
+;    EndIf
+EndProcedure
+
+   ; Быстрая целочисленная версия изменения яркости цвета
    Procedure.l Extract(SourceColor.l, Factor.f, MakeLight.b = #True)
-      ;    Factor: от 0.0 до 1.0 (0.0 — исходный цвет, 1.0 — чистый белый или черный)
-      ;    • 0.10 (или 10%) — Едва заметное изменение. Отлично подходит для подсветки кнопки, когда на неё наводят курсор мыши (чуть-чуть подсветить или притемнить).
-      ;    • 0.20 (или 20%) — Мягкое изменение. Хорошо подходит для создания границ, рамок или разделения блоков в интерфейсе.
-      ;    • 0.40 (или 40%) — Контрастное изменение. Используется для создания красивых градиентов или выделения активных элементов.
-      ;    • 0.70 (или 70%) — Сильное изменение. Идеально, чтобы сделать из обычного цвета глубокий темный (для ночной темы) или почти белый (для светлой темы).
-      ;
-      ; 1. Извлекаем отдельные каналы исходного цвета
-      Protected r.l = Red(SourceColor)
-      Protected g.l = Green(SourceColor)
-      Protected b.l = Blue(SourceColor)
-      Protected a.l = Alpha(SourceColor)
+      If Factor <= 0.0 : ProcedureReturn SourceColor : EndIf
+      If Factor > 1.0  : Factor = 1.0 : EndIf
       
-      ; Ограничиваем фактор в разумных пределах (0.0 - 1.0)
-      If Factor < 0.0 : Factor = 0.0 : EndIf
-      If Factor > 1.0 : Factor = 1.0 : EndIf
-      
-      Protected NewR.l, NewG.l, NewB.l
+      Protected.l f = Int(Factor * 256.0 + 0.5)
+      Protected.l r = SourceColor & $FF
+      Protected.l g = (SourceColor >> 8) & $FF
+      Protected.l b = (SourceColor >> 16) & $FF
+      Protected.l a = SourceColor & $FF000000
       
       If MakeLight
-         ; ФОРМУЛА ОСВЕТЛЕНИЯ (смешивание с белым цветом 255)
-         ; New = Current + (255 - Current) * Factor
-         NewR = r + (255 - r) * Factor
-         NewG = g + (255 - g) * Factor
-         NewB = b + (255 - b) * Factor
+         r + (((255 - r) * f) >> 8)
+         g + (((255 - g) * f) >> 8)
+         b + (((255 - b) * f) >> 8)
       Else
-         ; ФОРМУЛА ЗАТЕМНЕНИЯ (смешивание с черным цветом 0)
-         ; New = Current - Current * Factor
-         NewR = r - r * Factor
-         NewG = g - g * Factor
-         NewB = b - b * Factor
+         r - ((r * f) >> 8)
+         g - ((g * f) >> 8)
+         b - ((b * f) >> 8)
       EndIf
       
-      ; Собираем цвет обратно в формат RGBA
-      ProcedureReturn RGBA(NewR, NewG, NewB, a)
+      ProcedureReturn r | (g << 8) | (b << 16) | a
    EndProcedure
    
+   ; Универсальный генератор всех 4 состояний (0..3) из 1-2 базовых цветов
+   Procedure BuildTheme(*C.structures::_s_color, BaseBack.l, AccentColor.l = 0)
+      If Not *C : ProcedureReturn : EndIf
+      
+      ; Извлекаем реальную прозрачность из базового цвета
+      Protected.l a = Alpha(BaseBack)
+      Protected.l aShift = a << 24
+      *C\_alpha = a
+      *C\dark = IsDark(BaseBack)
+
+      If IsDark(BaseBack)
+         ; === ТЁМНАЯ БАЗА (с чётким контрастом между Normal, Hover и Pressed) ===
+         Protected.l accDark = (AccentColor & $00FFFFFF) | aShift
+         
+         ; 0: По умолчанию (спокойный тёмный)
+         *C\front[0] = $00E6E6E6 | aShift
+         *C\fore[0]  = Extract(BaseBack, 0.06, #True)  ; Тело чуть светлее подложки (~$FF2C2C2C)
+         *C\back[0]  = BaseBack                        ; Фон (~$FF1E1E1E)
+         *C\frame[0] = Extract(BaseBack, 0.16, #True)  ; Сдержанная рамка (~$FF424242)
+         
+         ; 1: Курсор на виджете (Hover — заметно светлее + акцент)
+         *C\front[1] = $00FFFFFF | aShift              ; Текст становится ярко-белым
+         *C\fore[1]  = Extract(BaseBack, 0.19, #True)  ; Тело заметно светлеет (~$FF484848)
+         If AccentColor
+            ; Подложка слегка окрашивается акцентом (на 15%), а рамка загорается ярким акцентом
+            *C\back[1]  = Extract(accDark, 0.78, #False)
+            *C\frame[1] = accDark
+         Else
+            *C\back[1]  = Extract(BaseBack, 0.12, #True)
+            *C\frame[1] = Extract(BaseBack, 0.38, #True)
+         EndIf
+         
+         ; 2: Нажатие на виджет (Pressed — глубокий залитый акцент)
+         *C\front[2] = $00FFFFFF | aShift
+         If AccentColor
+            *C\fore[2]  = Extract(accDark, 0.25, #False) ; Насыщенное тёмно-акцентное тело
+            *C\back[2]  = Extract(accDark, 0.45, #False) ; Тёмно-акцентная подложка
+            *C\frame[2] = Extract(accDark, 0.20, #True)  ; Яркая вспышка на рамке
+         Else
+            *C\fore[2]  = Extract(BaseBack, 0.28, #True)
+            *C\back[2]  = Extract(BaseBack, 0.22, #True)
+            *C\frame[2] = Extract(BaseBack, 0.55, #True)
+         EndIf
+         
+         ; 3: Отключённый виджет (Disabled)
+         *C\front[3] = $005A5A5A | aShift
+         *C\fore[3]  = Extract(BaseBack, 0.02, #True)
+         *C\back[3]  = BaseBack
+         *C\frame[3] = Extract(BaseBack, 0.09, #True)
+      Else
+         ; === СВЕТЛАЯ / ЦВЕТНАЯ ПАСТЕЛЬНАЯ БАЗА (настроено под твой эталон) ===
+         Protected.l accLight = (AccentColor & $00FFFFFF) | aShift
+         
+         ; 0: По умолчанию (спокойная серая рамка, без синевы)
+         *C\front[0] = $002C2C2C | aShift
+         *C\fore[0]  = Extract(BaseBack, 0.75, #True)  ; -> $FFF8F8F8
+         *C\back[0]  = BaseBack                        ; -> $FFE2E2E2
+         *C\frame[0] = Extract(BaseBack, 0.45, #False) ; -> спокойная серая рамка $FF7C7C7C
+         
+         ; 1: Курсор на виджете (мягкая голубая подсветка)
+         *C\front[1] = $00000000 | aShift
+         *C\fore[1]  = Extract(BaseBack, 0.85, #True)  ; -> $FFFAFAFA
+         If AccentColor
+            *C\back[1]  = Extract(accLight, 0.82, #True) ; -> $FFFCEADA (нежно-голубой фон)
+            *C\frame[1] = Extract(accLight, 0.40, #True) ; -> $FFFFC288 (мягкая голубая рамка)
+         Else
+            *C\back[1]  = Extract(BaseBack, 0.10, #False)
+            *C\frame[1] = Extract(BaseBack, 0.48, #False)
+         EndIf
+         
+         ; 2: Нажатие на виджет (насыщенный акцент)
+         *C\front[2] = $00FEFEFE | aShift
+         If AccentColor
+            *C\fore[2]  = Extract(accLight, 0.35, #True)  ; -> $FFE9BA81
+            *C\back[2]  = accLight                        ; -> $FFE89C3D
+            *C\frame[2] = Extract(accLight, 0.06, #False) ; -> $FFDC9338
+         Else
+            *C\fore[2]  = Extract(BaseBack, 0.30, #False)
+            *C\back[2]  = Extract(BaseBack, 0.60, #False)
+            *C\frame[2] = Extract(BaseBack, 0.75, #False)
+         EndIf
+         
+         ; 3: Отключённый виджет (строгий серый без лишней синевы)
+         *C\front[3] = $00BABABA | aShift
+         *C\fore[3]  = Extract(BaseBack, 0.55, #True)  ; -> $FFF3F3F3
+         *C\back[3]  = BaseBack                        ; -> $FFE2E2E2
+         *C\frame[3] = Extract(BaseBack, 0.10, #False) ; -> $FFCCCCCC
+      EndIf
+      
+   EndProcedure
+   
+   Procedure Init()
+      With PALETTE
+         BuildTheme(\light, RGBA(226, 226, 226, 255), RGBA(61, 156, 232, 255)) ; Твой эталон Light
+         BuildTheme(\dark,  RGBA(60, 60, 60, 255),    RGBA(229, 112, 0, 255))  ; Твой эталон Dark
+         BuildTheme(\black, RGBA(20, 20, 23, 255),    0)                       ; Монохромная чёрная
+         BuildTheme(\gray,  RGBA(224, 224, 224, 255), 0)                       ; Монохромная серая
+         BuildTheme(\green, RGBA(220, 245, 230, 255), RGBA(22, 163, 74, 255))  ; Зелёная
+         BuildTheme(\red,   RGBA(252, 228, 228, 255), RGBA(220, 38, 38, 255))  ; Красная
+         BuildTheme(\blue,  RGBA(224, 238, 255, 255), RGBA(0, 120, 215, 255))  ; Синяя
+         
+         ;          ; 1. Светлая (классическая чистая светлая тема с синим акцентом)
+         ;         ; BuildTheme(\light, RGBA(243, 244, 246, 255), RGBA(37, 99, 235, 255))
+         ;         ; BuildTheme(\light, RGBA(243, 244, 246, 255), RGBA(0, 120, 215, 255)) ; как в Windows
+         ;         BuildTheme(\light, RGBA(243, 244, 246, 255), RGBA(0, 102, 204, 255)) ; как в macOS
+         ;          
+         ;          BuildTheme(\light, RGBA(226, 226, 226, 255), RGBA(61, 156, 232, 255) )
+         ;         
+         ;          ; 2. Тёмная (современная графитовая тёмная тема с янтарно-оранжевым акцентом)
+         ;          BuildTheme(\dark,  RGBA(30, 30, 34, 255),    RGBA(245, 158, 11, 255))
+         ; 
+         ;          ; 3. Строгая чёрная (глубокий тёмный фон с нейтральным серебристым акцентом)
+         ;          BuildTheme(\black, RGBA(20, 20, 23, 255),    0)
+         ; 
+         ;          ; 4. Офисная серая (спокойный нейтральный серый без ярких цветов)
+         ;          BuildTheme(\gray,  RGBA(226, 228, 232, 255), 0)
+         ; 
+         ;          ; 5. Зелёная (мягкий мятный фон + насыщенный изумрудный акцент)
+         ;          BuildTheme(\green, RGBA(220, 245, 230, 255), RGBA(22, 163, 74, 255)) ; RGBA(0, 185, 200, 255)
+         ; 
+         ;          ; 6. Красная (нежный кораллово-розовый фон + благородный алый акцент)
+         ;          BuildTheme(\red,   RGBA(252, 228, 228, 255), RGBA(220, 38, 38, 255))
+         ; 
+         ;          ; 7. Синяя (воздушный небесный фон + глубокий королевский синий акцент)
+         ;          BuildTheme(\blue,  RGBA(224, 238, 255, 255), RGBA(37, 99, 235, 255))
+      EndWith
+   
+        Define *color.structures::_s_color = @PALETTE\light
+   Debug "        "+*color\back +"    "+ PALETTE\light\back
+   EndProcedure
+  
 EndModule
+
 
 colors::Init()
 
@@ -351,314 +264,336 @@ colors::Init()
 CompilerIf #PB_Compiler_IsMainFile
    
    
-   
+   ;-
    ; --- НОМЕРА ГАДЖЕТОВ ДЛЯ УДОБСТВА ---
-Enumeration
-  #MainCanvas
-  #SliderR
-  #SliderG
-  #SliderB
-  #SliderA
-  #LabelR
-  #LabelG
-  #LabelB
-  #LabelA
-EndEnumeration
-
+   Enumeration
+      #MainCanvas
+      #SliderR
+      #SliderG
+      #SliderB
+      #SliderA
+      #LabelR
+      #LabelG
+      #LabelB
+      #LabelA
+   EndEnumeration
+   
    ; --- СТРУКТУРЫ И ЛОГИКА ---
-Structure WidgetPalette
-   bgNormal.l 
-   bgHover.l 
-   bgActive.l 
-   bgPressed.l
+   Structure WidgetPalette
+      bgNormal.l 
+      bgHover.l 
+      bgActive.l 
+      bgPressed.l
+      
+      borderNormal.l 
+      borderHover.l 
+      borderActive.l 
+      borderPressed.l
+      
+      textNormal.l 
+      textHover.l
+   EndStructure
    
-   borderNormal.l 
-   borderHover.l 
-   borderActive.l 
-   borderPressed.l
+   Structure WidgetState
+      isHover.b
+      isActive.b
+      isPressed.b
+   EndStructure
    
-   textNormal.l 
-   textHover.l
-EndStructure
-
-Structure WidgetState
-   isHover.b
-   isActive.b
-   isPressed.b
-EndStructure
-
-; Единая структура для всех элементов UI
-Structure Widget
-   logX.i : logY.i : logW.i : logH.i ; Логические (исходные) координаты
-   physX.i : physY.i : physW.i : physH.i : physRadius.i ; Физические (скалированные) координаты
-   text.s
-   color.l
-   state.WidgetState
-EndStructure
-
-Global MainBtn.Widget
-; Круглые селекторы цвета (теперь как массив виджетов со своими координатами)
-Global Dim LogSelX.i(2) : LogSelX(0) = 65  : LogSelX(1) = 105 : LogSelX(2) = 145
-Global Dim ColorSels.Widget(2)
-; --- ГЛОБАЛЬНЫЕ ДАННЫЕ И ИНИЦИАЛИЗАЦИЯ ---
-Global ButtonPalette.WidgetPalette
-Global AppFont.i
-Global ActiveColorIndex.i = 0
-
-Procedure.w ClampChannel(value.l)
-   If value > 255 : ProcedureReturn 255 : EndIf
-   If value < 0   : ProcedureReturn 0   : EndIf
-   ProcedureReturn value
-EndProcedure
-
-Procedure CalcWidgetPalette(baseColor.l, *p.WidgetPalette)
-   Protected.l r = Red(baseColor), g = Green(baseColor), b = Blue(baseColor), a = Alpha(baseColor)
-   Protected.l brightness = (r * 299 + g * 587 + b * 114) / 1000
+   ; Единая структура для всех элементов UI
+   Structure widget
+      logX.i : logY.i : logW.i : logH.i ; Логические (исходные) координаты
+      physX.i : physY.i : physW.i : physH.i : physRadius.i ; Физические (скалированные) координаты
+      Text.s
+      color.l
+      state.WidgetState
+   EndStructure
    
-   SetGadgetState(#SliderR, r)
-   SetGadgetState(#SliderG, g)
-   SetGadgetState(#SliderB, b)
-   SetGadgetState(#SliderA, a)
+   Global MainBtn.widget
+   ; Круглые селекторы цвета (теперь как массив виджетов со своими координатами)
+   Global Dim LogSelX.i(2) : LogSelX(0) = 65  : LogSelX(1) = 105 : LogSelX(2) = 145
+   Global Dim ColorSels.widget(2)
+   ; --- ГЛОБАЛЬНЫЕ ДАННЫЕ И ИНИЦИАЛИЗАЦИЯ ---
+   Global ButtonPalette.WidgetPalette
+   Global AppFont.i
+   Global ActiveColorIndex.i = 0
    
-   SetGadgetText(#LabelR, "R: "+Str(r))
-   SetGadgetText(#LabelG, "G: "+Str(g))
-   SetGadgetText(#LabelB, "B: "+Str(b))
-   SetGadgetText(#LabelA, "A: "+Str(a))
+   Procedure.w ClampChannel(value.l)
+      If value > 255 : ProcedureReturn 255 : EndIf
+      If value < 0   : ProcedureReturn 0   : EndIf
+      ProcedureReturn value
+   EndProcedure
    
-   *p\bgNormal     = baseColor
-   *p\bgHover      = RGBA(ClampChannel(r + 20), ClampChannel(g + 20), ClampChannel(b + 20), a)
-   *p\bgActive     = RGBA(ClampChannel(r + 35), ClampChannel(g + 35), ClampChannel(b + 35), a)
-   *p\bgPressed    = RGBA(ClampChannel(r - 30), ClampChannel(g - 30), ClampChannel(b - 30), a)
-   *p\borderNormal = RGBA(ClampChannel(r - 40), ClampChannel(g - 40), ClampChannel(b - 40), a)
-   *p\borderHover  = RGBA(ClampChannel(r - 10), ClampChannel(g - 10), ClampChannel(b - 10), a)
-   *p\borderActive = RGBA(ClampChannel(r + 10), ClampChannel(g + 10), ClampChannel(b + 10), a)
-   *p\borderPressed = *p\borderActive
+   Procedure CalcWidgetPalette(baseColor.l, *p.WidgetPalette)
+      Protected.l r = Red(baseColor), g = Green(baseColor), b = Blue(baseColor), a = Alpha(baseColor)
+      Protected.l brightness = (r * 299 + g * 587 + b * 114) / 1000
+      
+      ; ... обновление слайдеров ...
+      SetGadgetState(#SliderR, r)
+      SetGadgetState(#SliderG, g)
+      SetGadgetState(#SliderB, b)
+      SetGadgetState(#SliderA, a)
+      
+      SetGadgetText(#LabelR, "R: "+Str(r))
+      SetGadgetText(#LabelG, "G: "+Str(g))
+      SetGadgetText(#LabelB, "B: "+Str(b))
+      SetGadgetText(#LabelA, "A: "+Str(a))
+      
+      *p\bgNormal = baseColor
+      
+      If brightness > 128
+         ; === БАЗА СВЕТЛАЯ (работаем в сторону затемнения) ===
+         *p\bgHover       = Colors::Extract(baseColor, 0.08, #False) ; Чуть темнее (8%)
+         *p\bgActive      = Colors::Extract(baseColor, 0.15, #False) ; Активный (15%)
+         *p\bgPressed     = Colors::Extract(baseColor, 0.25, #False) ; Нажатый (25%)
+         
+         *p\borderNormal  = Colors::Extract(baseColor, 0.22, #False)
+         *p\borderHover   = Colors::Extract(baseColor, 0.40, #False)
+         *p\borderActive  = Colors::Extract(baseColor, 0.50, #False)
+         *p\borderPressed = *p\borderActive
+         
+         *p\textNormal    = RGBA(35, 35, 40, a)
+         *p\textHover     = RGBA(0, 0, 0, a)
+      Else
+         ; === БАЗА ТЁМНАЯ (работаем в сторону осветления) ===
+         *p\bgHover       = Colors::Extract(baseColor, 0.08, #True)  ; Чуть светлее (8%)
+         *p\bgActive      = Colors::Extract(baseColor, 0.14, #True)  ; Активный (14%)
+         *p\bgPressed     = Colors::Extract(baseColor, 0.20, #True)  ; Нажатый (20%)
+         
+         *p\borderNormal  = Colors::Extract(baseColor, 0.18, #True)
+         *p\borderHover   = Colors::Extract(baseColor, 0.35, #True)
+         *p\borderActive  = Colors::Extract(baseColor, 0.45, #True)
+         *p\borderPressed = *p\borderActive
+         
+         *p\textNormal    = RGBA(235, 235, 240, a)
+         *p\textHover     = RGBA(255, 255, 255, a)
+      EndIf
+   EndProcedure
    
-   If brightness > 128
-      *p\textNormal = RGBA(40, 40, 40, a)
-      *p\textHover  = RGBA(0, 0, 0, a)
-   Else
-      *p\textHover  = RGBA(255, 255, 255, a)
-      *p\textNormal = RGBA(240, 240, 240, a)
-   EndIf
+   ; Универсальная функция проверки мыши по физическим координатам структуры
+   Procedure.b CheckMouseInWidget(*w.widget, mx.i, my.i)
+      ProcedureReturn Bool(mx >= *w\physX And mx <= *w\physX + *w\physW And my >= *w\physY And my <= *w\physY + *w\physH)
+   EndProcedure
+   
+   ; --- ФУНКЦИИ ОТРИСОВКИ ---
+   Procedure DrawButton(*w.widget, *palette.WidgetPalette, fontID.i = 0)
+      If fontID : DrawingFont(fontID) : EndIf
+      Protected.i textWidth = TextWidth(*w\text)
+      Protected.i textHeight = TextHeight(*w\text)
+      Protected.l currentBg, currentBorder, currentText
+      
+      If *w\state\isPressed And *w\state\isHover
+         currentBg = *palette\bgPressed : currentBorder = *palette\borderPressed : currentText = *palette\textNormal
+      ElseIf *w\state\isHover
+         currentBg = *palette\bgHover   : currentBorder = *palette\borderHover   : currentText = *palette\textHover
+      ElseIf *w\state\isActive
+         currentBg = *palette\bgActive  : currentBorder = *palette\borderActive  : currentText = *palette\textNormal
+      Else
+         currentBg = *palette\bgNormal  : currentBorder = *palette\borderNormal  : currentText = *palette\textNormal
+      EndIf
+      
+      DrawingMode(#PB_2DDrawing_AlphaBlend)
+      RoundBox(*w\physX, *w\physY, *w\physW, *w\physH, *w\physRadius, *w\physRadius, currentBg)
+      
+      DrawingMode(#PB_2DDrawing_AlphaBlend | #PB_2DDrawing_Outlined)
+      RoundBox(*w\physX, *w\physY, *w\physW, *w\physH, *w\physRadius, *w\physRadius, currentBorder)
+      
+      DrawingMode(#PB_2DDrawing_AlphaBlend | #PB_2DDrawing_Transparent)
+      DrawText(*w\physX + (*w\physW - textWidth) / 2, *w\physY + (*w\physH - textHeight) / 2, *w\text, currentText)
+   EndProcedure
+   
+   ; Процедура пересчета ВСЕХ метрик разом
+   Procedure ApplyLayoutDPI()
+      ; Масштабируем главную кнопку
+      MainBtn\physX = DesktopScaledX(MainBtn\logX)
+      MainBtn\physY = DesktopScaledY(MainBtn\logY)
+      MainBtn\physW = DesktopScaledX(MainBtn\logW)
+      MainBtn\physH = DesktopScaledY(MainBtn\logH)
+      MainBtn\physRadius = DesktopScaledX(6)
+      
+      ; Масштабируем селекторы в цикле
+      Define i
+      For i = 0 To 2
+         ColorSels(i)\physX = DesktopScaledX(ColorSels(i)\logX)
+         ColorSels(i)\physY = DesktopScaledY(ColorSels(i)\logY)
+         ColorSels(i)\physW = DesktopScaledX(ColorSels(i)\logW)
+         ColorSels(i)\physH = DesktopScaledY(ColorSels(i)\logH)
+         ColorSels(i)\physRadius = ColorSels(i)\physW / 2 ; Радиус окружности
+      Next
+   EndProcedure
+   
+   ; --- ОБНОВЛЕНИЕ ЭКРАНА ---
+   Procedure RefreshCanvas()
+      If StartDrawing(CanvasOutput(0))
+         Protected.i canvasW = OutputWidth()
+         Protected.i canvasH = OutputHeight()
+         
+         DrawingMode(#PB_2DDrawing_Default)
+         Box(0, 0, canvasW, canvasH, RGB(245, 245, 245))
+         
+         Box(0, DesktopScaledY(45), canvasW, DesktopScaledY(10), RGB(220, 220, 220))
+         
+         ; 1. Рисуем главную кнопку из структуры
+         DrawButton(@MainBtn, @ButtonPalette, FontID(AppFont))
+         
+         ; 2. Рисуем переключатели цвета из массива структур
+         Protected.i i
+         For i = 0 To 2
+            Protected.i radius = ColorSels(i)\physRadius
+            Protected.i centerX = ColorSels(i)\physX + radius
+            Protected.i centerY = ColorSels(i)\physY + radius
+            
+            DrawingMode(#PB_2DDrawing_AlphaBlend)
+            Circle(centerX, centerY, radius, ColorSels(i)\color)
+            
+            DrawingMode(#PB_2DDrawing_AlphaBlend | #PB_2DDrawing_Outlined)
+            Circle(centerX, centerY, radius, RGBA(100, 100, 100, 255))
+            
+            If i = ActiveColorIndex
+               DrawingMode(#PB_2DDrawing_AlphaBlend)
+               Protected.i dotRadius = DesktopScaledX(3)
+               Protected.l dotColor
+               If i = 1 : dotColor = RGBA(40, 40, 40, 255) : Else : dotColor = RGBA(255, 255, 255, 255) : EndIf
+               Circle(centerX, centerY, dotRadius, dotColor)
+            EndIf
+         Next i
+         
+         StopDrawing()
+      EndIf
+   EndProcedure
    
    
-EndProcedure
-
-; Универсальная функция проверки мыши по физическим координатам структуры
-Procedure.b CheckMouseInWidget(*w.Widget, mx.i, my.i)
-   ProcedureReturn Bool(mx >= *w\physX And mx <= *w\physX + *w\physW And my >= *w\physY And my <= *w\physY + *w\physH)
-EndProcedure
-
-; --- ФУНКЦИИ ОТРИСОВКИ ---
-Procedure DrawButton(*w.Widget, *palette.WidgetPalette, fontID.i = 0)
-   If fontID : DrawingFont(fontID) : EndIf
-   Protected.i textWidth = TextWidth(*w\text)
-   Protected.i textHeight = TextHeight(*w\text)
-   Protected.l currentBg, currentBorder, currentText
+   ; Главная кнопка
+   MainBtn\logX = 50 : MainBtn\logY = 30 : MainBtn\logW = 150 : MainBtn\logH = 40 : MainBtn\text = "Тестовый виджет"
    
-   If *w\state\isPressed And *w\state\isHover
-      currentBg = *palette\bgPressed : currentBorder = *palette\borderPressed : currentText = *palette\textNormal
-   ElseIf *w\state\isHover
-      currentBg = *palette\bgHover   : currentBorder = *palette\borderHover   : currentText = *palette\textHover
-   ElseIf *w\state\isActive
-      currentBg = *palette\bgActive  : currentBorder = *palette\borderActive  : currentText = *palette\textNormal
-   Else
-      currentBg = *palette\bgNormal  : currentBorder = *palette\borderNormal  : currentText = *palette\textNormal
-   EndIf
+   Global Dim Colors.l(2) 
+   Colors(0) = RGBA(52, 152, 219,160) 
+   Colors(1) = RGBA(46, 204, 113, 160) 
+   Colors(2) = RGBA(231, 76, 60, 160)
    
-   DrawingMode(#PB_2DDrawing_AlphaBlend)
-   RoundBox(*w\physX, *w\physY, *w\physW, *w\physH, *w\physRadius, *w\physRadius, currentBg)
-   
-   DrawingMode(#PB_2DDrawing_AlphaBlend | #PB_2DDrawing_Outlined)
-   RoundBox(*w\physX, *w\physY, *w\physW, *w\physH, *w\physRadius, *w\physRadius, currentBorder)
-   
-   DrawingMode(#PB_2DDrawing_AlphaBlend | #PB_2DDrawing_Transparent)
-   DrawText(*w\physX + (*w\physW - textWidth) / 2, *w\physY + (*w\physH - textHeight) / 2, *w\text, currentText)
-EndProcedure
-
-; Процедура пересчета ВСЕХ метрик разом
-Procedure ApplyLayoutDPI()
-   ; Масштабируем главную кнопку
-   MainBtn\physX = DesktopScaledX(MainBtn\logX)
-   MainBtn\physY = DesktopScaledY(MainBtn\logY)
-   MainBtn\physW = DesktopScaledX(MainBtn\logW)
-   MainBtn\physH = DesktopScaledY(MainBtn\logH)
-   MainBtn\physRadius = DesktopScaledX(6)
-   
-   ; Масштабируем селекторы в цикле
    Define i
    For i = 0 To 2
-      ColorSels(i)\physX = DesktopScaledX(ColorSels(i)\logX)
-      ColorSels(i)\physY = DesktopScaledY(ColorSels(i)\logY)
-      ColorSels(i)\physW = DesktopScaledX(ColorSels(i)\logW)
-      ColorSels(i)\physH = DesktopScaledY(ColorSels(i)\logH)
-      ColorSels(i)\physRadius = ColorSels(i)\physW / 2 ; Радиус окружности
+      ColorSels(i)\logX = LogSelX(i)
+      ColorSels(i)\logY = 100
+      ColorSels(i)\logW = 24
+      ColorSels(i)\logH = 24
+      ColorSels(i)\color = Colors(i)
    Next
-EndProcedure
-
-; --- ОБНОВЛЕНИЕ ЭКРАНА ---
-Procedure RefreshCanvas()
-   If StartDrawing(CanvasOutput(0))
-      Protected.i canvasW = OutputWidth()
-      Protected.i canvasH = OutputHeight()
+   
+   AppFont = LoadFont(#PB_Any, "Segoe UI", 10, #PB_Font_HighQuality)
+   
+   
+   If OpenWindow(0, 0, 0, 500, 160, "Structured DPI Demo", #PB_Window_SystemMenu | #PB_Window_ScreenCentered)
+      CanvasGadget(0, 0, 0, 250, 160)
       
-      DrawingMode(#PB_2DDrawing_Default)
-      Box(0, 0, canvasW, canvasH, RGB(245, 245, 245))
       
-      Box(0, DesktopScaledY(45), canvasW, DesktopScaledY(10), RGB(220, 220, 220))
+      ContainerGadget(-1, 260,0,250,160)
+      ; Добавляем текстовые подписи и трекбары под холстом
+      TextGadget(#LabelR, 10,  10, 60, 20, "R: ")
+      TrackBarGadget(#SliderR, 20,  30, 30, 125, 0, 255, #PB_TrackBar_Vertical)
       
-      ; 1. Рисуем главную кнопку из структуры
-      DrawButton(@MainBtn, @ButtonPalette, FontID(AppFont))
+      TextGadget(#LabelG, 70, 10, 60, 20, "G: ")
+      TrackBarGadget(#SliderG, 80, 30, 30, 125, 0, 255, #PB_TrackBar_Vertical)
       
-      ; 2. Рисуем переключатели цвета из массива структур
-      Protected.i i
-      For i = 0 To 2
-         Protected.i radius = ColorSels(i)\physRadius
-         Protected.i centerX = ColorSels(i)\physX + radius
-         Protected.i centerY = ColorSels(i)\physY + radius
+      TextGadget(#LabelB, 130, 10, 60, 20, "B: ")
+      TrackBarGadget(#SliderB, 140, 30, 30, 125, 0, 255, #PB_TrackBar_Vertical)
+      
+      TextGadget(#LabelA, 190, 10, 60, 20, "A: ")
+      TrackBarGadget(#SliderA, 200, 30, 30, 125, 0, 255, #PB_TrackBar_Vertical)
+      CloseGadgetList()
+      
+      CalcWidgetPalette( ColorSels(ActiveColorIndex)\color, @ButtonPalette)
+      ApplyLayoutDPI()
+      RefreshCanvas()
+      
+      Repeat
+         Define Event = WaitWindowEvent()
          
-         DrawingMode(#PB_2DDrawing_AlphaBlend)
-         Circle(centerX, centerY, radius, ColorSels(i)\color)
-         
-         DrawingMode(#PB_2DDrawing_AlphaBlend | #PB_2DDrawing_Outlined)
-         Circle(centerX, centerY, radius, RGBA(100, 100, 100, 255))
-         
-         If i = ActiveColorIndex
-            DrawingMode(#PB_2DDrawing_AlphaBlend)
-            Protected.i dotRadius = DesktopScaledX(3)
-            Protected.l dotColor
-            If i = 1 : dotColor = RGBA(40, 40, 40, 255) : Else : dotColor = RGBA(255, 255, 255, 255) : EndIf
-            Circle(centerX, centerY, dotRadius, dotColor)
-         EndIf
-      Next i
-      
-      StopDrawing()
-   EndIf
-EndProcedure
-
-
-; Главная кнопка
-MainBtn\logX = 50 : MainBtn\logY = 30 : MainBtn\logW = 150 : MainBtn\logH = 40 : MainBtn\text = "Тестовый виджет"
-
-Global Dim Colors.l(2) 
-Colors(0) = RGBA(52, 152, 219,160) 
-Colors(1) = RGBA(46, 204, 113, 160) 
-Colors(2) = RGBA(231, 76, 60, 160)
-
-Define i
-For i = 0 To 2
-   ColorSels(i)\logX = LogSelX(i)
-   ColorSels(i)\logY = 100
-   ColorSels(i)\logW = 24
-   ColorSels(i)\logH = 24
-   ColorSels(i)\color = Colors(i)
-Next
-
-AppFont = LoadFont(#PB_Any, "Segoe UI", 10, #PB_Font_HighQuality)
-
-
-If OpenWindow(0, 0, 0, 500, 160, "Structured DPI Demo", #PB_Window_SystemMenu | #PB_Window_ScreenCentered)
-   CanvasGadget(0, 0, 0, 250, 160)
-   
-   
-   ContainerGadget(-1, 260,0,250,160)
-   ; Добавляем текстовые подписи и трекбары под холстом
-   TextGadget(#LabelR, 10,  10, 60, 20, "R: ")
-   TrackBarGadget(#SliderR, 20,  30, 30, 125, 0, 255, #PB_TrackBar_Vertical)
-   
-   TextGadget(#LabelG, 70, 10, 60, 20, "G: ")
-   TrackBarGadget(#SliderG, 80, 30, 30, 125, 0, 255, #PB_TrackBar_Vertical)
-   
-   TextGadget(#LabelB, 130, 10, 60, 20, "B: ")
-   TrackBarGadget(#SliderB, 140, 30, 30, 125, 0, 255, #PB_TrackBar_Vertical)
-  
-   TextGadget(#LabelA, 190, 10, 60, 20, "A: ")
-   TrackBarGadget(#SliderA, 200, 30, 30, 125, 0, 255, #PB_TrackBar_Vertical)
-  CloseGadgetList()
-   
-   CalcWidgetPalette( ColorSels(ActiveColorIndex)\color, @ButtonPalette)
-   ApplyLayoutDPI()
-   RefreshCanvas()
-  
-   Repeat
-      Define Event = WaitWindowEvent()
-      
-      If Event = #PB_Event_Gadget 
-         Select EventGadget() 
-            Case #SliderR, #SliderG, #SliderB, #SliderA
-              ; If EventType() = #PB_EventType_Change
-                 ; Debug 444
-                  CalcWidgetPalette( RGBA(GetGadgetState(#SliderR), GetGadgetState(#SliderG), GetGadgetState(#SliderB), GetGadgetState(#SliderA)), @ButtonPalette)
+         If Event = #PB_Event_Gadget 
+            Select EventGadget() 
+               Case #SliderR, #SliderG, #SliderB, #SliderA
+                  ; 1. Собираем новый цвет из ползунков
+                  Define newColor.l = RGBA(GetGadgetState(#SliderR), GetGadgetState(#SliderG), GetGadgetState(#SliderB), GetGadgetState(#SliderA))
+                  
+                  ; 2. Сохраняем его в текущий выбранный кружок!
+                  ColorSels(ActiveColorIndex)\color = newColor
+                  
+                  ; 3. Пересчитываем палитру кнопки и перерисовываем холст
+                  CalcWidgetPalette(newColor, @ButtonPalette)
                   RefreshCanvas()
-               ;EndIf
-         EndSelect
-         
-         If EventGadget() = 0
-            Define EventType = EventType()
-            Define mx = GetGadgetAttribute(0, #PB_Canvas_MouseX)
-            Define my = GetGadgetAttribute(0, #PB_Canvas_MouseY)
+                  
+                  ;               ; If EventType() = #PB_EventType_Change
+                  ;                  ; Debug 444
+                  ;                   CalcWidgetPalette( RGBA(GetGadgetState(#SliderR), GetGadgetState(#SliderG), GetGadgetState(#SliderB), GetGadgetState(#SliderA)), @ButtonPalette)
+                  ;                   RefreshCanvas()
+                  ;                ;EndIf
+            EndSelect
             
-            Define inBtn.b = CheckMouseInWidget(@MainBtn, mx, my)
-            Define needRefresh.b = #False
-            
-            Select EventType
-               Case #PB_EventType_MouseMove
-                  If inBtn
-                     If MainBtn\state\isHover = #False
-                        MainBtn\state\isHover = #True
-                        needRefresh = #True
+            If EventGadget() = 0
+               Define EventType = EventType()
+               Define mx = GetGadgetAttribute(0, #PB_Canvas_MouseX)
+               Define my = GetGadgetAttribute(0, #PB_Canvas_MouseY)
+               
+               Define inBtn.b = CheckMouseInWidget(@MainBtn, mx, my)
+               Define needRefresh.b = #False
+               
+               Select EventType
+                  Case #PB_EventType_MouseMove
+                     If inBtn
+                        If MainBtn\state\isHover = #False
+                           MainBtn\state\isHover = #True
+                           needRefresh = #True
+                        EndIf
+                     Else
+                        If MainBtn\state\isHover = #True
+                           MainBtn\state\isHover = #False
+                           needRefresh = #True
+                        EndIf
                      EndIf
-                  Else
-                     If MainBtn\state\isHover = #True
+                     
+                  Case #PB_EventType_MouseLeave
+                     If MainBtn\state\isHover
                         MainBtn\state\isHover = #False
                         needRefresh = #True
                      EndIf
-                  EndIf
-                  
-               Case #PB_EventType_MouseLeave
-                  If MainBtn\state\isHover
-                     MainBtn\state\isHover = #False
-                     needRefresh = #True
-                  EndIf
-                  
-               Case #PB_EventType_LeftButtonDown
-                  If inBtn
-                     MainBtn\state\isPressed = #True
-                     needRefresh = #True
-                  Else
-                     Define i
-                     For i = 0 To 2
-                        If CheckMouseInWidget(@ColorSels(i), mx, my)
-                           If ActiveColorIndex <> i
-                              ActiveColorIndex = i
-                              CalcWidgetPalette(ColorSels(i)\color, @ButtonPalette)
-                              needRefresh = #True
-                           EndIf
-                           Break
-                        EndIf
-                     Next i
-                  EndIf
-                  
-               Case #PB_EventType_LeftButtonUp
-                  If MainBtn\state\isPressed
-                     MainBtn\state\isPressed = #False
+                     
+                  Case #PB_EventType_LeftButtonDown
                      If inBtn
-                        If MainBtn\state\isActive : MainBtn\state\isActive = #False : Else : MainBtn\state\isActive = #True : EndIf
+                        MainBtn\state\isPressed = #True
+                        needRefresh = #True
+                     Else
+                        Define i
+                        For i = 0 To 2
+                           If CheckMouseInWidget(@ColorSels(i), mx, my)
+                              If ActiveColorIndex <> i
+                                 ActiveColorIndex = i
+                                 CalcWidgetPalette(ColorSels(i)\color, @ButtonPalette)
+                                 needRefresh = #True
+                              EndIf
+                              Break
+                           EndIf
+                        Next i
                      EndIf
-                     needRefresh = #True
-                  EndIf
-            EndSelect
-            
-            If needRefresh
-               RefreshCanvas()
+                     
+                  Case #PB_EventType_LeftButtonUp
+                     If MainBtn\state\isPressed
+                        MainBtn\state\isPressed = #False
+                        If inBtn
+                           If MainBtn\state\isActive : MainBtn\state\isActive = #False : Else : MainBtn\state\isActive = #True : EndIf
+                        EndIf
+                        needRefresh = #True
+                     EndIf
+               EndSelect
+               
+               If needRefresh
+                  RefreshCanvas()
+               EndIf
             EndIf
          EndIf
-      EndIf
-      
-   Until Event = #PB_Event_CloseWindow
-EndIf
-
+         
+      Until Event = #PB_Event_CloseWindow
+   EndIf
+   
    ;- --- ПРОВЕРКА НА ВАШИХ ЦВЕТАХ ---
    ; Наш исходный цвет (светло-серый из первого вопроса)
    BaseColor = $ffE2E2E2 
@@ -687,7 +622,7 @@ EndIf
    Debug "Темно-синий: R=" + Red(DarkBlue) + " G=" + Green(DarkBlue) + " B=" + Blue(DarkBlue)
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 23
-; FirstLine = 15
-; Folding = --------
+; CursorPosition = 50
+; FirstLine = 47
+; Folding = ----------
 ; EnableXP

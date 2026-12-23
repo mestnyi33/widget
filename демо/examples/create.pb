@@ -270,12 +270,12 @@ CompilerIf #PB_Compiler_IsMainFile
    *MainRoot = Open(0, 0, 0, w + 180, 270+test, "Тест MDI: Вставка и Удаление окон", #PB_Window_SystemMenu | #PB_Window_ScreenCentered)
    If *MainRoot
       SetClass(*MainRoot, "Root")
-      SetBackColor(*MainRoot, $FFF0F0F0)
+      ;SetBackColor(*MainRoot, $FFF0F0F0)
       
       ; Левая часть: MDI
       *Box = MDI(20, 20, w - 45, 430)
       SetClass(*Box, "MDI_Box")
-      SetBackColor(*Box, $FFD8E4F0)
+      ;SetBackColor(*Box, $FFD8E4F0)
       
       ; Правая колонка: кнопки добавления (X = w)
       Button(w, 15, 165, 32, "Добавить в НАЧАЛО")
@@ -307,8 +307,8 @@ CompilerIf #PB_Compiler_IsMainFile
    EndIf
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 8
-; FirstLine = 4
+; CursorPosition = 277
+; FirstLine = 265
 ; Folding = -----
 ; EnableXP
 ; DPIAware
