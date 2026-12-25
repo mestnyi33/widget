@@ -356,7 +356,7 @@ EndProcedure
       
       *button = widgets::Button(X, Y, Width, Height, "LEFT & TOP", ToggleFlag)
       *popup  = widgets::Container(0, 0, size * 5, size * 5, Flag)
-      widgets::SetBackgroundColor(*popup, $ECECEC)
+      widgets::SetBackColor(*popup, $ECECEC)
       widgets::Hide(*popup, #True)
       widgets::SetData(*popup, *button)
       
@@ -426,8 +426,8 @@ CompilerIf #PB_Compiler_IsMainFile
    widgets::WaitClose( )
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 138
-; FirstLine = 116
+; CursorPosition = 358
+; FirstLine = 354
 ; Folding = -----------
 ; EnableXP
 ; DPIAware

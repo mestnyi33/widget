@@ -91,7 +91,7 @@ CompilerIf #PB_Compiler_IsMainFile
       ; *g = Button( X,Y,Width,Height,"", Flag) 
       ;*g = ButtonImage( X,Y,Width,Height,-1, Flag) : SetText( *g, txt$ )
       
-      SetBackgroundColor( *g, #Yellow )
+      SetBackColor( *g, #Yellow )
       SetImage( *g, img )
       ProcedureReturn *g
    EndProcedure
@@ -133,8 +133,8 @@ CompilerIf #PB_Compiler_IsMainFile
    EndIf
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 118
-; FirstLine = 94
+; CursorPosition = 93
+; FirstLine = 89
 ; Folding = --
 ; EnableXP
 ; DPIAware

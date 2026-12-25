@@ -447,7 +447,7 @@ CompilerIf Not Defined(Structures, #PB_Module)
          vertical.b
          invert.b
          mirror.b 
-         percent.f
+         percent.d
          
          page._s_page
          area._s_page
@@ -512,9 +512,12 @@ CompilerIf Not Defined(Structures, #PB_Module)
       
       ;--     WIDGET
       Structure _s_WIDGET 
+          ;
          font.i
          fontID.i
-        
+         
+         Class.s
+         
          ColumnsHeight.i 
          RowHeight.i
          notify.l                   ; оповестить об изменении
@@ -540,24 +543,14 @@ CompilerIf Not Defined(Structures, #PB_Module)
          
          ; border size
          bs.a                     
-         fs.a[5]                  
-         ; [0] - frame size
-         ; [1] - inner left
-         ; [2] - inner top
-         ; [3] - inner right
-         ; [4] - inner bottom
+         fs.a[5]  ; [0] - frame size  ; [1] - inner left ; [2] - inner top ; [3] - inner right  ; [4] - inner bottom
          round.a
-         
-         ;
-         Level.u
-         Class.s
          
          ;                           
          TitleBarHeight.w
          MenuBarHeight.w
          ToolBarHeight.w
          StatusBarHeight.w
-         picturesize.w        ; icon small/large
          Type.w                
          ;
          haschildren.l            ; if the has children
@@ -571,72 +564,70 @@ CompilerIf Not Defined(Structures, #PB_Module)
          Height.l[constants::#__c]
          Width.l[constants::#__c]
          
-         ; placing layout
+         Level.u
+         layer.i               ; z-oreder position placing layout
          StructureUnion
-            ID.i         ; index widget
-            Index.i
+;             ID.i         ; index widget
+;             Index.i
             createindex.i
          EndStructureUnion
-         layer.i               ; z-oreder position
-         
          
          mask.q 
          flagmask.q
          eventmask.q
          
-        
-         *caret._s_CARET
-         tt._s_tt                 ; notification = уведомление
+        tt._s_tt                 ; notification = уведомление
         
          bounds._s_BOUNDS
-         area_align._s_align
          Scroll._s_SCROLL            ; vertical & horizontal scrollbars
          
          
          color._s_COLOR
-        colorstate.b
-          padding._s_POINT
+         colorstate.b
+         padding._s_POINT
          edit._s_STRINFO[3]
          txt._s_TXT
+         
+         picturesize.w        ; icon small/large
          img._s_IMG[4]
          ; \image[0] - draw image
          ; \image[1] - released image
          ; \image[2] - pressed image
          ; \image[3] - background image
+        area_align._s_align
          
          ;                        ;
+         *align._s_ALIGN
+         *drop._s_DROP
+         *caret._s_CARET
+         *anchors._s_ANCHORS
+         
          *title._s_TITLE
          *col._s_COLS                ; multi-text; buttons; lists; - gadgets
          *row._s_ROWS              ; multi-text; buttons; lists; - gadgets
          *tab._s_TABS
         
-         *bar._s_BAR
-         *drop._s_DROP
-         *align._s_ALIGN
-         *anchors._s_ANCHORS
          *togglebox._s_BOX        ; checkbox; optionbox, ToggleButton
          *combobutton._s_BTN      ; combobox button
-         
-         
-         *root._s_ROOT
+         *bar._s_BAR
+          
+         *groupbar._s_WIDGET      ; = Option( ) group widget
          *tabbar._s_WIDGET
          *menubar._s_WIDGET
          *combobar._s_WIDGET      ; = ComboBox( ) popup list view widget
-         *groupbar._s_WIDGET      ; = Option( ) group widget
          *stringbar._s_WIDGET     ; = Spin( ) string box widget
-            
+         
+         *root._s_ROOT
          *window._s_WIDGET
          *parent._s_WIDGET[3]   ; [1] - это в лист будем переносить так как он нужен только для родителя  
                           ; parent[0] - Родитель ; Иерархия - физический (где лежит) 
                           ; parent[1] - Владелец ; Иерархия - логический (кто открыл)
-         ; *owner._s_WIDGET
-         ; *prev_opened._s_WIDGET
+                          ; parent[2] - *owner._s_WIDGET
          
-         ; это в лист будем переносить так как он нужен только для родителя
          *first._s_WIDGET ; Первый ребенок в списке
          *last._s_WIDGET  ; Последний ребенок
-                          ;
-                          ; НОВЫЕ ПОЛИМОРФНЫЕ УКАЗАТЕЛИ
+         
+         ; НОВЫЕ ПОЛИМОРФНЫЕ УКАЗАТЕЛИ
          *next._s_WIDGET[3]
          *prev._s_WIDGET[3]
          ;next[0]  ; все Цепочка отрисовки (шаг вперед по Z-Order)
@@ -740,8 +731,8 @@ CompilerIf Not Defined(Structures, #PB_Module)
    EndModule
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 595
-; FirstLine = 578
+; CursorPosition = 449
+; FirstLine = 442
 ; Folding = --------f+-
 ; Optimizer
 ; EnableXP

@@ -54,7 +54,7 @@ DeclareModule xButton
    Declare Free(xbtn_ID)
    Declare ReDraw(xbtn_ID, RedrawState = #XBTN_BGColor_Normal)
    Declare SetIconTextRelation(xbtn_ID, Relation, ReDraw = #False, RedrawState = #XBTN_BGColor_Normal)
-   Declare SetBackgroundColor(xbtn_ID, State, Color, ReDraw = #False, RedrawState = #XBTN_BGColor_Normal)
+   Declare SetBackColor(xbtn_ID, State, Color, ReDraw = #False, RedrawState = #XBTN_BGColor_Normal)
    Declare SetIconAlign(xbtn_ID, Align, ReDraw = #False, RedrawState = #XBTN_BGColor_Normal)
    Declare SetTextAlign(xbtn_ID, Align, ReDraw = #False, RedrawState = #XBTN_BGColor_Normal)
    Declare SetTextFont(xbtn_ID, fontNum, ReDraw = #False, RedrawState = #XBTN_BGColor_Normal)
@@ -161,14 +161,14 @@ Module xButton
       ProcedureReturn *XButtonData
    EndProcedure
    
-   Procedure TextSize(xbtn_ID, FontNum, Text.s, flag)
+   Procedure TextSize(xbtn_ID, FontNum, Text.s, Flag)
       Protected result
       If StartVectorDrawing(CanvasVectorOutput(xbtn_ID))
          If IsFont(FontNum)
             VectorFont(FontID(FontNum))
-            If flag = #xButton_TextWidth
+            If Flag = #xButton_TextWidth
                result =  VectorTextWidth(Text)+1
-            ElseIf flag = #xButton_TextHeight
+            ElseIf Flag = #xButton_TextHeight
                result =  VectorTextHeight(Text)+1
             EndIf
          EndIf
@@ -510,7 +510,7 @@ Module xButton
       EndIf
    EndProcedure
    
-   Procedure SetBackgroundColor(xbtn_ID, State, Color, ReDraw = #False, RedrawState = #XBTN_BGColor_Normal)
+   Procedure SetBackColor(xbtn_ID, State, Color, ReDraw = #False, RedrawState = #XBTN_BGColor_Normal)
       Protected *XButtonData._xButton = GetData(xbtn_ID)
       If *XButtonData
          With *XButtonData
@@ -849,8 +849,8 @@ CompilerIf #PB_Compiler_IsMainFile
       xButton::Create(#xbtn_Demo3,0,180,230,60,"Demo 3")
       
       For i = #xbtn_Demo1 To #xbtn_Demo3
-         xButton::SetBackgroundColor(i,xButton::#XBTN_BGColor_Normal,RGBA(220,20,60,255))
-         xButton::SetBackgroundColor(i,xButton::#XBTN_BGColor_OnEnter,RGBA(189,26,59,255),#True)
+         xButton::SetBackColor(i,xButton::#XBTN_BGColor_Normal,RGBA(220,20,60,255))
+         xButton::SetBackColor(i,xButton::#XBTN_BGColor_OnEnter,RGBA(189,26,59,255),#True)
       Next
       xButton::SetState(#xbtn_Demo1,xButton::#XBTN_State_SelectMode,#True)
       CloseGadgetList()
@@ -873,8 +873,8 @@ CompilerIf #PB_Compiler_IsMainFile
    g = 0
    For i = #xbtn4 To #xbtn12
       If i <= #xbtn8
-         xButton::SetBackgroundColor(i,xButton::#XBTN_BGColor_Normal,TileBGColor(g)\normal)
-         xButton::SetBackgroundColor(i,xButton::#XBTN_BGColor_OnEnter,TileBGColor(g)\onEnter)
+         xButton::SetBackColor(i,xButton::#XBTN_BGColor_Normal,TileBGColor(g)\normal)
+         xButton::SetBackColor(i,xButton::#XBTN_BGColor_OnEnter,TileBGColor(g)\onEnter)
       EndIf
       xButton::SetTextAlign(i,xButton::#XBTN_Align_Bottom_Left,#True)
       g + 1
@@ -888,8 +888,8 @@ CompilerIf #PB_Compiler_IsMainFile
    xButton::SetTextAlign(#_MyxButton,xButton::#XBTN_Align_Bottom_Left)
    xButton::SetIconAlign(#_MyxButton,xButton::#XBTN_Align_Middle_Center)
    xButton::SetIconTextRelation(#_MyxButton,xButton::#XBTN_Relation_Overlay)
-   xButton::SetBackgroundColor(#_MyxButton,xButton::#XBTN_BGColor_Normal,RGBA(0,128,0,255))
-   xButton::SetBackgroundColor(#_MyxButton,xButton::#XBTN_BGColor_OnEnter,RGBA(0,98,0,255),#True)
+   xButton::SetBackColor(#_MyxButton,xButton::#XBTN_BGColor_Normal,RGBA(0,128,0,255))
+   xButton::SetBackColor(#_MyxButton,xButton::#XBTN_BGColor_OnEnter,RGBA(0,98,0,255),#True)
    
    TextGadget(#PB_Any,20,240,100,20,"Icon Align")
    ComboBoxGadget(#_ImageAlignCombo,20,260,140,30)
@@ -1020,8 +1020,8 @@ CompilerIf #PB_Compiler_IsMainFile
       xButton::SetTextAlign(#Resizexbtn,xButton::GetProperties(#_MyxButton,"XBTN_Text_Align"))
       xButton::SetIconAlign(#Resizexbtn,xButton::GetProperties(#_MyxButton,"XBTN_Icon_Align"))
       xButton::SetIconTextRelation(#Resizexbtn,xButton::GetProperties(#_MyxButton,"XBTN_IconTextRelation"))
-      xButton::SetBackgroundColor(#Resizexbtn,xButton::#XBTN_BGColor_Normal,xButton::GetProperties(#_MyxButton,"XBTN_BGColor_Normal"))
-      xButton::SetBackgroundColor(#Resizexbtn,xButton::#XBTN_BGColor_OnEnter,xButton::GetProperties(#_MyxButton,"XBTN_BGColor_OnEnter"))
+      xButton::SetBackColor(#Resizexbtn,xButton::#XBTN_BGColor_Normal,xButton::GetProperties(#_MyxButton,"XBTN_BGColor_Normal"))
+      xButton::SetBackColor(#Resizexbtn,xButton::#XBTN_BGColor_OnEnter,xButton::GetProperties(#_MyxButton,"XBTN_BGColor_OnEnter"))
       xButton::SetTextColor(#Resizexbtn,xButton::GetProperties(#_MyxButton,"XBTN_Text_Color"))
       xButton::SetTextFont(#Resizexbtn,fnt)
       xButton::SetReadOrder(#Resizexbtn,xButton::GetProperties(#_MyxButton,"XBTN_Text_ReadOrder"))
@@ -1172,14 +1172,14 @@ CompilerIf #PB_Compiler_IsMainFile
                If E_Type = #PB_EventType_LeftClick
                   _rgba = ColorRequester()
                   If _rgba <> -1
-                     xButton::SetBackgroundColor(#_MyxButton,xButton::#XBTN_BGColor_Normal,RGBA(Red(_rgba),Green(_rgba),Blue(_rgba),255),#True)
+                     xButton::SetBackColor(#_MyxButton,xButton::#XBTN_BGColor_Normal,RGBA(Red(_rgba),Green(_rgba),Blue(_rgba),255),#True)
                   EndIf
                EndIf   
             Case #_OnEnterColorBTN
                If E_Type = #PB_EventType_LeftClick
                   _rgba = ColorRequester()
                   If _rgba <> -1
-                     xButton::SetBackgroundColor(#_MyxButton,xButton::#XBTN_BGColor_OnEnter,RGBA(Red(_rgba),Green(_rgba),Blue(_rgba),255),#True)
+                     xButton::SetBackColor(#_MyxButton,xButton::#XBTN_BGColor_OnEnter,RGBA(Red(_rgba),Green(_rgba),Blue(_rgba),255),#True)
                   EndIf
                EndIf         
             Case #_resizeBTN
@@ -1197,8 +1197,9 @@ CompilerIf #PB_Compiler_IsMainFile
    Until exit = 1
    
 CompilerEndIf
-; IDE Options = PureBasic 6.21 (Windows - x64)
-; CursorPosition = 7
+; IDE Options = PureBasic 6.40 (Windows - x64)
+; CursorPosition = 1181
+; FirstLine = 1159
 ; Folding = -----------------------
 ; EnableXP
 ; DPIAware

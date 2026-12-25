@@ -84,7 +84,7 @@
       ;\\ default values
       ;
       ;#__BAR_toggle_line_size = 0
-      #__BAR_splitter_size = 9
+      #__BAR_splitter_size = 14
       #__BAR_button_size   = 18
       #__ButtonRound  = 7
       #__tab_size   = 25;18
@@ -673,8 +673,8 @@
       EndDeclareModule : Module Constants : EndModule
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 358
-; FirstLine = 339
+; CursorPosition = 86
+; FirstLine = 78
 ; Folding = ----
 ; Optimizer
 ; EnableXP

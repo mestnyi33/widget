@@ -42,16 +42,16 @@ Global w_1,w_2,w_3,w_4,w_5,w_6,w_7,w_8,w_9,w_10,w_11,w_12,w_13,w_14,w_15,
        w_16,w_17,w_18,w_19,w_20,w_21,w_22,w_23,w_24,w_25,w_26,w_27,w_28,w_29,w_30,
        w_101,w_102,w_201,w_202,w_255,w_301,w_302
 
-CompilerIf #PB_Compiler_DPIAware
-  Procedure LoadImage__( _image_, _filename_.s, _flags_=-1 )
-    Protected result = PB(LoadImage)( _image_, _filename_, _flags_ )
-    ResizeImage(_image_, DPIScaled(ImageWidth(_image_)), DPIScaled(ImageHeight(_image_)))
-    ProcedureReturn result
-  EndProcedure
-  Macro LoadImage( _image_, _filename_, _flags_=-1 )
-    LoadImage__( _image_, _filename_, _flags_ )
-  EndMacro
-CompilerEndIf
+; CompilerIf #PB_Compiler_DPIAware
+;   Procedure LoadImage__( _image_, _filename_.s, _flags_=-1 )
+;     Protected result = PB(LoadImage)( _image_, _filename_, _flags_ )
+;     ResizeImage(_image_, DPIScaled(ImageWidth(_image_)), DPIScaled(ImageHeight(_image_)))
+;     ProcedureReturn result
+;   EndProcedure
+;   Macro LoadImage( _image_, _filename_, _flags_=-1 )
+;     LoadImage__( _image_, _filename_, _flags_ )
+;   EndMacro
+; CompilerEndIf
 
 If Not LoadImage(img2, #PB_Compiler_Home + "examples/sources/Data/Background.bmp")
    End
@@ -66,7 +66,7 @@ Procedure scrolled( )
 EndProcedure
 
 If Open(0, 0, 0, 995, 605, "demo then draw id on the canvas", #PB_Window_SystemMenu | #PB_Window_ScreenCentered)
-   SetBackColor( Root(), $99EBFF)
+   SetBackColor( root(), $99EBFF)
    Bind(#PB_All, @all_events( ))
    
    ;a_init(root( ), 0)
@@ -149,7 +149,9 @@ EndIf
 CompilerIf #PB_Compiler_IsMainFile
    WaitClose( )
 CompilerEndIf
-; IDE Options = PureBasic 6.30 (Windows - x64)
-; Folding = ---
+; IDE Options = PureBasic 6.40 (Windows - x64)
+; CursorPosition = 53
+; FirstLine = 40
+; Folding = --
 ; EnableXP
 ; DPIAware

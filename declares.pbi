@@ -422,25 +422,26 @@ CompilerIf Not Defined( widgets, #PB_Module )
       EndMacro
       
       Macro SetBounds( _this_, _mode_ = #__bounds_Parentsize )
-         If _mode_ = #__bounds_Parentsize 
-            SetSizeBounds( _this_ )
-            SetMoveBounds( _this_ )
+         If _mode_ = constants::#__bounds_Parentsize 
+            widgets::SetSizeBounds( _this_ )
+            widgets::SetMoveBounds( _this_ )
          EndIf
-         If _mode_ & #__bounds_Children 
-            SetChildrenBounds( _this_, 1 )
+         If _mode_ & constants::#__bounds_Children 
+            widgets::SetChildrenBounds( _this_, 1 )
          EndIf
-         If _mode_ & #__bounds_size
-            SetSizeBounds( _this_, -1,-1,-1,-1 )
+         If _mode_ & constants::#__bounds_size
+            widgets::SetSizeBounds( _this_, -1,-1,-1,-1 )
          EndIf
-         If _mode_ & #__bounds_move 
-            SetMoveBounds( _this_, -1,-1,-1,-1 )
+         If _mode_ & constants::#__bounds_move 
+            widgets::SetMoveBounds( _this_, -1,-1,-1,-1 )
          EndIf
       EndMacro
       
-      Macro SetBackColor( _this_, _color_ )
-         SetBackgroundColor( _this_, _color_ )
-      EndMacro
-      
+      Macro SetBackColor( _this_, _color_ ) : widgets::SetColor( _this_, constants::#__BackColor, _color_ ) : EndMacro
+      Macro GetBackColor( _this_ ) : widgets::GetColor( _this_, constants::#__BackColor ) : EndMacro
+      Macro SetFontColor( _this_, _color_ ) : widgets::SetColor( _this_, constants::#__FrontColor, _color_ ) : EndMacro
+      Macro GetFontColor( _this_ ) : widgets::GetColor( _this_, constants::#__FrontColor ) : EndMacro
+   
       ;-
       ;       Macro  SetState(widget, State)
       ;          SetText(widget,
@@ -475,7 +476,7 @@ CompilerIf Not Defined( widgets, #PB_Module )
       Macro edit_text_3( ): edit[2]: EndMacro
       
       ;-
-      Macro __columns( ): col\__s( ) : EndMacro    ; row\items( )
+      Macro __cols( ): col\__s( ) : EndMacro    ; row\items( )
       Macro __tabs( ): Tab\__s( ) : EndMacro       ; row\items( )
       Macro __rows( ): row\__s( ) : EndMacro       ; row\items( )
       Macro __lines( ): row\__s( ) : EndMacro      ; row\items( )
@@ -1827,10 +1828,7 @@ CompilerIf Not Defined( widgets, #PB_Module )
       Declare.i GetItemFont( *this, Item.l )
       Declare.i SetItemFont( *this, Item.l, Font.i )
       
-      Declare.i GetFontColor( *this )
-      Declare   SetFontColor( *this, color.i )
       Declare.i GetPalette( *this._s_WIDGET )
-      Declare   SetBackgroundColor( *this, color.i )
       Declare.i GetColor( *this, ColorType.l, ColorState.a = 0 )
       Declare.l SetColor( *this, ColorType.l, color.i, ColorState.b = 0 )
       Declare.l GetItemColor( *this, Item.l, ColorType.l, Column.l = 0, ColorState.a = 0 )
@@ -1958,8 +1956,8 @@ CompilerIf Not Defined( DD, #PB_Module )
    XIncludeFile "include/DD.pbi"
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 312
-; FirstLine = 297
+; CursorPosition = 424
+; FirstLine = 422
 ; Folding = ----------------------------------------
 ; EnableXP
 ; DPIAware

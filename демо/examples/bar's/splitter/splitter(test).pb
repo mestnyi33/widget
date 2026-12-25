@@ -841,7 +841,7 @@ Procedure new_widget_create( *parent._s_widget, type$, X.l,Y.l, Width.l=#PB_Igno
             
          Case "scrollarea"  : *new = ScrollArea( X,Y,Width,Height, Param1, Param2, Param3, Flag ) : CloseList( ) ; 1 
                                                                                                                  ; SetFrame( *new, 30)
-            SetBackgroundColor( *new, $74F6FE )
+            SetBackColor( *new, $74F6FE )
          Case "container"   : *new = Container( X,Y,Width,Height, Flag ) : CloseList( )
          Case "panel"       : *new = Panel( X,Y,Width,Height, Flag ) : CloseList( )
             ; SetFrame( *new, 0)
@@ -1975,8 +1975,8 @@ DataSection
    image_group_height:     : IncludeBinary "group/group_height.png"
 EndDataSection
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 635
-; FirstLine = 631
+; CursorPosition = 843
+; FirstLine = 839
 ; Folding = -------------------------------------
 ; EnableXP
 ; DPIAware

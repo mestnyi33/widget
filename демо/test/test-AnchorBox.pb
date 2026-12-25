@@ -41,7 +41,7 @@
       widgets::a_init(widgets::widget())
       
       *c = widgets::Container(10, 10, 220, 220)
-        widgets::SetBackgroundColor(*c, $E0E0E0)
+        widgets::SetBackColor(*c, $E0E0E0)
         
         ; 1. DOCK FULL (сверху на всю ширину)
         Define *w1 = widgets::Button(0, 0, 80, 28, "1: DOCK TOP")
@@ -87,7 +87,8 @@
 CompilerEndIf
 
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 8
+; CursorPosition = 43
+; FirstLine = 39
 ; Folding = --
 ; EnableXP
 ; DPIAware

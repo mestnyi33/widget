@@ -47,8 +47,8 @@ UsePNGImageDecoder()
 ; Определите свойства объектов по умолчанию:
 ;AddObjectHandle(#Object_Default, #Handle_Position | #Handle_Size)
 a_init(root(), 0)
-SetColor(root(), #PB_Gadget_BackColor, $ffffffff)
-;SetColor(root(), #pb_gadget_backcolor, RGBA(64, 128, 192, alpha))
+;SetColor(root(), #PB_Gadget_BackColor, $ffffffff)
+SetColor(root(), #PB_Gadget_BackColor, RGBA(64, 128, 192, alpha))
   
 
 
@@ -301,9 +301,9 @@ DataSection
 	Data.q $61F86359FC0F019D,$AFF8C3495FE63029,$C804C013131FCCC2,$DF8800030087C035,$0000CBF81800AA70
 	Data.q $42AE444E45490000,$0000000000008260
 EndDataSection
-; IDE Options = PureBasic 6.20 (Windows - x64)
-; CursorPosition = 71
-; FirstLine = 58
+; IDE Options = PureBasic 6.40 (Windows - x64)
+; CursorPosition = 50
+; FirstLine = 44
 ; Folding = +
 ; EnableXP
 ; DPIAware

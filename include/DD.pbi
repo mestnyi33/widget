@@ -70,7 +70,7 @@ Module DD
                If Drag( )\enter
                   draw_box_( *this\inner_x( ), *this\inner_y( ), *this\inner_width( ), *this\inner_height( ), $1000ff00 )
                   
-                  If *this\row And ListSize(*this\__rows( ))
+                  If *this\row And ListSize(*this\row\__s( ))
                      draw_box_( *this\inner_x( )+5, CanvasMouseY( )-s-1, *this\inner_width( )-10, j, $2000ff00 )
                   EndIf
                Else
@@ -88,7 +88,7 @@ Module DD
                If Drag( )\enter
                   draw_box_( *this\inner_x( ), *this\inner_y( ), *this\inner_width( ), *this\inner_height( ), $ff00ff00 )
                   
-                  If *this\row And ListSize(*this\__rows( ))
+                  If *this\row And ListSize(*this\row\__s( ))
                      draw_box_( *this\inner_x( )+5, CanvasMouseY( )-s-1, *this\inner_width( )-10, j, $ff00ff00 )
                   EndIf
                Else
@@ -469,15 +469,15 @@ CompilerIf #PB_Compiler_IsMainFile
                      If DragDropPrivate(#PrivateType_0, #PB_Drag_Move)
                         Protected img =- 1
                         ;
-                        SelectElement(EventWidget( )\__rows( ), SourceItem)
-                        img = CreateImage(#PB_Any, EventWidget( )\__rows( )\txt(0)\width, EventWidget( )\__rows( )\txt(0)\height, 32, #PB_Image_Transparent )
+                        SelectElement(EventWidget( )\row\__s( ), SourceItem)
+                        img = CreateImage(#PB_Any, EventWidget( )\row\__s( )\txt(0)\width, EventWidget( )\row\__s( )\txt(0)\height, 32, #PB_Image_Transparent )
                         StartDrawing(ImageOutput(img))
                         DrawingMode( #PB_2DDrawing_AllChannels)
-                        DrawText(0, 0, EventWidget( )\__rows( )\txt(0)\str, $ff000000)
+                        DrawText(0, 0, EventWidget( )\row\__s( )\txt(0)\str, $ff000000)
                         StopDrawing()
                         
                         If IsImage(img)
-                           ChangeCursor( GADGET_SourceItem, Cursor::Create( ImageID(img), EventWidget( )\__rows( )\txt(0)\width/2, EventWidget( )\__rows( )\txt(0)\height/2 ))
+                           ChangeCursor( GADGET_SourceItem, Cursor::Create( ImageID(img), EventWidget( )\row\__s( )\txt(0)\width/2, EventWidget( )\row\__s( )\txt(0)\height/2 ))
                         EndIf
                      EndIf
                   EndIf
@@ -696,8 +696,8 @@ CompilerIf #PB_Compiler_IsMainFile
                      Debug ""
                      ;ClearDebugOutput()
                      Define *this._s_widget = GADGET_TargetItem
-                     ForEach *this\__rows( )
-                        Debug ""+ *this\__rows( )\index +" "+ ListIndex(*this\__rows( )) +" "+ *this\__rows( )\txt(0)\str +""
+                     ForEach *this\row\__s( )
+                        Debug ""+ *this\row\__s( )\index +" "+ ListIndex(*this\row\__s( )) +" "+ *this\row\__s( )\txt(0)\str +""
                      Next
                   EndIf
                   
@@ -842,7 +842,7 @@ CompilerIf #PB_Compiler_IsMainFile
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
 ; CursorPosition = 699
-; FirstLine = 690
+; FirstLine = 673
 ; Folding = -------------xv-
 ; EnableXP
 ; DPIAware

@@ -67,8 +67,8 @@ If OpenWindow(0, 0, 0, 230+230, 200, "SplitterGadget", #PB_Window_SystemMenu | #
    ; WaitClose( )
 EndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 42
-; FirstLine = 38
+; CursorPosition = 40
+; FirstLine = 34
 ; Folding = --
 ; EnableXP
 ; DPIAware

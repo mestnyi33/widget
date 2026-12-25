@@ -261,7 +261,7 @@ Module AnchorBox
 
     Protected *button = widgets::Button(X, Y, Width, Height, "LEFT&TOP", Flag | #PB_Button_Toggle)
     *data\panel = widgets::Container(0, 0, size * 8, size * 8, Flag)
-    widgets::SetBackgroundColor(*data\panel, $A3E9ED)
+    widgets::SetBackColor(*data\panel, $A3E9ED)
 
     For i = 0 To #Btn_Count - 1
       *data\btn[i] = widgets::Button(0, 0, size, size, "", Flag | #PB_Button_Toggle, radius)
@@ -303,8 +303,8 @@ CompilerIf #PB_Compiler_IsMainFile
 CompilerEndIf
 
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 279
-; FirstLine = 256
+; CursorPosition = 263
+; FirstLine = 259
 ; Folding = ---------
 ; EnableXP
 ; DPIAware

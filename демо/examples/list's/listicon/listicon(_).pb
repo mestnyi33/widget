@@ -61,10 +61,10 @@ CompilerIf #PB_Compiler_IsMainFile
       If MouseDrag( )
          If *this\RowFocused( ) = *row 
             *row\focus = 1
-            *row\ColorState( ) = #__s_2
+            *row\_ColorState_( ) = #__s_2
          Else
             *row\focus = 0
-            *row\ColorState( ) = #__s_0
+            *row\_ColorState_( ) = #__s_0
          EndIf
          ProcedureReturn
       EndIf
@@ -74,11 +74,11 @@ CompilerIf #PB_Compiler_IsMainFile
          Select *this
             Case *first 
                If GetState( *second ) <> *row\index
-                  ChangeItemState( *second, *row\index, *row\ColorState( ))
+                  ChangeItemState( *second, *row\index, *row\_ColorState_( ))
                EndIf
             Case *second 
                If GetState( *first ) <> *row\index
-                  ChangeItemState( *first, *row\index, *row\ColorState( ))
+                  ChangeItemState( *first, *row\index, *row\_ColorState_( ))
                EndIf   
          EndSelect
          
@@ -87,13 +87,13 @@ CompilerIf #PB_Compiler_IsMainFile
             Case *first 
                If *second\RowFocused( )
                   item = *second\RowFocused( )\index
-                  state = *second\RowFocused( )\ColorState( ) 
+                  state = *second\RowFocused( )\_ColorState_( ) 
                EndIf
                
             Case *second 
                If *first\RowFocused( )
                   item = *first\RowFocused( )\index
-                  state = *first\RowFocused( )\ColorState( ) 
+                  state = *first\RowFocused( )\_ColorState_( ) 
                EndIf
          EndSelect
          
@@ -102,7 +102,7 @@ CompilerIf #PB_Compiler_IsMainFile
          EndIf
          
          *row\focus = 0
-         *row\ColorState( ) = #__s_0
+         *row\_ColorState_( ) = #__s_0
       EndIf
       
    EndProcedure
@@ -419,8 +419,8 @@ CompilerIf #PB_Compiler_IsMainFile
    EndIf
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 411
-; FirstLine = 394
+; CursorPosition = 104
+; FirstLine = 80
 ; Folding = ---------
 ; EnableXP
 ; DPIAware

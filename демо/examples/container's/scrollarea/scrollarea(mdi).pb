@@ -1,8 +1,8 @@
-XIncludeFile "../../../../widgets.pbi" 
+﻿XIncludeFile "../../../../widgets.pbi" 
 
 CompilerIf #PB_Compiler_IsMainFile
   UseWidgets( )
-  Global g,*g, b,*b, i, time, Sw = 350, Sh = 300, count;=10000
+  Global g,*g, b,*b._s_Widget, i, time, Sw = 350, Sh = 300, count;=10000
   
   Procedure events_gadgets()
     Debug ""+EventGadget()+ " - gadget event - " +EventType()
@@ -30,7 +30,7 @@ CompilerIf #PB_Compiler_IsMainFile
     Button(10,  10, 230, 30,"Button 1")
     Button(50,  50, 230, 30,"Button 2") ;: SetAlign(widget(), #__align_right)
     Button(90,  90, 230, 30,"Button 3")
-    Text(130, 130, 330, 20,"This is the content of a ScrollAreaWidget!", #__flag_TextRight)
+    Text(130, 130, 330, 20,"This is the content of a ScrollAreaWidget!", #__flag_Right)
     ; SetColor(widget(), #PB_Gadget_BackColor, -1)
     
     ;bug bug bugbugbugbugbugbugbugbugbugbug
@@ -40,7 +40,8 @@ CompilerIf #PB_Compiler_IsMainFile
     ;*b = Button(Sw-130, Sh-30, 130, 30,"Window") : OpenList(*g)
     ;*b = Container(Sw-130, Sh-30, 130, 30) : OpenList(*g)
     CloseList()
-    
+    Debug "Создано: cont_y=" + *b\cont_y() + " frame_y=" + *b\frame_y() + " inner_y=" + *b\inner_y() + " child=" + *b\child
+
     ;
     Splitter(10,10,590,480, 0, Splitter(0,0,0,0, g,*g, #PB_Splitter_Vertical))
     
@@ -82,7 +83,7 @@ CompilerIf #PB_Compiler_IsMainFile
       SetAttribute(*g, #PB_ScrollArea_InnerHeight, sh+80)
       
       ResizeGadget(b, #PB_Ignore, GetGadgetAttribute(g, #PB_ScrollArea_InnerHeight)-GadgetHeight(b), #PB_Ignore, #PB_Ignore)
-      Resize(*b, #PB_Ignore, GetAttribute(*g, #PB_ScrollArea_InnerHeight)- Height(*b), #PB_Ignore, #PB_Ignore)
+      Resize(*b, #PB_Ignore, GetAttribute(*g, #PB_ScrollArea_InnerHeight)- Height(*b, #__c_frame), #PB_Ignore, #PB_Ignore)
       
       SetGadgetAttribute(g, #PB_ScrollArea_Y, 0)
       SetAttribute(*g, #PB_ScrollArea_Y, 0)
@@ -230,9 +231,9 @@ CompilerIf #PB_Compiler_IsMainFile = 333
     Repeat : Until WaitWindowEvent() = #PB_Event_CloseWindow
   EndIf
 CompilerEndIf
-; IDE Options = PureBasic 6.30 (Windows - x64)
-; CursorPosition = 84
-; FirstLine = 66
-; Folding = --0
+; IDE Options = PureBasic 6.40 (Windows - x64)
+; CursorPosition = 85
+; FirstLine = 72
+; Folding = ---
 ; EnableXP
 ; DPIAware

@@ -37,7 +37,7 @@ Procedure Test( Type, img )
       *g = ScrollArea(10, 10, size, size, ImageWidth(img), ImageHeight(img), 1, #PB_ScrollArea_Single)   
       ; SetFrame( *g, 10 )
       Button( 0,0, ImageWidth(img), ImageHeight(img), "scroll inner size")
-      SetBackgroundColor( *g, $ff0000ff )
+      SetBackColor( *g, $ff0000ff )
       CloseList( ) 
    EndIf
    
@@ -71,9 +71,9 @@ If Open(0, 100, 50, 490, 400, "ListViewGadget", #PB_Window_SystemMenu)
    
    WaitClose()
 EndIf
-; IDE Options = PureBasic 6.21 - C Backend (MacOS X - x64)
-; CursorPosition = 10
-; FirstLine = 5
+; IDE Options = PureBasic 6.40 (Windows - x64)
+; CursorPosition = 39
+; FirstLine = 35
 ; Folding = --
 ; EnableXP
 ; DPIAware

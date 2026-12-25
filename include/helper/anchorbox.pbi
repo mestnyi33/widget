@@ -436,7 +436,7 @@ Module AnchorBox
       
       *button = widgets::Button(X, Y, Width, Height, "LEFT & TOP", ToggleFlag)
       *popup  = widgets::Container(0, 0, size * 5, size * 5, Flag)
-      widgets::SetBackgroundColor(*popup, $ECECEC)
+      widgets::SetBackColor(*popup, $ECECEC)
       widgets::Hide(*popup, #True)
       widgets::SetData(*popup, *button)
       
@@ -529,7 +529,7 @@ CompilerIf #PB_Compiler_IsMainFile
     widgets::SetMoveBounds( *c, #PB_Default, #PB_Default, #PB_Default, #PB_Default )
     widgets::SetSizeBounds( *c, #PB_Default, #PB_Default, 380 - widgets::X(*c) * 2, 380 - widgets::Y(*c) * 2 )
     
-    Define *a = AnchorBox::Create(widgets::Root( ), 600 - 200, 10, 190, 30)
+    Define *a = AnchorBox::Create(widgets::root( ), 600 - 200, 10, 190, 30)
     AnchorBox::SetTarget( *t1 )
     
     Define *btnTest = widgets::Button(600 - 200, 400 - 60, 190, 50, "START TEST", #PB_Button_Toggle)
@@ -541,8 +541,8 @@ CompilerIf #PB_Compiler_IsMainFile
 CompilerEndIf
 
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 181
-; FirstLine = 160
+; CursorPosition = 438
+; FirstLine = 434
 ; Folding = --------------
 ; EnableXP
 ; DPIAware

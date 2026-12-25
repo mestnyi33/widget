@@ -34,8 +34,8 @@ EndProcedure
 
 Procedure change_events( )
    SetWindowTitle( EventWindow(), "stste ["+Str(GetState( *track2 ))+"]" )
-   Disable( *g1, *track2\bar\button[1]\disable )
-   Disable( *g2, *track2\bar\button[2]\disable )
+   Disable( *g1, *track2\bar\btn[1]\disable )
+   Disable( *g2, *track2\bar\btn[2]\disable )
 EndProcedure
 
 If vertical
@@ -78,8 +78,9 @@ Else
       WaitClose( )
    EndIf
 EndIf
-; IDE Options = PureBasic 6.00 LTS (MacOS X - x64)
-; CursorPosition = 13
+; IDE Options = PureBasic 6.40 (Windows - x64)
+; CursorPosition = 36
+; FirstLine = 32
 ; Folding = f-
 ; EnableXP
 ; DPIAware

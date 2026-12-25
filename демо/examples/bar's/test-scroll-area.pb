@@ -5,12 +5,12 @@ CompilerIf #PB_Compiler_IsMainFile = 99
    Define i, 
    ;
    If Open(0, 0, 0, 420, 280, "SplitterGadget", #PB_Window_SystemMenu | #PB_Window_ScreenCentered)
-      Widget = Tree(0, 0, 0, 0)
+      widget = Tree(0, 0, 0, 0)
       For i=0 To 20
-         AddItem(Widget, -1, "test item test item test item "+Str(i))
+         AddItem(widget, -1, "test item test item test item "+Str(i))
       Next
       ;
-      Splitter(0, 0, 180, 120, Widget, -1, #PB_Splitter_Vertical)
+      Splitter(0, 0, 180, 120, widget, -1, #PB_Splitter_Vertical)
       WaitClose( )
    EndIf
 CompilerEndIf
@@ -87,27 +87,27 @@ CompilerIf #PB_Compiler_IsMainFile ;= 99
       
           
       *g\scroll\v\round = 0
-      *g\scroll\v\bar\button\round = 0
-      *g\scroll\v\bar\button[1]\round = 0
-      *g\scroll\v\bar\button[2]\round = 0
+      *g\scroll\v\bar\btn\round = 0
+      *g\scroll\v\bar\btn[1]\round = 0
+      *g\scroll\v\bar\btn[2]\round = 0
       
       *g\scroll\h\round = 0
-      *g\scroll\h\bar\button\round = 0
-      *g\scroll\h\bar\button[1]\round = 0
-      *g\scroll\h\bar\button[2]\round = 0
+      *g\scroll\h\bar\btn\round = 0
+      *g\scroll\h\bar\btn[1]\round = 0
+      *g\scroll\h\bar\btn[2]\round = 0
       
       ProcedureReturn *g
    EndProcedure
    
    
    If Open(0, 0, 0, 420, 280, "SplitterGadget", #PB_Window_SystemMenu | #PB_Window_ScreenCentered)
-      Widget()\bs = 0
-      Widget()\fs = 0
+      widget()\bs = 0
+      widget()\fs = 0
       Container(0,0, w,h, #PB_Container_Double)
-      SetBackColor(Widget(), $FFB3FDFF)
-      Widget()\bs = 20
-      Widget()\fs = 20
-      Resize(Widget(), #PB_Ignore, #PB_Ignore, #PB_Ignore, #PB_Ignore) 
+      SetBackColor(widget(), $FFB3FDFF)
+      widget()\bs = 20
+      widget()\fs = 20
+      Resize(widget(), #PB_Ignore, #PB_Ignore, #PB_Ignore, #PB_Ignore) 
       
       ClearDebugOutput()
       ;*g = Test( #__type_Tree, #__FLAG_Borderless )
@@ -145,8 +145,8 @@ CompilerIf #PB_Compiler_IsMainFile ;= 99
    
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 125
-; FirstLine = 101
+; CursorPosition = 96
+; FirstLine = 85
 ; Folding = ---
 ; EnableXP
 ; DPIAware

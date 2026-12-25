@@ -33,7 +33,7 @@ CompilerIf #PB_Compiler_IsMainFile
     Button(10,  10, 230, 30, "Button 1")
     Button(50,  50, 230, 30, "Button 2") ;: SetAlign(widget(), #__align_right)
     Button(90,  90, 230, 30, "Button 3")
-    Text(130, 130, 330, 20,"This is the content of a ScrollAreaWidget!", #__flag_TextRight)
+    Text(130, 130, 330, 20,"This is the content of a ScrollAreaWidget!", #__flag_Right)
     ; SetColor(widget(), #PB_Gadget_BackColor, -1)
     *b = Button(Sw-130, Sh-bs, 130, bs, "Button")
     CloseList()
@@ -79,7 +79,7 @@ CompilerIf #PB_Compiler_IsMainFile
       SetAttribute(*g, #PB_ScrollArea_InnerHeight, sh+80)
       
       Define GadgetY = GetGadgetAttribute(g, #PB_ScrollArea_InnerHeight)-GadgetHeight(b)
-      Define Y = GetAttribute(*g, #PB_ScrollArea_InnerHeight)-Height(*b)
+      Define Y = GetAttribute(*g, #PB_ScrollArea_InnerHeight)-Height(*b) 
       
       ResizeGadget(b, #PB_Ignore, GadgetY, #PB_Ignore, #PB_Ignore)
       Resize(*b, #PB_Ignore, Y, #PB_Ignore, #PB_Ignore)
@@ -139,8 +139,9 @@ CompilerIf #PB_Compiler_IsMainFile
     ; Repeat : Until WaitWindowEvent() = #PB_Event_CloseWindow
   EndIf
 CompilerEndIf
-; IDE Options = PureBasic 6.30 (Windows - x64)
-; CursorPosition = 6
-; Folding = --
+; IDE Options = PureBasic 6.40 (Windows - x64)
+; CursorPosition = 85
+; FirstLine = 54
+; Folding = P+
 ; EnableXP
 ; DPIAware

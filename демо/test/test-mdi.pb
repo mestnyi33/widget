@@ -37,7 +37,7 @@
 ;   Draw - Window 280 180
 ;   reClip - Window 124 59
 
- XIncludeFile "../../../widgets.pbi"
+ XIncludeFile "../../widgets.pbi"
 
 
 CompilerIf #PB_Compiler_IsMainFile
@@ -54,7 +54,7 @@ CompilerIf #PB_Compiler_IsMainFile
   EndIf
   
   MyCanvas = GetCanvasGadget(Open(0, 10, 10));, #PB_Ignore, #PB_Ignore, #PB_Canvas_Keyboard, @Canvas_CallBack()))
-   a_init( Root(),0 )
+   a_init( root(),0 )
   
   ;Define *mdi = MDI(0,0,0,0,#__flag_autosize)
   ;Define *mdi = MDI(x,y,width, height)
@@ -136,9 +136,9 @@ CompilerIf #PB_Compiler_IsMainFile
     Event = WaitWindowEvent()
   Until Event = #PB_Event_CloseWindow
 CompilerEndIf
-; IDE Options = PureBasic 6.21 - C Backend (MacOS X - x64)
-; CursorPosition = 45
-; FirstLine = 32
+; IDE Options = PureBasic 6.40 (Windows - x64)
+; CursorPosition = 39
+; FirstLine = 35
 ; Folding = -
 ; EnableXP
 ; DPIAware

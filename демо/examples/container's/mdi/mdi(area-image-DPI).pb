@@ -8,17 +8,17 @@ CompilerIf #PB_Compiler_IsMainFile
    Global X=200,Y=150, Width=320, Height=320 , focus
    
    CompilerIf #PB_Compiler_DPIAware
-     Procedure LoadImage__( _image_, _filename_.s, _flags_=-1 )
-       Protected result = PB(LoadImage)( _image_, _filename_, _flags_ )
-       If _image_ = #PB_Any 
-         _image_ = result
-       EndIf
-       ResizeImage(_image_, DesktopScaledX(PB(ImageWidth)(_image_)), DesktopScaledY(PB(ImageHeight)(_image_)))
-       ProcedureReturn result
-     EndProcedure
-     Macro LoadImage( _image_, _filename_, _flags_=-1 )
-       LoadImage__( _image_, _filename_, _flags_ )
-     EndMacro
+;      Procedure LoadImage__( _image_, _filename_.s, _flags_=-1 )
+;        Protected result = PB(LoadImage)( _image_, _filename_, _flags_ )
+;        If _image_ = #PB_Any 
+;          _image_ = result
+;        EndIf
+;        ResizeImage(_image_, DesktopScaledX(PB(ImageWidth)(_image_)), DesktopScaledY(PB(ImageHeight)(_image_)))
+;        ProcedureReturn result
+;      EndProcedure
+;      Macro LoadImage( _image_, _filename_, _flags_=-1 )
+;        LoadImage__( _image_, _filename_, _flags_ )
+;      EndMacro
      
      Macro CreateImage( _image_, _width_, _height_, _depth_=24, _backcolor_=-1  )
        PB(CreateImage)( _image_, DesktopScaledX(_width_), DesktopScaledY(_height_), _depth_, _backcolor_ )
@@ -83,7 +83,7 @@ CompilerIf #PB_Compiler_IsMainFile
             
          Case #__Event_Draw
             Protected ex=DPIUnScaled(*ew\x), ey=DPIUnScaled(*ew\y), ew=DPIUnScaled(*ew\width), eh=DPIUnScaled(*ew\height)
-            ; Demo draw line on the element
+           Debug "custom draw" ; Demo Draw line on the element
             UnclipOutput()
             DrawingMode(#PB_2DDrawing_Outlined)
             
@@ -118,12 +118,13 @@ CompilerIf #PB_Compiler_IsMainFile
       
       ;ResizeImage(img, DpiScaled(width), DPIScaled(height) )
       
-      *this = AddItem( *mdi, -1, "", img, #__FLAG_BorderLess|#__FLAG_Transparent )
+     *this = AddItem( *mdi, -1, "", img, #__FLAG_BorderLess|#__FLAG_Transparent ) : Resize(*this, X, Y, Width, Height )
+      ; *this = Window(X, Y, Width, Height, "", #__FLAG_BorderLess|#__FLAG_Transparent|#__FLAG_Child , *mdi)
       *this\class = "image-"+Str(img)
       *this\cursor = #PB_Cursor_Hand
       *this\round = DPIScaled(round)
       
-      Resize(*this, X, Y, Width, Height )
+      
       
       Bind( *this, @MDI_ImageEvents(), #__event_LeftUp )
       Bind( *this, @MDI_ImageEvents(), #__event_LeftDown )
@@ -139,7 +140,7 @@ CompilerIf #PB_Compiler_IsMainFile
    Procedure Canvas_resize( )
       ;Protected width = GadgetWidth( EventGadget() )
       Protected Width = WindowWidth( EventWindow() )
-      Resize( Root(), #PB_Ignore, #PB_Ignore, Width, #PB_Ignore )
+      Resize( root(), #PB_Ignore, #PB_Ignore, Width, #PB_Ignore )
       Resize( *mdi, #PB_Ignore, #PB_Ignore, Width-X*2, #PB_Ignore )
    EndProcedure
    
@@ -250,27 +251,27 @@ CompilerIf #PB_Compiler_IsMainFile
    
    ;
    MyCanvas = GetCanvasGadget(Open(0, xx+10, yy+10, Width+X*2, Height+Y*2 ) )
-   SetColor(Root(), #PB_Gadget_BackColor, $ffffffff)
+   SetColor(root(), #PB_Gadget_BackColor, $ffffffff)
    
    ;BindGadgetEvent(MyCanvas, @Canvas_resize(), #PB_EventType_Resize )
    ;   ;BindEvent(#PB_Event_SizeWindow, @Canvas_resize());, GetCanvasWindow(Root()), MyCanvas, #PB_EventType_Resize )
    
-   *mdi = MDI(X,Y,Width,Height);, #__FLAG_autosize)
+   *mdi = MDI(X,Y,Width,Height,#__FLAG_BorderFlat );| #__FLAG_autosize)
                                ;a_init( *mdi )
    SetColor(*mdi, #PB_Gadget_BackColor, $ffffffff)
    ;SetColor(*mdi, #__FrameColor, $ffffffff)
    
    Define b=DPIScaled(19);20        
    *mdi\scroll\v\round = DPIScaled(11)
-   *mdi\scroll\v\bar\button[1]\round = *mdi\scroll\v\round
-   *mdi\scroll\v\bar\button[2]\round = *mdi\scroll\v\round
-   *mdi\scroll\v\bar\button\round = *mdi\scroll\v\round
+   *mdi\scroll\v\bar\btn[1]\round = *mdi\scroll\v\round
+   *mdi\scroll\v\bar\btn[2]\round = *mdi\scroll\v\round
+   *mdi\scroll\v\bar\btn\round = *mdi\scroll\v\round
    SetAttribute(*mdi\scroll\v, #__bar_buttonsize, b)
    
    *mdi\scroll\h\round = DPIScaled(11)
-   *mdi\scroll\h\bar\button[1]\round = *mdi\scroll\h\round
-   *mdi\scroll\h\bar\button[2]\round = *mdi\scroll\h\round
-   *mdi\scroll\h\bar\button\round = *mdi\scroll\h\round
+   *mdi\scroll\h\bar\btn[1]\round = *mdi\scroll\h\round
+   *mdi\scroll\h\bar\btn[2]\round = *mdi\scroll\h\round
+   *mdi\scroll\h\bar\btn\round = *mdi\scroll\h\round
    SetAttribute(*mdi\scroll\h, #__bar_buttonsize, b)
    
    ;Debug *mdi\Scroll\v\round
@@ -288,8 +289,8 @@ CompilerIf #PB_Compiler_IsMainFile
    WaitClose( )
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 257
-; FirstLine = 233
-; Folding = ------
+; CursorPosition = 85
+; FirstLine = 78
+; Folding = -----
 ; EnableXP
 ; DPIAware

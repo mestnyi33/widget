@@ -19,7 +19,7 @@ CompilerIf #PB_Compiler_IsMainFile
          Define *spin1 = Spin(20, 50, 50, 250,  0, 30, #__FLAG_Vertical|#__FLAG_Invert)
          SetState(*spin1, 5)
          
-         Define *spin2 = Spin(80, 50, 50, 250,  5, 30, #__FLAG_Vertical|#__FLAG_TextCenter)
+         Define *spin2 = Spin(80, 50, 50, 250,  5, 30, #__FLAG_Vertical|#__FLAG_Center)
          SetState(*spin2, 10)
          
          Define *spin3 = Spin(140, 50, 50, 250,  0, 30, #__FLAG_Vertical)
@@ -39,7 +39,7 @@ CompilerIf #PB_Compiler_IsMainFile
          Define *spin2 = Spin(50, 80, 250, 50,  min, max, #__spin_plus,0,scrollstep ) ;#__FLAG_Vertical|#__FLAG_TextCenter)
          SetState(*spin2, 10)
          
-         Define *spin3 = Spin(50, 140, 250, 50,  0, 30, #__FLAG_TextRight)
+         Define *spin3 = Spin(50, 140, 250, 50,  0, 30, #__FLAG_Right)
          SetState(*spin3, 5)
          
          
@@ -49,7 +49,7 @@ CompilerIf #PB_Compiler_IsMainFile
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
 ; CursorPosition = 41
-; FirstLine = 17
+; FirstLine = 26
 ; Folding = -
 ; EnableXP
 ; DPIAware

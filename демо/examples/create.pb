@@ -63,40 +63,6 @@ CompilerIf #PB_Compiler_IsMainFile
    EndProcedure
    
    ; =========================================================================
-   ; ПЕРЕСТАНОВКА НОВОГО ОКНА ПЕРЕД *target ВО ВСЕХ 3 ЦЕПОЧКАХ
-   ; =========================================================================
-   Procedure MoveBefore(*item._s_WIDGET, *target._s_WIDGET)
-      Protected i
-      If Not *item Or Not *target Or *item = *target : ProcedureReturn : EndIf
-      
-      ; Обновляем *parent\last до перевязки связей
-      If *item\parent And *item\parent\last = *item
-         *item\parent\last = *item\prev[2]
-      EndIf
-      
-      ; 1. Вырезаем *item из хвоста всех трех цепочек [0..2]
-      For i = 0 To 2
-         If *item\prev[i] : *item\prev[i]\next[i] = *item\next[i] : EndIf
-         If *item\next[i] : *item\next[i]\prev[i] = *item\prev[i] : EndIf
-      Next
-      
-      ; 2. Вшиваем *item строго ПЕРЕД *target во всех трех цепочках [0..2]
-      For i = 0 To 2
-         *item\prev[i] = *target\prev[i]
-         *item\next[i] = *target
-         If *target\prev[i]
-            *target\prev[i]\next[i] = *item
-         EndIf
-         *target\prev[i] = *item
-      Next
-      
-      ; 3. Если *target был первым ребенком родителя, обновляем *parent\first
-      If *item\parent And *item\parent\first = *target
-         *item\parent\first = *item
-      EndIf
-   EndProcedure
-   
-   ; =========================================================================
    ; ПОИСК ОКНА В MDI ПО ПОЗИЦИИ (0=первое, 1=среднее, 2=последнее)
    ; =========================================================================
    Procedure.i GetMdiWin(pos.i)
@@ -177,9 +143,9 @@ CompilerIf #PB_Compiler_IsMainFile
                Case "btn_add_first"
                   ItemCounter + 1
                   itemName = "form_" + Str(ItemCounter)
-                  *target = GetMdiWin(0)
                   *newWin = AddMdiWin(*Box, itemName, " (начало)")
-                  If *target : MoveBefore(*newWin, *target) : EndIf
+                  SetPosition(*newWin, #PB_List_First)
+                  
                   LayoutMdiWins()
                   CheckChains("Добавлено окно в НАЧАЛО: " + itemName)
                   
@@ -188,14 +154,17 @@ CompilerIf #PB_Compiler_IsMainFile
                   itemName = "form_" + Str(ItemCounter)
                   *target = GetMdiWin(1)
                   *newWin = AddMdiWin(*Box, itemName, " (середина)")
-                  If *target : MoveBefore(*newWin, *target) : EndIf
+                  If *target : SetPosition(*newWin, #PB_List_Before, *target) : EndIf
+                  
                   LayoutMdiWins()
                   CheckChains("Добавлено окно в СЕРЕДИНУ: " + itemName)
-                  
+                 
+
                Case "btn_add_last"
                   ItemCounter + 1
                   itemName = "form_" + Str(ItemCounter)
                   *newWin = AddMdiWin(*Box, itemName, " (конец)")
+                  
                   LayoutMdiWins()
                   CheckChains("Добавлено окно в КОНЕЦ: " + itemName)
                   
@@ -307,8 +276,8 @@ CompilerIf #PB_Compiler_IsMainFile
    EndIf
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 277
-; FirstLine = 265
-; Folding = -----
+; CursorPosition = 64
+; FirstLine = 64
+; Folding = v---
 ; EnableXP
 ; DPIAware

@@ -4,21 +4,21 @@ CompilerIf #PB_Compiler_IsMainFile
    UseWidgets( )
    
    Global object 
-   Global v_bar, h_bar, gadget, min_size
+   Global v_bar, h_bar, Gadget, min_size
    Global  w = 420-40, h = 280-40
    
    Procedure events_widgets( )
-      Widget( ) = object
+      widget( ) = object
       Debug " - "+EventString(WidgetEvent())
-      Debug ""+Widget( )\bar\percent +" - percent"
-      Debug ""+Widget( )\bar\page\pos +" - page\pos"
-      Debug ""+Widget( )\bar\page\len +" - page\len"
-      Debug ""+Widget( )\bar\page\end +" - page\end"
-      Debug ""+Widget( )\bar\area\len +" - area\len"
-      Debug ""+Widget( )\bar\area\end +" - area\end"
-      Debug ""+Widget( )\bar\thumb\pos +" - thumb\pos"
-      Debug ""+Widget( )\bar\thumb\len +" - thumb\len"
-      Debug ""+Widget( )\bar\thumb\end +" - thumb\end"
+      Debug ""+widget( )\bar\percent +" - percent"
+      Debug ""+widget( )\bar\page\pos +" - page\pos"
+      Debug ""+widget( )\bar\page\len +" - page\len"
+      Debug ""+widget( )\bar\page\end +" - page\end"
+      Debug ""+widget( )\bar\area\len +" - area\len"
+      Debug ""+widget( )\bar\area\end +" - area\end"
+      Debug ""+widget( )\bar\thumb\pos +" - thumb\pos"
+      Debug ""+widget( )\bar\thumb\len +" - thumb\len"
+      Debug ""+widget( )\bar\thumb\end +" - thumb\end"
       Debug " - "
    EndProcedure
    
@@ -33,7 +33,7 @@ CompilerIf #PB_Compiler_IsMainFile
          h = GetState(v_bar)
       EndIf
       
-      If gadget
+      If Gadget
          If mode = 1
             object = SplitterGadget(-1,10, 10, w, h, TextGadget(-1,0,0,0,0,"fixed"), TextGadget(-1,0,0,0,0,""), #PB_Splitter_Separator|#PB_Splitter_Vertical|#PB_Splitter_FirstFixed)
 ;             SetGadgetColor(GetGadgetAttribute(object, #PB_Splitter_FirstGadget), #PB_Gadget_BackColor, $FFB3FDFF)
@@ -48,24 +48,24 @@ CompilerIf #PB_Compiler_IsMainFile
             SetGadgetAttribute(object, #PB_Splitter_SecondMinimumSize, min)
          EndIf
       Else
-         Define i,Widget = Tree(0, 0, 0, 0, #__flag_Borderless)
+         Define i,widget = Tree(0, 0, 0, 0, #__flag_Borderless)
          
-         AddItem(Widget, -1, Str(i)+"test item ")
+         AddItem(widget, -1, Str(i)+"test item ")
          For i=1 To 20
             If i%2
-               AddItem(Widget, -1, Str(i)+"test item test item test item ", -1, 1)
+               AddItem(widget, -1, Str(i)+"test item test item test item ", -1, 1)
             Else
-               AddItem(Widget, -1, Str(i)+"test item test item test item ")
+               AddItem(widget, -1, Str(i)+"test item test item test item ")
             EndIf
          Next
-         Widget = Splitter(0, 0, 0, 0, -1, Widget, #PB_Splitter_Vertical|#PB_Splitter_FirstFixed)
+         widget = Splitter(0, 0, 0, 0, -1, widget, #PB_Splitter_Vertical|#PB_Splitter_FirstFixed)
          
          If mode = 1
             object = Splitter(10, 10, w, h, Text(0,0,0,0,"fixed"), -1, #PB_Splitter_Vertical|#PB_Splitter_FirstFixed)
          ElseIf  mode = 2
             object = Splitter(10, 10, w, h, -1, Text(0,0,0,0,"fixed"), #PB_Splitter_Vertical|#PB_Splitter_SecondFixed)
          Else
-            object = Splitter(10, 10, w, h, -1, Widget, #PB_Splitter_Vertical)
+            object = Splitter(10, 10, w, h, -1, widget, #PB_Splitter_Vertical)
          EndIf
          ;Resize(object, #PB_Ignore, #PB_Ignore, w,h)
          If min
@@ -80,14 +80,14 @@ CompilerIf #PB_Compiler_IsMainFile
    EndProcedure
    
    Procedure track_v_events( )
-      If gadget
+      If Gadget
          ResizeGadget(object, #PB_Ignore, #PB_Ignore, #PB_Ignore, GetState(EventWidget()))
       Else
          Resize(object, #PB_Ignore, #PB_Ignore, #PB_Ignore, GetState(EventWidget()))
       EndIf
    EndProcedure
    Procedure track_h_events( )
-      If gadget
+      If Gadget
          ResizeGadget(object, #PB_Ignore, #PB_Ignore, GetState(EventWidget()), #PB_Ignore)
       Else
          Resize(object, #PB_Ignore, #PB_Ignore, GetState(EventWidget()), #PB_Ignore)
@@ -121,7 +121,7 @@ CompilerIf #PB_Compiler_IsMainFile
       EndIf
       
       If Free
-         If gadget
+         If Gadget
             FreeGadget(object)
          Else
             Free(object)
@@ -130,7 +130,7 @@ CompilerIf #PB_Compiler_IsMainFile
       
       If Create
          If Create =- 1
-            gadget ! 1
+            Gadget ! 1
          EndIf
          create_test( Create, min_size )
       EndIf
@@ -142,34 +142,34 @@ CompilerIf #PB_Compiler_IsMainFile
       ;v
       ;v_bar=Splitter( w+10,10,20,h, -1, -1, #__flag_Invert)
       v_bar=Track( w+10,10,20,h, 0, h-10, #PB_TrackBar_Vertical|#__flag_Invert)
-      SetBackColor(Widget(), $FF80BE8E)
-      SetState(Widget(), 120)
-      Bind( Widget(), @track_v_events( ), #__event_change )
+      SetBackColor(widget(), $FF80BE8E)
+      SetState(widget(), 120)
+      Bind( widget(), @track_v_events( ), #__event_change )
       ;h
       ;h_bar=Splitter( 10,h+10,w,20, -1, -1 , #PB_Splitter_Vertical)
       h_bar=Track( 10,h+10,w,20, 0, w-10 )
-      SetBackColor(Widget(), $FF80BE8E)
-      SetState(Widget(), 380)
-      Bind( Widget(), @track_h_events( ), #__event_change )
+      SetBackColor(widget(), $FF80BE8E)
+      SetState(widget(), 380)
+      Bind( widget(), @track_h_events( ), #__event_change )
       
       Button(w+10,h+10,20,20,"", #PB_Button_Toggle)
-      SetRound( Widget(), 10 )
-      Bind( Widget(), @track_vh_events( ), #__event_Down )
+      SetRound( widget(), 10 )
+      Bind( widget(), @track_vh_events( ), #__event_Down )
       
 ;       widget() = object
 ;       Debug  widget()\bar\fixed[1]
       
-      SetActive( Root() )
-      SetActiveGadget( GetCanvasGadget() )
-      Bind( Root(), @key_events( ), #__event_KeyDown )
+      SetActive( root() )
+      SetActiveGadget( GetCanvasGadget( root()) )
+      Bind( root(), @key_events( ), #__event_KeyDown )
       
       WaitClose( )
    EndIf
    
 CompilerEndIf
-; IDE Options = PureBasic 6.21 (Windows - x64)
-; CursorPosition = 11
-; FirstLine = 7
+; IDE Options = PureBasic 6.40 (Windows - x64)
+; CursorPosition = 162
+; FirstLine = 146
 ; Folding = -----
 ; EnableXP
 ; DPIAware

@@ -71,7 +71,7 @@ Procedure IH_W_Open(ParentID.i=0, Flag.i=#PB_Window_TitleBar|#PB_Window_ScreenCe
    IH_W = GetCanvasWindow(Open(#PB_Any, 398, 133, 376+ii+i*2, 226+i*2, "ImageHelper", Flag, ParentID))                                                  
    ;IH_G_Area = ScrollArea( 5, 5, 291, 191, 291-30, 191-30, #PB_ScrollArea_Flat)           
    IH_G_View = Image(i, i, 271, 225, (0),#__FLAG_Center) 
-   SetBackgroundColor( IH_G_View, $FFB3FDFF )
+   SetBackColor( IH_G_View, $FFB3FDFF )
    ;CloseList( )
    IH_G_Open = Button(i+271+ii, i, 101, 25, "Open" )       : SetImage(IH_G_Open, (0))
    IH_G_Save = Button(i+271+ii, i+30, 101, 25, "Save" )      : SetImage(IH_G_Save, (1))
@@ -133,8 +133,8 @@ CompilerIf #PB_Compiler_IsMainFile
    Wend
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 79
-; FirstLine = 72
+; CursorPosition = 73
+; FirstLine = 69
 ; Folding = ----
 ; EnableXP
 ; DPIAware

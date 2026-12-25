@@ -127,7 +127,7 @@ CompilerIf #PB_Compiler_IsMainFile
    Procedure Canvas_resize( )
       ;Protected width = GadgetWidth( EventGadget() )
       Protected Width = WindowWidth( EventWindow() )
-      Resize( Root(), #PB_Ignore, #PB_Ignore, Width, #PB_Ignore )
+      Resize( root(), #PB_Ignore, #PB_Ignore, Width, #PB_Ignore )
       Resize( *mdi, #PB_Ignore, #PB_Ignore, Width-X*2, #PB_Ignore )
    EndProcedure
    
@@ -204,7 +204,7 @@ CompilerIf #PB_Compiler_IsMainFile
    
    ;
    MyCanvas = GetCanvasGadget(Open(0, xx+10, yy+10, Width+X*2, Height+Y*2 ) )
-   SetColor(Root(), #PB_Gadget_BackColor, $ffffffff)
+   SetColor(root(), #PB_Gadget_BackColor, $ffffffff)
    
    ;BindGadgetEvent(MyCanvas, @Canvas_resize(), #PB_EventType_Resize )
    ;   ;BindEvent(#PB_Event_SizeWindow, @Canvas_resize());, GetCanvasWindow(Root()), MyCanvas, #PB_EventType_Resize )
@@ -217,15 +217,15 @@ CompilerIf #PB_Compiler_IsMainFile
    
    Define b=DPIScaled(19);20        
    *mdi\scroll\v\round = DPIScaled(11)
-   *mdi\scroll\v\bar\button[1]\round = *mdi\scroll\v\round
-   *mdi\scroll\v\bar\button[2]\round = *mdi\scroll\v\round
-   *mdi\scroll\v\bar\button\round = *mdi\scroll\v\round
+   *mdi\scroll\v\bar\btn[1]\round = *mdi\scroll\v\round
+   *mdi\scroll\v\bar\btn[2]\round = *mdi\scroll\v\round
+   *mdi\scroll\v\bar\btn\round = *mdi\scroll\v\round
    SetAttribute(*mdi\scroll\v, #__bar_buttonsize, b)
    
    *mdi\scroll\h\round = DPIScaled(11)
-   *mdi\scroll\h\bar\button[1]\round = *mdi\scroll\h\round
-   *mdi\scroll\h\bar\button[2]\round = *mdi\scroll\h\round
-   *mdi\scroll\h\bar\button\round = *mdi\scroll\h\round
+   *mdi\scroll\h\bar\btn[1]\round = *mdi\scroll\h\round
+   *mdi\scroll\h\bar\btn[2]\round = *mdi\scroll\h\round
+   *mdi\scroll\h\bar\btn\round = *mdi\scroll\h\round
    SetAttribute(*mdi\scroll\h, #__bar_buttonsize, b)
    
    ;Debug *mdi\Scroll\v\round
@@ -242,9 +242,9 @@ CompilerIf #PB_Compiler_IsMainFile
    BindEvent( #PB_Event_Gadget, @Gadgets_Events() )
    WaitClose( )
 CompilerEndIf
-; IDE Options = PureBasic 6.30 (Windows - x64)
-; CursorPosition = 92
-; FirstLine = 76
+; IDE Options = PureBasic 6.40 (Windows - x64)
+; CursorPosition = 227
+; FirstLine = 215
 ; Folding = ----
 ; EnableXP
 ; DPIAware

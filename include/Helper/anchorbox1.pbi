@@ -194,7 +194,7 @@ Module AnchorBox
       
       *button = widgets::Button(X, Y, Width, Height, "LEFT & TOP", ToggleFlag)
       *popup  = widgets::Container(0, 0, size * 5, size * 5, Flag)
-      widgets::SetBackgroundColor(*popup, $ECECEC)
+      widgets::SetBackColor(*popup, $ECECEC)
       
       ; Создаем кнопки сетки с наглядными символами
       LTBUTTON = widgets::Button(0, 0, size, size, "┌", ToggleFlag, radius)
@@ -265,8 +265,8 @@ CompilerIf #PB_Compiler_IsMainFile
    widgets::WaitClose( )
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 220
-; FirstLine = 197
+; CursorPosition = 196
+; FirstLine = 192
 ; Folding = ------
 ; EnableXP
 ; DPIAware

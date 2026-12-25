@@ -35,7 +35,7 @@ Enumeration Properties
    ;
    #_pi_COLOR
    #_pi_colortype
-   #_pi_colorstate
+   #_pi__ColorState_
    #_pi_coloralpha
    #_pi_colorblue
    #_pi_colorgreen
@@ -118,7 +118,7 @@ Global ide_inspector_SPLITTER,
 Global group_select
 Global group_drag
 
-Global ColorState
+Global _ColorState_
 Global ColorType 
 
 Global enum_object = 0
@@ -326,7 +326,7 @@ Procedure   PropertiesItems_StatusChange( *this._s_WIDGET, item, state )
    ProcedureReturn
    Protected._s_ROW *item = ItemID( *this, item )
    If *item 
-      *item\ColorState( ) = state
+      *item\_ColorState_( ) = state
       ProcedureReturn *item
    EndIf
 EndProcedure
@@ -404,7 +404,7 @@ Procedure   Properties_StatusChange( *splitter._s_WIDGET, *this._s_WIDGET, item 
       If ListSize( *first\__rows( ))
          PushListPosition( *first\__rows( ) )
          If SelectElement( *first\__rows( ), *row\index)
-            If *row\ColorState( ) = #__s_2
+            If *row\_ColorState_( ) = #__s_2
                If *first\RowFocused( )
                   *first\RowFocused( )\focus = 0
                EndIf
@@ -412,7 +412,7 @@ Procedure   Properties_StatusChange( *splitter._s_WIDGET, *this._s_WIDGET, item 
                *first\RowFocused( )\focus = 1
             EndIf
             
-            *first\__rows( )\ColorState( ) = *row\ColorState( )
+            *first\__rows( )\_ColorState_( ) = *row\_ColorState_( )
          EndIf
          PopListPosition( *first\__rows( ) )
       EndIf
@@ -422,7 +422,7 @@ Procedure   Properties_StatusChange( *splitter._s_WIDGET, *this._s_WIDGET, item 
       If ListSize( *second\__rows( ))
          PushListPosition( *second\__rows( ))
          If SelectElement( *second\__rows( ), *row\index )
-            If *row\ColorState( ) = #__s_2
+            If *row\_ColorState_( ) = #__s_2
                If *second\RowFocused( )
                   *second\RowFocused( )\focus = 0
                EndIf
@@ -430,7 +430,7 @@ Procedure   Properties_StatusChange( *splitter._s_WIDGET, *this._s_WIDGET, item 
                *second\RowFocused( )\focus = 1
             EndIf
             
-            *second\__rows( )\ColorState( ) = *row\ColorState( )
+            *second\__rows( )\_ColorState_( ) = *row\_ColorState_( )
          EndIf
          PopListPosition( *second\__rows( ) )
       EndIf
@@ -570,7 +570,7 @@ Procedure   ide_open( X=50,Y=75,Width=900,Height=700 )
       ;
       Properties_AddItem( ide_inspector_PROPERTIES, #_pi_COLOR,           "Color",   #__Type_Button, 1 )
       Properties_AddItem( ide_inspector_PROPERTIES, #_pi_colortype,       "type",    #__Type_ComboBox, 2 )
-      Properties_AddItem( ide_inspector_PROPERTIES, #_pi_colorstate,      "state",    #__Type_ComboBox, 2 )
+      Properties_AddItem( ide_inspector_PROPERTIES, #_pi__ColorState_,      "state",    #__Type_ComboBox, 2 )
       Properties_AddItem( ide_inspector_PROPERTIES, #_pi_coloralpha,      "alpha",   #__Type_Spin, 2 )
       Properties_AddItem( ide_inspector_PROPERTIES, #_pi_colorblue,       "blue",    #__Type_Spin, 2 )
       Properties_AddItem( ide_inspector_PROPERTIES, #_pi_colorgreen,      "green",   #__Type_Spin, 2 )
@@ -594,8 +594,8 @@ CompilerIf #PB_Compiler_IsMainFile
    WaitClose( )
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 264
-; FirstLine = 254
+; CursorPosition = 572
+; FirstLine = 548
 ; Folding = ----------
 ; EnableXP
 ; DPIAware

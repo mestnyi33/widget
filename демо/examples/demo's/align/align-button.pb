@@ -84,7 +84,7 @@ CompilerIf #PB_Compiler_IsMainFile
       Protected._s_WIDGET *g
       If multiline
          txt$+#LF$+"line"
-         flag|#__FLAG_TextMultiLine
+         Flag|#__FLAG_TextMultiLine
       EndIf
       
       *g = Button(X,Y,Width,Height,txt$, Flag)
@@ -98,7 +98,7 @@ CompilerIf #PB_Compiler_IsMainFile
       ;*g = Option( X,Y,Width,Height,txt$, Flag)
       ;*g = Progress(X,Y,Width,Height,0,100, Flag) : SetState( *g, 50)
       
-      SetBackgroundColor( *g, #Yellow )
+      SetBackColor( *g, #Yellow )
       SetImage( *g, img )
       ProcedureReturn *g
    EndProcedure
@@ -137,6 +137,8 @@ CompilerIf #PB_Compiler_IsMainFile
    EndIf
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
+; CursorPosition = 100
+; FirstLine = 48
 ; Folding = 4-
 ; EnableXP
 ; DPIAware

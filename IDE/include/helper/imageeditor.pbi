@@ -2,7 +2,7 @@
 ;   XIncludeFile "../../../widgets.pbi"
 ; CompilerEndIf
 
-Declare  Open_EDITORIMAGES( Root, Flag = #PB_Window_TitleBar )
+Declare  Open_EDITORIMAGES( root, Flag = #PB_Window_TitleBar )
 CompilerIf #PB_Compiler_IsMainFile
    XIncludeFile "../../ide.pb"
    XIncludeFile "../../code.pbi"
@@ -171,16 +171,16 @@ Procedure Events_EDITORIMAGES( )
    ProcedureReturn #PB_Ignore
 EndProcedure
 
-Procedure Open_EDITORIMAGES( Root, Flag = #PB_Window_TitleBar )
+Procedure Open_EDITORIMAGES( root, Flag = #PB_Window_TitleBar )
    Protected result
    Load_IMAGES( )
    
-   EDITORIMAGES = Open( #PB_Any, 20, 20, 392, 232, "Редактор изображения", Flag | #PB_Window_WindowCentered | #PB_Window_Invisible, WindowID( GetCanvasWindow( Root )) )
-   SetBackgroundColor( EDITORIMAGES, $D4F8F8F8 )
+   EDITORIMAGES = Open( #PB_Any, 20, 20, 392, 232, "Редактор изображения", Flag | #PB_Window_WindowCentered | #PB_Window_Invisible, WindowID( GetCanvasWindow( root )) )
+   SetBackColor( EDITORIMAGES, $D4F8F8F8 )
    SetClass( EDITORIMAGES, "EDITORIMAGES" )
    
    IMAGE_VIEW = Image( 7, 35, 253, 162, (-1), #__flag_Center|#__flag_BorderFlat )
-   SetBackgroundColor( IMAGE_VIEW, $54EDDE )
+   SetBackColor( IMAGE_VIEW, $54EDDE )
    SetText( IMAGE_VIEW, "Загрузите изображения" )
 ;    Widget( )\text\x = - 145
 ;    Widget( )\text\y = - 18
@@ -225,7 +225,7 @@ Procedure Open_EDITORIMAGES( Root, Flag = #PB_Window_TitleBar )
    Bind( #PB_All, @Events_EDITORIMAGES( ))
    ReDraw(EDITORIMAGES)
    HideWindow( GetCanvasWindow( EDITORIMAGES), #False )
-   Define Canvas = GetCanvasGadget( Root )
+   Define Canvas = GetCanvasGadget( root )
    ;
 ;    Debug ""+IsGadget( Canvas )+" "+Canvas
 ;    Debug ""+ GetCanvasGadget( root) +" "+ GetCanvasGadget( GetRoot( EDITORIMAGES ))
@@ -249,33 +249,33 @@ EndProcedure
 ;-
 CompilerIf #PB_Compiler_IsMainFile
    Procedure BUTTON_left_click_event( )
-      Define Widget = EventWidget( )
-      Define Root = EventWidget( )\root
-      Define img = Open_EDITORIMAGES( Root )
+      Define widget = EventWidget( )
+      Define root = EventWidget( )\root
+      Define img = Open_EDITORIMAGES( root )
       ; Define img = Open_EDITORIMAGES( root, -1, #PB_Window_BorderLess )
       
       If IsImage( img)
          Debug "Это изображение " + img
-         SetImage( Root, img )
+         SetImage( root, img )
       EndIf
       
-      Disable( Widget, #False )
+      Disable( widget, #False )
    EndProcedure
    
-   Define Root = Open( 0, 20, 20, 600, 600, "Загрузка изображения",  #PB_Window_SystemMenu | #PB_Window_ScreenCentered  )
-   SetBackgroundColor( Widget( ), $54DE94 )
+   Define root = Open( 0, 20, 20, 600, 600, "Загрузка изображения",  #PB_Window_SystemMenu | #PB_Window_ScreenCentered  )
+   SetBackColor( widget( ), $54DE94 )
    Button( 600-300-10, 600-30-10, 300, 30, ~"Открыть окно \"Редактор изображения\"", #__FLAG_Left )
-   Disable( Widget( ), #True )
+   Disable( widget( ), #True )
    
-   Bind( Widget( ), @BUTTON_left_click_event( ), #__event_LeftClick )
-   Post( Widget( ), #__event_LeftClick )
+   Bind( widget( ), @BUTTON_left_click_event( ), #__event_LeftClick )
+   Post( widget( ), #__event_LeftClick )
    
    WaitClose( )
    End
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 185
-; FirstLine = 174
+; CursorPosition = 265
+; FirstLine = 250
 ; Folding = ------
 ; EnableXP
 ; DPIAware

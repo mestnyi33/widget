@@ -123,7 +123,7 @@ Procedure   ChangeFont( font, name.s, size.a, style.q )
          FreeFont( font )
          key$ = fonts( )\key$
          DeleteMapElement( fonts( ), Str(font))
-         StartDraw( Root( ))
+         StartDraw( root( ))
       EndIf
    EndIf
    If key$
@@ -1182,7 +1182,7 @@ Procedure  MakeLine( *mdi, line$, findtext$ )
                         param1 = MakeID( UCase(Param1$), *mdi )
                         
                      Case "ListIcon"
-                        param1 = Val( param2$ ) ; *this\__columns( )\width
+                        param1 = Val( param2$ ) ; *this\__cols( )\width
                         
                      Case "Image"
                         param1 = GetImageFromKey( param1$ )
@@ -1332,7 +1332,7 @@ Procedure  MakeLine( *mdi, line$, findtext$ )
                         *g = MakeID( id$, *mdi ) 
                         If *g
                            *g\ChangeColor = 1
-                           SetBackgroundColor( *g, MakeFunc( arg$, 2 ))
+                           SetBackColor( *g, MakeFunc( arg$, 2 ))
                         EndIf
                         
                      Case "AddItem"
@@ -1405,7 +1405,7 @@ Procedure$ Generate_CodeStates( *g._s_WIDGET, Space$ )
          If pb_object$
             result$ + Space$ + "Set" + pb_object$ + "Color( " + GetClass( *g ) + ", $"+ Hex( *g\color\back & $ffffff, #PB_Long ) +" )" + #LF$
          Else
-            result$ + Space$ + "SetBackgroundColor( " + GetClass( *g ) + ", $"+ Hex( *g\color\back & $ffffff, #PB_Long ) +" )" + #LF$
+            result$ + Space$ + "SetBackColor( " + GetClass( *g ) + ", $"+ Hex( *g\color\back & $ffffff, #PB_Long ) +" )" + #LF$
          EndIf
       Else
          result$ + Space$ + "Set" + pb_object$ + "Color( " + GetClass( *g ) + ", #PB_Gadget_BackColor, $"+ Hex( *g\color\back & $ffffff, #PB_Long ) +" )" + #LF$
@@ -1529,7 +1529,7 @@ Procedure$  Generate_CodeObject( *mdi, *g._s_WIDGET, space$ )
          ; Case "MDI" : param1$ = *g\SubMenu
          ; Case "Date" : param1$ = *g\Date
          ; Case "Calendar" : param1$ = *g\Date
-      Case "ListIcon" : param1$ = Str(*g\__columns( )\size)
+      Case "ListIcon" : param1$ = Str(*g\__cols( )\size)
          ; Case "Scintilla" : param1$ = *g\CallBack
          ; Case "Shortcut" : param1$ = *g\Shortcut
       Case "Spin",
@@ -1542,9 +1542,9 @@ Procedure$  Generate_CodeObject( *mdi, *g._s_WIDGET, space$ )
       Case "HyperLink" : param1$ = Str( *g\Color\Back )
       Case "ScrollArea" : param1$ = Str( GetAttribute( *g, #PB_ScrollArea_InnerWidth ))
       Case "Splitter" 
-         Define first = GetAttribute( *g, #PB_Splitter_FirstGadget )
-         If first
-            param1$ = GetClass( first )
+         Define First = GetAttribute( *g, #PB_Splitter_FirstGadget )
+         If First
+            param1$ = GetClass( First )
          Else
             param1$ = "- 1"
          EndIf
@@ -1652,12 +1652,12 @@ Procedure$  Generate_CodeObject( *mdi, *g._s_WIDGET, space$ )
    ;
    ;\\ add splitter children
    If Type(*g) = #__type_Splitter
-      Define first = GetAttribute( *g, #PB_Splitter_FirstGadget )
+      Define First = GetAttribute( *g, #PB_Splitter_FirstGadget )
       Define Second = GetAttribute( *g, #PB_Splitter_SecondGadget )
       ; result$ + #LF$
-      If first
-         result$ + Generate_CodeObject( *mdi, first, Space$ )
-         result$ + Generate_CodeCloseList( first, Space$ )
+      If First
+         result$ + Generate_CodeObject( *mdi, First, Space$ )
+         result$ + Generate_CodeCloseList( First, Space$ )
       EndIf
       If Second
          result$ + Generate_CodeObject( *mdi, second, Space$ )
@@ -2356,8 +2356,8 @@ CompilerIf #PB_Compiler_IsMainFile
    
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 1811
-; FirstLine = 414
-; Folding = BAAAAAAAAAAAAAAAQA+--BA+HcBgO-FgAQAQUAAACEA9OKAeEAAAAAAAA9I+
+; CursorPosition = 1531
+; FirstLine = 357
+; Folding = BAAAAAAAAAAAAAAAQA+--BA+HcBgO-FgARAQcEOACkA9OKAeEAAAAAAAA9I+
 ; EnableXP
 ; DPIAware

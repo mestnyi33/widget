@@ -43,11 +43,11 @@ CompilerIf #PB_Compiler_IsMainFile
                Select EventWidget( )
                   Case *first 
                      If GetState( *second ) <> *row\index
-                        ChangeItemState( *second, *row\index, *row\ColorState( ))
+                       ; ChangeItemState( *second, *row\index, *row\ColorState( ))
                      EndIf
                   Case *second 
                      If GetState( *first ) <> *row\index
-                        ChangeItemState( *first, *row\index, *row\ColorState( ))
+                      ;  ChangeItemState( *first, *row\index, *row\ColorState( ))
                      EndIf   
                EndSelect
             EndIf
@@ -77,9 +77,9 @@ CompilerIf #PB_Compiler_IsMainFile
       WaitClose()
    EndIf
 CompilerEndIf
-; IDE Options = PureBasic 6.30 - C Backend (MacOS X - x64)
-; CursorPosition = 32
-; FirstLine = 28
-; Folding = -7-
+; IDE Options = PureBasic 6.40 (Windows - x64)
+; CursorPosition = 49
+; FirstLine = 34
+; Folding = -+-
 ; EnableXP
 ; DPIAware
