@@ -106,8 +106,7 @@ CompilerIf Not Defined(Structures, #PB_Module)
       ;--     KEYBOARD
       Structure _s_KEYBOARD  ; Ok
          *window._S_WIDGET   ; active window element ; FocusedWindow( )\
-         ;*widget._S_WIDGET   
-         *active._S_WIDGET ; keyboard focus element ; GetActive( )\
+         *active._S_WIDGET      ; keyboard focus element ; GetActive( )\
          
          change.b
          input.c
@@ -283,66 +282,57 @@ CompilerIf Not Defined(Structures, #PB_Module)
       
       
       ;--     ITEMS
-      Structure _s_ITEMS Extends _s_BOX
-         font.i
-         fontID.i
-         visible.b
-         
-         StructureUnion
-            focus.b
-            _focus.b
-         EndStructureUnion
-         StructureUnion
+      Structure _s_ITEMBOX Extends _s_BOX
+        StructureUnion
+            ID.i          ; Номер элемента в списке данных строки (0, 1, 2...) 
             Index.i
             lindex.i ; line
             rindex.i ; row
             tindex.i ; tab
          EndStructureUnion
          
-         selector.a  ; selected lines last selector size
+         font.i
+         fontID.i
          
-         columnindex.u
-         childrens.w ; Row( )\ ; rows( )\ ; row\
-         sublevel.w
-         
-         Array txt._s_TXT(0)       ; Динамический массив ячеек данных
+         txt._s_TXT ; Array txt._s_TXT(0)       ; Динамический массив ячеек данных
          img._s_IMG
          color._s_color
          colorstate.b
-         
-         *parent._s_ROW
-         *data  ; set/get item data
-      EndStructure
-      
-      ;--     TAB
-      Structure _s_TAB  Extends _s_BOX
-         ID.i          ; Номер элемента в списке данных строки (0, 1, 2...) 
-         pos.l
-         
-         ; Поля для идеальной математики плавного сдвига
-         offset.l        ; Динамический визуальный сдвиг
-         minOffset.l     ; Левый ограничитель хода
-         maxOffset.l     ; Правый ограничитель хода
-         
-         txt._s_TXT    ; Имя поля заголовка
-         img._s_IMG
-         List btn._s_BTN()
+         childrens.w ; Row( )\ ; rows( )\ ; row\
          StructureUnion
             *data 
             ContainerID.i  ; id контейнера, привязанного к этой вкладке
          EndStructureUnion
-         
-         font.i
-         fontID.i
-         
-         padding.b
-         _focus.b  
-         childrens.w ; Row( )\ ; rows( )\ ; row\
-         *popupbar._s_WIDGET
-         color._s_color
-         colorstate.b
-         
       EndStructure
+      Structure _s_ITEMS Extends _s_ITEMBOX
+          visible.b
+         
+         StructureUnion
+            focus.b
+            _focus.b
+         EndStructureUnion
+          
+         columnindex.u
+         sublevel.w
+         selector.a  ; editor selected lines last selector size
+         
+          *parent._s_ROW
+      EndStructure
+      
+      ;--     TAB
+      Structure _s_TAB  Extends _s_ITEMBOX
+;          ; Поля для идеальной математики плавного сдвига
+;          offset.l        ; Динамический визуальный сдвиг
+;          minOffset.l     ; Левый ограничитель хода
+;          maxOffset.l     ; Правый ограничитель хода
+;          pos.l
+;          padding.b
+;         ;
+         List btn._s_BTN()
+         ;*popupbar._s_WIDGET
+         
+         _focus.b  ; scroll to active
+       EndStructure
       Structure _s_TABS
          page.l ; Активная страница
       
@@ -400,10 +390,7 @@ CompilerIf Not Defined(Structures, #PB_Module)
          *skip_next._s_ROW         ; <-- Сюда запишем адрес строки, на которую прыгнуть вперед
          
       EndStructure
-      Structure _s_VISIBLE_ROW
-       ;  List *__s._s_ROW( )     ; Развернутый рулон (указатели)
-      EndStructure
-      Structure _s_ROWS
+     Structure _s_ROWS
          state.i
          Index.i
          
@@ -419,7 +406,6 @@ CompilerIf Not Defined(Structures, #PB_Module)
          *last._s_ROW            ; last elemnt in the list
          *new._s_ROW             ; new added last element
          
-         visible._s_VISIBLE_ROW
          margin._s_margin
          
          *tt._s_tt
@@ -478,7 +464,7 @@ CompilerIf Not Defined(Structures, #PB_Module)
          
          visible.b
          
-         txt._s_TXT
+        txt._s_TXT ; Array txt._s_TXT(0)
          img._s_IMG
          color._s_color
          colorstate.b
@@ -510,12 +496,26 @@ CompilerIf Not Defined(Structures, #PB_Module)
          *attach._s_BOUNDATTACH
       EndStructure
       
-      ;--     WIDGET
-      Structure _s_WIDGET 
-          ;
+      Structure _s_BOXing
+       ;
          font.i
          fontID.i
          
+         color._s_COLOR
+         colorstate.b
+         
+         txt._s_TXT ; Array txt._s_TXT(0)
+         Array img._s_IMG(0)
+         ; \image[0] - draw image
+         ; \image[1] - released image
+         ; \image[2] - pressed image
+         ; \image[3] - background image
+        
+         *data
+      EndStructure
+      
+      ;--     WIDGET
+      Structure _s_WIDGET Extends _s_BOXing
          Class.s
          
          ColumnsHeight.i 
@@ -568,7 +568,7 @@ CompilerIf Not Defined(Structures, #PB_Module)
          layer.i               ; z-oreder position placing layout
          StructureUnion
 ;             ID.i         ; index widget
-;             Index.i
+            Index.i
             createindex.i
          EndStructureUnion
          
@@ -582,18 +582,10 @@ CompilerIf Not Defined(Structures, #PB_Module)
          Scroll._s_SCROLL            ; vertical & horizontal scrollbars
          
          
-         color._s_COLOR
-         colorstate.b
          padding._s_POINT
          edit._s_STRINFO[3]
-         txt._s_TXT
          
          picturesize.w        ; icon small/large
-         img._s_IMG[4]
-         ; \image[0] - draw image
-         ; \image[1] - released image
-         ; \image[2] - pressed image
-         ; \image[3] - background image
         area_align._s_align
          
          ;                        ;
@@ -619,10 +611,10 @@ CompilerIf Not Defined(Structures, #PB_Module)
          
          *root._s_ROOT
          *window._s_WIDGET
-         *parent._s_WIDGET[3]   ; [1] - это в лист будем переносить так как он нужен только для родителя  
+         *parent._s_WIDGET[2]   ; [1] - это в лист будем переносить так как он нужен только для родителя  
                           ; parent[0] - Родитель ; Иерархия - физический (где лежит) 
                           ; parent[1] - Владелец ; Иерархия - логический (кто открыл)
-                          ; parent[2] - *owner._s_WIDGET
+         *owner._s_WIDGET
          
          *first._s_WIDGET ; Первый ребенок в списке
          *last._s_WIDGET  ; Последний ребенок
@@ -644,7 +636,6 @@ CompilerIf Not Defined(Structures, #PB_Module)
          ; \gadget[1]     ; splitter( ) first gadget
          ; \gadget[2]     ; splitter( ) second gadget
          ;
-         *data
          *cursor[4]  
          ; \cursor[0]     ; this cursor
          ; \cursor[1]     ; current cursor
@@ -731,8 +722,8 @@ CompilerIf Not Defined(Structures, #PB_Module)
    EndModule
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 449
-; FirstLine = 442
-; Folding = --------f+-
+; CursorPosition = 331
+; FirstLine = 249
+; Folding = --2hw-+--9-
 ; Optimizer
 ; EnableXP

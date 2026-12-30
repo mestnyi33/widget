@@ -971,7 +971,7 @@ Procedure   Properties_Change( *splitter._s_WIDGET )
    *this = GetData( *g2 )
    If *this
       If *g2\RowFocused( )
-         text$ = *g2\RowFocused( )\txt(0)\str
+         text$ = *g2\RowFocused( )\GetTXT(0)\str
          ;
          Select Type( *this )
             Case #__type_Spin     
@@ -979,9 +979,9 @@ Procedure   Properties_Change( *splitter._s_WIDGET )
                
             Case #__type_String   
                If GetData( *this ) = #_pi_class
-                  *this\txt\mode | #__TEXTMASK_upper
+                  *this\GetTXT(0)\mode | #__TEXTMASK_upper
                Else
-                  *this\txt\mode &~ #__TEXTMASK_upper
+                  *this\GetTXT(0)\mode &~ #__TEXTMASK_upper
                EndIf
                SetText(*this, text$ )
                
@@ -1879,38 +1879,31 @@ Procedure new_widget_events( )
          ;D&D
          ;
       Case #__EVENT_DragStart
-         If is_drag_move( )
-            If DragDropPrivate( #_DD_reParent )
-               ChangeCursor( *g, #PB_Cursor_Arrows )
-            EndIf
-         Else
-            If IsContainer(*g) 
-               If MouseEnter(*g)
-                  If Not a_index( )
-                     If GetState( ide_all_ELEMENTS ) > 0 
-                        If DragDropPrivate( #_DD_CreateNew )
-                           ChangeCursor( *g, #PB_Cursor_Cross )
-                        EndIf
-                     Else
-                        If DragDropPrivate( #_DD_Group )
-                           ChangeCursor( *g, #PB_Cursor_Cross )
-                        EndIf
-                     EndIf
-                  EndIf
+         If a_moved( )
+;             If DragDropPrivate( #_DD_reParent )
+;                ChangeCursor( *g, #PB_Cursor_Arrows )
+;             EndIf
+         ElseIf IsContainer( *g ) 
+            If GetState( ide_all_ELEMENTS ) > 0
+               If DragDropPrivate( #_DD_CreateNew )
+                  ChangeCursor( *g, #PB_Cursor_Cross )
                EndIf
+            ElseIf DragDropPrivate( #_DD_Group )
+               ChangeCursor( *g, #PB_Cursor_Cross )
             EndIf
          EndIf
+         
          ;
       Case #__EVENT_Drop
          Select DropPrivate( )
             Case #_DD_Group
                Debug " ----- DD_group ----- " + GetClass(*g)
                
-               ;             Case #_DD_reParent
-               ;                Debug " ----- DD_move ----- " +GetClass(Pressed( )) +" "+ Entered(  )\class
-               ;                If SetParent( Pressed( ), Entered(  ) )
-               ;                   Protected i = 3 : Debug "re-parent "+ GetClass(Pressed( )\parent) +" "+ Pressed( )\x[i] +" "+ Pressed( )\y[i] +" "+ Pressed( )\width[i] +" "+ Pressed( )\height[i]
-               ;                EndIf
+            Case #_DD_reParent
+               Debug " ----- DD_move ----- " +GetClass(Pressed( )) +" "+ Entered(  )\class
+               If SetParent( Pressed( ), Entered(  ) )
+                   i = 3 : Debug "re-parent "+ GetClass(Pressed( )\parent) +" "+ Pressed( )\x[i] +" "+ Pressed( )\y[i] +" "+ Pressed( )\width[i] +" "+ Pressed( )\height[i]
+               EndIf
                
             Case #_DD_CreateNew 
                Debug " ----- DD_new ----- "+ GetText( ide_all_ELEMENTS ) +" "+ DropX( ) +" "+ DropY( ) +" "+ DropWidth( ) +" "+ DropHeight( )
@@ -1928,65 +1921,55 @@ Procedure new_widget_events( )
          EndSelect
          ;
       Case #__EVENT_MouseMove
-         If GetState( ide_all_ELEMENTS ) > 0 
-            If IsContainer(*g) 
-               If MouseEnter(*g)
-                  If MousePress( )
-                     ; disable drop 
-                     If GetState( ide_all_ELEMENTS ) = 1
-                        If *g = ide_design_MDI  
-                        Else
-                           If Drag( )\enter = 1
-                              Drag( )\enter = 0
-                           EndIf
-                        EndIf
-                     Else
-                        If *g = ide_design_MDI  
-                           If Drag( )\enter = 1
-                              Drag( )\enter = 0
-                           EndIf
-                        Else
-                        EndIf
-                     EndIf
-                  Else
-                     ;                      If GetCursor( ) < 255
-                     ;                         Debug " mouse enter to change cursor " 
-                     ;                         ChangeCursor( *g, Cursor::Create( ImageID( GetItemData( ide_all_ELEMENTS, GetState( ide_all_ELEMENTS ) ) ) ))
-                     ;                         a_set(*g)
-                     ;                      EndIf
-                  EndIf
+         ; Разрешаем бросать окна (Window) только в ide_design_MDI, 
+         ; а обычные виджеты — в другие окна/контейнеры
+         If Drag( ) And IsContainer( *g ) And MouseEnter( *g )
+            Define isWindow.b = #False
+            If a_moved( )
+               If Pressed( ) = *g Or Pressed( )\parent = *g
+                  Drag( )\enter = 0
+                  ProcedureReturn #PB_Ignore
                EndIf
+               isWindow = Bool( Type( Pressed( ) ) = #__TYPE_window )
+            ElseIf GetState( ide_all_ELEMENTS ) > 0
+               isWindow = Bool( GetState( ide_all_ELEMENTS ) = 1 )
+            Else
+               ProcedureReturn #PB_Ignore
+            EndIf
+            
+            If isWindow <> Bool( *g = ide_design_MDI )
+               Drag( )\enter = 0
             EndIf
          EndIf
-         
+
          ; enter
       Case #__EVENT_MouseEnter
-         If GetState( ide_all_ELEMENTS ) > 0 
-            If Not MousePress( )
-               If IsContainer(*g) 
-                  If *g\anchors
-                     Debug "ë-cursor "+GetState( ide_all_ELEMENTS )
-                     SetCursor( *g, Cursor::Create( ImageID( GetItemData( ide_all_ELEMENTS, GetState( ide_all_ELEMENTS )))))
-                  EndIf
-               EndIf
-            EndIf
-         EndIf
+;          If GetState( ide_all_ELEMENTS ) > 0 
+;             If Not MousePress( )
+;                If IsContainer(*g) 
+;                   If *g\anchors
+;                      Debug "ë-cursor "+GetState( ide_all_ELEMENTS )
+;                      SetCursor( *g, Cursor::Create( ImageID( GetItemData( ide_all_ELEMENTS, GetState( ide_all_ELEMENTS )))))
+;                   EndIf
+;                EndIf
+;             EndIf
+;          EndIf
          
          ; leave
       Case #__EVENT_MouseLeave
-         If GetState( ide_all_ELEMENTS ) > 0 
-            If Not MousePress( )
-               If IsContainer(*g) 
-                  ; Передаем ID Canvas-гаджета и текущий курсор виджета
-                  ; Функция Free сама зачистит GetMemory у Канваса и удалит курсор из ОС
-                  ;If Cursor::Free( *g\root\canvas\gadgetID, GetCursor(*g) )
-                  ; Сбрасываем курсоры в самой системе виджетов на дефолтные
-                  SetCursor( *g, *g\cursor[1] )
-                  ;   ChangeCursor( *g, 0 )
-                  ;EndIf
-               EndIf
-            EndIf
-         EndIf
+;          If GetState( ide_all_ELEMENTS ) > 0 
+;             If Not MousePress( )
+;                If IsContainer(*g) 
+;                   ; Передаем ID Canvas-гаджета и текущий курсор виджета
+;                   ; Функция Free сама зачистит GetMemory у Канваса и удалит курсор из ОС
+;                   ;If Cursor::Free( *g\root\canvas\gadgetID, GetCursor(*g) )
+;                   ; Сбрасываем курсоры в самой системе виджетов на дефолтные
+;                   SetCursor( *g, *g\cursor[1] )
+;                   ;   ChangeCursor( *g, 0 )
+;                   ;EndIf
+;                EndIf
+;             EndIf
+;          EndIf
          ;
       Case #__EVENT_Resize
          ; Debug  ""+GetFocus(*g)  +" "+ GetClass(*g)
@@ -2812,7 +2795,7 @@ Procedure   ide_events( )
                   Case 4 : SetText( ide_help_VIEW, "all bars" )
                EndSelect
             EndIf
-         Else                                         ; : Debug "leave "+ *row\txt(0)\str
+         Else                                         ; : Debug "leave "+ *row\GetTXT(0)\str
             If *g\mask & #__MASK_Active
                If *g = ide_all_ELEMENTS
                   SetText( ide_help_VIEW, ide_help_VIEW_elements( GetItemText( *g, GetState(*g) ) ) )
@@ -2835,9 +2818,9 @@ Procedure   ide_events( )
       ;
       If __event = #__EVENT_Down
          If __data
-            *text = *g\txt
+            *text = *g\GetTXT(0)
             *line._s_ROW  = __data
-            *txt = *line\txt(0)
+            *txt = *line\GetTXT(0)
             text$ = *txt\str
             len = *txt\len
             caret = *g\caret\start - *txt\pos
@@ -3382,9 +3365,9 @@ DataSection
    image_group_height:     : IncludeBinary "group/group_height.png"
 EndDataSection
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 1635
-; FirstLine = 1631
-; Folding = -------------------------------------------------------------------
+; CursorPosition = 2808
+; FirstLine = 2724
+; Folding = -----------------------------------0db--------------------------
 ; EnableXP
 ; DPIAware
 ; Executable = ..\..\2_621.exe

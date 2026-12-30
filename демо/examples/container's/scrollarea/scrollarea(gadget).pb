@@ -31,12 +31,19 @@ CompilerIf #PB_Compiler_IsMainFile
    
    ;-
    Procedure CloseArea( )
-      CloseGadgetList( ) ; ic
-      CloseGadgetList( ) ; oc
+;       If Opened( )
+;          If Opened( )\scroll\gadget[1]
+;             CloseGadgetList( ) ; ic
+;          EndIf
+;          If Opened( )\scroll\gadget[2]
+;             CloseGadgetList( ) ; oc
+;          EndIf
+;       EndIf
       CloseList( )
    EndProcedure
    
    Procedure OpenArea( X,Y,Width,Height, areawidth,areaheight,scrollstep, Flag.q=0)
+      scrollstep = 1
       Protected._s_WIDGET *g 
       *g = ScrollArea(X,Y,Width,Height, areawidth,areaheight,scrollstep, Flag)
       *g\scroll\gadget[1] = ContainerGadget(#PB_Any, 0,0,0,0)
@@ -70,6 +77,7 @@ CompilerIf #PB_Compiler_IsMainFile
       
       *g = OpenArea(0, 0, 100, 100, Sw, Sh, 30, #PB_ScrollArea_Flat)
       SetGadgetColor(*g\scroll\gadget[2], #PB_Gadget_BackColor, $00FFFF)
+      SetBackColor(*g, $00FFFF)
       
       ButtonGadget  (#PB_Any,  10,  10, 230, 30,"Button 1")
       ButtonGadget  (#PB_Any,  50,  50, 230, 30,"Button 2")
@@ -147,8 +155,9 @@ CompilerIf #PB_Compiler_IsMainFile
       WaitClose( )
    EndIf
 CompilerEndIf
-; IDE Options = PureBasic 6.30 (Windows - x64)
-; CursorPosition = 4
-; Folding = --
+; IDE Options = PureBasic 6.40 (Windows - x64)
+; CursorPosition = 78
+; FirstLine = 51
+; Folding = 6-
 ; EnableXP
 ; DPIAware

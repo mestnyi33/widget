@@ -37,6 +37,7 @@ XIncludeFile "../../../../widgets.pbi"
 CompilerIf #PB_Compiler_IsMainFile
    EnableExplicit
    UseWidgets( )
+   test_display = 1
    
    Define *menu._s_widget, *menu1._s_widget
    ;-
@@ -49,14 +50,14 @@ CompilerIf #PB_Compiler_IsMainFile
       
       If event = #__event_MouseEnter
          Debug "  - "+GetActiveGadget( )+" "+GetActiveWindow( )
-         ForEach roots( )
-            Debug ""+roots( )\canvas\gadget +" "+ roots( )\canvas\window +" "+ roots( )\class +" "+ roots( )\focus
-            
-            If StartEnum( roots( ) )
-               Debug "   "+ widget( )\class +" "+ widget( )\focus
-               StopEnum( )
-            EndIf
-         Next
+;          ForEach roots( )
+;             Debug ""+roots( )\canvas\gadget +" "+ roots( )\canvas\window +" "+ roots( )\class +" "+ roots( )\focus
+;             
+;             If StartEnum( roots( ) )
+;                Debug "   "+ widget( )\class +" "+ widget( )\focus
+;                StopEnum( )
+;             EndIf
+;          Next
          Debug ""
       EndIf
       
@@ -247,9 +248,9 @@ CompilerIf #PB_Compiler_IsMainFile
       EndIf
    Until Event = #PB_Event_CloseWindow
 CompilerEndIf
-; IDE Options = PureBasic 6.20 (Windows - x64)
-; CursorPosition = 232
-; FirstLine = 209
+; IDE Options = PureBasic 6.40 (Windows - x64)
+; CursorPosition = 40
+; FirstLine = 24
 ; Folding = --
 ; EnableXP
 ; DPIAware

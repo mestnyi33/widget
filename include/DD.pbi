@@ -307,7 +307,7 @@ Module DD
          result = 1
       EndIf
       ;
-      If is_drag_move( )
+      If widgets::a_moved( )
          If Entered( )\drop
             Debug "drop - is_drag_move"
             DoEvents( Entered( ), #__event_Drop )
@@ -841,8 +841,8 @@ CompilerIf #PB_Compiler_IsMainFile
    End
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 699
-; FirstLine = 673
+; CursorPosition = 324
+; FirstLine = 316
 ; Folding = -------------xv-
 ; EnableXP
 ; DPIAware

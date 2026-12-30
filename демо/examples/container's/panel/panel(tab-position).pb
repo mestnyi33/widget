@@ -16,17 +16,17 @@ CompilerIf #PB_Compiler_IsMainFile
    Procedure TabViewVertical( *this._s_widget, state )
       If state
          ;*this\tabbar\flag | #__flag_Vertical ; BarInlineText 
-         *this\tabbar\text\invert = 1
-         *this\tabbar\text\vertical = 1
+         *this\tabbar\txt\invert = 1
+         *this\tabbar\txt\vertical = 1
          
-         ;_address_\text\rotate = Bool( _address_\text\invert ) * 180 + Bool( _address_\text\vertical ) * 90
+         ;_address_\txt\rotate = Bool( _address_\txt\invert ) * 180 + Bool( _address_\txt\vertical ) * 90
             
       Else
 ;          *this\tabbar\flag &~ #__flag_Vertical 
 ;          *this\tabbar\bar\vertical = 0
-         *this\tabbar\text\invert = 0
-         *this\tabbar\text\vertical = 0
-       ;   *this\tabbar\text\rotate = 270
+         *this\tabbar\txt\invert = 0
+         *this\tabbar\txt\vertical = 0
+       ;   *this\tabbar\txt\rotate = 270
      EndIf
       
       ;ProcedureReturn BarPosition(*this\tabbar, position, size)
@@ -37,12 +37,12 @@ CompilerIf #PB_Compiler_IsMainFile
       Select GetText( EventWidget( ) )
          Case "Vertical"
             TabViewVertical( *panel, GetState(EventWidget( )))
-         Case "Top"
-            TabViewType( *panel, 2 )
          Case "Left"
             TabViewType( *panel, 1 )
          Case "Right"
             TabViewType( *panel, 3 )
+         Case "Top"
+            TabViewType( *panel, 2 )
          Case "Bottom"
             TabViewType( *panel, 4 )
          Case "Hide"
@@ -90,9 +90,9 @@ CompilerIf #PB_Compiler_IsMainFile
    ForEver
    
 CompilerEndIf
-; IDE Options = PureBasic 6.21 - C Backend (MacOS X - x64)
-; CursorPosition = 18
-; FirstLine = 11
+; IDE Options = PureBasic 6.40 (Windows - x64)
+; CursorPosition = 44
+; FirstLine = 30
 ; Folding = --
 ; EnableXP
 ; DPIAware

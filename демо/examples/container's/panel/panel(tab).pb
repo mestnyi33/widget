@@ -1,126 +1,134 @@
+﻿
+
 IncludePath "../../../../"
 XIncludeFile "widgets.pbi"
-;XIncludeFile "test.pbi"
 
 ;- EXAMPLE
 CompilerIf #PB_Compiler_IsMainFile
    EnableExplicit
    UseWidgets( )
    
-   ;test_clip = 1
-   ;test_iclip = 1
+   Global._s_WIDGET *g
    
-   Global._s_WIDGEt *g, *g1, *g2, *g3, *g4, *g5, *g6, *g7, *g8
-   Define img_new = LoadImage(#PB_Any, #PB_Compiler_Home + "examples/sources/Data/ToolBar/New.png")
+   Define img_new  = LoadImage(#PB_Any, #PB_Compiler_Home + "examples/sources/Data/ToolBar/New.png")
    Define img_open = LoadImage(#PB_Any, #PB_Compiler_Home + "examples/sources/Data/ToolBar/Open.png")
    Define img_save = LoadImage(#PB_Any, #PB_Compiler_Home + "examples/sources/Data/ToolBar/Save.png")
+   
    If DesktopResolutionX() = 2.0
-      ResizeImage(img_new,32,32)
-      ResizeImage(img_open,32,32)
-      ResizeImage(img_save,32,32)
+      ResizeImage(img_new,  32, 32)
+      ResizeImage(img_open, 32, 32)
+      ResizeImage(img_save, 32, 32)
    EndIf
-   img_new =- 1
-   ;img_open =- 1
-   img_save =- 1
    
-   Procedure all_events()
-      Select EventWidget()
-         Case *g1, *g2, *g3, *g4
-            Static._s_WIDGET *d
-            
-            Select WidgetEvent( )
-               Case #__event_DragStart
-                  *d = EventWidget( )
-                  
-               Case #__event_LeftUp
-                  *d = 0
-                  
-               Case #__event_MouseMove
-                  If *d 
-                     Resize(*d, MouseMoveX( ), MouseMoveY( ), #PB_Ignore, #PB_Ignore)
-                     Debug " - "+*d\clip_x() +" "+*d\clip_y() +" "+*d\clip_width() +" "+*d\clip_height()
-                     Debug "   i - "+*d\clip_ix() +" "+*d\clip_iy() +" "+*d\clip_iwidth() +" "+*d\clip_iheight()
-                  EndIf
-                  
-            EndSelect
-            
-      EndSelect
-   EndProcedure
+   img_new  = -1
+   img_save = -1
    
-   If Open(0, 270, 100, 890, 470, "Change tab location")
+   ; Базовые параметры сетки
+   Define pad     = 5  ; Единый отступ от краёв и зазор между панелями
+   Define frame_g = 10  ; Толщина рамки контейнера *g
+   
+   Define w1 = 150      ; Ширина узкой панели
+   Define h1 = 120      ; Высота невысокой панели
+   Define w2 = w1 * 2 + pad ; Ширина широкой панели (2 узких + зазор между ними = 300)
+   Define h2 = h1 * 2 + pad ; Высота высокой панели (2 невысоких + зазор между ними = 300)
+   
+   ; Внутренняя область контейнера *g: две колонки по w2 и два ряда по h2 + три отступа (слева, по центру, справа)
+   Define inner_w = w2 * 2 + pad * 3
+   Define inner_h = h2 * 2 + pad * 3
+   
+   ; Итоговый размер окна: внутренняя область + рамка *g с двух сторон + внешние отступы от окна
+   Define w = inner_w + (frame_g + pad) * 2
+   Define h = inner_h + (frame_g + pad) * 2
+   
+   If Open(0, 270, 100, w, h, "Change tab location")
       
-      *g = Container(10, 10, 870, 450) 
-      SetFrame( *g, 10 )
-      ;a_init(*g)
+      *g = Container(pad, pad, w - pad * 2, h - pad * 2) 
+      SetFrame(*g, frame_g)
+      SetBackColor(*g, $BBB5DF)
+      ; Левая колонка, верхний ряд: две горизонтальные панели (w2 x h1)
+      *g = Panel(pad, pad, w2, h1) 
+      AddItem(*g, 0, "1", img_new)
+      Button(0, 0, GetAttribute(*g, #PB_Panel_ItemWidth), GetAttribute(*g, #PB_Panel_ItemHeight), "resize full inner size")
+      AddItem(*g, 1, "top (default)", img_open, #PB_ToolBar_Normal)
+      AddItem(*g, 2, "2g", img_save)
+      CloseList() ; *g
       
-      *g1 = Panel(10, 10, 200, 95) 
-      AddItem(*g1, 0, "1", img_new )
-      Button(0,0,GetAttribute(*g1, #PB_Panel_ItemWidth),GetAttribute(*g1, #PB_Panel_ItemHeight),"")
-      AddItem(*g1, 1, "open top item", img_open, #PB_ToolBar_Normal)
-      AddItem(*g1, 2, "2g", img_save )
-      CloseList() ; *g1
+      *g = Panel(pad, h1 + pad * 2, w2, h1, #__Panel_Bottom)
+      AddItem(*g, 0, "1", img_new)
+      Button(0, 0, GetAttribute(*g, #PB_Panel_ItemWidth), GetAttribute(*g, #PB_Panel_ItemHeight), "resize full inner size", #__FLAG_Invert)
+      AddItem(*g, 1, "bottom (horz)", img_open, #PB_ToolBar_Normal)
+      AddItem(*g, 2, "2g", img_save)
+      CloseList() ; *g
       
-      *g2 = Panel(10, 115, 200, 95, #__Panel_Bottom )
-      AddItem(*g2, 0, "1", img_new )
-      Button(0,0,GetAttribute(*g2, #PB_Panel_ItemWidth),GetAttribute(*g2, #PB_Panel_ItemHeight),"")
-      AddItem(*g2, 1, "open bottom item", img_open, #PB_ToolBar_Normal)
-      AddItem(*g2, 2, "2g", img_save )
-      CloseList() ; *g2
+      ; Правая колонка, верхний ряд: две вертикальные панели (w1 x h2)
+      *g = Panel(w2 + pad * 2, pad, w1, h2, #__Panel_Left | #__FLAG_Vertical)
+      AddItem(*g, 0, "1", img_new)
+      Button(0, 0, GetAttribute(*g, #PB_Panel_ItemWidth), GetAttribute(*g, #PB_Panel_ItemHeight), "resize full inner size", #__FLAG_Vertical)
+      AddItem(*g, 1, "left (vertical)", img_open, #PB_ToolBar_Normal)
+      AddItem(*g, 2, "2g", img_save)
+      CloseList() ; *g
       
-      *g3 = Panel(10, 220, 95, 200, #__Panel_Left|#__flag_Vertical)
-      AddItem(*g3, 0, "1", img_new )
-      Button(0,0,GetAttribute(*g3, #PB_Panel_ItemWidth),GetAttribute(*g3, #PB_Panel_ItemHeight),"")
-      AddItem(*g3, 1, "open left item", img_open, #PB_ToolBar_Normal)
-      AddItem(*g3, 2, "2g", img_save )
-      CloseList() ; *g3
+      *g = Panel(w2 + w1 + pad * 3, pad, w1, h2, #__Panel_Right | #__FLAG_Vertical)
+      AddItem(*g, 0, "1", img_new)
+      Button(0, 0, GetAttribute(*g, #PB_Panel_ItemWidth), GetAttribute(*g, #PB_Panel_ItemHeight), "resize full inner size", #__FLAG_Vertical | #__FLAG_Invert)
+      AddItem(*g, 1, "right (vertical)", img_open)
+      AddItem(*g, 2, "2g", img_save)
+      CloseList() ; *g
       
-      *g4 = Panel(115, 220, 95, 200, #__Panel_Right|#__flag_Vertical )
-      AddItem(*g4, 0, "1", img_new )
-      Button(0,0,GetAttribute(*g4, #PB_Panel_ItemWidth),GetAttribute(*g4, #PB_Panel_ItemHeight),"")
-      AddItem(*g4, 1, "open right item", img_open);, #PB_ToolBar_Normal)
-      AddItem(*g4, 2, "2g", img_save )
-      CloseList() ; *g4
       
-      ;
-      ;\\
-      ;
-      *g5 = Panel(220, 10, 200, 200, #__Panel_Left)
-      ;SetFrame( *g5, 10 )
-      AddItem(*g5, 0, "1", img_new )
-      Button(0,0,GetAttribute(*g5, #PB_Panel_ItemWidth),GetAttribute(*g5, #PB_Panel_ItemHeight),"")
-      AddItem(*g5, 1, "open left", img_open, #PB_ToolBar_Normal)
-      ScrollArea(10,10,140,140, 180,180,1) 
-      Button(10,10,40,40,"")
-      CloseList( )
-      AddItem(*g5, 2, "2g", img_save )
-      CloseList() ; *g5
+       ; Левая колонка, верхний ряд: две горизонтальные панели (w2 x h1)
+      *g = Panel(pad, h2 + pad * 2, w2, h1, #__FLAG_Vertical ) 
+      AddItem(*g, 0, "1", img_new)
+      Button(0, 0, GetAttribute(*g, #PB_Panel_ItemWidth), GetAttribute(*g, #PB_Panel_ItemHeight), "resize full inner size")
+      AddItem(*g, 1, "top (default)", img_open, #PB_ToolBar_Normal)
+      AddItem(*g, 2, "2g", img_save)
+      CloseList() ; *g
       
-     *g6 = Panel(220, 220, 200, 200, #__Panel_Right)
-      ;SetFrame( *g6, 10 )
-      AddItem(*g6, 0, "1", img_new )
-      Button(0,0,GetAttribute(*g6, #PB_Panel_ItemWidth),GetAttribute(*g6, #PB_Panel_ItemHeight),"")
-      AddItem(*g6, 1, "open item", img_open, #PB_ToolBar_Normal)
-      AddItem(*g6, 2, "2g", img_save )
-      CloseList() ; *g6
+      *g = Panel(pad, h2 + h1 + pad * 3, w2, h1, #__FLAG_Vertical |  #__Panel_Bottom)
+      AddItem(*g, 0, "1", img_new)
+      Button(0, 0, GetAttribute(*g, #PB_Panel_ItemWidth), GetAttribute(*g, #PB_Panel_ItemHeight), "resize full inner size", #__FLAG_Invert)
+      AddItem(*g, 1, "bottom (horz)", img_open, #PB_ToolBar_Normal)
+      AddItem(*g, 2, "2g", img_save)
+      CloseList() ; *g
       
-      ;       Debug ""+*g3\clip_x() +" "+*g3\clip_y() +" "+*g3\clip_width() +" "+*g3\clip_height()
-;       Debug ""+*g3\clip_ix() +" "+*g3\clip_iy() +" "+*g3\clip_iwidth() +" "+*g3\clip_iheight()
-; ;       Debug ""+*g3\tabbar\clip_x() +" "+*g3\tabbar\clip_y() +" "+*g3\tabbar\clip_width() +" "+*g3\tabbar\clip_height()
-; ;       Debug ""+*g3\tabbar\clip_ix() +" "+*g3\tabbar\clip_iy() +" "+*g3\tabbar\clip_iwidth() +" "+*g3\tabbar\clip_iheight()
+      ; Правая колонка, нижний ряд: две панели с горизонтальными вкладками сбоку (w1 x h2)
+      *g = Panel(w2 + pad * 2, h2 + pad * 2, w1, h2, #__Panel_Left)
+      SetBackColor(*g, $BBDFB5)
+      AddItem(*g, 0, "1", img_new)
+      ScrollArea(10, 10, 140, 140, 180, 180, 1) 
+      Button(10, 10, 40, 40, "")
+      CloseList()
+      AddItem(*g, 1, "open (left)", img_open, #PB_ToolBar_Normal)
+      AddItem(*g, 2, "2g", img_save)
+      CloseList() ; *g
       
+      *g = Panel(w2 + w1 + pad * 3, h2 + pad * 2, w1, h2, #__Panel_Right)
+      SetBackColor(*g\tabbar, $BBDFB5)
+      AddItem(*g, 0, "1", img_new)
+      AddItem(*g, 1, "open (right)", img_open, #PB_ToolBar_Normal)
+      AddItem(*g, 2, "2g", img_save)
+      CloseList() ; *g
+      
+      
+      ; ; ;       
+; ; ;       ;       Debug ""+*g\clip_x() +" "+*g\clip_y() +" "+*g\clip_width() +" "+*g\clip_height()
+; ; ; ;       Debug ""+*g\clip_ix() +" "+*g\clip_iy() +" "+*g\clip_iwidth() +" "+*g\clip_iheight()
+; ; ; ; ;       Debug ""+*g\tabbar\clip_x() +" "+*g\tabbar\clip_y() +" "+*g\tabbar\clip_width() +" "+*g\tabbar\clip_height()
+; ; ; ; ;       Debug ""+*g\tabbar\clip_ix() +" "+*g\tabbar\clip_iy() +" "+*g\tabbar\clip_iwidth() +" "+*g\tabbar\clip_iheight()
+; ; ;       
 
-      Bind(#PB_All, @all_events())
       Repeat
          Select WaitWindowEvent()
             Case #PB_Event_CloseWindow
                Break
-               
          EndSelect
       ForEver
    EndIf
 CompilerEndIf
-; IDE Options = PureBasic 6.21 - C Backend (MacOS X - x64)
-; CursorPosition = 2
-; Folding = 8-
+
+; IDE Options = PureBasic 6.40 (Windows - x64)
+; CursorPosition = 105
+; FirstLine = 89
+; Folding = -
 ; EnableXP
 ; DPIAware

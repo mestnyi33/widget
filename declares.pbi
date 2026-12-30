@@ -412,10 +412,6 @@ CompilerIf Not Defined( widgets, #PB_Module )
       
       
       
-      Macro is_drag_move( )
-         widgets::a_index( ) = #__a_moved
-      EndMacro
-      
       ;-
       Macro GetItemAddress( _this_ )
          _this_\__rows( )
@@ -459,7 +455,7 @@ CompilerIf Not Defined( widgets, #PB_Module )
       ;-
       Macro PageChange( ): change: EndMacro          ; temp
       Macro TabChange( ): change: EndMacro           ; temp
-      Macro TextChange( ): txt(0)\change: EndMacro   ; temp
+      Macro TextChange( ): GetTXT(0)\change: EndMacro   ; temp
       Macro ResizeChange( )
          mask & #__MASK_resize ; Resize\change
       EndMacro                 ; temp
@@ -559,10 +555,12 @@ CompilerIf Not Defined( widgets, #PB_Module )
       
       
       ;-
-      Macro TitleText( ): txt : EndMacro
+      ;Macro GetTXT( _index_): txt(_index_) : EndMacro ; Array txt._s_TXT(0) 
+      Macro GetTXT( _index_): txt : EndMacro
+      Macro TitleText( ): GetTXT(0) : EndMacro
       ;    Macro TitleText( ): txt\title: EndMacro
       ;    Macro TitleTxt( ): txt\title: EndMacro
-      ;    Macro TitleTxt0( ): txt(0)\title: EndMacro
+      ;    Macro TitleTxt0( ): GetTXT(0)\title: EndMacro
       Macro GetTitle( _window_ ): widgets::GetText( _window_ ): EndMacro
       
       ;-
@@ -988,9 +986,11 @@ CompilerIf Not Defined( widgets, #PB_Module )
       Macro MousePressY( ): mouse( )\press\y: EndMacro                                            ; Returns mouse buttons press [y]-coordinate
       Macro MouseMoveX( ): DPIUnscaledX( CanvasMouseX( ) - MousePressX( )): EndMacro              ; Returns mouse x
       Macro MouseMoveY( ): DPIUnscaledY( CanvasMouseY( ) - MousePressY( )): EndMacro              ; Returns mouse y
-      Macro GetMouseX( _this_ ): DPIUnscaledX( CanvasMouseX( ) - _this_\x[#__c_inner] ): EndMacro ; Returns mouse x
-      Macro GetMouseY( _this_ ): DPIUnscaledY( CanvasMouseY( ) - _this_\y[#__c_inner] ): EndMacro ; Returns mouse y
-      
+;       Macro GetMouseX( _this_ ): DPIUnscaledX( CanvasMouseX( ) - _this_\x[#__c_inner] ): EndMacro ; Returns mouse x
+;       Macro GetMouseY( _this_ ): DPIUnscaledY( CanvasMouseY( ) - _this_\y[#__c_inner] ): EndMacro ; Returns mouse y
+      Macro GetMouseX( _this_ ): DPIUnscaledX( CanvasMouseX( ) - _this_\x[#__c_inner] - _this_\scroll_x( ) ): EndMacro
+      Macro GetMouseY( _this_ ): DPIUnscaledY( CanvasMouseY( ) - _this_\y[#__c_inner] - _this_\scroll_y( ) ): EndMacro
+
       ;-
       Macro CanvasMouseX( ): widgets::mouse( )\x: EndMacro                                  ; Returns mouse x
       Macro CanvasMouseY( ): widgets::mouse( )\y: EndMacro                                  ; Returns mouse y
@@ -1022,6 +1022,9 @@ CompilerIf Not Defined( widgets, #PB_Module )
       
       
       ;- ANCHORSMACRO
+      Macro a_moved( )
+         widgets::a_index( ) = constants::#__a_moved
+      EndMacro
       Macro a_anchors( )
          widgets::mouse( )\anchors
       EndMacro
@@ -1379,7 +1382,7 @@ CompilerIf Not Defined( widgets, #PB_Module )
          EndIf
       EndMacro
       
-      Macro draw_image_( _this_, _x_, _y_, _mode_ = )
+      Macro draw_image_( _this_, _x_, _y_, _mode_ = (0))
          ; draw_mode_alpha_( #PB_2DDrawing_Transparent )
          DrawAlphaImage( _this_\img#_mode_\imageID, _x_ + _this_\img#_mode_\x + _this_\scroll_x( ), _y_ + _this_\img#_mode_\y + _this_\scroll_y( ), GetPalette2( _this_ )\ialpha )
       EndMacro
@@ -1622,70 +1625,7 @@ CompilerIf Not Defined( widgets, #PB_Module )
          draw_roundbox_( (_x_+_address_\x), (_y_+_address_\y), _address_\width, _address_\height, _round_, _round_, _color_frame_ & $FFFFFF | _alpha_ << 24 )
       EndMacro
       
-      Macro __draw_bar_BTNs( _this_ )
-         ; background buttons draw
-         If Not _this_\bar\BTN[1]\mask & #__MASK_hidden
-            If _this_\mask & #__MASK_Gradient
-               draw_mode_alpha_( #PB_2DDrawing_Gradient )
-               __draw_gradient(_this_\bar\vertical, _this_\bar\BTN[1], 0,0, _this_\bar\BTN[1]\_ColorState_( ))
-            Else
-               draw_mode_alpha_( #PB_2DDrawing_Default )
-               __draw_box(_this_\bar\BTN[1], GetPalette2(_this_\bar\BTN[1])\back)
-            EndIf
-         EndIf
-         If Not _this_\bar\BTN[2]\mask & #__MASK_hidden
-            If _this_\mask & #__MASK_Gradient
-               draw_mode_alpha_( #PB_2DDrawing_Gradient )
-               __draw_gradient(_this_\bar\vertical, _this_\bar\BTN[2], 0,0, _this_\bar\BTN[2]\_ColorState_( ))
-            Else
-               draw_mode_alpha_( #PB_2DDrawing_Default )
-               __draw_box(_this_\bar\BTN[2], GetPalette2(_this_\bar\BTN[2])\back)
-            EndIf
-         EndIf
-         
-         draw_mode_alpha_( #PB_2DDrawing_Outlined )
-         
-         ;
-         If _this_\type = #__type_Scroll
-            If _this_\bar\vertical
-               If (_this_\bar\page\len + Bool(_this_\round ) * (_this_\frame_width( ) / 4 )) = _this_\frame_height( )
-                  Line(_this_\frame_x( ), _this_\frame_y( ), 1, _this_\bar\page\len + 1, GetPalette2( _this_ )\front & AlphaState( GetPalette2( _this_ )\_alpha ) ) ; $FF000000 ) ;
-               Else
-                  Line(_this_\frame_x( ), _this_\frame_y( ) + _this_\bar\BTN[1]\round, 1, _this_\frame_height( ) - _this_\bar\BTN[1]\round - _this_\bar\BTN[2]\round, GetPalette2( _this_ )\front & AlphaState( GetPalette2( _this_ )\_alpha ) ) ; $FF000000 ) ;
-               EndIf
-            Else
-               If (_this_\bar\page\len + Bool(_this_\round ) * (_this_\frame_height( ) / 4 )) = _this_\frame_width( )
-                  Line(_this_\frame_x( ), _this_\frame_y( ), _this_\bar\page\len + 1, 1, GetPalette2( _this_ )\front & AlphaState( GetPalette2( _this_ )\_alpha ) ) ; $FF0000ff ) ;
-               Else
-                  Line(_this_\frame_x( ) + _this_\bar\BTN[1]\round, _this_\frame_y( ), _this_\frame_width( ) - _this_\bar\BTN[1]\round - _this_\bar\BTN[2]\round, 1, GetPalette2( _this_ )\front & AlphaState( GetPalette2( _this_ )\_alpha ) ) ; $FF000000 ) ;
-               EndIf
-            EndIf
-         EndIf
-         
-         ; frame buttons draw
-         If Not _this_\bar\BTN[1]\mask & #__MASK_hidden
-            If _this_\bar\BTN[1]\arrow\size
-               If _this_\flagmask & #__spin_Plus 
-                  __draw_plus( _this_\bar\BTN[1], Bool( _this_\bar\invert ) )
-               Else
-                  __draw_arrows( _this_\bar\BTN[1], Bool(_this_\bar\vertical ) + (Bool(_this_\type <> #__type_Scroll)*2)+1)
-               EndIf
-            EndIf
-            __draw_box(_this_\bar\BTN[1], GetPalette2(_this_\bar\BTN[1])\frame)
-         EndIf
-         If Not _this_\bar\BTN[2]\mask & #__MASK_hidden
-            If _this_\bar\BTN[2]\arrow\size
-               If _this_\flagmask & #__spin_Plus 
-                  __draw_plus( _this_\bar\BTN[2], Bool( Not _this_\bar\invert ) )
-               Else
-                  __draw_arrows( _this_\bar\BTN[2], Bool(_this_\bar\vertical ) + (Bool(_this_\type = #__type_Scroll)*2)+1 )
-               EndIf
-            EndIf
-            __draw_box(_this_\bar\BTN[2], GetPalette2(_this_\bar\BTN[2])\frame)
-          EndIf
-      EndMacro     
-      
-     ;-  
+      ;-  
       ;-\\  DECLARE_globals
       ;-  
       
@@ -1956,8 +1896,8 @@ CompilerIf Not Defined( DD, #PB_Module )
    XIncludeFile "include/DD.pbi"
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 424
-; FirstLine = 422
+; CursorPosition = 557
+; FirstLine = 549
 ; Folding = ----------------------------------------
 ; EnableXP
 ; DPIAware

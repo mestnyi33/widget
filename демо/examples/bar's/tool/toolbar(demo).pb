@@ -44,11 +44,11 @@ CompilerIf #PB_Compiler_IsMainFile
    
    If OpenWindow(0, 100, 200, 520, 380, "ToolBar example", #PB_Window_SystemMenu | #PB_Window_SizeGadget)
       
-      ;If CreateToolBar(0, WindowID(0), #PB_ToolBar_Small|#PB_ToolBar_Text|#PB_ToolBar_InlineText)
+       ;If CreateToolBar(0, WindowID(0), #PB_ToolBar_Small|#PB_ToolBar_Text|#PB_ToolBar_InlineText)
       ;If CreateToolBar(0, WindowID(0), #PB_ToolBar_Large|#PB_ToolBar_Text|#PB_ToolBar_InlineText)
       ;If CreateToolBar(0, WindowID(0), #PB_ToolBar_Large|#PB_ToolBar_Text)
       
-      If CreateToolBar(0, WindowID(0), #PB_ToolBar_Small|#PB_ToolBar_Text)
+     If CreateToolBar(0, WindowID(0), #PB_ToolBar_Small|#PB_ToolBar_Text)
          ToolBarImageButton(10, LoadImage(0, #PB_Compiler_Home + "examples/sources/Data/ToolBar/New.png"), #PB_ToolBar_Normal, "New")
          ToolBarImageButton(1, LoadImage(0, #PB_Compiler_Home + "examples/sources/Data/ToolBar/Open.png"), #PB_ToolBar_Normal, "Open")
          ToolBarImageButton(2, LoadImage(0, #PB_Compiler_Home + "examples/sources/Data/ToolBar/Save.png"), #PB_ToolBar_Normal, "Save")
@@ -78,10 +78,10 @@ CompilerIf #PB_Compiler_IsMainFile
       ; If Open( 1, 550, 200, 500, 380, "ToolBar example");, #PB_Window_BorderLess ) ;      a_init(root( ))
       ; Window( 10, 10, 420, 260, "ToolBar example", #PB_Window_SystemMenu | #PB_Window_SizeGadget );| #PB_Window_NoActivate )
       
-      ; *toolbar = CreateBar( widget( ), #PB_ToolBar_Small|#PB_ToolBar_Text|#PB_ToolBar_InlineText)
+      *toolbar = CreateBar( widget( ), #PB_ToolBar_Small|#PB_ToolBar_Text|#PB_ToolBar_InlineText)
       ; *toolbar = CreateBar( widget( ), #PB_ToolBar_Large|#PB_ToolBar_Text|#PB_ToolBar_InlineText)
       ; *toolbar = CreateBar( widget( ), #PB_ToolBar_Large|#PB_ToolBar_Text);|#PB_ToolBar_Buttons)
-      *toolbar = CreateBar( widget( ), #PB_ToolBar_Small|#PB_ToolBar_Text)
+      ;*toolbar = CreateBar( widget( ), #PB_ToolBar_Small|#PB_ToolBar_Text)
       
       If *toolbar
          SetColor( *toolbar, #PB_Gadget_BackColor, $FFDFDFDF )
@@ -114,12 +114,11 @@ CompilerIf #PB_Compiler_IsMainFile
          CloseSubBar( )
          BarSeparator( )
          
-        
+         DisableBarButton(*toolbar, 2, 1) ; Disable the button '2'
+         Bind( *toolbar, @ToolBarEvents( ) )
       EndIf
       
-      DisableBarButton(*toolbar, 2, 1) ; Disable the button '2'
-      Bind( *toolbar, @ToolBarEvents( ) )
-      
+    ;;  OpenList(root(), 0)
       ; SetState(*toolbar, 12 )
       Button( 10,10, 50,150,"DEMO" )
       ; Bind( root( ), #PB_Default )
@@ -145,9 +144,9 @@ CompilerIf #PB_Compiler_IsMainFile
    
    End   ; All resources are automatically freed
 CompilerEndIf
-; IDE Options = PureBasic 6.12 LTS (Windows - x64)
-; CursorPosition = 116
-; FirstLine = 97
+; IDE Options = PureBasic 6.40 (Windows - x64)
+; CursorPosition = 114
+; FirstLine = 105
 ; Folding = --
 ; EnableXP
 ; DPIAware

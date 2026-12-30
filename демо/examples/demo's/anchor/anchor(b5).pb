@@ -68,13 +68,11 @@ SetAttach( *Object3, *Object1, 1 ) ; Прикрепите object3 к object1, но только к (
 ; Если вы присоединяете объект к другому и устанавливаете его границы, он действует как гаджет панели.
 ; Здесь вы также можете переключаться между различными кадрами с помощью маленьких ручек вверху слева и вверху справа.
 
-*Object4 = Panel(450, 50, 300, 300);, ""
+*Object4 = Panel(450, 50, 300, 300)
 BarPosition( *Object4, 2, 40)
 
 SetColor(*Object4, #PB_Gadget_BackColor, RGBA(64, 128, 192, alpha))
 SetColor(*Object4, #__FrameColor, RGB(64, 128, 192))
-;;SetColor(*Object4, #__FrameColor, RGBa(64, 128, 192, alpha))
-;SetColor(widget()\tab\widget, #pb_gadget_backcolor, RGBA(64, 128, 192, alpha))
 SetFrame(*Object4, 1)
 
 AddItem( *Object4, 0, "panel-item-0" )
@@ -302,8 +300,8 @@ DataSection
 	Data.q $42AE444E45490000,$0000000000008260
 EndDataSection
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 50
-; FirstLine = 44
+; CursorPosition = 70
+; FirstLine = 68
 ; Folding = +
 ; EnableXP
 ; DPIAware

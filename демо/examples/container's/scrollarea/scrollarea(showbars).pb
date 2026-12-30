@@ -22,7 +22,10 @@ CompilerIf #PB_Compiler_IsMainFile
   
   ; Define *mdi = ScrollArea(0,0,0,0, 308,232,1,#__flag_autosize)
   ; Define *mdi = ScrollArea(x,y,width, height, 288,212,1)
-  Define *mdi = ScrollArea(10, 10, 160,95, 288,212,1) ; reClip - Window 140 75 - 124 59
+  Define *MDI = ScrollArea(10, 10, 160,95, 288,212,1) ; reClip - Window 140 75 - 124 59
+  Define._s_WIDGET *v = VBar(*MDI)
+  Define._s_WIDGET *h = HBar(*MDI)
+  *v\mask &~ #__MASK_Gradient
   ; 
   Debug " * "+Width(*mdi, #__c_inner)+" "+Height(*mdi, #__c_inner)
   
@@ -50,8 +53,8 @@ CompilerIf #PB_Compiler_IsMainFile
   Until Event = #PB_Event_CloseWindow
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 30
-; FirstLine = 25
+; CursorPosition = 27
+; FirstLine = 18
 ; Folding = -
 ; EnableXP
 ; DPIAware

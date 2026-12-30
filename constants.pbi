@@ -356,7 +356,7 @@
       #__MASK_UpdateTotalSize = 1<<26
       #__MASK_Transparent = 1<<28
       #__MASK_Gradient = 1<<29
-       
+     ;;; #__MASK_Separator = 1<<30
       
       
        ;#__MASK_Status  = 1 << 25
@@ -673,8 +673,8 @@
       EndDeclareModule : Module Constants : EndModule
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 86
-; FirstLine = 78
+; CursorPosition = 358
+; FirstLine = 342
 ; Folding = ----
 ; Optimizer
 ; EnableXP

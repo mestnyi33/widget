@@ -1,118 +1,77 @@
 XIncludeFile "../../../../widgets.pbi"
 
+;- EXAMPLE
 CompilerIf #PB_Compiler_IsMainFile
   EnableExplicit
   UseWidgets( )
   
-  Procedure events_gadgets()
-    ClearDebugOutput()
-    ; Debug ""+EventGadget()+ " - widget  event - " +EventType()+ "  state - " +GetGadgetState(EventGadget()) ; 
-    
-    Select EventType()
-      Case #PB_EventType_LeftClick
-        SetState(ID(EventGadget()), GetGadgetState(EventGadget()))
-        Debug  ""+ EventGadget() +" - gadget change " + GetGadgetState(EventGadget())
-    EndSelect
-  EndProcedure
+  Global i,*g0,*g1,*g2,*g3,*g4,*g5,*g6,*g7,*g8,*g9
   
-  Procedure events_widgets()
-    ClearDebugOutput()
-    ; Debug ""+Str(EventWidget( )\index - 1)+ " - widget  event - " +This()\type+ "  state - " GetState(EventWidget( )) ; 
-    
-    Select WidgetEvent( )
-      Case #PB_EventType_Change
-        SetGadgetState((EventWidget( )\index - 1), GetState(EventWidget( )))
-        Debug  Str(EventWidget( )\index - 1)+" - widget change " + GetState(EventWidget( ))
-    EndSelect
-  EndProcedure
+  Open(0, 10, 10, 850, 210, "SPLITTER", #PB_Window_SizeGadget | #PB_Window_ScreenCentered | #PB_Window_WindowCentered | #PB_Window_SystemMenu)
+   ;Define iw = 150 
+ Define iw = 350
+  Define ix = (850 - iw)/2
   
-  CompilerIf #PB_Compiler_OS = #PB_OS_MacOS
-      LoadFont(5, "Arial", 18)
-      LoadFont(6, "Arial", 25)
-      
-    CompilerElse
-      LoadFont(5, "Arial", 14)
-      LoadFont(6, "Arial", 21)
-      
-    CompilerEndIf
-    
-    
-  Global *w, Button_0, Button_1, Button_2, Button_3, Button_4, Button_5, Splitter_0, Splitter_1, Splitter_2, Splitter_3, Splitter_4
+ *g0 = Tab(ix,  10, iw, 30) : For i=0 To 10 : AddItem(*g0, -1, "tab_"+Str(i)) : Next
+ *g1 = Tab(ix,  50, iw, 30) : For i=0 To 10 : AddItem(*g1, -1, "tab_"+Str(i)) : Next
+ *g3 = Tab(ix,  90, iw, 30) : For i=0 To 10 : AddItem(*g3, -1, "tab_"+Str(i)) : Next
+ *g4 = Tab(ix, 130, iw, 30) : For i=0 To 10 : AddItem(*g4, -1, "tab_rrrrrrrr"+Str(i)) : Next
+ *g5 = Tab(ix, 170, iw, 30) : For i=0 To 10 : AddItem(*g5, -1, "tab_"+Str(i)) : Next
+
+  SetState(*g0, -1)
+  SetState(*g1, 9)
+  SetState(*g3, 6)
+  SetState(*g4, 6)
+  SetState(*g5, 1)
   
-    If Open(0, 0, 0, 605+30, 140+200+140+140, "ScrollBarGadget", #PB_Window_SystemMenu | #PB_Window_ScreenCentered)
-    Define cr.s = #LF$, Text.s = "Vertical & Horizontal" + cr + "   Centered   Text in   " + cr + "Multiline StringGadget"
-    
-    Button_0 = Tab(0, 0, 0, 0)                  ; No need to specify size or coordinates
-    AddItem(Button_0, -1, "Tab_0")
-    AddItem(Button_0, -1, "Tab_1 (long)")
-    AddItem(Button_0, -1, "Tab_2")
-    AddItem(Button_0, -1, "Tab_3 (long)")
-    AddItem(Button_0, -1, "Tab_4")
-    AddItem(Button_0, -1, "Tab_5 (long)")
-    
-    SetState(Button_0, 5)
-    
-    Button_1 = Tab(0, 0, 0, 0, #__flag_Vertical)                  ; No need to specify size or coordinates
-    AddItem(Button_1, -1, "Tab_0")
-    AddItem(Button_1, -1, "Tab_1 (long)")
-    AddItem(Button_1, -1, "Tab_2")
-    AddItem(Button_1, -1, "Tab_3 (long)")
-    AddItem(Button_1, -1, "Tab_4")
-    AddItem(Button_1, -1, "Tab_5 (long)")
-    
-    SetState(Button_1, 3)
-    
-    Button_5 = Tab(0, 0, 0, 0)                  ; No need to specify size or coordinates
-    AddItem(Button_5, -1, "Tab_0")
-    AddItem(Button_5, -1, "Tab_1 (long)")
-    AddItem(Button_5, -1, "Tab_2")
-    
-    SetState(Button_5, 1)
-    
-    
-    ;Splitter_0 = Splitter(0, 0, 0, 0, Button_0, Button_1, #PB_Splitter_Vertical|#PB_Splitter_FirstFixed);|#PB_Splitter_Separator)
-    Splitter_3 = Splitter(0, 0, 0, 0, Button_1, Button_5);, #PB_Splitter_Separator)
-    Splitter_4 = Splitter(10, 10, 400, 300, Button_0, Splitter_3, #PB_Splitter_Vertical);|#PB_Splitter_Separator)
-    
-    ;     ; SetState(Button_2, 5)
-    ;     SetState(Splitter_0, 26)
-    ;     SetState(Splitter_4, 220)
-    ;     SetState(Splitter_3, 55)
-    ;     SetState(Splitter_2, 15)
-    
-    Define *panel_1 = Panel(8, 8+350, 306, 203, #__flag_Vertical)
-    AddItem (*panel_1, -1, "Panel 1")
-    Define *panel_2 = Panel(5, 5, 290, 166-30)
-    AddItem(*panel_2, -1, "Sub 1")
-    AddItem(*panel_2, -1, "Sub 2")
-    AddItem(*panel_2, -1, "Sub 3")
-    AddItem(*panel_2, -1, "Sub 4")
-    SetState(*panel_2, 2)
-    CloseList()
-    
-    Button(10, 145, 80, 24,"remove")
-    Button(95, 145, 80, 24,"add")
-    Button(95+85, 145, 80, 24,"clear")
-    
-    AddItem (*panel_1, -1,"Panel 2")
-    Button(10, 15, 80, 24,"Button 3")
-    Button(95, 15, 80, 24,"Button 4")
-    
-    AddItem (*panel_1, -1,"Panel 3")
-    Button(10, 35, 80, 24,"Button 5")
-    Button(95, 35, 80, 24,"Button 6")
-    CloseList()
-    
-    SetItemFont(*panel_1, 1, 6)
-    SetItemFont(*panel_2, 1, 6)
+  ReDraw( root() )
   
-    Repeat : Until WaitWindowEvent() = #PB_Event_CloseWindow
-  EndIf
+  widget( ) = *g0
   
+  Debug " - "
+  Debug ""+widget( )\bar\min +" - min"
+  Debug ""+widget( )\bar\max +" - max"
+  Debug ""+widget( )\bar\percent +" - percent"
+  Debug ""
+  Debug ""+widget( )\bar\page\pos +" - page\pos"
+  Debug ""+widget( )\bar\page\len +" - page\len"
+  Debug ""+widget( )\bar\page\end +" - page\end"
+  Debug ""
+  Debug ""+widget( )\bar\area\pos +" - area\pos"
+  Debug ""+widget( )\bar\area\len +" - area\len"
+  Debug ""+widget( )\bar\area\end +" - area\end"
+  Debug ""
+  Debug ""+widget( )\bar\thumb\pos +" - thumb\pos"
+  Debug ""+widget( )\bar\thumb\len +" - thumb\len"
+  Debug ""+widget( )\bar\thumb\end +" - thumb\end"
+  Debug " - "
+  
+  WaitClose( )
+  End
 CompilerEndIf
-; IDE Options = PureBasic 6.30 - C Backend (MacOS X - x64)
-; CursorPosition = 80
-; FirstLine = 77
-; Folding = --
+
+;  - 
+; 0 - min
+; 456 - max
+; 0.3028571429 - percent
+; 
+; 456 - page\pos
+; 0 - page\len
+; 350 - page\end
+; 
+; 15 - area\pos
+; 350 - area\len
+; 320 - area\end
+; 
+; 121 - thumb\pos
+; 214 - thumb\len
+; 121 - thumb\end
+;  - 
+
+;[TAB_0] 0.3028571429 >< 0 456 >< 456 0 350 >< 15 350 320 >< 121 214 121 
+
+; IDE Options = PureBasic 6.40 (Windows - x64)
+; CursorPosition = 10
+; FirstLine = 3
+; Folding = -
 ; EnableXP
-; DPIAware
