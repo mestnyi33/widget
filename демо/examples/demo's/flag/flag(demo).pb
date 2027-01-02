@@ -277,10 +277,10 @@ CompilerIf #PB_Compiler_IsMainFile
             Select EventWidget( )
                Case *g_TYPE 
                   If *g_OBJECT
-                     Free( @*g_OBJECT )
+                     Free( *g_OBJECT ) : *g_OBJECT = #Null
                   EndIf
                   
-                  *g_OBJECT = widget_create(Root(), GetItemText( *g_TYPE, GetState( *g_TYPE)), 100, 100, 250, 200, Text, 0,0,0, #PB_Button_Toggle|#__flag_Textmultiline) 
+                  *g_OBJECT = widget_create(root(), GetItemText( *g_TYPE, GetState( *g_TYPE)), 100, 100, 250, 200, Text, 0,0,0, #PB_Button_Toggle|#__flag_Textmultiline) 
                   ;Debug  ""+GetText( *g_TYPE)+" "+GetItemText( *g_TYPE, GetState( *g_TYPE))
                   
                   If *g_OBJECT
@@ -345,8 +345,8 @@ CompilerIf #PB_Compiler_IsMainFile
    EndIf
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 57
-; FirstLine = 54
+; CursorPosition = 339
+; FirstLine = 325
 ; Folding = --------
 ; EnableXP
 ; DPIAware

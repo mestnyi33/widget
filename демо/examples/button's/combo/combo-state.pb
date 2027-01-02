@@ -37,7 +37,7 @@ CompilerIf #PB_Compiler_IsMainFile
                      Debug "change " + class$
                      ParentID = GetParent(*CHILD)
                      ;*CHILD = #PB_All
-                     Free( @*CHILD )
+                     Free( *CHILD )
                      
                      ;                      If Free( *CHILD )
                      ;                         Debug "free " + class$ 
@@ -90,9 +90,9 @@ CompilerIf #PB_Compiler_IsMainFile
    Until Event = #PB_Event_CloseWindow
    
 CompilerEndIf
-; IDE Options = PureBasic 6.21 (Windows - x64)
+; IDE Options = PureBasic 6.40 (Windows - x64)
 ; CursorPosition = 39
-; FirstLine = 36
+; FirstLine = 35
 ; Folding = --
 ; EnableXP
 ; DPIAware

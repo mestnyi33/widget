@@ -162,7 +162,7 @@ EndProcedure
 Procedure   PropertiesButton_Free( *this._s_WIDGET )
    If *this
       Unbind( *this, @PropertiesButton_Events( ))
-      Free( @*this )
+      Free( *this )
       *PropertiesButton = 0
    EndIf
 EndProcedure
@@ -227,13 +227,13 @@ Procedure   PropertiesButton_Display( *second._s_WIDGET )
                   Else
                     ; *this\text\upper = 0
                   EndIf
-                  SetText( *this, *row\txt(0)\str )
+                  SetText( *this, *row\gettxt(0)\str )
                   
                Case #__type_Spin
-                  SetState( *this, Val(*row\txt(0)\str) )
+                  SetState( *this, Val(*row\gettxt(0)\str) )
                   
                Case #__type_ComboBox
-                  Select LCase(*row\txt(0)\str)
+                  Select LCase(*row\gettxt(0)\str)
                      Case "false" : SetState( *this, 0)
                      Case "true"  : SetState( *this, 1)
                   EndSelect
@@ -291,7 +291,7 @@ Procedure   PropertiesButton_Events( )
          PropertiesItems_StatusChange( *first, __item, 2 )
          PropertiesItems_StatusChange( *second, __item, 2 )
          ;
-         SetText( EventWidget( ), *first\RowFocused( )\txt(0)\str )
+         SetText( EventWidget( ), *first\RowFocused( )\gettxt(0)\str )
          
           
          
@@ -594,8 +594,8 @@ CompilerIf #PB_Compiler_IsMainFile
    WaitClose( )
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 572
-; FirstLine = 548
+; CursorPosition = 293
+; FirstLine = 289
 ; Folding = ----------
 ; EnableXP
 ; DPIAware

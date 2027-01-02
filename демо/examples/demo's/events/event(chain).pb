@@ -25,7 +25,7 @@ CompilerIf #PB_Compiler_IsMainFile
       Case #__event_MouseLeave      : AddItem(*view, -1, Space + "leave <<" + Trim(GetText(*eventWidget)) + ">>")
         
         If GetText( *eventWidget ) = "new"
-          Free( @*eventWidget )
+          Free( *eventWidget )
         EndIf
         
       Case #__event_DragStart       : AddItem(*view, -1, Space + " drag <<" + Trim(GetText(*eventWidget)) + ">>")
@@ -110,7 +110,7 @@ CompilerEndIf
 ; enter <<drag>>
 ; leave <<drag>>
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 57
-; FirstLine = 44
+; CursorPosition = 27
+; FirstLine = 23
 ; Folding = --
 ; EnableXP

@@ -124,7 +124,7 @@ CompilerIf #PB_Compiler_IsMainFile
          If Gadget
             FreeGadget(object)
          Else
-            Free(object)
+            Clear(object)
          EndIf
       EndIf
       
@@ -168,8 +168,8 @@ CompilerIf #PB_Compiler_IsMainFile
    
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 162
-; FirstLine = 146
+; CursorPosition = 128
+; FirstLine = 125
 ; Folding = -----
 ; EnableXP
 ; DPIAware

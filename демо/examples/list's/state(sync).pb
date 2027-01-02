@@ -92,13 +92,14 @@ CompilerIf #PB_Compiler_IsMainFile
       Protected._s_WIDGET *this = GetData( *g2 )
       If *this
          Unbind(*this, @PropertiesButton_Events( ))
-         Free( @*this )
+         Free( *this )
       EndIf
    EndProcedure
    
    Procedure   PropertiesButton_Create( *g2._s_WIDGET,  *row._s_ROW )
       If *row
          Protected *this._s_WIDGET
+         Protected Text.s = GetItemText( *g2, *row\index )
          Protected Type = GetItemData( *g2, *row\index )
          Protected X = DesktopUnscaledX(*row\x)
          Protected Y = DesktopUnscaledY(*row\y + *g2\scroll_y( ))
@@ -108,13 +109,19 @@ CompilerIf #PB_Compiler_IsMainFile
          PropertiesButton_Free(*g2)
          ;*g2\container = 1
          OpenList(*g2)
-         *this = Button(X,Y,Width,Height, *row\txt(0)\str)
+         *this = Button(X,Y,Width,Height, Text)
          CloseList()
          If *this
             SetData( *g2, *this )
             SetData( *this, *row\index )
             Bind( *this, @PropertiesButton_Events( ))
          EndIf
+            
+;          If StartNext( widget() , *g2 )
+;              Debug ""+widget()\class +" -> "+ widget()\parent\class
+;             StopNext( widget(), *g2 )
+;          EndIf
+      
          ProcedureReturn *this
       EndIf
    EndProcedure
@@ -314,8 +321,8 @@ CompilerIf #PB_Compiler_IsMainFile
    EndIf
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 109
-; FirstLine = 96
+; CursorPosition = 122
+; FirstLine = 106
 ; Folding = ---------
 ; EnableXP
 ; DPIAware

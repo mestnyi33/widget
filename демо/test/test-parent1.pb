@@ -71,7 +71,7 @@ CompilerIf #PB_Compiler_IsMainFile
       Protected._s_WIDGET *this = GetData( *g2 )
       If *this
          Unbind(*this, @PropertiesButton_Events( ))
-         Free( @*this )
+         Free( *this )
       EndIf
    EndProcedure
    
@@ -87,7 +87,7 @@ CompilerIf #PB_Compiler_IsMainFile
         
          PropertiesButton_Free(*g2)
          OpenList(*g2, 0)
-         *this = Button(X,Y,Width,Height, *row\txt(0)\str)
+         *this = Button(X,Y,Width,Height, *row\gettxt(0)\str)
          CloseList()
          If *this
             SetActive(*this)
@@ -511,8 +511,8 @@ CompilerEndIf
 ; CompilerEndIf
 
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 318
-; FirstLine = 311
+; CursorPosition = 73
+; FirstLine = 69
 ; Folding = -----------
 ; EnableXP
 ; DPIAware

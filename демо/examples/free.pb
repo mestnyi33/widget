@@ -10,7 +10,7 @@ CompilerIf #PB_Compiler_IsMainFile
      EndIf
    
    ;
-   Define *root = Root( )
+   Define *root = root( )
    If *root
       Define Width = Width( *root )
       Define TEST = GetCanvasWindow( *root )
@@ -134,9 +134,9 @@ CompilerIf #PB_Compiler_IsMainFile = 99
                ClearDebugOutput( )
                
                If *g_OBJECT
-                  Free( @*g_OBJECT )
+                  Free( *g_OBJECT )
                EndIf
-               *g_OBJECT = new_create(Root(), GetItemText( *g_TYPE, GetState( *g_TYPE)), 100, Y, 250, 200)
+               *g_OBJECT = new_create(root(), GetItemText( *g_TYPE, GetState( *g_TYPE)), 100, Y, 250, 200)
                If *g_OBJECT
                   PostRepaint(*g_OBJECT\root)
                EndIf
@@ -164,7 +164,8 @@ CompilerIf #PB_Compiler_IsMainFile = 99
    EndIf
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 6
+; CursorPosition = 136
+; FirstLine = 135
 ; Folding = ----
 ; EnableXP
 ; DPIAware

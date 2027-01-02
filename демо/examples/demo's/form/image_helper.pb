@@ -36,13 +36,13 @@ EndIf
 ;    End
 ; EndIf
 
-CompilerIf #PB_Compiler_DPIAware
-   ResizeImage(0, DesktopScaledX(ImageWidth(0)), DesktopScaledY(ImageHeight(0)), #PB_Image_Raw )
-   ResizeImage(1, DesktopScaledX(ImageWidth(1)), DesktopScaledY(ImageHeight(1)), #PB_Image_Raw )
-   ResizeImage(2, DesktopScaledX(ImageWidth(2)), DesktopScaledY(ImageHeight(2)), #PB_Image_Raw )
-   ResizeImage(3, DesktopScaledX(ImageWidth(3)), DesktopScaledY(ImageHeight(3)), #PB_Image_Raw )
-   ResizeImage(4, DesktopScaledX(ImageWidth(4)), DesktopScaledY(ImageHeight(4)), #PB_Image_Raw )
-CompilerEndIf
+; CompilerIf #PB_Compiler_DPIAware
+;    ResizeImage(0, DesktopScaledX(ImageWidth(0)), DesktopScaledY(ImageHeight(0)), #PB_Image_Raw )
+;    ResizeImage(1, DesktopScaledX(ImageWidth(1)), DesktopScaledY(ImageHeight(1)), #PB_Image_Raw )
+;    ResizeImage(2, DesktopScaledX(ImageWidth(2)), DesktopScaledY(ImageHeight(2)), #PB_Image_Raw )
+;    ResizeImage(3, DesktopScaledX(ImageWidth(3)), DesktopScaledY(ImageHeight(3)), #PB_Image_Raw )
+;    ResizeImage(4, DesktopScaledX(ImageWidth(4)), DesktopScaledY(ImageHeight(4)), #PB_Image_Raw )
+; CompilerEndIf
 
 
 Procedure CFE_Helper_Buttons_Events( )
@@ -161,7 +161,7 @@ EndProcedure
 ; Window  example
 CompilerIf #PB_Compiler_IsMainFile
    Procedure all_events( )
-      Select Events( )
+      Select WidgetEvent( )
          Case #__EVENT_Close
             Debug "Close"
 ;             CloseWindow(EventWindow())
@@ -170,7 +170,7 @@ CompilerIf #PB_Compiler_IsMainFile
    EndProcedure
    Open(#PB_Any, 30,30, 532,284+4*65, "Demo ()") 
    
-   Define Window = Root( )
+   Define Window = root( )
    ;a_init(Window)
    ;Define  h = GetAttribute(Window, #_Attribute_CaptionHeight)
    Define gImage 
@@ -181,9 +181,9 @@ CompilerIf #PB_Compiler_IsMainFile
 CompilerEndIf
 
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 140
-; FirstLine = 128
-; Folding = -----
+; CursorPosition = 44
+; FirstLine = 28
+; Folding = ----
 ; Optimizer
 ; EnableXP
 ; DPIAware

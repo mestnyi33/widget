@@ -2219,7 +2219,7 @@ CompilerIf #PB_Compiler_IsMainFile
    
    Procedure AddWidgets( *MDI._s_WIDGET, Path$ )
       If *MDI\haschildren
-         Free(*MDI)
+         Clear(*MDI)
          ResetParser(*MDI)
       EndIf
       
@@ -2356,8 +2356,8 @@ CompilerIf #PB_Compiler_IsMainFile
    
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 1531
-; FirstLine = 357
+; CursorPosition = 2222
+; FirstLine = 550
 ; Folding = BAAAAAAAAAAAAAAAQA+--BA+HcBgO-FgARAQcEOACkA9OKAeEAAAAAAAA9I+
 ; EnableXP
 ; DPIAware

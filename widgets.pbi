@@ -27,7 +27,20 @@ Module widgets
          DwmExtendFrame = GetFunction( 0, "DwmExtendFrameIntoClientArea" )
       EndIf
       
-      Global DPIScaled.d = GetDeviceCaps_( GetDC_( 0 ),#LOGPIXELSX ) / 96
+      Procedure.d GetDisplayScale( )
+         Protected dc.i = GetDC_( 0 )
+         Protected dpi.i
+         If dc
+            dpi = GetDeviceCaps_( dc, #LOGPIXELSX )
+            ReleaseDC_( 0, dc )
+         EndIf
+         If dpi > 0
+            ProcedureReturn dpi / 96.0
+         EndIf
+         ProcedureReturn 1.0
+      EndProcedure
+      
+      Global DPIScaled.d = GetDisplayScale( )
    CompilerEndIf
    
    Procedure DPIScaled( _value_ )
@@ -349,20 +362,20 @@ Module widgets
             If Width
                If *text\vertical
                   make_content_align_x( *txt, Width, *txt\height, *text\rotate, *this\area_align, *this\padding\x )
-                  make_content_align_x( *img, Width, *img\height, *this\img(0)\rotate, *this\area_align, *this\padding\x )
+                  make_content_align_x( *img, Width, *img\height, *this\GetIMG(0)\rotate, *this\area_align, *this\padding\x )
                Else
                   make_content_align_x( *txt, Width, *txt\width, *text\rotate, *this\area_align, *this\padding\x )
-                  make_content_align_x( *img, Width, *img\width, *this\img(0)\rotate, *this\area_align, *this\padding\x )
+                  make_content_align_x( *img, Width, *img\width, *this\GetIMG(0)\rotate, *this\area_align, *this\padding\x )
                EndIf
             EndIf
             
             If Height
                If *text\vertical
                   make_content_align_y( *txt, Height, *txt\width, *text\rotate, *this\area_align, *this\padding\y )
-                  make_content_align_y( *img, Height, *img\width, *this\img(0)\rotate, *this\area_align, *this\padding\y )
+                  make_content_align_y( *img, Height, *img\width, *this\GetIMG(0)\rotate, *this\area_align, *this\padding\y )
                Else
                   make_content_align_y( *txt, Height, *txt\height, *text\rotate, *this\area_align, *this\padding\y )
-                  make_content_align_y( *img, Height, *img\height, *this\img(0)\rotate, *this\area_align, *this\padding\y )
+                  make_content_align_y( *img, Height, *img\height, *this\GetIMG(0)\rotate, *this\area_align, *this\padding\y )
                EndIf
             EndIf
             
@@ -1740,7 +1753,7 @@ Module widgets
       
       ; 3. Смена активного виджета якорей (a_entered)
       If *prev <> *this
-         If *prev
+         If *prev And *prev\anchors
             If *prev\anchors\state <> #__s_0
                *prev\anchors\state = #__s_0
                repaint_set( *prev )
@@ -2400,7 +2413,6 @@ Module widgets
    ;-
    ;-  BARs
    ;-
-   ;-
    Macro add_image( _address_, _img_, _size_ = 0 )
       ;
       If IsImage( _img_ )
@@ -2890,7 +2902,7 @@ Module widgets
             *bar\max = 0
             *this\scroll_width( ) = 0
             *this\scroll_height( ) = 0
-            *this\img(0)\x = ( DPIScaled( 16 ) - pos - DPIScaled( 1 ) ) / 2
+            *this\GetIMG(0)\x = ( DPIScaled( 16 ) - pos - DPIScaled( 1 ) ) / 2
             
             ;
             If *bar\vertical
@@ -4251,7 +4263,7 @@ Module widgets
          EndIf
       EndIf
    EndProcedure
-
+   
    
    Procedure.b bar_update( *this._s_WIDGET, mode.b = 1 )
       If Not *this : ProcedureReturn #False : EndIf
@@ -4290,130 +4302,130 @@ Module widgets
          *bar\min[2] = *BB2\size
       EndIf
       
-;       If *this\type = #__TYPE_MenuBar Or
-;          *this\type = #__TYPE_PopupBar Or
-;          *this\type = #__TYPE_ToolBar Or
-;          *this\type = #__TYPE_TabBar
-;          
-;          Protected ScrollPos.l, ThumbPos.i, Width.l, Height.l
-;          Width  = *this\frame_width( )
-;          Height = *this\frame_height( )
-;          
-;          If mode
-;             If *bar\vertical
-;                If Height <> #PB_Ignore : *bar\area\len = Height : EndIf
-;             Else
-;                If Width <> #PB_Ignore  : *bar\area\len = Width  : EndIf
-;             EndIf
-;             
-;             If *bar\area\len
-;                *bar\area\pos = *BB1\size + *bar\min[1]
-;                If *bar\area\pos > *bar\area\len : *bar\area\pos = *bar\area\len : EndIf
-;                
-;                *bar\thumb\end = *bar\area\len - ( *BB1\size + *BB2\size )
-;                If *bar\thumb\end < *bar\area\pos : *bar\thumb\end = *bar\area\pos : EndIf
-;                
-;                If *bar\max
-;                   *bar\thumb\len = *bar\thumb\end - ( *bar\max - *bar\area\len )
-;                   *bar\page\end  = *bar\max - ( *bar\thumb\end - *bar\thumb\len )
-;                EndIf
-;                
-;                *bar\percent = ( *bar\thumb\end - *bar\thumb\len )
-;                If ( *bar\page\end - *bar\min )
-;                   *bar\percent / ( *bar\page\end - *bar\min )
-;                EndIf
-;                
-;                *bar\area\end = *bar\area\len - *bar\thumb\len - *BB2\size - *bar\min[2]
-;                ; *bar\area\end = *bar\area\len - *bar\thumb\len - *bar\min[2] ;  -->MEN
-;                If *bar\area\end < 0 : *bar\area\end = 0 : EndIf
-;             EndIf
-;             
-;          EndIf
-;          
-;          ;\\ get thumb pos
-;          If Not *bar\PageChange( ) 
-;             ;\\ scroll to active tab
-;             If *this\TabChange( )
-;                If Not *bar\thumb\pos
-;                   *bar\page\pos = *bar\max
-;                EndIf
-;                
-;                Protected *activedTAB._s_TAB = *this\tab\active
-;                If *activedTAB
-;                   If Not *activedTAB\mask & #__MASK_Hover
-;                      If *activedTAB\ScrollToActive( - 1 )
-;                         *activedTAB\ScrollToActive( 1 )
-;                         ;Debug " tab max - " + *bar\max + " " + " " + *bar\page\pos + " " + *bar\page\end
-;                         ScrollPos = *bar\max - *activedTAB\x
-;                         ;ScrollPos - *bar\thumb\end                                    ; to left
-;                         ;ScrollPos - *activedTAB\width                         ; to right
-;                         ScrollPos - ( *bar\thumb\end + *activedTAB\width ) / 2 ; to center
-;                         
-;                         ScrollPos = bar_page_pos_( *bar, ScrollPos )
-;                         If *bar\invert
-;                            ScrollPos = ( *bar\page\end - ( ScrollPos - *bar\min ) )           
-;                         EndIf
-;                         *bar\page\pos = ScrollPos
-;                      EndIf
-;                   EndIf
-;                EndIf
-;             EndIf
-;             
-;             ;\\ 
-;             ThumbPos = bar_thumb_pos_( *bar, *bar\page\pos ) 
-;             ;
-;             If *bar\invert
-;                ThumbPos = *bar\area\end - ThumbPos
-;             Else
-;                ThumbPos = *BB1\size + ThumbPos
-;             EndIf
-;             ;
-;             If ThumbPos < *bar\area\pos : ThumbPos = *bar\area\pos : EndIf
-;             If ThumbPos > *bar\area\end : ThumbPos = *bar\area\end : EndIf
-;             ;
-;             If *bar\thumb\pos <> ThumbPos
-;                *bar\thumb\pos = ThumbPos
-;             EndIf
-;             
-;          EndIf
-;          
-;          ;\\ disable/enable buttons( left&top )-tab( right&bottom )
-;          If bar_in_start_( *bar )
-;             If Not *BB1\mask & #__MASK_Disabled 
-;                *BB1\mask | #__MASK_Disabled
-;                ;
-;                *BB1\mask | #__MASK_Hidden
-;                *BB1\_ColorState_( ) = #__s_3
-;             EndIf
-;          Else
-;             If *BB1\mask & #__MASK_Disabled
-;                *BB1\mask &~ #__MASK_Disabled
-;                ;
-;                *BB1\mask &~ #__MASK_Hidden
-;                *BB1\_ColorState_( ) = #__s_0
-;             EndIf
-;          EndIf
-;          
-;          ;\\ disable/enable buttons( right&bottom )-tab( left&top )
-;          If bar_in_stop_( *bar )
-;             If Not *BB2\mask & #__MASK_Disabled 
-;                *BB2\mask | #__MASK_Disabled
-;                ;
-;                *BB2\mask | #__MASK_Hidden 
-;                *BB2\_ColorState_( ) = #__s_3
-;             EndIf
-;          Else
-;             If *BB2\mask & #__MASK_Disabled
-;                *BB2\mask &~ #__MASK_Disabled
-;                ;
-;                *BB2\mask &~ #__MASK_Hidden 
-;                *BB2\_ColorState_( ) = #__s_0
-;             EndIf
-;          EndIf
-;          
-;       Else
-          bar_calc( *this, *bar, *SB, *BB1, *BB2, mode  )
-;       EndIf
+      ;       If *this\type = #__TYPE_MenuBar Or
+      ;          *this\type = #__TYPE_PopupBar Or
+      ;          *this\type = #__TYPE_ToolBar Or
+      ;          *this\type = #__TYPE_TabBar
+      ;          
+      ;          Protected ScrollPos.l, ThumbPos.i, Width.l, Height.l
+      ;          Width  = *this\frame_width( )
+      ;          Height = *this\frame_height( )
+      ;          
+      ;          If mode
+      ;             If *bar\vertical
+      ;                If Height <> #PB_Ignore : *bar\area\len = Height : EndIf
+      ;             Else
+      ;                If Width <> #PB_Ignore  : *bar\area\len = Width  : EndIf
+      ;             EndIf
+      ;             
+      ;             If *bar\area\len
+      ;                *bar\area\pos = *BB1\size + *bar\min[1]
+      ;                If *bar\area\pos > *bar\area\len : *bar\area\pos = *bar\area\len : EndIf
+      ;                
+      ;                *bar\thumb\end = *bar\area\len - ( *BB1\size + *BB2\size )
+      ;                If *bar\thumb\end < *bar\area\pos : *bar\thumb\end = *bar\area\pos : EndIf
+      ;                
+      ;                If *bar\max
+      ;                   *bar\thumb\len = *bar\thumb\end - ( *bar\max - *bar\area\len )
+      ;                   *bar\page\end  = *bar\max - ( *bar\thumb\end - *bar\thumb\len )
+      ;                EndIf
+      ;                
+      ;                *bar\percent = ( *bar\thumb\end - *bar\thumb\len )
+      ;                If ( *bar\page\end - *bar\min )
+      ;                   *bar\percent / ( *bar\page\end - *bar\min )
+      ;                EndIf
+      ;                
+      ;                *bar\area\end = *bar\area\len - *bar\thumb\len - *BB2\size - *bar\min[2]
+      ;                ; *bar\area\end = *bar\area\len - *bar\thumb\len - *bar\min[2] ;  -->MEN
+      ;                If *bar\area\end < 0 : *bar\area\end = 0 : EndIf
+      ;             EndIf
+      ;             
+      ;          EndIf
+      ;          
+      ;          ;\\ get thumb pos
+      ;          If Not *bar\PageChange( ) 
+      ;             ;\\ scroll to active tab
+      ;             If *this\TabChange( )
+      ;                If Not *bar\thumb\pos
+      ;                   *bar\page\pos = *bar\max
+      ;                EndIf
+      ;                
+      ;                Protected *activedTAB._s_TAB = *this\tab\active
+      ;                If *activedTAB
+      ;                   If Not *activedTAB\mask & #__MASK_Hover
+      ;                      If *activedTAB\ScrollToActive( - 1 )
+      ;                         *activedTAB\ScrollToActive( 1 )
+      ;                         ;Debug " tab max - " + *bar\max + " " + " " + *bar\page\pos + " " + *bar\page\end
+      ;                         ScrollPos = *bar\max - *activedTAB\x
+      ;                         ;ScrollPos - *bar\thumb\end                                    ; to left
+      ;                         ;ScrollPos - *activedTAB\width                         ; to right
+      ;                         ScrollPos - ( *bar\thumb\end + *activedTAB\width ) / 2 ; to center
+      ;                         
+      ;                         ScrollPos = bar_page_pos_( *bar, ScrollPos )
+      ;                         If *bar\invert
+      ;                            ScrollPos = ( *bar\page\end - ( ScrollPos - *bar\min ) )           
+      ;                         EndIf
+      ;                         *bar\page\pos = ScrollPos
+      ;                      EndIf
+      ;                   EndIf
+      ;                EndIf
+      ;             EndIf
+      ;             
+      ;             ;\\ 
+      ;             ThumbPos = bar_thumb_pos_( *bar, *bar\page\pos ) 
+      ;             ;
+      ;             If *bar\invert
+      ;                ThumbPos = *bar\area\end - ThumbPos
+      ;             Else
+      ;                ThumbPos = *BB1\size + ThumbPos
+      ;             EndIf
+      ;             ;
+      ;             If ThumbPos < *bar\area\pos : ThumbPos = *bar\area\pos : EndIf
+      ;             If ThumbPos > *bar\area\end : ThumbPos = *bar\area\end : EndIf
+      ;             ;
+      ;             If *bar\thumb\pos <> ThumbPos
+      ;                *bar\thumb\pos = ThumbPos
+      ;             EndIf
+      ;             
+      ;          EndIf
+      ;          
+      ;          ;\\ disable/enable buttons( left&top )-tab( right&bottom )
+      ;          If bar_in_start_( *bar )
+      ;             If Not *BB1\mask & #__MASK_Disabled 
+      ;                *BB1\mask | #__MASK_Disabled
+      ;                ;
+      ;                *BB1\mask | #__MASK_Hidden
+      ;                *BB1\_ColorState_( ) = #__s_3
+      ;             EndIf
+      ;          Else
+      ;             If *BB1\mask & #__MASK_Disabled
+      ;                *BB1\mask &~ #__MASK_Disabled
+      ;                ;
+      ;                *BB1\mask &~ #__MASK_Hidden
+      ;                *BB1\_ColorState_( ) = #__s_0
+      ;             EndIf
+      ;          EndIf
+      ;          
+      ;          ;\\ disable/enable buttons( right&bottom )-tab( left&top )
+      ;          If bar_in_stop_( *bar )
+      ;             If Not *BB2\mask & #__MASK_Disabled 
+      ;                *BB2\mask | #__MASK_Disabled
+      ;                ;
+      ;                *BB2\mask | #__MASK_Hidden 
+      ;                *BB2\_ColorState_( ) = #__s_3
+      ;             EndIf
+      ;          Else
+      ;             If *BB2\mask & #__MASK_Disabled
+      ;                *BB2\mask &~ #__MASK_Disabled
+      ;                ;
+      ;                *BB2\mask &~ #__MASK_Hidden 
+      ;                *BB2\_ColorState_( ) = #__s_0
+      ;             EndIf
+      ;          EndIf
+      ;          
+      ;       Else
+      bar_calc( *this, *bar, *SB, *BB1, *BB2, mode  )
+      ;       EndIf
       
       
       
@@ -4672,7 +4684,7 @@ Module widgets
                         CompilerEndIf
                      Else
                         If StartNext( *e, *p )
-                           If *p\scroll\v <> *e And *p\scroll\h <> *e And Not *e\align
+                           If *p\scroll\v <> *e And *p\scroll\h <> *e And Not *e\align And *e\tabindex <> #PB_Ignore
                               Resize( *e, #PB_Ignore, #PB_Ignore, #PB_Ignore, #PB_Ignore, 0 )
                            EndIf
                            StopNext( *e )
@@ -4699,7 +4711,7 @@ Module widgets
                         CompilerEndIf
                      Else
                         If StartNext( *e, *p )
-                           If *p\scroll\v <> *e And *p\scroll\h <> *e And Not *e\align
+                           If *p\scroll\v <> *e And *p\scroll\h <> *e And Not *e\align And *e\tabindex <> #PB_Ignore
                               Resize( *e, #PB_Ignore, #PB_Ignore, #PB_Ignore, #PB_Ignore, 0 )
                            EndIf
                            StopNext( *e )
@@ -5054,30 +5066,91 @@ Module widgets
    ;-
    ;- BARMENU
    ;-
-   ;    Global NewMap *PopupMap._s_WIDGET()
-   ; 
-   ; ; Привязать попап к любому объекту (виджету, вкладке tab или строке row)
-   ; Procedure SetPopup( *owner, *popup._s_WIDGET )
-   ;    If *owner
-   ;       If *popup
-   ;          *PopupMap( Str( *owner ) ) = *popup
-   ;          *popup\owner = *owner
-   ;       Else
-   ;          DeleteMapElement( *PopupMap(), Str( *owner ) )
-   ;       EndIf
-   ;    EndIf
-   ; EndProcedure
-   ; 
-   ; ; Получить попап по объекту-владельцу
-   ; Procedure.i GetPopup( *owner )
-   ;    If *owner And FindMapElement( *PopupMap(), Str( *owner ) )
-   ;       ProcedureReturn *PopupMap()
-   ;    EndIf
-   ;    ProcedureReturn 0
-   ; EndProcedure
+
+   
+   ;-
+   Declare   DoEvent_Bar( *this._s_WIDGET, event.l, *data )
+   Procedure GetAtPointTabStatus( status_info.s, *this._s_WIDGET, Tab_index.l, *tab._s_Tab )
+      If Not *tab : ProcedureReturn : EndIf
+      
+      ;If test_StatusChange 
+      ;       If *this\tab\entered
+      ;       Else
+      ;          Debug "[" + Str( Tab_index ) + "] " + status_info +" "+ Bool(MouseEnter( *this)) +" "+ *tab
+      ;       EndIf
+      ;EndIf
+      
+      If test_PressStatusChange And MousePress( )
+         Debug "[" + Str( Tab_index ) + "] " + status_info
+      EndIf
+      
+      Protected new_state = #__s_0 ; Дефолтное состояние ( мыши нет, фокуса нет )
+      
+      If *tab\mask & #__MASK_Press
+         new_state = #__s_2 ; Яркий цвет нажатия
+         
+      ElseIf *tab\mask & #__MASK_Active
+         If *this\mask & #__MASK_Active
+            ; В обычном режиме при удержании нажатия на другой строке ( или в пустоте ) временно гасим старую активную строку в серый ( #__s_3 )
+            If *this\tab\pressed And *tab <> *this\tab\entered
+               new_state = #__s_3
+            Else
+               new_state = #__s_2 ; Яркий цвет для всех выделенных строк
+            EndIf
+         Else
+            new_state = #__s_3 ; Виджет не в фокусе — блеклый цвет выделения
+         EndIf
+         
+      ElseIf *tab\mask & #__MASK_Hover
+         new_state = #__s_1 ; Обычный цвет наведения ( подсветка )
+      EndIf
+      
+      ; Применяем изменения и отправляем событие
+      If *tab\_ColorState_( ) = new_state
+         ; Если цвет не изменился, но строка активна — всё равно извещаем об изменении hover-статуса
+         ; ( срабатывает и при наведении на активную строку, и при уходе курсора с неё )
+         If *tab\mask & #__MASK_Active
+            DoEvent_Bar( *this, #__EVENT_StatusChange, *tab ) ; , Tab_index
+         EndIf
+      Else
+         repaint_set( *this )
+         *tab\_ColorState_( ) = new_state
+         DoEvent_Bar( *this, #__EVENT_StatusChange, *tab ) ; , Tab_index
+      EndIf
+      
+   EndProcedure
+   
+   Procedure.i GetPopupBarParent( *this._s_WIDGET )
+      If Not *this : ProcedureReturn #Null : EndIf
+      
+      Protected *initiator._s_WIDGET = *this
+      
+      While *initiator\owner
+         *initiator = *initiator\owner
+      Wend
+      
+      ; Если цепочка \owner не задана (например, контекстное меню через DisplayPopupBar), берем \root\parent
+      If *initiator = *this And *this\root
+         *initiator = *this\root\parent
+      EndIf
+      
+      ProcedureReturn *initiator
+   EndProcedure
+   
+   Procedure IsPopupChild( *this._s_WIDGET, *owner._s_WIDGET )
+      While *this\owner
+         If *this\owner = *owner
+            ; Debug *this\class
+            ProcedureReturn *this
+         EndIf
+         *this = *this\owner
+      Wend
+   EndProcedure
+   
+   
    Global NewMap *PopupMap._s_WIDGET( )
    
-   Procedure SetPopup( *key, *popup._s_WIDGET )
+   Procedure SetPopupMenu( *key, *popup._s_WIDGET )
       If *key
          If *popup
             *PopupMap( Str( *key ) ) = *popup
@@ -5087,7 +5160,7 @@ Module widgets
       EndIf
    EndProcedure
    
-   Procedure.i GetPopup( *key )
+   Procedure.i GetPopupMenu( *key )
       If *key And FindMapElement( *PopupMap( ), Str( *key ) )
          ProcedureReturn *PopupMap( )
       EndIf
@@ -5095,6 +5168,21 @@ Module widgets
    EndProcedure
    
    ;-
+   Procedure   IsPopupBar(*this._s_WIDGET)
+      Protected._s_ROOT *root = *this\root
+      ProcedureReturn Bool(*root And *root\menu = *this)
+   EndProcedure
+   
+   Procedure   GetPopupBar( *this._s_WIDGET )
+      If is_root_(*this)
+          ProcedureReturn *this\root\menu
+      EndIf
+   EndProcedure
+        
+   Procedure   SetPopupBar( *root._s_ROOT, _menu_ )
+       *root\menu = _menu_ ; __GUI\currentmenu ; 
+   EndProcedure
+   
    Procedure   CreateBar( *parent._s_WIDGET, Flag.q = #Null, Type.w = #__TYPE_MenuBar )
       Static count
       Protected *menu, *this._s_WIDGET
@@ -5136,12 +5224,11 @@ Module widgets
          
          If *parent\type = #__TYPE_Panel Or Type = #__TYPE_ToolBar
             *parent\tabbar = *this  
-            If *parent\MenuBarHeight
-               Debug "--- "+*parent\MenuBarHeight;*parent\class
-            EndIf
+;             If *parent\MenuBarHeight
+;                Debug "--- "+*parent\MenuBarHeight;*parent\class
+;             EndIf
             ; *parent\ToolBarHeight = DPIScaled( 24 )
          Else
-            *parent\menubar = *this  
             ;  *parent\MenuBarHeight = DPIScaled( 24 )
          EndIf
          
@@ -5283,7 +5370,7 @@ Module widgets
          
          If *this\inner_width( ) And *this\inner_height( )
             If Resize( *this, #PB_Ignore, #PB_Ignore, #PB_Ignore, #PB_Ignore )
-               PostEventsRepaint( *this\root )
+               PostRepaint1( *this\root )
             EndIf
          EndIf
       EndIf
@@ -5303,8 +5390,7 @@ Module widgets
          ;
          If *tab
             ;*item\sublevel = *tab\sublevel + 1
-            ;*tab\popupbar = *this
-            SetPopup( *tab, *this )
+            SetPopupMenu( *tab, *this )
             
             *tab\childrens + 1
          EndIf
@@ -5336,8 +5422,7 @@ Module widgets
          
          ; Debug ""+*menu\tab\__s( )\ID +" "+  ListIndex( *menu\tab\__s( ) ) +" "+ *menu\class
          *menu\tab\__s( )\ID = ListIndex( *menu\tab\__s( ) )
-         ;*menu\tab\__s( )\popupbar = *this
-         SetPopup( *menu\tab\__s( ), *this )
+         SetPopupMenu( *menu\tab\__s( ), *this )
          
          ProcedureReturn *this
       EndIf
@@ -5381,8 +5466,7 @@ Module widgets
       EndIf
       If *this\type = #__TYPE_popupbar Or *this\type = #__TYPE_menubar
          ForEach *this\tab\__s( ) : *tab = *this\tab\__s( )
-            ;Protected._s_WIDGET *pw = *tab\popupbar
-            Protected._s_WIDGET *pw = GetPopup(*tab)
+            Protected._s_WIDGET *pw = GetPopupMenu( *tab )
             
             If *pw
                ForEach *pw\tab\__s( )
@@ -5436,7 +5520,7 @@ Module widgets
       ;             ResizeRootWindow( *this\ComboBar( ), #PB_Ignore, #PB_Ignore, Width, Height )
       ;          Else
       If PopupBar(  )
-         If *this\root And *this\root\menubar = *this And Not ( *this\mask & #__MASK_Hidden )
+         If IsPopupBar(*this) And Not ( *this\mask & #__MASK_Hidden )
             StartDraw( *this\root )
             Draw( *this )
             StopDraw(  )
@@ -5490,7 +5574,7 @@ Module widgets
       If *this\type = #__TYPE_popupbar Or *this\type = #__TYPE_menubar
          Protected._s_TAB *popup_tab
          ForEach *this\tab\__s( ) : *tab = @*this\tab\__s( )
-            Protected._s_WIDGET *pw = GetPopup(*tab)
+            Protected._s_WIDGET *pw = GetPopupMenu( *tab )
             
             If *pw
                ForEach *pw\tab\__s( ) : *popup_tab = @*pw\tab\__s( )
@@ -5543,6 +5627,52 @@ Module widgets
       ProcedureReturn CreateBar( root( ), _flags_, #__TYPE_PopupBar )
    EndProcedure
    
+   Procedure   HidePopupBar( *this._s_WIDGET )
+      Protected._s_WIDGET *curr = *this
+      Protected._s_TAB *activedTAB
+      
+      ; Поднимаемся вверх по цепочке, пока текущий уровень — открытое всплывающее окно
+      While *curr And *curr\owner And IsPopupBar(*curr) And Not ( *curr\mask & #__MASK_Hidden )
+         *activedTAB = #Null
+         If *curr\tab
+            *activedTAB = *curr\tab\active
+         EndIf
+         
+         Hide( *curr, #True )
+         HideWindow( *curr\root\canvas\window, #True, #PB_Window_NoActivate )
+         
+         If *activedTAB
+            *activedTAB\mask &~ #__MASK_Active
+            *activedTAB\checked = 0
+            *curr\tab\active = #Null
+         EndIf
+         
+         *curr = *curr\owner
+         
+         ; Останавливаемся на уровне подменю ТОЛЬКО при простом наведении мыши (не при клике!)
+         If *curr And *curr\owner And IsPopupBar(*curr) And ( *curr\mask & #__MASK_Hover )
+            Break
+         ElseIf MousePress( ) Or MouseRelease( )  
+            ; Снимаем активность у родительского пункта (если это клик или мышь ушла мимо)
+            If *curr And *curr\tab And *curr\tab\active
+               *curr\tab\active\mask &~ #__MASK_Active
+               *curr\tab\active\checked = 0
+               *curr\tab\active = #Null
+               repaint_set( *curr )
+            EndIf
+         EndIf
+         
+      Wend
+      
+      If *curr And Not *curr\owner : *curr = #Null : EndIf
+      
+      If PopupBar( ) <> *curr
+         PopupBar( ) = *curr
+         ; Debug "PopupBar() = " + Str(PopupBar())
+         ProcedureReturn *curr
+      EndIf
+   EndProcedure
+
    Procedure.i DisplayPopupBar( *this._s_WIDGET, *display._s_WIDGET, X.l = #PB_Ignore, Y.l = #PB_Ignore )
       Protected Width = #PB_Ignore
       Protected Height = #PB_Ignore
@@ -5613,26 +5743,24 @@ Module widgets
                If test_display
                   Debug "comboBar - show"
                EndIf
-               PostEventsRepaint( *this\root )
+               PostRepaint1( *this\root )
             EndIf
+            
          Else
             If *this\mask & #__MASK_Hidden
-               If test_display
-                  Debug "menuBar - show "+*this\class
-               EndIf
                Hide( *this, 0 )
+            Else
+               ; Если меню уже открыто — закрываем его  и возвращаем -1
+               HidePopupBar( *this )
+               ProcedureReturn -1
             EndIf
          EndIf
          
          ;\\
          ; Создаём отдельное всплывающее окно ТОЛЬКО ОДИН РАЗ
-         If Not ( *this\root And *this\root\menubar = *this )
-            ;
+         If Not  IsPopupBar(*this) 
             Protected parentID
-            Protected *popup._s_WIDGET = *display
-            While *popup\owner
-               *popup = *popup\owner
-            Wend
+            Protected._s_WIDGET *popup = GetPopupBarParent( *display )
             If *popup
                parentID = WindowID( *popup\root\canvas\window )
             Else
@@ -5645,7 +5773,7 @@ Module widgets
             *displayroot = Open( #PB_Any, 0, 0, 1, 1, "", #PB_Window_NoActivate | #PB_Window_NoGadgets | #PB_Window_BorderLess | #PB_Window_Invisible | #PB_Window_Tool,  parentID )
             *displayroot\class = "["+*this\class+"]"+"-root"
             *displayroot\parent = *display
-            *displayroot\menubar = *this
+            SetPopupBar( *displayroot , *this )
             
             ;\\
             Protected Window = GetCanvasWindow( *displayroot )
@@ -5821,229 +5949,85 @@ Module widgets
             HideWindow( *this\root\canvas\window, #False, #PB_Window_NoActivate )
             DisableWindow( *this\root\canvas\window, #False )
             
+            ; ВАЖНО
+            PostRepaint( *this\root )
             ProcedureReturn #True
          EndIf
          
       EndIf
    EndProcedure
    
-   Procedure _HidePopupBar( *this._s_WIDGET )
-      Protected *activedTAB._s_TAB
+   Procedure   UpdatePopupBar( *this._s_WIDGET, *tab._s_TAB )
+      Protected._s_TAB *tab_actived = *this\tab\active
+      Protected result.b
       
-      If *this\type = #__TYPE_MenuBar Or *this\type = #__TYPE_PopupBar Or *this\type = #__TYPE_ToolBar
-         ; Поднимаемся вверх по цепочке, пока текущий уровень — открытое всплывающее окно
-         While *this\root And *this\root\menubar = *this And Not ( *this\mask & #__MASK_Hidden )
-            *activedTAB = #Null
-            If *this\tab
-               *activedTAB = *this\tab\active
-            EndIf
-            
-            Hide( *this, #True )
-            HideWindow( *this\root\canvas\window, #True, #PB_Window_NoActivate )
-            
-            If MousePress(  ) And *activedTAB
-               Post( *this, #__EVENT_LeftClick, *activedTAB\ID, *activedTAB )
-            EndIf
-            
-            If *this\owner
-               *this = *this\owner
+      If *tab And *tab <> *tab_actived
+         If *tab_actived
+            *this\tab\active = #Null
+            If *tab_actived\checked
+               *tab_actived\checked = 0
             Else
-               Break
+               *tab_actived\mask &~ #__MASK_Active
             EndIf
             
-            If *this\mask & #__MASK_Hover
-               Break
-            Else
-               ; Снимаем подсветку у родительского пункта, с которого ушли
-               If *this\tab And *this\tab\active
-                  *this\tab\active\mask &~ #__MASK_Active
-                  *this\tab\active\checked = 0
-                  *this\tab\active = #Null
+            ;*tab_actived\_ColorState_(  ) = #__s_0
+            GetAtPointTabStatus( "status - deactive", *this, *tab_actived\ID, *tab_actived )
+         EndIf
+         
+         *this\tab\active = *tab
+         
+         If Not ( *tab\mask & #__MASK_Disabled )
+            If *tab\childrens 
+               Protected._s_WIDGET *initiator = GetPopupBarParent( *this )
+               If Not *initiator : *initiator = *this : EndIf
+               
+               If *initiator\type = #__TYPE_ToolBar
+                  *tab\checked = 1
+               Else
+                  *tab\mask | #__MASK_Active
                EndIf
             EndIf
-         Wend
-         
-         If PopupBar(  ) <> *this
-            PopupBar(  ) = *this
-            ProcedureReturn *this
          EndIf
+         
+         ; *tab\_ColorState_(  ) = #__s_2
+         GetAtPointTabStatus( "status - active", *this, *tab\ID, *tab )
+         
+         
+         
+         Protected._s_WIDGET *pw = GetPopupMenu( *tab )
+         ;
+         ; hide popup bar
+         If PopupBar( ) And PopupBar( ) <> *this And PopupBar( ) <> *pw
+            If IsPopupChild( PopupBar( ), *this ) Or (*tab\childrens And ( *tab\mask & #__MASK_Active Or *tab\checked ))
+               HidePopupBar( PopupBar( ) )
+            EndIf
+         EndIf
+         ;
+         ; show popup bar
+         If *pw And *pw\mask & #__MASK_Hidden
+            If *this\bar\vertical
+               ; Debug "  show POPUPMENUBARS "+EventString( event )
+               DisplayPopupBar( *pw, *this )
+            ElseIf ( *tab\mask & #__MASK_Active Or *tab\checked )
+               ; Debug "  show TOOLBAR "+EventString( event )
+               DisplayPopupBar( *pw, *this )
+            EndIf
+         EndIf
+         
+         result = #True
       EndIf
-   EndProcedure
-   Procedure HidePopupBar( *this._s_WIDGET )
-      Protected *activedTAB._s_TAB
       
-      If *this And ( *this\type = #__TYPE_MenuBar Or *this\type = #__TYPE_PopupBar Or *this\type = #__TYPE_ToolBar )
-         ; Поднимаемся вверх по цепочке, пока текущий уровень — открытое всплывающее окно
-         While *this\root And *this\root\menubar = *this And Not ( *this\mask & #__MASK_Hidden )
-            *activedTAB = #Null
-            If *this\tab
-               *activedTAB = *this\tab\active
-               If *activedTAB
-                  *activedTAB\mask &~ #__MASK_Active
-                  *activedTAB\checked = 0
-                  *this\tab\active = #Null
-               EndIf
-            EndIf
-            
-            Hide( *this, #True )
-            HideWindow( *this\root\canvas\window, #True, #PB_Window_NoActivate )
-            
-            If MousePress( ) And *activedTAB
-               Post( *this, #__EVENT_LeftClick, *activedTAB\ID, *activedTAB )
-            EndIf
-            
-            If *this\owner
-               *this = *this\owner
-            Else
-               *this = #Null
-               Break
-            EndIf
-            
-            ; Если *this — это всплывающее подменю И над ним сейчас курсор — останавливаемся на этом уровне
-            If *this\root And *this\root\menubar = *this And ( *this\mask & #__MASK_Hover )
-               Break
-            Else
-               ; Снимаем активность у родительского пункта (как у подменю, так и у корневого MenuBar/ToolBar)
-               ;             If *this\tab And *this\tab\active
-               ;                *this\tab\active\mask &~ #__MASK_Active
-               ;                *this\tab\active\checked = 0
-               ;                *this\tab\active = #Null
-               ;                repaint_set( *this )
-               ;             EndIf
-            EndIf
-         Wend
-         
-         ; В PopupBar() записываем *this ТОЛЬКО если он сам является открытым всплывающим окном, иначе 0
-         If Not ( *this And *this\root And *this\root\menubar = *this And Not ( *this\mask & #__MASK_Hidden ) )
-            *this = #Null
-         EndIf
-         
-         If PopupBar( ) <> *this
-            PopupBar( ) = *this
-            ProcedureReturn *this
-         EndIf
-      EndIf
+      ProcedureReturn result
    EndProcedure
-   
-   Procedure   ChangePopupBar( *this._s_WIDGET, *tab._s_TAB )
-      Protected._s_WIDGET *pw = GetPopup(*tab)
-      ;
-      ; hide popup bar
-      If PopupBar( ) And PopupBar( ) <> *this And PopupBar( ) <> *pw
-         If IsPopupChild( PopupBar( ), *this )
-            ; Debug " Hide PopupMenuBar - " + PopupBar( )\class +" "+ *this\class
-            
-            If test_display
-               Debug "1?   " + HidePopupBar( PopupBar( ) )
-            Else
-               HidePopupBar( PopupBar( ) )
-            EndIf
-            
-         ElseIf *tab\childrens And ( *tab\mask & #__MASK_Active Or *tab\checked )
-            If test_display
-               Debug "2?   "+HidePopupBar( PopupBar( ) )
-            Else
-               HidePopupBar( PopupBar( ) )
-            EndIf
-            PostEventsRepaint( PopupBar( )\root )
-         EndIf
-      EndIf
-      ;
-      ; show popup bar
-      If *pw And *pw\mask & #__MASK_Hidden
-         If *this\bar\vertical
-            ; Debug "  show POPUPMENUBARS "+EventString( event )
-            DisplayPopupBar( *pw, *this )
-         ElseIf ( *tab\mask & #__MASK_Active Or *tab\checked )
-            ; Debug "  show TOOLBAR "+EventString( event )
-            DisplayPopupBar( *pw, *this )
-         EndIf
-      EndIf
-      ;
-   EndProcedure
-   
    
    Procedure   BindBarEvent( *this._s_WIDGET, _baritem_, *callback )
-      ProcedureReturn Bind( *this, *callback, -1, _baritem_ )
+      ProcedureReturn Bind( *this, *callback, #__EVENT_LeftClick, _baritem_ )
    EndProcedure
    
    Procedure   UnbindBarEvent( *this._s_WIDGET, _baritem_, *callback )
-      ProcedureReturn Unbind( *this, *callback, -1, _baritem_ )
+      ProcedureReturn Unbind( *this, *callback, #__EVENT_LeftClick, _baritem_ )
    EndProcedure
    
-   Procedure DoEvent_Popup( *this._s_WIDGET, event)
-      If event = #__EVENT_Down
-         ;    ; 1. Закрываем любое открытое меню при клике вне него и его владельца
-         ;    If PopupBar( ) And Not IsPopupTree( PopupBar( ), *this )
-         ;       ;ClosePopupBar( )
-         ;    EndIf
-         
-         ; 2. Показываем/скрываем выпадающее меню ComboBox
-         If *this And *this\type = #__TYPE_ComboBox
-            If *this\ComboBar( ) And ( MouseButtons( ) & #PB_Canvas_LeftButton )
-               If DisplayPopupBar( *this\ComboBar( ), *this ) < 0
-                  PopupBar( ) = 0
-               EndIf
-            EndIf
-         EndIf
-      EndIf
-      
-      ; Прячем выпадающий список ComboBox при отпускании кнопки мыши после выбора пункта
-      If event = #__EVENT_up
-         If PopupBar( ) 
-            Debug "ComboBar before toggle: hidden=" + Bool(PopupBar( )\mask & #__MASK_Hidden) + " hover_in=" + Bool(PopupBar( )\mask & #__MASK_hover_in)
-            
-            If PopupBar( )\root And PopupBar( )\root\parent
-               If PopupBar( )\root\parent\type = #__TYPE_ComboBox And MouseEnter( PopupBar( ), 2 )
-                  ;ClosePopupBar( )
-                  
-               EndIf
-            EndIf
-         EndIf
-      EndIf
-      
-      
-      ;       ;
-      ;       If event = #__EVENT_Down
-      ;          If PopupBar( )
-      ;             ; Закрываем, если клик был НЕ по самому меню и НЕ по кнопке/комбобоксу, который его открыл
-      ;             If *this = 0 Or ( *this\root <> PopupBar( )\root And *this <> PopupBar( )\root\parent )
-      ;                If DisplayPopupBar( PopupBar( ), PopupBar( )\root\parent ) < 0
-      ;                   PopupBar( ) = 0
-      ;                EndIf
-      ;             EndIf
-      ;          EndIf
-      ;          
-      ;          ; Показываем/скрываем меню комбобокса
-      ;          If *this And *this\type = #__TYPE_ComboBox
-      ;             If *this\ComboBar( ) And ( MouseButtons( ) & #PB_Canvas_LeftButton )
-      ;                If DisplayPopupBar( *this\ComboBar( ), *this ) < 0
-      ;                   PopupBar( ) = 0
-      ;                EndIf
-      ;             EndIf
-      ;          EndIf
-      ;       EndIf
-      ;       
-      ;       ; чтобы спрятать при отпускании кнопки мыши 
-      ;       ; внутри списка после выбора итема
-      ;       If event = #__EVENT_up 
-      ;          If PopupBar( )
-      ;             If PopupBar( )\root\parent <> *this And
-      ;                PopupBar( )\root\parent = *this\root\parent 
-      ;                Debug PopupBar( )\root\parent
-      ;                If PopupBar( )\root\parent\type = #__TYPE_ComboBox
-      ;                ;
-      ;                If MouseEnter( PopupBar( ), 2 )
-      ;                   If DisplayPopupBar( PopupBar( ), PopupBar( )\root\parent ) < 0
-      ;                      PopupBar( ) = 0
-      ;                   EndIf
-      ;                EndIf
-      ;                EndIf
-      ;             EndIf
-      ;          EndIf
-      ;       EndIf
-      ;       
-   EndProcedure
    
    
    ;-
@@ -7492,16 +7476,6 @@ Module widgets
       ProcedureReturn 0
    EndProcedure
    
-   Procedure IsPopupChild( *this._s_WIDGET, *parent._s_WIDGET )
-      While *this\owner
-         If *this\owner = *parent
-            ; Debug *this\class
-            ProcedureReturn *this
-         EndIf
-         *this = *this\owner
-      Wend
-   EndProcedure
-   
    Procedure.b IsContainer( *this._s_WIDGET )
       ProcedureReturn *this\container
    EndProcedure
@@ -7958,7 +7932,7 @@ Module widgets
          EndIf
          
          If result
-            PostEventsRepaint( *this\root )
+            PostRepaint1( *this\root )
          EndIf
       EndIf
       
@@ -8059,7 +8033,7 @@ Module widgets
    
    ;-
    Procedure.i GetImage( *this._s_WIDGET )
-      ProcedureReturn *this\img(0)\image
+      ProcedureReturn *this\GetIMG(0)\image
    EndProcedure
    
    Procedure   SetImage( *this._s_WIDGET, img );, mode.a = 0 )
@@ -8068,19 +8042,19 @@ Module widgets
       EndIf
       
       ;          
-      add_image( *this\img(0), img )
+      add_image( *this\GetIMG(0), img )
       
-      ProcedureReturn *this\img(0)\imageID
+      ProcedureReturn *this\GetIMG(0)\imageID
    EndProcedure
    
    Procedure   RemoveImage( *this._s_WIDGET, img )
-      If *this\img(0)\imageID And 
-         *this\img(0)\image = img
+      If *this\GetIMG(0)\imageID And 
+         *this\GetIMG(0)\image = img
          SetImage( *this, - 1 )
       EndIf
-      If ArraySize(*this\img()) = #__IMAGE_BackGround And
-         *this\img(#__IMAGE_BackGround)\imageID And 
-         *this\img(#__IMAGE_BackGround)\image = img
+      ; If ArraySize(*this\img()) = #__IMAGE_BackGround And *this\GetIMG(#__IMAGE_BackGround)\imageID And 
+      If *this\GetIMG(#__IMAGE_BackGround)\imageID And 
+         *this\GetIMG(#__IMAGE_BackGround)\image = img
          SetBackgroundImage( *this, - 1 )
       EndIf
       
@@ -8089,7 +8063,7 @@ Module widgets
       
       ; 3. Рисуем все элементы по порядку ( снизу вверх )
       While *root 
-         If *root\img(0)\image = img
+         If *root\GetIMG(0)\image = img
             ProcedureReturn 0
          EndIf
          *root = *root\next[2] 
@@ -8098,7 +8072,7 @@ Module widgets
       ;
       Protected._s_ROOT *e, *r
       If StartNext( *e, *r )
-         If *e\img(0)\image = img
+         If *e\GetIMG(0)\image = img
             ProcedureReturn 0
          EndIf
          StopNext( *e, *r )
@@ -8144,16 +8118,16 @@ Module widgets
          EndIf
       EndIf
       
-      PostEventsRepaint( *this\root )
+      PostRepaint1( *this\root )
       ProcedureReturn result
    EndProcedure
    
    Procedure   SetBackgroundImage( *this._s_WIDGET, *img )
-      If ArraySize( *this\img() ) < #__IMAGE_BackGround
-         ReDim *this\img(#__IMAGE_BackGround)
-      EndIf
-      add_image( *this\img(#__IMAGE_BackGround), *img )
-      ProcedureReturn *this\img(#__IMAGE_BackGround)\imageID
+;       If ArraySize( *this\img() ) < #__IMAGE_BackGround
+;          ReDim *this\GetIMG(#__IMAGE_BackGround)
+;       EndIf
+      add_image( *this\GetIMG(#__IMAGE_BackGround), *img )
+      ProcedureReturn *this\GetIMG(#__IMAGE_BackGround)\imageID
    EndProcedure
    
    ;-
@@ -8687,7 +8661,7 @@ Module widgets
             
             ; toggle box change
             If Not Post( *this, #__EVENT_Change )
-               PostEventsRepaint( *this\root )
+               PostRepaint1( *this\root )
             EndIf
             
             ProcedureReturn #True
@@ -9574,7 +9548,7 @@ Module widgets
                EndIf
             EndIf
             If *this\GetTXT(0)\change
-               PostEventsRepaint( *this\root )
+               PostRepaint1( *this\root )
                ProcedureReturn #True
             EndIf
          EndIf
@@ -9584,18 +9558,18 @@ Module widgets
          ;
          Select Attribute
             Case #PB_Button_Image
-               ; add_image( *this\img(0), value )
-               If ArraySize(*this\img()) < #__IMAGE_Released
-                  ReDim *this\img(#__IMAGE_Released)
-               EndIf
+               ; add_image( *this\GetIMG(0), value )
+;                If ArraySize(*this\img()) < #__IMAGE_Released
+;                   ReDim *this\GetIMG(#__IMAGE_Released)
+;                EndIf
                SetImage( *this, value )
-               add_image( *this\img(#__IMAGE_Released), value )
+               add_image( *this\GetIMG(#__IMAGE_Released), value )
                
             Case #PB_Button_PressedImage
-               If ArraySize(*this\img()) < #__IMAGE_Pressed
-                  ReDim *this\img(#__IMAGE_Pressed)
-               EndIf
-               add_image( *this\img(#__IMAGE_Pressed), value )
+;                If ArraySize(*this\img()) < #__IMAGE_Pressed
+;                   ReDim *this\GetIMG(#__IMAGE_Pressed)
+;                EndIf
+               add_image( *this\GetIMG(#__IMAGE_Pressed), value )
                
          EndSelect
       EndIf
@@ -9611,7 +9585,7 @@ Module widgets
                      SetFlag( *this, #__FLAG_Left|#__FLAG_Top )
                      ;
                      If ( Width And Height )
-                        ResizeImage( *this\img(0)\image, Width, Height )
+                        ResizeImage( *this\GetIMG(0)\image, Width, Height )
                         Width = 0
                         Height = 0
                      EndIf
@@ -9624,25 +9598,25 @@ Module widgets
                      
                   Case 3 ; Stretch
                      If Not ( Width And Height )
-                        Width = *this\img(0)\width
-                        Height = *this\img(0)\height
+                        Width = *this\GetIMG(0)\width
+                        Height = *this\GetIMG(0)\height
                      EndIf
-                     If ResizeImage( *this\img(0)\image, Width*3, Height*3 )
+                     If ResizeImage( *this\GetIMG(0)\image, Width*3, Height*3 )
                         result = #True
                      EndIf
                      
                   Case 4 ; Proportionally
                      If Not ( Width And Height )
-                        Width = *this\img(0)\width
-                        Height = *this\img(0)\height
+                        Width = *this\GetIMG(0)\width
+                        Height = *this\GetIMG(0)\height
                      EndIf
-                     If ResizeImage( *this\img(0)\image, Width*2, Height*2 )
+                     If ResizeImage( *this\GetIMG(0)\image, Width*2, Height*2 )
                         result = #True
                      EndIf
                      
                EndSelect
                ;
-               If SetImage( *this, *this\img(0)\image )
+               If SetImage( *this, *this\GetIMG(0)\image )
                   result = #True
                EndIf
                ProcedureReturn result
@@ -9910,7 +9884,7 @@ Module widgets
                         If *bar\area\len 
                            bar_update( *this, 4 )
                         EndIf
-                        PostEventsRepaint( *this\root )
+                        PostRepaint1( *this\root )
                         ProcedureReturn #True
                      EndIf
                   EndIf
@@ -10686,10 +10660,6 @@ Module widgets
          *this\tabbar\root   = *this\root
          *this\tabbar\window = *this\window
       EndIf
-      If *this\menubar
-         *this\menubar\root   = *this\root
-         *this\menubar\window = *this\window
-      EndIf
       If *this\stringbar
          *this\stringbar\root   = *this\root
          *this\stringbar\window = *this\window
@@ -10871,7 +10841,6 @@ Module widgets
                If *child\scroll\h : *child\scroll\h\root = *child\root : *child\scroll\h\window = *child\window : EndIf
             EndIf
             If *child\tabbar    : *child\tabbar\root    = *child\root : *child\tabbar\window    = *child\window : EndIf
-            If *child\menubar   : *child\menubar\root   = *child\root : *child\menubar\window   = *child\window : EndIf
             If *child\stringbar : *child\stringbar\root = *child\root : *child\stringbar\window = *child\window : EndIf
             
             HideState( *child, *child\parent )
@@ -10927,12 +10896,9 @@ Module widgets
             Resize( *this, #PB_Ignore, #PB_Ignore, #PB_Ignore, #PB_Ignore, 0 )
          EndIf
          
-         If *parent\root
-            PostEventsRepaint( *parent\root )
-         EndIf
-         If *lastParent And *lastParent\root And *parent\root <> *lastParent\root
-            PostRepaint2( *lastParent\root )
-         EndIf
+         ; ВАЖНО
+         If *parent\root : PostRepaint( *parent\root ) : EndIf
+         If *lastParent And *lastParent\root And *parent\root <> *lastParent\root : PostRepaint( *lastParent\root ) : EndIf
       EndIf
       
       widget( ) = *this
@@ -11883,7 +11849,7 @@ Module widgets
             EndIf
             
             If test_redraw_items
-               PostEventsRepaint( *this\root )
+               PostRepaint1( *this\root )
             EndIf
          EndIf
       EndIf
@@ -11919,7 +11885,7 @@ Module widgets
             If constants::BinaryFlag( Flag, #PB_Window_BorderLess ) 
                SetBackgroundImage( *window, img )
             Else
-               add_image( *window\img(0), img )
+               add_image( *window\GetIMG(0), img )
             EndIf
          EndIf
          
@@ -11964,7 +11930,7 @@ Module widgets
              *this\type = #__TYPE_PopupBar Or
              *this\type = #__TYPE_ToolBar Or
              *this\type = #__TYPE_TabBar
-         ProcedureReturn AddTab( *this, Item, Text, 0, img )
+         ProcedureReturn AddTab( *this, Item, Text, 0, img, Flag )
       EndIf
    EndProcedure
    
@@ -12347,7 +12313,7 @@ Module widgets
                   ClearList( *this\ComboBar( )\row\__s( ) )
                EndIf
                
-               PostEventsRepaint( *this\ComboBar( )\root )
+               PostRepaint1( *this\ComboBar( )\root )
                result = 1
             EndIf
          EndIf
@@ -14521,8 +14487,8 @@ Module widgets
          *this\scroll_height( ) =  *this\padding\y * 2 
          
          ;
-         If Not *this\GetTXT(0)\vertical And *this\img(0)\width And *this\GetTXT(0)\str = ""
-            *this\scroll_width( )  = *this\img(0)\width + *this\padding\x * 2 
+         If Not *this\GetTXT(0)\vertical And *this\GetIMG(0)\width And *this\GetTXT(0)\str = ""
+            *this\scroll_width( )  = *this\GetIMG(0)\width + *this\padding\x * 2 
          EndIf
          
          ; Перед циклом создания линий
@@ -14659,27 +14625,27 @@ Module widgets
                *this\area_align\bottom 
                ;
                If *this\area_align
-                  If *this\img(0)\width
+                  If *this\GetIMG(0)\width
                      If *this\area_align\left
-                        *txt\x + indent + *this\img(0)\width
+                        *txt\x + indent + *this\GetIMG(0)\width
                      EndIf
                   EndIf
                   If *this\area_align\top
-                     If *this\img(0)\height
-                        *txt\y + indent + *this\img(0)\height
+                     If *this\GetIMG(0)\height
+                        *txt\y + indent + *this\GetIMG(0)\height
                      EndIf
                   EndIf
                EndIf
             Else
                ; center image and text
-               If *txt\str And *this\img(0)\width And *this\img(0)\height
+               If *txt\str And *this\GetIMG(0)\width And *this\GetIMG(0)\height
                   If *this\flagmask & #__FLAG_Vertical
                      If *this\flagmask & #__FLAG_Invert
-                        *txt\y  + *this\img(0)\height + indent 
+                        *txt\y  + *this\GetIMG(0)\height + indent 
                      EndIf
                   Else
                      If Not *this\flagmask & #__FLAG_Invert
-                        *txt\x + *this\img(0)\width + indent 
+                        *txt\x + *this\GetIMG(0)\width + indent 
                      EndIf
                   EndIf
                EndIf
@@ -14697,49 +14663,49 @@ Module widgets
          ; make area size
          If *this\area_align
             If *this\GetTXT(0)\str
-               If *this\img(0)\width
+               If *this\GetIMG(0)\width
                   If *this\area_align\left Or *this\area_align\right
-                     *this\scroll_width( ) + indent + *this\img(0)\width
+                     *this\scroll_width( ) + indent + *this\GetIMG(0)\width
                   EndIf
                EndIf
-               If *this\img(0)\height
+               If *this\GetIMG(0)\height
                   If *this\area_align\top Or *this\area_align\bottom 
-                     *this\scroll_height( ) + indent + *this\img(0)\height
+                     *this\scroll_height( ) + indent + *this\GetIMG(0)\height
                   EndIf
                EndIf
             EndIf
          EndIf
          
          ; make img align
-         If *this\img(0)
-            make_content_align_x( *this\img(0), *this\scroll_width( ), *this\img(0)\width, *this\img(0)\rotate, *this\area_align, *this\padding\x )
-            make_content_align_y( *this\img(0), *this\scroll_height( ), *this\img(0)\height, *this\img(0)\rotate, *this\area_align, *this\padding\y )
+         If *this\GetIMG(0)
+            make_content_align_x( *this\GetIMG(0), *this\scroll_width( ), *this\GetIMG(0)\width, *this\GetIMG(0)\rotate, *this\area_align, *this\padding\x )
+            make_content_align_y( *this\GetIMG(0), *this\scroll_height( ), *this\GetIMG(0)\height, *this\GetIMG(0)\rotate, *this\area_align, *this\padding\y )
          EndIf
       Else
          ;
-         If *this\GetTXT(0)\str And *this\img(0)\height And *this\img(0)\width
+         If *this\GetTXT(0)\str And *this\GetIMG(0)\height And *this\GetIMG(0)\width
             ; make area size
             If *this\flagmask & #__FLAG_Vertical
-               *this\scroll_height( ) + *this\img(0)\height + indent
+               *this\scroll_height( ) + *this\GetIMG(0)\height + indent
             Else
-               *this\scroll_width( ) + *this\img(0)\width + indent
+               *this\scroll_width( ) + *this\GetIMG(0)\width + indent
             EndIf
             
             ; make img align
-            If *this\img(0)
+            If *this\GetIMG(0)
                If *this\flagmask & #__FLAG_Vertical
-                  make_content_align_x( *this\img(0), *this\scroll_width( ), *this\img(0)\width, *this\img(0)\rotate, *this\area_align, *this\padding\x )
+                  make_content_align_x( *this\GetIMG(0), *this\scroll_width( ), *this\GetIMG(0)\width, *this\GetIMG(0)\rotate, *this\area_align, *this\padding\x )
                   If *this\flagmask & #__FLAG_Invert
-                     *this\img(0)\y = *this\padding\y 
+                     *this\GetIMG(0)\y = *this\padding\y 
                   Else
-                     *this\img(0)\y + *this\scroll_height( ) - *this\img(0)\height - *this\padding\y 
+                     *this\GetIMG(0)\y + *this\scroll_height( ) - *this\GetIMG(0)\height - *this\padding\y 
                   EndIf
                Else
-                  make_content_align_y( *this\img(0), *this\scroll_height( ), *this\img(0)\height, *this\img(0)\rotate, *this\area_align, *this\padding\y )
+                  make_content_align_y( *this\GetIMG(0), *this\scroll_height( ), *this\GetIMG(0)\height, *this\GetIMG(0)\rotate, *this\area_align, *this\padding\y )
                   If *this\flagmask & #__FLAG_Invert
-                     *this\img(0)\x + *this\scroll_width( ) - *this\img(0)\width - *this\padding\x
+                     *this\GetIMG(0)\x + *this\scroll_width( ) - *this\GetIMG(0)\width - *this\padding\x
                   Else
-                     *this\img(0)\x = *this\padding\x 
+                     *this\GetIMG(0)\x = *this\padding\x 
                   EndIf
                EndIf
             EndIf
@@ -14765,8 +14731,8 @@ Module widgets
             UpdateDraw_MultiLineText( *this, indent )
          EndIf
       Else
-         If make_content_area( *this, *this\GetTXT(0), *this\img(0), indent )
-            make_content_align( *this, *this\GetTXT(0), *this\img(0), *this\scroll_width( ), *this\scroll_height( ), indent )
+         If make_content_area( *this, *this\GetTXT(0), *this\GetIMG(0), indent )
+            make_content_align( *this, *this\GetTXT(0), *this\GetIMG(0), *this\scroll_width( ), *this\scroll_height( ), indent )
          EndIf
       EndIf
    EndProcedure
@@ -15239,9 +15205,9 @@ Module widgets
       
       
       ; Draw img
-      If *this\img(0)\imageID
+      If *this\GetIMG(0)\imageID
          draw_mode_alpha_( #PB_2DDrawing_Transparent )
-         draw_image_( *this, *this\inner_x( )+ *this\fs, *this\inner_y( ) - ( *this\img(0)\height+*this\fs[2] + *this\fs )/2 )
+         draw_image_( *this, *this\inner_x( )+ *this\fs, *this\inner_y( ) - ( *this\GetIMG(0)\height+*this\fs[2] + *this\fs )/2 )
       EndIf
       
       If *this\TitleText( )\str
@@ -15251,8 +15217,8 @@ Module widgets
          
          ; Draw string
          If *this\ResizeChange( )
-            If *this\img(0)\imageID
-               *this\TitleText( )\x = *this\title\x + *this\padding\x + *this\img(0)\width + 10
+            If *this\GetIMG(0)\imageID
+               *this\TitleText( )\x = *this\title\x + *this\padding\x + *this\GetIMG(0)\width + 10
             Else
                *this\TitleText( )\x = *this\title\x + *this\padding\x
             EndIf
@@ -15547,7 +15513,8 @@ Module widgets
       EndIf
       
       ;\\ draw background
-      If  ArraySize( *this\img()) = #__IMAGE_BackGround And *this\img(#__IMAGE_BackGround)\imageID
+      ; If  ArraySize( *this\img()) = #__IMAGE_BackGround And *this\GetIMG(#__IMAGE_BackGround)\imageID
+       If *this\GetIMG(#__IMAGE_BackGround)\imageID
          Clip( *this, [#__c_idraw] )
          draw_image_( *this, *this\inner_x( ), *this\Inner_y( ), (#__IMAGE_BackGround) )
          Clip( *this, [#__c_draw] )
@@ -15781,9 +15748,9 @@ Module widgets
       Y = *this\inner_y( ) + *this\scroll_y( )
       
       ;\\ draw picture
-      If *this\img(0) And *this\img(0)\imageID 
+      If *this\GetIMG(0) And *this\GetIMG(0)\imageID 
          draw_mode_alpha_( #PB_2DDrawing_Transparent )
-         DrawAlphaImage( *this\img(0)\imageID, X + *this\img(0)\x, Y + *this\img(0)\y, *color\ialpha )
+         DrawAlphaImage( *this\GetIMG(0)\imageID, X + *this\GetIMG(0)\x, Y + *this\GetIMG(0)\y, *color\ialpha )
       EndIf
       
       ;\\ draw text
@@ -15907,21 +15874,22 @@ Module widgets
          Y = *this\inner_y( ) + *this\scroll_y( )
          
          ;
-         If *this\img(0)\imageID Or (ArraySize( *this\img()) = #__IMAGE_BackGround And *this\img(#__IMAGE_BackGround)\imageID)
-            
+        ; If *this\GetIMG(0)\imageID Or (ArraySize( *this\img()) = #__IMAGE_BackGround And *this\GetIMG(#__IMAGE_BackGround)\imageID)
+         If *this\GetIMG(0)\imageID Or *this\GetIMG(#__IMAGE_BackGround)\imageID
             draw_mode_alpha_( #PB_2DDrawing_Default )
          EndIf
          
          ;Clip( *this, [#__c_idraw] )
          ; background img draw
-         If  ArraySize( *this\img()) = #__IMAGE_BackGround And *this\img(#__IMAGE_BackGround)\imageID
+         ;If  ArraySize( *this\img()) = #__IMAGE_BackGround And *this\GetIMG(#__IMAGE_BackGround)\imageID
+         If  *this\GetIMG(#__IMAGE_BackGround)\imageID
             draw_image_( *this, *this\inner_x( ), *this\inner_y( ), (#__IMAGE_BackGround) )
          EndIf
          
          ; scroll img draw
-         If *this\img(0)\imageID 
-            DrawAlphaImage( *this\img(0)\imageID, X + *this\img(0)\x, Y + *this\img(0)\y, *color\ialpha )
-            ; DrawAlphaImage( ImageID( *this\img(0)\image ), X + *this\img(0)\x, Y + *this\img(0)\y, *color\ialpha )
+         If *this\GetIMG(0)\imageID 
+            DrawAlphaImage( *this\GetIMG(0)\imageID, X + *this\GetIMG(0)\x, Y + *this\GetIMG(0)\y, *color\ialpha )
+            ; DrawAlphaImage( ImageID( *this\GetIMG(0)\image ), X + *this\GetIMG(0)\x, Y + *this\GetIMG(0)\y, *color\ialpha )
          EndIf
          
          ;
@@ -16300,9 +16268,9 @@ Module widgets
          EndIf
          
          ;\\ Draw background img
-         If *this\img(0)\imageID
+         If *this\GetIMG(0)\imageID
             draw_mode_alpha_( #PB_2DDrawing_Transparent )
-            DrawAlphaImage( *this\img(0)\imageID, *this\img(0)\x, *this\img(0)\y, *color\ialpha )
+            DrawAlphaImage( *this\GetIMG(0)\imageID, *this\GetIMG(0)\x, *this\GetIMG(0)\y, *color\ialpha )
          EndIf
          
          ;\\
@@ -16577,9 +16545,9 @@ Module widgets
          Y = *this\inner_y( ) + *this\scroll_y( )
          
          ;\\ draw picture
-         If *this\img(0) And *this\img(0)\imageID 
+         If *this\GetIMG(0) And *this\GetIMG(0)\imageID 
             draw_mode_alpha_( #PB_2DDrawing_Transparent )
-            DrawAlphaImage( *this\img(0)\imageID, X + *this\img(0)\x, Y + *this\img(0)\y, *color\ialpha )
+            DrawAlphaImage( *this\GetIMG(0)\imageID, X + *this\GetIMG(0)\x, Y + *this\GetIMG(0)\y, *color\ialpha )
          EndIf
          
          
@@ -16636,9 +16604,9 @@ Module widgets
          EndIf
          
          ;\\ Draw background img
-         If *this\img(0)\imageID
+         If *this\GetIMG(0)\imageID
             draw_mode_alpha_( #PB_2DDrawing_Transparent )
-            DrawAlphaImage( *this\img(0)\imageID, *this\img(0)\x, *this\img(0)\y, *color\ialpha )
+            DrawAlphaImage( *this\GetIMG(0)\imageID, *this\GetIMG(0)\x, *this\GetIMG(0)\y, *color\ialpha )
          EndIf
          
          Protected gridlines = Bool( *this\flagmask & #__FLAG_gridLines )
@@ -16708,7 +16676,7 @@ Module widgets
          ; and the contents of that area.
          If *this\GetTXT(0)\change Or
             *this\ResizeChange( ) Or 
-            *this\img(0)\change
+            *this\GetIMG(0)\change
             
             If *this\type = #__TYPE_Editor Or
                *this\type = #__TYPE_String Or 
@@ -16842,10 +16810,6 @@ Module widgets
                   ;\\ draw integral childrens
                   If *this\stringbar
                      Draw( *this\stringbar )
-                     Clip( *this, [#__c_draw] )
-                  EndIf
-                  If *this\menubar And *this\menubar\countitems
-                     Draw( *this\menubar )
                      Clip( *this, [#__c_draw] )
                   EndIf
                   If *this\tabbar And *this\tabbar\countitems
@@ -17019,8 +16983,8 @@ Module widgets
             *this\GetTXT(0)\change = 0
          EndIf
          
-         If *this\img(0)\change <> 0
-            *this\img(0)\change = 0
+         If *this\GetIMG(0)\change <> 0
+            *this\GetIMG(0)\change = 0
          EndIf
          
          If *this\ResizeChange( ) <> 0
@@ -17033,8 +16997,9 @@ Module widgets
    Procedure ReDraw( *root._s_ROOT = 0 )
       Protected._s_WIDGET *e
       If *root > 0
-         If StartDraw( *root\root )
-            If *root\canvas\snap\img[0] > 0 And 
+   If StartDraw( *root\root )
+        ;  Debug "ReDraw: mode=" + Str(*root\canvas\drawmode) + " children=" + Str(*root\haschildren)
+        If *root\canvas\snap\img[0] > 0 And 
                IsImage( *root\canvas\snap\img[0] )
                If *root\canvas\snap\active
                   DrawingMode( #PB_2DDrawing_Transparent )
@@ -17295,6 +17260,11 @@ Module widgets
                   EndIf
                EndIf
                
+               Protected._s_WIDGET *menu_draw = GetPopupBar( *root )
+               If *menu_draw And *menu_draw\countitems
+                  Draw( *menu_draw )
+                  ;   Clip( *root, [#__c_draw] )
+               EndIf
                
                ;                If test_snap 
                ;                   If Not IsImage( *root\canvas\snap\img[0] )
@@ -17679,7 +17649,7 @@ Module widgets
          bar_area_create( *this, 1, DPIScaledX( AreaWidth ), DPIScaledY( AreaHeight ), iWidth, iHeight, #__bar_button_size )
       ElseIf Type = #__TYPE_image
          
-         bar_area_create( *this, 1, *this\img(0)\width, *this\img(0)\height, iWidth, iHeight, #__bar_button_size )
+         bar_area_create( *this, 1, *this\GetIMG(0)\width, *this\GetIMG(0)\height, iWidth, iHeight, #__bar_button_size )
       EndIf
       ;EndIf
       
@@ -17794,15 +17764,13 @@ Module widgets
       EndIf
       
       ;\\
-      Static Index
-      If flag_integral
+     If flag_integral
          *this\child  = 1
          *this\createindex = #PB_Ignore
       Else
-         *this\createindex = Index
-         __GUI\ptr( Hex( Index ) ) = *this
-         Index + 1
-      EndIf
+         *this\createindex = MapSize(__GUI\ptr( ))
+         __GUI\ptr( Hex(  *this\createindex ) ) = *this
+     EndIf
       
       ;\\
       *this\mask | #__MASK_TabStop
@@ -18553,8 +18521,11 @@ Module widgets
       Protected.l Change_x, Change_y, Change_width, Change_height
       Protected.l ix, iy, iwidth, iheight
       Protected.b result
-      Protected._s_WIDGET *e
-      
+      Protected._s_WIDGET *e, *menu 
+      If is_root_(*this)
+         *menu = GetPopupBar( *this )
+      EndIf
+       
       ;\\
       If *this\autosize 
          If *this\parent 
@@ -18630,6 +18601,9 @@ Module widgets
                   
                   ; Debug ""+X+" "+Y+" "+Width+" "+Height
                EndIf
+               
+               *this\cont_x( ) = X - *this\parent\inner_x( )
+               *this\cont_y( ) = Y - *this\parent\inner_y( )
             EndIf
          EndIf
       Else
@@ -18638,23 +18612,12 @@ Module widgets
          If scale = 1
             If ( *this\parent And *this\parent\type = #__TYPE_Splitter )
                Debug "resize no scale "+*this\class
-            EndIf
-         EndIf
-         If scale = 1 
-            If Not is_integral_( *this )
-               If Not( *this\parent And *this\parent\type = #__TYPE_Splitter ) 
-                  If X And X <> #PB_Ignore
-                     X = DPIScaledX( X ); + Bool( Not *this\parent\scroll_width( ) % 2 )-1
-                  EndIf
-                  If Width And Width <> #PB_Ignore
-                     Width = DPIScaledX( Width ) ; - 1
-                  EndIf
-                  If Y And Y <> #PB_Ignore
-                     Y = DPIScaledY( Y ); + Bool( Not *this\parent\scroll_height( ) % 2 )-1
-                  EndIf
-                  If Height And Height <> #PB_Ignore
-                     Height = DPIScaledY( Height ) ; - 1 
-                  EndIf
+            Else
+               If Not is_integral_( *this ) 
+                  If X And X <> #PB_Ignore : X = DPIScaledX( X ) : EndIf
+                  If Y And Y <> #PB_Ignore : Y = DPIScaledY( Y ) : EndIf
+                  If Width And Width <> #PB_Ignore : Width = DPIScaledX( Width ) : EndIf
+                  If Height And Height <> #PB_Ignore : Height = DPIScaledY( Height ) : EndIf
                EndIf
             EndIf
          EndIf
@@ -18662,24 +18625,34 @@ Module widgets
          
          ;\\ move & size steps
          If *this\anchors And *this\anchors\mode And mouse( )\steps > 1
+            Protected step_size.i = mouse( )\steps
+            Protected half_step.i = step_size / 2
+            
             If X <> #PB_Ignore
-               X + ( X % mouse( )\steps )
-               X = ( X / mouse( )\steps ) * mouse( )\steps
+               If X < 0
+                  X = ( ( X - half_step ) / step_size ) * step_size
+               Else
+                  X = ( ( X + half_step ) / step_size ) * step_size
+               EndIf
             EndIf
+            
             If Y <> #PB_Ignore
-               Y + ( Y % mouse( )\steps )
-               Y = ( Y / mouse( )\steps ) * mouse( )\steps
+               If Y < 0
+                  Y = ( ( Y - half_step ) / step_size ) * step_size
+               Else
+                  Y = ( ( Y + half_step ) / step_size ) * step_size
+               EndIf
             EndIf
+            
             If Width <> #PB_Ignore
-               Width + ( Width % mouse( )\steps )
-               Width = ( ( Width / mouse( )\steps ) * mouse( )\steps ) + DPIScaled( 1 )
+               Width = ( ( Width + half_step ) / step_size ) * step_size + DPIScaled( 1 )
             EndIf
+            
             If Height <> #PB_Ignore
-               Height + ( Height % mouse( )\steps )
-               Height = ( ( Height / mouse( )\steps ) * mouse( )\steps ) + DPIScaled( 1 )
+               Height = ( ( Height + half_step ) / step_size ) * step_size + DPIScaled( 1 )
             EndIf
          EndIf
-         
+
          ;\\ move boundaries
          If *this\bounds\move
             If X <> #PB_Ignore
@@ -18840,7 +18813,7 @@ Module widgets
          If *this\parent And *this <> *this\parent And Not is_root_( *this )
             If Not ( *this\bounds\attach And *this\bounds\attach\mode = 2 )
                If *this\tabindex = #PB_Ignore
-                  X + (*this\parent\frame_x( ) + *this\parent\fs) - *this\parent\scroll_x( )
+                  X + (*this\parent\frame_x( ) + *this\parent\fs) ; - *this\parent\scroll_x( )
                Else
                   X + *this\parent\inner_x( )
                   If Not *this\child And Not is_integral_( *this ) And *this\parent\scroll
@@ -18850,7 +18823,7 @@ Module widgets
             EndIf
             If Not ( *this\bounds\attach And *this\bounds\attach\mode = 1 )
                If *this\tabindex = #PB_Ignore
-                  Y + (*this\parent\frame_y( ) + *this\parent\fs) - *this\parent\scroll_y( )
+                  Y + (*this\parent\frame_y( ) + *this\parent\fs) ; - *this\parent\scroll_y( )
                Else
                   Y + *this\parent\inner_y( )
                   If Not *this\child And Not is_integral_( *this ) And *this\parent\scroll
@@ -19006,7 +18979,7 @@ Module widgets
          EndIf
          
          ;\\
-         If *this\menubar Or
+         If *menu Or
             *this\tabbar 
             ix = *this\inner_x( )
             iy = *this\inner_y( )
@@ -19025,23 +18998,23 @@ Module widgets
          EndIf
          
          ;\\ if the integral menu bar
-         If *this\menubar
-            If *this\menubar\autosize
-               Resize( *this\menubar, 0, 0, iwidth, iheight )
+         If *menu
+            If *menu\autosize
+               Resize( *menu, 0, 0, iwidth, iheight )
             Else
-               If *this\menubar\bar\vertical
+               If *menu\bar\vertical
                   If *this\fs[1]
-                     Resize( *this\menubar, *this\fs, *this\fs, *this\fs[1], iheight )
+                     Resize( *menu, *this\fs, *this\fs, *this\fs[1], iheight )
                   EndIf
                   If *this\fs[3]
-                     Resize( *this\menubar, *this\frame_width( ) - *this\fs[3], *this\fs, *this\fs[3], iheight )
+                     Resize( *menu, *this\frame_width( ) - *this\fs[3], *this\fs, *this\fs[3], iheight )
                   EndIf
                Else
                   If *this\fs[2]
-                     Resize( *this\menubar, *this\fs, *this\fs + *this\TitleBarHeight, iwidth, *this\MenuBarHeight )
+                     Resize( *menu, *this\fs, *this\fs + *this\TitleBarHeight, iwidth, *this\MenuBarHeight )
                   EndIf
                   If *this\fs[4]
-                     Resize( *this\menubar, *this\fs, *this\frame_height( ) - *this\fs[4], iwidth, *this\fs[4] )
+                     Resize( *menu, *this\fs, *this\frame_height( ) - *this\fs[4], iwidth, *this\fs[4] )
                   EndIf
                EndIf
             EndIf
@@ -19071,7 +19044,7 @@ Module widgets
          EndIf
          
          ;\\
-         If *this\menubar Or 
+         If *menu Or 
             *this\tabbar 
             *this\inner_x( ) = iX
             *this\inner_y( ) = iY
@@ -19505,56 +19478,6 @@ Module widgets
    EndProcedure
    
    Declare   DoEvent_Bar( *this._s_WIDGET, event.l, *data )
-   Procedure GetAtPointTabStatus( status_info.s, *this._s_WIDGET, Tab_index.l, *tab._s_Tab )
-      If Not *tab : ProcedureReturn : EndIf
-      
-      ;If test_StatusChange 
-      ;       If *this\tab\entered
-      ;       Else
-      ;          Debug "[" + Str( Tab_index ) + "] " + status_info +" "+ Bool(MouseEnter( *this)) +" "+ *tab
-      ;       EndIf
-      ;EndIf
-      
-      If test_PressStatusChange And MousePress( )
-         Debug "[" + Str( Tab_index ) + "] " + status_info
-      EndIf
-      
-      Protected new_state = #__s_0 ; Дефолтное состояние ( мыши нет, фокуса нет )
-      
-      If *tab\mask & #__MASK_Press
-         new_state = #__s_2 ; Яркий цвет нажатия
-         
-      ElseIf *tab\mask & #__MASK_Active
-         If *this\mask & #__MASK_Active
-            ; В обычном режиме при удержании нажатия на другой строке ( или в пустоте ) временно гасим старую активную строку в серый ( #__s_3 )
-            If *this\tab\pressed And *tab <> *this\tab\entered
-               
-               new_state = #__s_3
-            Else
-               new_state = #__s_2 ; Яркий цвет для всех выделенных строк
-            EndIf
-         Else
-            new_state = #__s_3 ; Виджет не в фокусе — блеклый цвет выделения
-         EndIf
-         
-      ElseIf *tab\mask & #__MASK_Hover
-         new_state = #__s_1 ; Обычный цвет наведения ( подсветка )
-      EndIf
-      
-      ; Применяем изменения и отправляем событие
-      If *tab\_ColorState_( ) = new_state
-         ; Если цвет не изменился, но строка активна — всё равно извещаем об изменении hover-статуса
-         ; ( срабатывает и при наведении на активную строку, и при уходе курсора с неё )
-         If *tab\mask & #__MASK_Active
-            DoEvent_Bar( *this, #__EVENT_StatusChange, *tab ) ; , Tab_index
-         EndIf
-      Else
-         repaint_set( *this )
-         *tab\_ColorState_( ) = new_state
-         DoEvent_Bar( *this, #__EVENT_StatusChange, *tab ) ; , Tab_index
-      EndIf
-      
-   EndProcedure
    Procedure.b GetAtPointTab( *this._s_WIDGET, mouse_x.l = -1, mouse_y.l = -1 )
       ; Защита от отсутствия вкладок в виджете
       If Not *this\tab : ProcedureReturn #False : EndIf
@@ -19759,10 +19682,11 @@ Module widgets
             EndIf
          EndIf
          
-         If *this\menubar And Not ( *this\menubar\mask & #__MASK_Hidden ) And
-            is_hover( *this\menubar, mouse_x, mouse_y, [#__c_frame] ) And
-            is_hover( *this\menubar, mouse_x, mouse_y, [#__c_draw] )
-            *this = *this\menubar
+         Protected._s_WIDGET *menu = GetPopupBar( *this )
+         If *menu And Not ( *menu\mask & #__MASK_Hidden ) And
+            is_hover( *menu, mouse_x, mouse_y, [#__c_frame] ) And
+            is_hover( *menu, mouse_x, mouse_y, [#__c_draw] )
+            *this = *menu
             
          ElseIf *this\tabbar And Not ( *this\tabbar\mask & #__MASK_Hidden ) And
                 is_hover( *this\tabbar, mouse_x, mouse_y, [#__c_frame] ) And 
@@ -19846,7 +19770,7 @@ Module widgets
          EndIf
       Next
       
-      ; 5. Смена виджета под курсором (MouseLeave / MouseEnter)
+       ; 5. Смена виджета под курсором (MouseLeave / MouseEnter)
       If Entered(  ) <> *this
          Entered(  ) = #Null
          
@@ -20446,10 +20370,11 @@ Module widgets
             event = #__EVENT_RightDown
             
             If Entered( ) And Not Entered( )\anchors
-               If ArraySize( Entered( )\img() ) = #__IMAGE_BackGround And Entered( )\img(#__IMAGE_BackGround)\imageID And
-                  ImageDepth( Entered( )\img(#__IMAGE_BackGround)\image, #PB_Image_OriginalDepth ) > 31  
+              ; If ArraySize( Entered( )\GetIMG() ) = #__IMAGE_BackGround And Entered( )\GetIMG(#__IMAGE_BackGround)\imageID And
+                If Entered( )\GetIMG(#__IMAGE_BackGround)\imageID And
+                  ImageDepth( Entered( )\GetIMG(#__IMAGE_BackGround)\image, #PB_Image_OriginalDepth ) > 31  
                   
-                  If StartDrawing( ImageOutput(  Entered( )\img(#__IMAGE_BackGround)\image ) )
+                  If StartDrawing( ImageOutput(  Entered( )\GetIMG(#__IMAGE_BackGround)\image ) )
                      DrawingMode( #PB_2DDrawing_AlphaChannel )
                      
                      If Not Alpha( Point( CanvasMouseX( ) - Entered( )\inner_x( ), CanvasMouseY( ) - Entered( )\inner_y( ) ) )
@@ -22294,75 +22219,8 @@ Module widgets
          ProcedureReturn *btn
       EndIf
    EndProcedure
-   
-   ; ============================================================================
-   ; 3. ПРОВЕРКА ВЫХОДА МЫШИ ЗА ПРЕДЕЛЫ ПАНЕЛИ И РАСКРЫТОГО ПОПАПА
-   ; ============================================================================
-   Procedure menu_reset( *this._s_WIDGET, *activeTAB._s_TAB, reset = 0)
-      ; Проверяем, что попап не принадлежит ComboBox
-      If Not ( PopupBar( )\parent\parent And PopupBar( )\parent\parent\type = #__TYPE_ComboBox )
-         
-         ; Вычисляем экранные координаты только тогда, когда попап реально открыт
-         Protected GadgetY = DPIScaledY( GadgetY( *this\root\canvas\gadget, #PB_Gadget_ScreenCoordinate ) )
-         Protected GadgetX = DPIScaledX( GadgetX( *this\root\canvas\gadget, #PB_Gadget_ScreenCoordinate ) )
-         
-         ; Если мышь ВЫШЛА за пределы зоны панели и попапа
-         If Not ( is_inside_( GadgetY + *this\y, *this\height + PopupBar( )\height, DesktopMouseY( ) ) And
-                  is_inside_( GadgetX + *this\x, *activeTAB\x + *activeTAB\width, DesktopMouseX( ) ) )
-            
-            ; Сбрасываем состояния и закрываем бары
-            *activeTAB\mask &~ #__MASK_Active
-            *activeTAB\checked = 0
-            *activeTAB = 0
-            If reset
-               *this\tab\active = 0
-            EndIf
-            
-            If test_display
-               If reset
-                  Debug "3?   " + HidePopupBar( PopupBar( ) )
-               Else
-                  Debug "4?   "+HidePopupBar( PopupBar( ) )
-               EndIf
-            Else
-               HidePopupBar( PopupBar( ) )
-            EndIf
-            
-            PopupBar( ) = 0
-         EndIf
-         
-      EndIf
-      
-   EndProcedure
-   
-   Procedure.b Menu_ClosePopupIfOutside( *this._s_WIDGET )
-      Protected *activeTAB._s_TAB = *this\tab\active
-      
-      If PopupBar(  ) And *activeTAB And *activeTAB\childrens
-         If PopupBar(  )\parent\parent And PopupBar(  )\parent\parent\type = #__TYPE_ComboBox
-            ProcedureReturn #False
-         EndIf
-         
-         Protected GadgetY = DPIScaledY( GadgetY( *this\root\canvas\gadget, #PB_Gadget_ScreenCoordinate ) )
-         Protected GadgetX = DPIScaledX( GadgetX( *this\root\canvas\gadget, #PB_Gadget_ScreenCoordinate ) )
-         
-         If Not ( is_inside_( GadgetY + *this\y, *this\height + PopupBar(  )\height, DesktopMouseY(  ) ) And
-                  is_inside_( GadgetX + *this\x, *activeTAB\x + *activeTAB\width, DesktopMouseX(  ) ) )
-            
-            *activeTAB\mask &~ #__MASK_Active
-            *activeTAB\checked = 0
-            *this\tab\active = #Null
-            GetAtPointTabStatus( "status - close-outside", *this, *activeTAB\ID, *activeTAB )
-            
-            HidePopupBar( PopupBar(  ) )
-            ProcedureReturn #True
-         EndIf
-      EndIf
-      
-      ProcedureReturn #False
-   EndProcedure
-   
-   Procedure.b DoEvent_TabBar( *this._s_WIDGET, event.l )
+     
+   Procedure.b DoEvent_TabBar( *this._s_WIDGET, event.l, *current._s_TAB )
       Protected result.b
       Protected._s_TAB *tab_hovered = *this\tab\entered
       Protected._s_TAB *tab_pressed = *this\tab\pressed
@@ -22415,537 +22273,61 @@ Module widgets
       ProcedureReturn result
    EndProcedure
    
-   Procedure.b _DoEvent_ToolBar( *this._s_WIDGET, event.l )
-      Static isMenuMode.b
-      Protected result.b
-      Protected._s_TAB *tab_hovered = *this\tab\entered
-      Protected._s_TAB *tab_pressed = *this\tab\pressed
-      Protected._s_TAB *tab_actived = *this\tab\active
-      Protected._s_WIDGET *pw
-      
-      If *tab_hovered
-         *pw = GetPopup(*tab_hovered)
-      ElseIf *tab_actived
-         *pw = GetPopup(*tab_actived)
-      EndIf
-      
-      If isMenuMode And Not PopupBar(  ) And Not *tab_actived
-         isMenuMode = #False
-      EndIf
-      
-      Select event
-         Case #__EVENT_MouseMove
-            If isMenuMode And *tab_hovered And Not ( *tab_hovered\mask & #__MASK_Disabled )
-               If *tab_hovered\childrens And *pw
-                  If *tab_actived <> *tab_hovered Or ( *pw\mask & #__MASK_Hidden )
-                     If *tab_actived And *tab_actived <> *tab_hovered
-                        *tab_actived\checked = 0
-                     EndIf
-                     
-                     *this\tab\active = *tab_hovered
-                     *tab_hovered\checked = 1
-                     ChangePopupBar( *this, *tab_hovered )
-                     result = #True
-                  EndIf
-               ElseIf *tab_actived
-                  *tab_actived\checked = 0
-                  *this\tab\active = #Null
-                  If PopupBar(  )
-                     HidePopupBar( PopupBar(  ) )
-                  EndIf
-                  result = #True
-               EndIf
-            EndIf
-            
-         Case #__EVENT_MouseLeave
-            If isMenuMode And PopupBar(  )
-               Protected isInsidePopup.b = #False
-               If *tab_actived And *tab_actived\childrens
-                  Protected GadgetY = DPIScaledY( GadgetY( *this\root\canvas\gadget, #PB_Gadget_ScreenCoordinate ) )
-                  Protected GadgetX = DPIScaledX( GadgetX( *this\root\canvas\gadget, #PB_Gadget_ScreenCoordinate ) )
-                  If is_inside_( GadgetY + *this\y, *this\height + PopupBar(  )\height, DesktopMouseY(  ) ) And
-                     is_inside_( GadgetX + *this\x, *this\width, DesktopMouseX(  ) )
-                     isInsidePopup = #True
-                  EndIf
-               EndIf
-               
-               If Not isInsidePopup
-                  HidePopupBar( PopupBar(  ) )
-                  result = #True
-               EndIf
-            EndIf
-            
-         Case #__EVENT_Down
-            If MouseButtons(  ) & #PB_Canvas_LeftButton
-               If *tab_hovered And Not ( *tab_hovered\mask & #__MASK_Disabled )
-                  *tab_pressed = *tab_hovered
-                  *this\tab\pressed = *tab_hovered
-                  *tab_pressed\mask | #__MASK_Press
-                  *tab_pressed\_ColorState_(  ) = #__s_2
-                  
-                  If *tab_hovered\childrens And GetPopup(*tab_hovered)
-                     isMenuMode ! 1
-                     If isMenuMode
-                        If *tab_actived : *tab_actived\checked = 0 : EndIf
-                        *this\tab\active = *tab_hovered
-                        *tab_hovered\checked = 1
-                        ChangePopupBar( *this, *tab_hovered )
-                     Else
-                        *tab_hovered\checked = 0
-                        *this\tab\active = #Null
-                        If PopupBar(  ) : HidePopupBar( PopupBar(  ) ) : EndIf
-                     EndIf
-                  Else
-                     isMenuMode = #False
-                     If *tab_actived
-                        *tab_actived\checked = 0
-                        *this\tab\active = #Null
-                     EndIf
-                     If PopupBar(  )
-                        HidePopupBar( PopupBar(  ) )
-                     EndIf
-                  EndIf
-                  result = #True
-               EndIf
-            EndIf
-            
-         Case #__EVENT_Up
-            If *tab_pressed
-               *this\tab\pressed = #Null
-               
-               If *tab_pressed\mask & #__MASK_Press
-                  *tab_pressed\mask &~ #__MASK_Press
-                  *tab_pressed\_ColorState_(  ) = Bool( *tab_pressed\mask & #__MASK_Hover )
-                  result = #True
-               EndIf
-               
-               If *tab_hovered = *tab_pressed And Not *tab_hovered\childrens And Not ( *tab_hovered\mask & #__MASK_Disabled )
-                  SetState( *this, *tab_hovered\ID )
-                  result = #True
-               EndIf
-            EndIf
-      EndSelect
-      
-      ProcedureReturn result
-   EndProcedure
-   Procedure.b DoEvent_ToolBar( *this._s_WIDGET, event.l, *tab_current._s_TAB )
-      Protected result.b
-      Protected._s_TAB *tab_hovered = *this\tab\entered
-      Protected._s_TAB *tab_pressed = *this\tab\pressed
-      Protected._s_TAB *tab_actived = *this\tab\active
-      Protected._s_WIDGET *pw
-      
-      If *tab_hovered
-         *pw = GetPopup( *tab_hovered )
-      EndIf
-      
-      Select event
-         Case #__EVENT_StatusChange
-            If *tab_current <> *tab_hovered : ProcedureReturn 0 : EndIf
-            ;          If Not *tab_current
-            ;             Debug 999999999
-            ;             ProcedureReturn 0
-            ;          EndIf
-            
-            If Not ( *tab_current\mask & #__MASK_Disabled )
-               If *tab_current\childrens And *pw
-                  If *tab_actived <> *tab_current Or ( *pw\mask & #__MASK_Hidden )
-                     If *tab_actived And *tab_actived <> *tab_current
-                        *tab_actived\checked = 0
-                     EndIf
-                     
-                     *this\tab\active = *tab_current
-                     *tab_current\checked = 1
-                     ChangePopupBar( *this, *tab_current )
-                     result = #True
-                  EndIf
-               Else
-                  If *tab_actived
-                     *tab_actived\checked = 0
-                     *this\tab\active = #Null
-                     If PopupBar(  )
-                        HidePopupBar( PopupBar(  ) )
-                     EndIf
-                     result = #True
-                  EndIf
-               EndIf
-            EndIf
-            
-            
-         Case #__EVENT_MouseMove
-            
-         Case #__EVENT_MouseLeave
-            
-         Case #__EVENT_Down
-            
-         Case #__EVENT_Up
-            
-      EndSelect
-      
-      ProcedureReturn result
-   EndProcedure
-   
-   Procedure.b DoEvent_MenuBar( *this._s_WIDGET, event.l )
-      Protected result.b
-      Protected._s_TAB *tab_hovered = *this\tab\entered
-      Protected._s_TAB *tab_pressed = *this\tab\pressed
-      Protected._s_TAB *tab_actived = *this\tab\active
-      Protected._s_WIDGET *pw
-      
-      If *tab_hovered
-         *pw = GetPopup(*tab_hovered)
-      ElseIf *tab_actived
-         *pw = GetPopup(*tab_actived)
-      EndIf
-      
-      ; Debug "MenuBar [" + EventString(event) + "]: active=" + *tab_actived + " hovered=" + *tab_hovered + " mouseEnter=" + Str(Bool(MouseEnter(*this, 2)))
-      
-      Select event
-         Case #__EVENT_MouseMove
-            If *tab_actived And *tab_hovered And *tab_hovered <> *tab_actived
-               If Not ( *tab_hovered\mask & #__MASK_Disabled )
-                  *tab_actived\mask &~ #__MASK_Active
-                  GetAtPointTabStatus( "status - menu-switch-deactive", *this, *tab_actived\ID, *tab_actived )
-                  *this\tab\active = *tab_hovered
-                  *tab_hovered\mask | #__MASK_Active
-                  GetAtPointTabStatus( "status - menu-switch-active", *this, *tab_hovered\ID, *tab_hovered )
-                  :ChangePopupBar( *this, *tab_hovered )
-                  result = #True
-               EndIf
-            EndIf
-            
-         Case #__EVENT_MouseLeave
-            If *tab_actived And Not PopupBar(  )
-               *tab_actived\mask &~ #__MASK_Active
-               *tab_actived\checked = 0
-               *this\tab\active = #Null
-               GetAtPointTabStatus( "status - menu-leave", *this, *tab_actived\ID, *tab_actived )
-               result = #True
-            EndIf
-            
-         Case #__EVENT_Down
-            If MouseButtons(  ) & #PB_Canvas_LeftButton
-               If *tab_hovered And Not ( *tab_hovered\mask & #__MASK_Disabled )
-                  *tab_pressed = *tab_hovered
-                  *this\tab\pressed = *tab_hovered
-                  *tab_pressed\mask | #__MASK_Press
-                  GetAtPointTabStatus( "status - menu-down", *this, *tab_pressed\ID, *tab_pressed )
-                  result = #True
-               EndIf
-            EndIf
-         Case #__EVENT_Up
-            If *tab_pressed
-               *this\tab\pressed = #Null
-               If *tab_pressed\mask & #__MASK_Press
-                  *tab_pressed\mask &~ #__MASK_Press
-                  GetAtPointTabStatus( "status - up-press-item", *this, *tab_pressed\ID, *tab_pressed )
-                  result = #True
-               EndIf
-               If *tab_hovered = *tab_pressed And Not ( *tab_hovered\mask & #__MASK_Disabled )
-                  If *tab_actived = *tab_hovered
-                     *tab_hovered\mask &~ #__MASK_Active
-                     *this\tab\active = #Null
-                     GetAtPointTabStatus( "status - menu-close-item", *this, *tab_hovered\ID, *tab_hovered )
-                     If PopupBar(  )
-                        HidePopupBar( PopupBar(  ) )
-                     EndIf
-                  Else
-                     If *tab_actived
-                        *tab_actived\mask &~ #__MASK_Active
-                        GetAtPointTabStatus( "status - press-deactive-item", *this, *tab_actived\ID, *tab_actived )
-                     EndIf
-                     *this\tab\active = *tab_hovered
-                     *tab_hovered\mask | #__MASK_Active
-                     GetAtPointTabStatus( "status - press-active-item", *this, *tab_hovered\ID, *tab_hovered )
-                     If GetPopup(*tab_hovered)
-                        ChangePopupBar( *this, *tab_hovered )
-                     Else
-                        SetState( *this, *tab_hovered\ID )
-                        *tab_hovered\mask &~ #__MASK_Active
-                        *this\tab\active = #Null
-                        GetAtPointTabStatus( "status - menu-action-done", *this, *tab_hovered\ID, *tab_hovered )
-                     EndIf
-                  EndIf
-                  result = #True
-               EndIf
-            EndIf
-      EndSelect
-      ProcedureReturn result
-   EndProcedure
-   
-   Procedure.b DoEvent_PopupBar( *this._s_WIDGET, event.l )
-      Protected result.b
-      Protected._s_TAB *tab_hovered = *this\tab\entered
-      Protected._s_TAB *tab_pressed = *this\tab\pressed
-      Protected._s_TAB *tab_actived = *this\tab\active
-      Protected._s_WIDGET *pw
-      
-      If *tab_hovered
-         *pw = GetPopup(*tab_hovered)
-      ElseIf *tab_actived
-         *pw = GetPopup(*tab_actived)
-      EndIf
-      
-      Select event
-         Case #__EVENT_MouseMove
-            If *tab_hovered And Not ( *tab_hovered\mask & #__MASK_Disabled )
-               If *tab_actived <> *tab_hovered
-                  If *tab_actived
-                     *tab_actived\checked = 0
-                  EndIf
-                  
-                  *this\tab\active = *tab_hovered
-                  *tab_hovered\checked = 1
-                  
-                  ChangePopupBar( *this, *tab_hovered )
-                  result = #True
-               ElseIf *tab_hovered\checked = 0
-                  *tab_hovered\checked = 1
-                  ChangePopupBar( *this, *tab_hovered )
-                  result = #True
-               EndIf
-               
-            ElseIf Not *tab_hovered And *tab_actived
-               If Not ( *tab_actived\childrens And *pw And Not ( *pw\mask & #__MASK_Hidden ) )
-                  *tab_actived\checked = 0
-                  *this\tab\active = #Null
-                  result = #True
-               EndIf
-            EndIf
-            
-         Case #__EVENT_MouseLeave
-            If *tab_actived
-               If Not ( *tab_actived\childrens And *pw And Not ( *pw\mask & #__MASK_Hidden ) )
-                  *tab_actived\checked = 0
-                  *this\tab\active = #Null
-                  result = #True
-               EndIf
-            EndIf
-            
-         Case #__EVENT_Down
-            If MouseButtons(  ) & #PB_Canvas_LeftButton
-               If *tab_hovered And Not ( *tab_hovered\mask & #__MASK_Disabled )
-                  *tab_pressed = *tab_hovered
-                  *this\tab\pressed = *tab_hovered
-                  *tab_pressed\mask | #__MASK_Press
-                  *tab_pressed\_ColorState_(  ) = #__s_2
-                  result = #True
-               EndIf
-            EndIf
-            
-         Case #__EVENT_Up
-            If *tab_pressed
-               *this\tab\pressed = #Null
-               
-               If *tab_pressed\mask & #__MASK_Press
-                  *tab_pressed\mask &~ #__MASK_Press
-                  *tab_pressed\_ColorState_(  ) = Bool( *tab_pressed\mask & #__MASK_Hover )
-                  result = #True
-               EndIf
-               
-               If *tab_hovered = *tab_pressed And Not *tab_hovered\childrens And Not ( *tab_hovered\mask & #__MASK_Disabled )
-                  *tab_hovered\checked = 0
-                  *this\tab\active = #Null
-                  
-                  SetState( *this, *tab_hovered\ID )
-                  
-                  If PopupBar(  )
-                     HidePopupBar( PopupBar(  ) )
-                  EndIf
-                  result = #True
-               EndIf
-            EndIf
-      EndSelect
-      
-      ProcedureReturn result
-   EndProcedure
-   
-   Procedure   DoEvent_Tabs( *this._s_WIDGET, event.l, *tab_current._s_TAB )
-      If Not *this\tab : ProcedureReturn : EndIf
-      Protected._s_TAB *tab, *tab_group
-      Protected._s_TAB *tab_hovered = *this\tab\entered
-      Protected._s_TAB *tab_pressed = *this\tab\pressed
-      Protected._s_TAB *tab_actived = *this\tab\active
-      Protected._s_BTN *hoverBTN    = EnteredButton( )
-      Protected result.b
-      
-      Protected._s_WIDGET *pw
-      If *tab_hovered
-         *pw = GetPopup(*tab_hovered)
-      ElseIf *tab_actived
-         *pw = GetPopup(*tab_actived)
-      EndIf
-      
-      Protected is_multiselect ;= Bool( *this\flagmask & #__FLAG_RowMultiSelect )
-      Protected is_clickselect ;= Bool( *this\flagmask & #__FLAG_RowClickSelect )
-      
-      If  event = #__EVENT_StatusChange
-         If *tab_current <> *tab_hovered : ProcedureReturn 0 : EndIf
-         ;          If Not *tab_current
-         ;             Debug 999999999
-         ;             ProcedureReturn 0
-         ;          EndIf
-         
-         If Not ( *tab_current\mask & #__MASK_Disabled )
-            If *tab_current\childrens And *pw
-               If *tab_actived <> *tab_current Or ( *pw\mask & #__MASK_Hidden )
-                  If *tab_actived And *tab_actived <> *tab_current
-                     *tab_actived\checked = 0
-                  EndIf
-                  
-                  *this\tab\active = *tab_current
-                  *tab_current\checked = 1
-                  ChangePopupBar( *this, *tab_current )
-                  result = #True
-               EndIf
-            Else
-               If *tab_actived
-                  *tab_actived\checked = 0
-                  *this\tab\active = #Null
-                  If PopupBar(  )
-                     HidePopupBar( PopupBar(  ) )
-                  EndIf
-                  result = #True
-               EndIf
-            EndIf
-         EndIf
-      EndIf
-      ; ----------------------
-      ; FOCUS / LOSTFOCUS
-      ; -----------------------
-      If event = #__EVENT_Focus Or event = #__EVENT_LostFocus
-         Protected log_msg.s = "status - focus"
-         If event = #__EVENT_LostFocus : log_msg = "status - lostfocus" : EndIf
-         
-         If is_multiselect Or is_clickselect
-            PushListPosition( *this\tab\__s( ) )
-            ForEach *this\tab\__s( )
-               *tab = @*this\tab\__s( )
-               If *tab <> *tab_actived And ( *tab\mask & #__MASK_Active )
-                  GetAtPointTabStatus( log_msg + "-others", *this, *tab\ID, *tab )
-               EndIf
-            Next
-            PopListPosition( *this\tab\__s( ) )
-         EndIf
-         
-         If *tab_actived And ( *tab_actived\mask & #__MASK_Active )
-            GetAtPointTabStatus( log_msg + "-current", *this, *tab_actived\ID, *tab_actived )
-         EndIf
-      EndIf
-      
-      ; ----------------
-      ; MOUSE DOWN
-      ; ----------------
+   Procedure   DoEvent_Popup( *this._s_WIDGET, event.l )
       If event = #__EVENT_Down
-         If MouseButtons( ) & #PB_Canvas_LeftButton
-            If *tab_hovered
-               ; Клик по самой строке
-               *tab_pressed = *tab_hovered
-               *this\tab\pressed = *tab_hovered
-               *tab_pressed\mask | #__MASK_Press
-               
-               If is_clickselect
-                  ; В режиме ClickSelect сразу переключаем состояние при нажатии
-                  SetState( *this, *tab_hovered\ID )
-                  GetAtPointTabStatus( "status - clickselect-down", *this, *tab_pressed\ID, *tab_pressed )
-               ElseIf is_multiselect
-                  ; В MultiSelect при начале нового клика сбрасываем старые выделения
-                  PushListPosition( *this\tab\__s( ) )
-                  ForEach *this\tab\__s( ) : *tab = @*this\tab\__s( )
-                     If *tab <> *tab_pressed 
-                        If ( *tab\mask & #__MASK_Active )
-                           *tab\mask &~ #__MASK_Active
-                           GetAtPointTabStatus( "status - multiselect-reset", *this, *tab\ID, *tab )
-                        EndIf
-                     EndIf
-                  Next
-                  PopListPosition( *this\tab\__s( ) )
-                  
-                  GetAtPointTabStatus( "status - press-multiselect-start", *this, *tab_pressed\ID, *tab_pressed )
-               Else
-                  ; Обычный режим: временно гасим старый фокус
-                  If *tab_actived <> *tab_pressed
-                     If *tab_actived And ( *tab_actived\mask & #__MASK_Active )
-                        GetAtPointTabStatus( "status - press-deactive-item", *this, *tab_actived\ID, *tab_actived )
-                     EndIf
-                     GetAtPointTabStatus( "status - press-active-item", *this, *tab_pressed\ID, *tab_pressed )
-                  EndIf
+;          ; 1. Закрываем старое меню, если кликнули мимо него и мимо его владельца
+;          If PopupBar( ) And PopupBar( ) <> *this And PopupBar( ) <> *this\ComboBar( )
+;             If DisplayPopupBar( PopupBar( ), PopupBar( )\root\parent ) < 0
+;                PopupBar( ) = 0
+;             EndIf
+;          EndIf
+         ; Debug ""+PopupBar() ;+" "+ *initiator +" "+ *this
+         
+         ; 1. Закрываем открытое меню ТОЛЬКО если кликнули мимо самого меню и мимо его владельца
+         If PopupBar( ) And PopupBar( ) <> *this ; And PopupBar( ) <> *this\ComboBar( )
+            Protected._s_WIDGET *initiator = GetPopupBarParent( PopupBar( ) )
+            If  *initiator <> *this
+               If DisplayPopupBar( PopupBar( ), *initiator ) < 0
+                  PopupBar( ) = 0
                EndIf
+            EndIf
+         EndIf
+         
+         ; 2. Открываем/закрываем меню текущего ComboBar по левому клику
+         If ( MouseButtons( ) & #PB_Canvas_LeftButton ) And *this\ComboBar( )
+            If DisplayPopupBar( *this\ComboBar( ), *this ) < 0
+               PopupBar( ) = 0
             EndIf
          EndIf
       EndIf
       
-      ; ------------
-      ; MOUSE UP
-      ; ------------
-      If event = #__EVENT_Up
-         If MouseButtons( ) & #PB_Canvas_LeftButton
-            If *tab_pressed
-               ; Обнуляем указатель в виджете ДО вызова GetAtPointTabStatus
-               *this\tab\pressed = #Null
-               
-               ; 1. В MultiSelect переводим протянутые строки из Press в Active
-               If is_multiselect
-                  PushListPosition( *this\tab\__s( ) )
-                  ForEach *this\tab\__s( )
-                     *tab = @*this\tab\__s( )
-                     If *tab\mask & #__MASK_Press
-                        *tab\mask &~ #__MASK_Press
-                        *tab\mask | #__MASK_Active
-                        GetAtPointTabStatus( "status - up-multiselect-commit", *this, *tab\ID, *tab )
-                     EndIf
-                  Next
-                  PopListPosition( *this\tab\__s( ) )
-               EndIf
-               
-               ; 2. Снимаем маску нажатия с изначально нажатой строки
-               If *tab_pressed\mask & #__MASK_Press
-                  *tab_pressed\mask &~ #__MASK_Press
-                  GetAtPointTabStatus( "status - up-press-item", *this, *tab_pressed\ID, *tab_pressed )
-               EndIf
-               
-               ; 3. Фиксируем выбор или фокус
-               If Not *hoverBTN And Not is_clickselect
-                  If *tab_hovered
-                     *tab_hovered\mask &~ #__MASK_Press
-                     
-                     If is_multiselect And *tab_hovered <> *tab_pressed
-                        ; Был протянут диапазон: сохраняем его и ставим фокус на последнюю строку
-                        *this\tab\active = *tab_hovered
-                        GetAtPointTabStatus( "status - up-multiselect-focus", *this, *tab_hovered\ID, *tab_hovered )
-                        DoEvents( *this, #__EVENT_Change, *tab_hovered\ID, *tab_hovered )
-                     Else
-                        ; Одиночный клик ( в обычном режиме или в MultiSelect без протягивания )
-                        SetState( *this, *tab_hovered\ID )
-                     EndIf
-                  Else
-                     ; Отпустили мышь за пределами списка — восстанавливаем яркость старой активной строке
-                     If *tab_actived And ( *tab_actived\mask & #__MASK_Active )
-                        GetAtPointTabStatus( "status - up-restore-active", *this, *tab_actived\ID, *tab_actived )
-                     EndIf
-                  EndIf
-               EndIf
-               
-               *tab_pressed = #Null
+      If event = #__EVENT_Change 
+         If PopupBar( ) = *this
+            If DisplayPopupBar( *this, GetPopupBarParent( *this ) ) < 0
+               PopupBar( ) = 0
             EndIf
          EndIf
       EndIf
-      
-      ; ---------------------
-      ; KEYBOARD EVENTS
-      ; ---------------------
-      If event = #__EVENT_Input Or event = #__EVENT_KeyDown Or event = #__EVENT_KeyUp
-         DoEvent_KeyRows( *this, event )
-      EndIf
-      
-      ProcedureReturn result
+;       If event = #__EVENT_Change 
+;          If PopupBar( ) = *this
+;             HidePopupBar( *this )
+;          EndIf
+;       EndIf
+;    
    EndProcedure
-   
+  
    Procedure   DoEvent_Bar( *this._s_WIDGET, event.l, *data )
       Protected mouse_x = CanvasMouseX( )
       Protected mouse_y = CanvasMouseY( )
       Protected result
-      
+      Protected._s_TAB *current = *data
+      If *this\tab
+         Protected._s_TAB *tab_hovered = *this\tab\entered
+         Protected._s_TAB *tab_pressed = *this\tab\pressed
+         Protected._s_TAB *tab_actived = *this\tab\active
+      EndIf
+   
+               
       ; 1. Приоритет кнопкам (прокрутки и ползунку сворачивание разворачивание закрытие)
       Protected *btn._s_BTN = EnteredButton( )
       If DoEvent_BTNs( *this, event, *btn )
@@ -22979,39 +22361,96 @@ Module widgets
       EndIf
       
       
-      ; TEST
-      ; ProcedureReturn  _DoEvent_Bar( *this, event, *btn )
-      
-      ; 1. Сначала обновляем строку под курсором
+     ; 
       If *this\tab
          Select *this\type
-            Case #__TYPE_ToolBar
-               ;                If event = #__EVENT_StatusChange
-               ;                   Debug *data
-               ;                EndIf
-               If DoEvent_ToolBar( *this, event, *data )
-                  result = #True
-               EndIf
-               If DoEvent_Tabs( *this, event, *data )
-                  result = #True
-               EndIf
-               
             Case #__TYPE_TabBar
-               If DoEvent_TabBar( *this, event )
+               If DoEvent_TabBar( *this, event, *data )
                   result = #True
                EndIf
                
-            Case #__TYPE_MenuBar
-               If DoEVENT_MenuBar( *this, event )
-                  result = #True
-               EndIf
-               
-            Case #__TYPE_PopupBar
-               If DoEvent_PopupBar( *this, event )
-                  result = #True
-               EndIf
-               
-         EndSelect
+            Case #__TYPE_PopupBar, #__TYPE_ToolBar, #__TYPE_MenuBar
+               Select event
+                  Case #__EVENT_StatusChange
+                     If *current <> *tab_hovered : ProcedureReturn 0 : EndIf
+                     If *this\type = #__TYPE_PopupBar Or *tab_actived
+                        result = UpdatePopupBar( *this, *current )
+                     EndIf
+                     
+                  Case #__EVENT_Down
+                     If MouseButtons( ) & #PB_Canvas_LeftButton
+                        If *tab_hovered And
+                           *tab_hovered\ID <> #PB_Ignore And
+                           Not ( *tab_hovered\mask & #__MASK_Disabled ) 
+                           
+                           If *this\type = #__TYPE_PopupBar
+                              If Not *tab_hovered\childrens 
+                                 *tab_pressed = *tab_hovered
+                                 *this\tab\pressed = *tab_hovered
+                                 *tab_pressed\mask | #__MASK_Press
+                                 
+                                 If *tab_actived <> *tab_hovered
+                                    If *tab_actived And ( *tab_actived\mask & #__MASK_Active )
+                                       GetAtPointTabStatus( "status - press-deactive-item", *this, *tab_actived\ID, *tab_actived )
+                                    EndIf
+                                 EndIf
+                                 
+                                 GetAtPointTabStatus( "status - press-active-item", *this, *tab_hovered\ID, *tab_hovered )
+                              EndIf
+                           Else
+                              *this\tab\pressed = *tab_hovered
+                              *tab_hovered\mask | #__MASK_Press
+                              
+                              ;*tab_hovered\_ColorState_(  ) = #__s_2
+                              GetAtPointTabStatus( "status - down", *this, *tab_hovered\ID, *tab_hovered )
+                              
+                              If *tab_hovered = *tab_actived
+                                 If PopupBar(  )
+                                    HidePopupBar( PopupBar(  ) )
+                                 EndIf
+                              ElseIf *tab_hovered\childrens 
+                                 result = UpdatePopupBar( *this, *tab_hovered )
+                              EndIf
+                           EndIf
+                        EndIf
+                     EndIf
+                     
+                  Case #__EVENT_Up
+                     If *tab_pressed
+                        *this\tab\pressed = #Null
+                        
+                        If *this\type = #__TYPE_PopupBar
+                           *tab_pressed\mask &~ #__MASK_Press
+                           
+                           If *tab_hovered = *tab_pressed And Not *tab_hovered\childrens
+                              GetAtPointTabStatus( "status - up", *this, *tab_hovered\ID, *tab_hovered )
+                              DoEvents( *this, #__EVENT_Change, *tab_hovered\ID, *tab_hovered )
+                              result = #True
+                           EndIf
+                           
+                        Else
+                           If *tab_pressed\mask & #__MASK_Press
+                              *tab_pressed\mask &~ #__MASK_Press
+                              GetAtPointTabStatus( "status - up", *this, *tab_pressed\ID, *tab_pressed )
+                              result = #True
+                           EndIf
+                           
+                           ; Если отпустили кнопку мыши над той же кнопкой и у неё нет выпадающего меню
+                           If *tab_hovered = *tab_pressed And Not *tab_pressed\childrens 
+                              ; 1. Если это кнопка-переключатель (Toggle) — меняем её состояние checked
+                              ;If *tab_pressed\flagmask & #PB_ToolBar_Toggle
+                              ;   *tab_pressed\checked = Bool( Not *tab_pressed\checked )
+                              ;EndIf
+                              
+                              ; 2. Отправляем событие нажатия кнопки (для срабатывания Bind)
+                              PostEvents( *this, #__EVENT_Change, *tab_pressed\ID, *tab_pressed )
+                              result = #True
+                           EndIf
+                        EndIf
+                     EndIf
+
+               EndSelect
+          EndSelect
       EndIf 
       
       If result 
@@ -23275,8 +22714,8 @@ Module widgets
                               *this\_ColorState_( ) = #__s_2
                            EndIf
                            
-                           If *this\img(#__IMAGE_Pressed)\imageID
-                              *this\img(0) = *this\img(#__IMAGE_Pressed)
+                           If *this\GetIMG(#__IMAGE_Pressed)\imageID
+                              *this\GetIMG(0) = *this\GetIMG(#__IMAGE_Pressed)
                            EndIf
                         EndIf
                         
@@ -23289,8 +22728,8 @@ Module widgets
                            EndIf
                         EndIf
                         
-                        If *this\img(#__IMAGE_Released)\imageID
-                           *this\img(0) = *this\img(#__IMAGE_Released)
+                        If *this\GetIMG(#__IMAGE_Released)\imageID
+                           *this\GetIMG(0) = *this\GetIMG(#__IMAGE_Released)
                         EndIf
                         
                   EndSelect
@@ -23475,7 +22914,7 @@ Module widgets
                   ;
                   If __event = #__EVENT_Free
                      If IsContainer( __widget )
-                        Free( @__widget )
+                        Free( __widget )
                         ReDraw( *this\root )
                      EndIf
                   ElseIf __event = #__EVENT_Close
@@ -23601,7 +23040,7 @@ Module widgets
       WidgetEventData( ) = *data
       
       If event = #__EVENT_Free
-         result = #False
+         result = #True
       EndIf
       
       ;       If event = #__EVENT_MouseMove And 
@@ -23907,7 +23346,7 @@ Module widgets
          If *address
             If *address\i > 0
                result = GetData( *address\i )
-               Free( *address )
+              Free( *address\i )
             EndIf
          EndIf
          
@@ -23937,146 +23376,171 @@ Module widgets
       ForEver 
    EndProcedure
    
-   Procedure Delete( *this._s_WIDGET )
+   Procedure.b Clear( *this._s_WIDGET )
+      If Not *this : ProcedureReturn #False : EndIf
+      
+      While *this\first
+         If Not Free( *this\first )
+            ProcedureReturn #False ; Если хотя бы один ребёнок отменил удаление — прерываем
+         EndIf
+      Wend
+      
+      ProcedureReturn #True
+   EndProcedure
+   
+   ; 2. Единая процедура удаления: закрывает окно, чистит #PB_All или удаляет виджет с детьми
+   Procedure.b Free( *this._s_WIDGET )
       Protected *parent._s_WIDGET
       Protected *root._s_ROOT
       Protected *win._s_WIDGET
       Protected i.i
       
-      If Not *this : ProcedureReturn : EndIf
-      
-      ; 1. Рекурсивно удаляем всех дочерних виджетов (снизу вверх)
-      While *this\first
-         If Not Delete( *this\first )
-            ProcedureReturn 0 ; Если ребёнок отменил удаление — прерываем удаление родителя
+      ; Ветка 1: Очистка всех окон (#PB_All)
+      If *this = #PB_All
+         Protected._s_ROOT *r = root( ), *next
+         If *r
+            *r = First( *r )
+            While *r
+               *next = *r\next[2]
+               Clear( *r )
+               Repaint( *r )
+               *r = *next
+            Wend
          EndIf
-      Wend
-      
-      If Not Post( *this, #__EVENT_Free ) : ProcedureReturn 0 : EndIf
-      
-      *parent = *this\parent
-      *root   = *this\root
-      *win    = *this\window
-      
-      ; 2. Сбрасываем все ссылки на удаляемый виджет у Root
-      If *root
-         For i = 0 To 2
-            If *root\gadget[i] = *this : *root\gadget[i] = #Null : EndIf
-         Next
-         If *root\Canvas\snap\active = *this : *root\Canvas\snap\active = #Null : EndIf
-         If *root\tabbar = *this            : *root\tabbar = #Null            : EndIf
-         If *root\menubar = *this           : *root\menubar = #Null           : EndIf
-         If *root\combobar = *this          : *root\combobar = #Null          : EndIf
-         If *root\groupbar = *this          : *root\groupbar = #Null          : EndIf
-         If *root\stringbar = *this         : *root\stringbar = #Null         : EndIf
+         ProcedureReturn #True
       EndIf
       
-      ; 3. Сбрасываем глобальные состояния наведения/клика
-      If Entered( ) = *this     : Entered( ) = #Null     : EndIf
-      If Pressed( ) = *this     : Pressed( ) = #Null     : EndIf
-      If GetActive( ) = *this   : GetActive( ) = #Null   : EndIf
-      If a_entered( ) = *this   : a_entered( ) = #Null   : EndIf
-      If a_focused( ) = *this   : a_focused( ) = #Null   : EndIf
-      If Sticked( ) = *this     : Sticked( ) = #Null     : EndIf
-      If widget( ) = *this      : widget( ) = #Null      : EndIf
-      If EventWidget( ) = *this : EventWidget( ) = #Null : EndIf
-      
-      ; Вырезаем *this из цепочки открытых списков (Opened -> prev_opened), если он там есть
-      If Opened( ) = *this
-         Opened( ) = *this\parent[1]
-      Else
-         Protected *op._s_WIDGET = Opened( )
-         While *op
-            If *op\parent[1] = *this
-               *op\parent[1] = *this\parent[1]
-               Break
+      If Not is_ptr_( *this ) : ProcedureReturn #False : EndIf
+      ; Debug "ID "+ ID(*this\createindex) +" "+ *this\class
+      ; Ветка 3: Удаление обычного виджета вместе со всеми детьми
+      If Not Clear( *this ) : ProcedureReturn #False : EndIf
+         If Not Post( *this, #__EVENT_Free ) : ProcedureReturn #False : EndIf
+       
+         
+         *parent = *this\parent
+         *root   = *this\root
+         *win    = *this\window
+         
+         ; Сбрасываем все ссылки на удаляемый виджет у Root
+         If *root
+            For i = 0 To 2
+               If *root\gadget[i] = *this : *root\gadget[i] = #Null : EndIf
+            Next
+            If *root\Canvas\snap\active = *this : *root\Canvas\snap\active = #Null : EndIf
+            If *root\tabbar = *this            : *root\tabbar = #Null            : EndIf
+            If IsPopupBar( *this )             : SetPopupBar( *root, #Null )     : EndIf
+            If *root\combobar = *this          : *root\combobar = #Null          : EndIf
+            If *root\groupbar = *this          : *root\groupbar = #Null          : EndIf
+            If *root\stringbar = *this         : *root\stringbar = #Null         : EndIf
+         EndIf
+         
+         ; Сбрасываем глобальные состояния наведения/клика
+         If PopupBar( ) = *this    : PopupBar( ) = #Null    : EndIf
+         If Entered( ) = *this     : Entered( ) = #Null     : EndIf
+         If Pressed( ) = *this     : Pressed( ) = #Null     : EndIf
+         If GetActive( ) = *this   : GetActive( ) = #Null   : EndIf
+         If a_entered( ) = *this   : a_entered( ) = #Null   : EndIf
+         If a_focused( ) = *this   : a_focused( ) = #Null   : EndIf
+         If Sticked( ) = *this     : Sticked( ) = #Null     : EndIf
+         If widget( ) = *this      : widget( ) = #Null      : EndIf
+         If EventWidget( ) = *this : EventWidget( ) = #Null : EndIf
+         
+         ; Вырезаем *this из цепочки открытых списков (Opened -> parent[1])
+         If Opened( ) = *this
+            Opened( ) = *this\parent[1]
+         Else
+            Protected *op._s_WIDGET = Opened( )
+            While *op
+               If *op\parent[1] = *this
+                  *op\parent[1] = *this\parent[1]
+                  Break
+               EndIf
+               *op = *op\parent[1]
+            Wend
+         EndIf
+         
+         ; Сбрасываем ссылки у родительского окна и прямого контейнера
+         If *win
+            For i = 0 To 2
+               If *win\gadget[i] = *this : *win\gadget[i] = #Null : EndIf
+            Next
+         EndIf
+         
+         If *parent
+            For i = 0 To 2
+               If *parent\gadget[i] = *this : *parent\gadget[i] = #Null : EndIf
+            Next
+            
+            ; Обновляем first / last у родителя ДО обнуления цепочек [0..2]
+            If *parent\first = *this : *parent\first = *this\next[2] : EndIf
+            If *parent\last  = *this : *parent\last  = *this\prev[2] : EndIf
+         EndIf
+         
+         ; Обновляем общий счётчик в Root (если родитель не сам Root)
+         If Not is_integral_( *this )
+            If *parent And Not is_root_( *parent ) And *parent\haschildren > 0
+               *parent\haschildren - 1
             EndIf
-            *op = *op\parent[1]
-         Wend
-      EndIf
-      
-      ; 4. Сбрасываем ссылки у родительского окна и прямого контейнера
-      If *win
+            If *root And *root\haschildren > 0
+               *root\haschildren - 1
+            EndIf
+         EndIf
+         
+         ; Вырезаем виджет из всех трёх двусвязных цепочек [0..2]
          For i = 0 To 2
-            If *win\gadget[i] = *this : *win\gadget[i] = #Null : EndIf
-         Next
-      EndIf
-      
-      If *parent
-         For i = 0 To 2
-            If *parent\gadget[i] = *this : *parent\gadget[i] = #Null : EndIf
+            If *this\prev[i]
+               *this\prev[i]\next[i] = *this\next[i]
+            EndIf
+            If *this\next[i]
+               *this\next[i]\prev[i] = *this\prev[i]
+            EndIf
+            *this\prev[i] = #Null
+            *this\next[i] = #Null
          Next
          
-         ; Обновляем first / last у родителя ДО обнуления цепочек [0..2]
-         If *parent\first = *this : *parent\first = *this\next[2] : EndIf
-         If *parent\last  = *this : *parent\last  = *this\prev[2] : EndIf
-      EndIf
-      
-      ; Обновляем общий счётчик в Root ( если родитель не сам Root )
-      If Not is_integral_( *this )
-         If *parent And Not is_root_( *parent ) And *parent\haschildren > 0
-            *parent\haschildren - 1
+         ; Очищаем вложенные структуры и отвязываем события
+         If *this\bar
+            For i = 0 To 2
+               If EnteredButton( ) = *this\bar\BTN[i] : EnteredButton( ) = #Null : EndIf
+               If *this\bar\BTN[i] : FreeStructure( *this\bar\BTN[i] ) : EndIf
+            Next
+            FreeStructure( *this\bar ) : *this\bar = #Null
          EndIf
-         If *root And *root\haschildren > 0
-            *root\haschildren - 1
+         
+         If *this\row
+            If *this\row\tt : FreeStructure( *this\row\tt ) : EndIf
+            FreeStructure( *this\row ) : *this\row = #Null
          EndIf
-      EndIf
-      
-      ; 5. Вырезаем виджет из всех трёх двусвязных цепочек [0..2]
-      For i = 0 To 2
-         If *this\prev[i]
-            *this\prev[i]\next[i] = *this\next[i]
+         
+         If *this\combobutton   : FreeStructure( *this\combobutton )   : EndIf
+         If *this\togglebox     : FreeStructure( *this\togglebox )     : EndIf
+         If *this\bounds\attach : FreeStructure( *this\bounds\attach ) : EndIf
+         If *this\align         : FreeStructure( *this\align )         : *this\align = #Null : EndIf
+         
+         CountType( *this, -1 )
+         Unbind( *this, #PB_All )
+         
+         ; Включаем перерисовку холста
+         If *root
+            PostRepaint( *root )
          EndIf
-         If *this\next[i]
-            *this\next[i]\prev[i] = *this\prev[i]
+         
+         ; Удаляем из карты указателей и освобождаем память
+         If FindMapElement( __GUI\ptr( ), Hex( *this\createindex ) )
+            DeleteMapElement( __GUI\ptr( ) )
          EndIf
-         *this\prev[i] = #Null
-         *this\next[i] = #Null
-      Next
-      
-      ; 6. Очищаем вложенные структуры и отвязываем события
-      If *this\bar
-         For i = 0 To 2
-            If EnteredButton( ) = *this\bar\BTN[i] : EnteredButton( ) = #Null : EndIf
-            If *this\bar\BTN[i] : FreeStructure( *this\bar\BTN[i] ) : EndIf
-         Next
-         FreeStructure( *this\bar ) : *this\bar = #Null
-      EndIf
-      
-      If *this\row
-         If *this\row\tt : FreeStructure( *this\row\tt ) : EndIf
-         FreeStructure( *this\row ) : *this\row = #Null
-      EndIf
-      
-      If *this\combobutton   : FreeStructure( *this\combobutton )   : EndIf
-      If *this\togglebox     : FreeStructure( *this\togglebox )     : EndIf
-      If *this\bounds\attach : FreeStructure( *this\bounds\attach ) : EndIf
-      If *this\align         : FreeStructure( *this\align )         : *this\align = #Null : EndIf
-      
-      CountType( *this, -1 )
-      Unbind( *this, #PB_All )
-      
-      ; 7. Включаем перерисовку холста
-      If *root
-         *root\Repaint = 1
-         *root\Canvas\Repaint = 1
-         PostRepaint2( *root )
-      EndIf
-      
-      ; 8. Удаляем из карты указателей и освобождаем память
-      If FindMapElement( __GUI\ptr( ), Hex(  *this\createindex  ))
-         DeleteMapElement( __GUI\ptr( ))
-      EndIf
-      FreeStructure( *this )
+         
+         FreeStructure( *this )
+       
       ProcedureReturn #True
    EndProcedure
    
-   Procedure Close( *root._s_ROOT )
+   Procedure.b Close( *root._s_ROOT )
       If Not *root : ProcedureReturn #False : EndIf
       
       ; 0. Закрытие всех окон ( #PB_All )
       If *root = #PB_All
-         While root( ) : Close( root( ) ) : Wend
+         While root( ) : Close( root( )) : Wend
          ProcedureReturn #PB_All
       EndIf
       
@@ -24108,7 +23572,7 @@ Module widgets
       EndIf
       
       ; 3. Удаляем структуру рута и закрываем его окно
-      Delete( *root )
+      Free( *root )
       
       If IsGadget( target_gad ) : FreeGadget( target_gad ) : EndIf
       If IsWindow( target_win )
@@ -24129,57 +23593,9 @@ Module widgets
       ProcedureReturn #True
    EndProcedure
    
-   Procedure   Free( *this.integer ) 
-      Protected *g._s_WIDGET
-      ;
-      If *this > 0
-         If *this\i > 0
-            *g = *this\i
-            *this\i = 0
-            ;
-            If is_root_( *g )
-               Close( *g )
-            Else
-               Delete( *g )
-            EndIf
-            ProcedureReturn #True
-            ;  
-         Else
-            *g = *this
-            If IsChildrens( *this )
-               Debug "[" + GetClass( *this ) +"]childrens - free"
-               ;Delete( *this )
-               While *g\first
-                  Delete( *g\first )
-               Wend
-            Else
-               Debug "[" + GetClass( *this )+"] - free"
-               Free( @*this )
-            EndIf
-         EndIf
-      ElseIf *this < 0
-         Debug "[all] - free"
-         Protected._s_ROOT *r = root( ), *next
-         
-         If *r
-            *r = First( *r )
-            
-            ; 2. Удаляем все элементы по порядку
-            While *r
-               *next = *r\next[2] ; Сохраняем адрес следующего рута ДО удаления!
-               While *r\first
-                  Delete( *r\first )
-               Wend
-               Repaint(*r)
-               *r = *next
-            Wend
-         EndIf
-      EndIf
-      
-   EndProcedure
    
    ;-
-   Procedure Open( Window, X.l = 0, Y.l = 0, Width.l = #PB_Ignore, Height.l = #PB_Ignore, title$ = #Null$, Flag.q = #Null, *parentID = #Null, Canvas = #PB_Ignore )
+   Procedure   Open( Window, X.l = 0, Y.l = 0, Width.l = #PB_Ignore, Height.l = #PB_Ignore, title$ = #Null$, Flag.q = #Null, *parentID = #Null, Canvas = #PB_Ignore )
       Protected result, w, g, canvasflag = #PB_Canvas_Keyboard, UseGadgetList
       Protected IsWindow.b
       Protected._s_ROOT *root
@@ -24303,8 +23719,10 @@ Module widgets
          *root\canvas\GadgetID = g
          *root\canvas\window   = Window
          *root\canvas\gadget   = Canvas
-         __GUI\ptr( Hex( *root\createindex )) = *root  
          
+;          *root\createindex = MapSize(__GUI\ptr( ))
+;          __GUI\ptr( Hex(  *root\createindex ) ) = *root
+     
          ; Заполняем данные корневого контейнера
          *root\mask | #__MASK_TabStop
          *root\type      = #__TYPE_Root
@@ -24317,7 +23735,7 @@ Module widgets
          *root\color = GetColors( )
          initColor( *root, *root\type, Flag )
          
-         *root\img(0)\image = -1
+         *root\GetIMG(0)\image = -1
          *root\font      = -1
          SetFont( *root, #PB_Default )
          
@@ -24405,10 +23823,12 @@ Module widgets
       *this\type            = #__TYPE_window
       *this\class           = #PB_Compiler_Procedure ;+""+ count : count + 1
       *this\container       = 2
-      *this\img(0)\image   = - 1
+      *this\GetIMG(0)\image   = - 1
       *this\flagmask      = Flag
       *this\autosize = constants::BinaryFlag( Flag, #__FLAG_AutoSize )
-      
+;          *this\createindex = MapSize(__GUI\ptr( ))
+;          __GUI\ptr( Hex(  *this\createindex ) ) = *this
+;      
       If constants::BinaryFlag( Flag, #__FLAG_Child )
          If *parent And *parent\type = #__TYPE_MDI
             *this\child =- 1
@@ -25256,7 +24676,11 @@ CompilerIf #PB_Compiler_IsMainFile
    SetState( *btn_panel, 2 )
    CloseList( ) ; close panel lists
    
-   *g = String( 10, 200, 200, 50, "string gadget text text 1234567890 text text long long very long", #__FLAG_Textpassword | #__FLAG_Right )
+   *g = ComboBox( 10, 200, 150, 50, #PB_ComboBox_Editable ) ;: Flag( *w, #__FLAG_optionboxes, 1 )
+   For i = 1 To 100                                         ;0000
+      AddItem( *g, i, "text-" + Str( i ) )
+   Next
+   SetState( *g, 3 )
    
    ;\\
    Global *btn_item1, *btn_item2, *btn_menu
@@ -25378,11 +24802,7 @@ CompilerIf #PB_Compiler_IsMainFile
       String( 80, 5, 164, 19, "abc" + "def" + "ghi" + "jkl" + "mno" + "pqr" + "stu" + "vwxyz" )
    CompilerEndIf
    
-   *w = ComboBox( 108, 30, 152, 30, #PB_ComboBox_Editable ) ;: Flag( *w, #__FLAG_optionboxes, 1 )
-   For i = 1 To 100                                         ;0000
-      AddItem( *w, i, "text-" + Str( i ) )
-   Next
-   SetState( *w, 3 )
+   *w = String( 108, 30, 152, 30, "string gadget text text 1234567890 text text long long very long", #__FLAG_Textpassword | #__FLAG_Right )
    ;\\Close( )
    
    
@@ -25753,9 +25173,9 @@ CompilerIf #PB_Compiler_IsMainFile
    
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 3977
-; FirstLine = 3555
-; Folding = -----------------------------------------------------------------------------+------8-----------------------------------8+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------0---------------------------------------------------------------------------------------
+; CursorPosition = 18521
+; FirstLine = 18320
+; Folding = -------------------------------------------------------------------------------------------------------------------------4+-du-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------8D9f-+-f---2------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 ; EnableXP
 ; DPIAware
 ; Executable = widgets-.app.exe

@@ -226,10 +226,10 @@ CompilerIf #PB_Compiler_IsMainFile
          Case #__event_Change
             If *g_TYPE = EventWidget( )
                If *g_OBJECT
-                  Free( @*g_OBJECT )
+                  Free( *g_OBJECT )
                EndIf
                
-               *g_OBJECT = widget_create(Root(), GetItemText( *g_TYPE, GetState( *g_TYPE)), 100, 100, 250, 200, Text, 0,0,0, #__flag_Textmultiline) 
+               *g_OBJECT = widget_create(root(), GetItemText( *g_TYPE, GetState( *g_TYPE)), 100, 100, 250, 200, Text, 0,0,0, #__flag_Textmultiline) 
                
                Define Type = GetType(*g_OBJECT)
                Define Flag = Flag(*g_OBJECT)
@@ -278,8 +278,8 @@ CompilerIf #PB_Compiler_IsMainFile
    EndIf
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 52
-; FirstLine = 49
+; CursorPosition = 228
+; FirstLine = 224
 ; Folding = ------
 ; EnableXP
 ; DPIAware

@@ -463,6 +463,7 @@ CompilerIf Not Defined( widgets, #PB_Module )
       
       ;-
       Macro _ColorState_( ): color\state: EndMacro
+      Macro ColorState( ): color\state: EndMacro
       Macro MarginLine( ): row\margin: EndMacro ; temp
       
       ;
@@ -483,8 +484,8 @@ CompilerIf Not Defined( widgets, #PB_Module )
       Macro LineEntered( ): row\entered: EndMacro ; Returns mouse entered widget
       
       ;-
-      ; Macro RowEntered( ): row\entered: EndMacro         ; Returns mouse entered item address
-      ;Macro RowPressed( ): row\active[1]: EndMacro       ; Returns mouse press item address
+      Macro RowEntered( ): row\entered: EndMacro         ; Returns mouse entered item address
+      Macro RowPressed( ): row\active[1]: EndMacro       ; Returns mouse press item address
       Macro RowFocused( ): row\active[0]: EndMacro       ; Returns key focus item address
       Macro PressedRow( _ptr_ ): _ptr_\row\active[1]: EndMacro       ; Returns mouse press item address
       Macro EnteredRow( _ptr_ ): _ptr_\row\entered: EndMacro         ; Returns mouse entered item address
@@ -499,8 +500,8 @@ CompilerIf Not Defined( widgets, #PB_Module )
       Macro keyboard( ): widgets::__GUI\keyboard: EndMacro
       
       ;-
-      Macro ComboBar( ): combobar: EndMacro
       Macro PopupBar( ): __GUI\popup: EndMacro
+      Macro ComboBar( ): combobar: EndMacro
       Macro Toggle( ): togglebox: EndMacro
       Macro Combo( ): combobutton: EndMacro
       
@@ -553,8 +554,12 @@ CompilerIf Not Defined( widgets, #PB_Module )
          _focus =- _state_
       EndMacro
       
-      
+;       Macro CurrentMenu( _this_ )
+;          __GUI\currentmenu ; _this_\menubar ; 
+;       EndMacro
       ;-
+      Macro GetIMG( _index_): img(_index_) : EndMacro
+      ;Macro GetIMG( _index_): img(_index_) : EndMacro
       ;Macro GetTXT( _index_): txt(_index_) : EndMacro ; Array txt._s_TXT(0) 
       Macro GetTXT( _index_): txt : EndMacro
       Macro TitleText( ): GetTXT(0) : EndMacro
@@ -786,8 +791,12 @@ CompilerIf Not Defined( widgets, #PB_Module )
          EndIf
       EndMacro
       Macro PostRepaint2( _root_ )
-         PostRepaint( _root_ )
+       ; PostRepaint( _root_ )
       EndMacro
+      Macro PostRepaint1( _root_ )
+         ; PostRepaint( _root_ )
+      EndMacro
+      
       Macro PostFree( _this_ )
          AddEvents( _this_, #__event_free ) 
       EndMacro
@@ -806,9 +815,6 @@ CompilerIf Not Defined( widgets, #PB_Module )
       ; 
       Macro PostEventsResize( _this_ )
          Post( _this_, #__event_Resize )
-      EndMacro
-      Macro PostEventsRepaint( _root_ )
-         ; PostRepaint( _root_ )
       EndMacro
       
       
@@ -1884,9 +1890,10 @@ CompilerIf Not Defined( widgets, #PB_Module )
       Declare.i Window( X.l, Y.l, Width.l, Height.l, Text.s, Flag.q = 0, *parent = 0 )
       Declare.i Gadget( Type.w, Gadget.i, X.l, Y.l, Width.l, Height.l, Text.s = "", param1.q = #Null, param2.q = #Null, param3.q = #Null, param4.q = #Null )
       ;
-      Declare   Delete( *this )
-      Declare   Free( *this )
-      Declare   Close( *root )
+      Declare.b Free( *this )
+      Declare.b Clear( *this )
+      ;Declare.b Delete( *this )
+      Declare.b Close( *root )
       Declare.i CloseList( )
       Declare.i OpenList( *this, tabindex.l =#PB_Default )
    EndDeclareModule
@@ -1896,8 +1903,8 @@ CompilerIf Not Defined( DD, #PB_Module )
    XIncludeFile "include/DD.pbi"
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 557
-; FirstLine = 549
-; Folding = ----------------------------------------
+; CursorPosition = 792
+; FirstLine = 751
+; Folding = -------------------z---------------------
 ; EnableXP
 ; DPIAware

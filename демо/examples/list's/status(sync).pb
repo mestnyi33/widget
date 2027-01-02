@@ -71,7 +71,7 @@ CompilerIf #PB_Compiler_IsMainFile
       Protected._s_WIDGET *this = GetData( *g2 )
       If *this
          Unbind(*this, @PropertiesButton_Events( ))
-         Free( @*this )
+         Free( *this )
       EndIf
    EndProcedure
    
@@ -79,15 +79,16 @@ CompilerIf #PB_Compiler_IsMainFile
       ; ProcedureReturn
       If *row
          Protected *this._s_WIDGET
+         Protected Text.s = GetItemText( *g2, *row\index )
          Protected Type = GetItemData( *g2, *row\index )
          Protected X = DesktopUnscaledX(*row\x) + 30
-         Protected Y = DesktopUnscaledY(*row\y + *g2\scroll_y( ) )
+         Protected Y = DesktopUnscaledY(*row\y )
          Protected Width = DesktopUnscaledX(*g2\inner_width( )) - 60
          Protected Height = DesktopUnscaledY(*row\height)
         
          PropertiesButton_Free(*g2)
          OpenList(*g2, 0)
-         *this = Button(X,Y,Width,Height, *row\txt(0)\str)
+         *this = Button(X,Y,Width,Height, Text)
          CloseList()
          If *this
             SetActive(*this)
@@ -257,6 +258,8 @@ CompilerIf #PB_Compiler_IsMainFile
             ;             EndIf
             
       EndSelect
+      
+      ProcedureReturn 1
    EndProcedure
    
    Procedure   Properties_AddItem( *splitter._s_WIDGET, item, Text.s, Type=-1, mode=0 )
@@ -309,15 +312,20 @@ CompilerIf #PB_Compiler_IsMainFile
       *g = *g1
       ;*g\padding\x = DPIScaled(20)
       ;*g\fs[1] = DPIScaled(20)
-      ;Resize(*g, #PB_Ignore, #PB_Ignore, 100, #PB_Ignore )
+      ;*g2\fs[2] = DPIScaled(20)
+     ; Resize(*g, #PB_Ignore, #PB_Ignore, 100, #PB_Ignore )
       
       *g = *g2
       ;*g\padding\x = DPIScaled(20)
       ; *g\fs[1] = DPIScaled(20)
       ; Resize(*g, #PB_Ignore, #PB_Ignore, 100, #PB_Ignore )
+     *g1\fs[2] = DPIScaled(20)
+      OpenList(*g1, #PB_Ignore)
+      Button(0,0,0,20, "TITLE", #__FLAG_AutoSize)
+      CloseList()
+     *g2\fs[2] = DPIScaled(20)
       OpenList(*g2, #PB_Ignore)
-      Button(0,0,80,20, "TITLE")
-      *g2\fs[2] = widget( )\height
+      Button(0,0,0,20, "TITLE", #__FLAG_AutoSize)
       CloseList()
      ; Resize(*g2, #PB_Ignore, #PB_Ignore, #PB_Ignore, #PB_Ignore )
       
@@ -464,8 +472,8 @@ CompilerIf #PB_Compiler_IsMainFile
    WaitClose(@all_events())
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 301
-; FirstLine = 269
-; Folding = v4+--------
+; CursorPosition = 39
+; FirstLine = 27
+; Folding = v4---------
 ; EnableXP
 ; DPIAware

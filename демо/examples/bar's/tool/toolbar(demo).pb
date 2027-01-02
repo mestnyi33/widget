@@ -1,4 +1,4 @@
-;                                                       - PB
+﻿;                                                       - PB
 ;                                      BarID(*address ) - ToolBarID( #ToolBar )
 ;                                      IsBar(*address ) - IsToolBar( #ToolBar )
 ;
@@ -30,14 +30,26 @@ CompilerIf #PB_Compiler_IsMainFile
       #_tb_lng_GERMAN
    EndEnumeration
 
-   Global *toolbar._s_widget, th=24
+   Global *toolbar._s_widget, *g._s_widget, th=24
    
+   
+   Macro _Free( _ptr_ )
+     If Free( _ptr_ )
+         _ptr_ = #Null
+      EndIf
+ EndMacro
+
    Procedure ToolBarEvents( )
-      Debug WidgetEventItem( )
+      Debug "["+WidgetEventItem( )+"] WG"
+      ; _Free( #PB_All )
+     Free( *g )
+     Debug *g\parent  ;is_ptr_(*g)
+      ;*g=Button( 10,10, 50,150,"DEMO" )
+      ;*g=0
    EndProcedure
    
    Procedure PB_ToolBarEvents( )
-      Debug EventMenu( )
+      Debug "["+EventMenu( ) +"] PB"
    EndProcedure
    
    ;SetGadgetFont(#PB_All, LoadFont(1,"Arial", 50))
@@ -78,10 +90,10 @@ CompilerIf #PB_Compiler_IsMainFile
       ; If Open( 1, 550, 200, 500, 380, "ToolBar example");, #PB_Window_BorderLess ) ;      a_init(root( ))
       ; Window( 10, 10, 420, 260, "ToolBar example", #PB_Window_SystemMenu | #PB_Window_SizeGadget );| #PB_Window_NoActivate )
       
-      *toolbar = CreateBar( widget( ), #PB_ToolBar_Small|#PB_ToolBar_Text|#PB_ToolBar_InlineText)
+      ;*toolbar = CreateBar( widget( ), #PB_ToolBar_Small|#PB_ToolBar_Text|#PB_ToolBar_InlineText)
       ; *toolbar = CreateBar( widget( ), #PB_ToolBar_Large|#PB_ToolBar_Text|#PB_ToolBar_InlineText)
       ; *toolbar = CreateBar( widget( ), #PB_ToolBar_Large|#PB_ToolBar_Text);|#PB_ToolBar_Buttons)
-      ;*toolbar = CreateBar( widget( ), #PB_ToolBar_Small|#PB_ToolBar_Text)
+      *toolbar = CreateBar( widget( ), #PB_ToolBar_Small|#PB_ToolBar_Text)
       
       If *toolbar
          SetColor( *toolbar, #PB_Gadget_BackColor, $FFDFDFDF )
@@ -115,16 +127,29 @@ CompilerIf #PB_Compiler_IsMainFile
          BarSeparator( )
          
          DisableBarButton(*toolbar, 2, 1) ; Disable the button '2'
-         Bind( *toolbar, @ToolBarEvents( ) )
+         Bind( *toolbar, @ToolBarEvents( ));, #__EVENT_Change )
+         ; BindBarEvent( *toolbar, #pb_all, @ToolBarEvents( ) )
       EndIf
       
     ;;  OpenList(root(), 0)
       ; SetState(*toolbar, 12 )
-      Button( 10,10, 50,150,"DEMO" )
+      *g=Button( 10,10, 50,150,"DEMO" )
       ; Bind( root( ), #PB_Default )
    EndIf
    
-   
+;    Debug "--- Проверка цепочки после Free(*g) ---"
+; If StartNext( widget(), root() )
+;    If widget()\parent
+;       Debug widget()\class + " -> " + widget()\parent\class
+;    Else
+;       Debug widget()\class + " -> [NO PARENT]"
+;    EndIf
+;    StopNext( widget(), root() )
+; EndIf
+;    Debug "выход из проверки"
+;    Debug root()\autosize 
+;    Debug root()\haschildren
+
    Define Event, Quit
    Repeat
       Event = WaitWindowEvent()
@@ -145,8 +170,8 @@ CompilerIf #PB_Compiler_IsMainFile
    End   ; All resources are automatically freed
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 114
-; FirstLine = 105
-; Folding = --
+; CursorPosition = 95
+; FirstLine = 66
+; Folding = f-
 ; EnableXP
 ; DPIAware

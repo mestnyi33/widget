@@ -505,7 +505,7 @@ CompilerIf Not Defined(Structures, #PB_Module)
          colorstate.b
          
          txt._s_TXT ; Array txt._s_TXT(0)
-         Array img._s_IMG(0)
+         Array img._s_IMG(3)
          ; \image[0] - draw image
          ; \image[1] - released image
          ; \image[2] - pressed image
@@ -605,7 +605,6 @@ CompilerIf Not Defined(Structures, #PB_Module)
           
          *groupbar._s_WIDGET      ; = Option( ) group widget
          *tabbar._s_WIDGET
-         *menubar._s_WIDGET
          *combobar._s_WIDGET      ; = ComboBox( ) popup list view widget
          *stringbar._s_WIDGET     ; = Spin( ) string box widget
          
@@ -665,6 +664,7 @@ CompilerIf Not Defined(Structures, #PB_Module)
       Structure _s_ROOT Extends _s_WIDGET
          Repaint.b
          Canvas._s_CANVAS  
+         *menu._s_WIDGET
          ; *tail._s_WIDGET ; Хвост видимого списка (последний видимый виджет окна для GetAtPoint)
       EndStructure
 
@@ -702,10 +702,11 @@ CompilerIf Not Defined(Structures, #PB_Module)
          *color._s_COLOR                            ;
          *drawingroot._s_ROOT
          *root._s_ROOT                 ; enumerate root
+         *currentmenu._s_WIDGET             ; enumerate widget
          *widget._s_WIDGET             ; enumerate widget
          *popup._s_WIDGET
          *opened._s_WIDGET             ; last opened-list element
-        mouse._s_mouse                ; mouse( )\
+         mouse._s_MOUSE               ; mouse( )\
          keyboard._s_KEYBOARD          ; keyboard( )\
          Sticky._s_STICKY              ; sticky( )\
          event._s_EVENT
@@ -722,8 +723,8 @@ CompilerIf Not Defined(Structures, #PB_Module)
    EndModule
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 331
-; FirstLine = 249
+; CursorPosition = 507
+; FirstLine = 401
 ; Folding = --2hw-+--9-
 ; Optimizer
 ; EnableXP

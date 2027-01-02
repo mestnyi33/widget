@@ -1,7 +1,7 @@
 ; 
 ; second state
 
-IncludePath "../../../../"
+IncludePath "../../../"
 XIncludeFile "widgets.pbi"
 
 CompilerIf #PB_Compiler_IsMainFile
@@ -90,7 +90,7 @@ EndEnumeration
    Procedure   PropertiesButton_Free( *this._s_WIDGET )
       If *this
          Unbind( *this, @PropertiesButton_Events( ))
-         Free( @*this )
+         Free( *this )
       EndIf
    EndProcedure
    
@@ -235,8 +235,8 @@ EndEnumeration
       PropertiesButton_Free( *this )
       *this = PropertiesButton_Create( *parent, item )
       PropertiesButton_Resize( *this )
-      Debug 444
-      SetText( *this, Str(item))
+      
+      ;SetText( *this, Str(item))
       ProcedureReturn *this
    EndProcedure
    
@@ -382,9 +382,7 @@ EndEnumeration
                               _ChangeItemState( *g2, *row\index, 2 )
                            EndIf
                            
-                           PropertiesButton_Free( *test )
-                           *test = PropertiesButton_Create( *g2, *row\index )
-                           PropertiesButton_Resize( *test )
+                           *test = PropertiesButton_Display( *g2, *test, *row\index )
                            SetState( *test, *row\index)
       
                         EndIf
@@ -430,9 +428,7 @@ EndEnumeration
 ;                         If *g2 <> *g
 ;                            _ChangeItemState( *g2, *row\index, 2 )
 ;                         EndIf
-;                         PropertiesButton_Free( *test )
-;                         *test = PropertiesButton_Create( *g2, *row\index )
-;                         PropertiesButton_Resize( *test )
+;                         *test = PropertiesButton_Display( *g2, *test, *row\index )
 ;                         SetActive( *test )
 ;                      EndIf
 ;                   EndIf
@@ -634,7 +630,7 @@ EndEnumeration
    EndIf
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 257
-; FirstLine = 249
-; Folding = ---0--------0
+; CursorPosition = 92
+; FirstLine = 97
+; Folding = ---03-v-----0
 ; EnableXP

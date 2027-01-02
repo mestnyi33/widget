@@ -35,7 +35,7 @@ CompilerIf #PB_Compiler_IsMainFile ;= 100
         Select WidgetEvent( )
           Case #__Event_Change
             If *CHILD
-              Free(@*CHILD)
+              Free(*CHILD) : *CHILD=#Null
             EndIf
             
             Select GetState(*LIST)
@@ -160,9 +160,9 @@ CompilerIf #PB_Compiler_IsMainFile ;= 100
     WaitClose( )
   EndIf   
 CompilerEndIf
-; IDE Options = PureBasic 6.21 (Windows - x64)
-; CursorPosition = 99
-; FirstLine = 126
+; IDE Options = PureBasic 6.40 (Windows - x64)
+; CursorPosition = 37
+; FirstLine = 33
 ; Folding = --
 ; EnableXP
 ; DPIAware

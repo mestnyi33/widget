@@ -750,7 +750,7 @@ Procedure new_widget_delete( *this._s_WIDGET  )
    If *this <> ide_design_MDI
       ; we delete the object itself
       ; and all its children
-      Free( @*this )
+      Free( *this )
       a_focused( ) = 0
       a_entered( ) = 0
    EndIf
@@ -1350,7 +1350,7 @@ Procedure ide_mdi_clears( )
    ClearItems( ide_debug_VIEW ) 
    ;
    ; удаляем всех детей у MDI (то есть освобождаем его)
-   Free( ide_design_MDI )
+   Clear( ide_design_MDI )
    ;
    ; переключаем на форму 
    SetState( ide_design_PANEL, 0 )
@@ -1975,8 +1975,8 @@ DataSection
    image_group_height:     : IncludeBinary "group/group_height.png"
 EndDataSection
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 843
-; FirstLine = 839
+; CursorPosition = 752
+; FirstLine = 748
 ; Folding = -------------------------------------
 ; EnableXP
 ; DPIAware

@@ -59,7 +59,7 @@ CompilerIf #PB_Compiler_IsMainFile
    Procedure   PropertiesButton_Free( )
       If *display
          Unbind(*display, @PropertiesButton_Events( ))
-         Free( @*display )
+         Free( *display )
       EndIf
    EndProcedure
    
@@ -256,7 +256,7 @@ CompilerIf #PB_Compiler_IsMainFile
             PropertiesItems_StatusChange( *g2, item, #__s_2 )
             
             ;
-            SetText( EventWidget( ), *g1\RowFocused( )\txt(0)\text )
+            SetText( EventWidget( ), *g1\RowFocused( )\gettxt(0)\str )
             
          Case #__EVENT_MouseWheel
             If WheelDirection( ) > 0
@@ -769,7 +769,7 @@ CompilerIf #PB_Compiler_IsMainFile
    EndIf
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 261
+; CursorPosition = 258
 ; FirstLine = 248
 ; Folding = ------------88-
 ; EnableXP

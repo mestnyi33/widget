@@ -25,14 +25,14 @@ CompilerIf #PB_Compiler_IsMainFile
                   If #PB_MessageRequester_Yes = OpenMessage( "message", "free a "+GetWindowTitle( EventWindow( ) )+"?", #PB_MessageRequester_YesNo | #PB_MessageRequester_Info )
                      
                     ; PostClose( GetRoot( EventWidget( )))
-                    Free( GetWindow( EventWidget( )))
+                    Clear( GetWindow( EventWidget( )))
                      
                   EndIf
                   
                Case "button_window_1_free"
                   
                   ; PostFree( GetRoot( EventWidget( )))
-                  Free( GetWindow( EventWidget( )))
+                  Clear( GetWindow( EventWidget( )))
                   
                Case "button_window_all_free"
                   If #PB_MessageRequester_Yes = OpenMessage( "message", "Quit the program?", #PB_MessageRequester_YesNo | #PB_MessageRequester_Info | #__message_ScreenCentered )
@@ -85,8 +85,8 @@ CompilerIf #PB_Compiler_IsMainFile
                                        #PB_Window_MinimizeGadget |
                                        #PB_Window_MaximizeGadget )
    
-   SetClass(Root( ), "window_0_root" )
-   SetBackColor( Root( ), $FFB3FDFF )
+   SetClass(root( ), "window_0_root" )
+   SetBackColor( root( ), $FFB3FDFF )
    Window( 0, 0,200, 180, "window_0", #PB_Window_SystemMenu)
    Button(10,10,200,50,"button_window_0_free")
    SetClass(widget( ), GetText(widget( )) )
@@ -97,8 +97,8 @@ CompilerIf #PB_Compiler_IsMainFile
                                            #PB_Window_MinimizeGadget |
                                            #PB_Window_MaximizeGadget )
    
-   SetClass(Root( ), "window_1_root" )
-   SetBackColor( Root( ), $FFB3FDFF )
+   SetClass(root( ), "window_1_root" )
+   SetBackColor( root( ), $FFB3FDFF )
    Window( 0, 0,200, 180, "window_1", #PB_Window_SystemMenu)
    Button(10,10,200,50,"button_window_1_free")
    SetClass(widget( ), GetText(widget( )) )
@@ -109,8 +109,8 @@ CompilerIf #PB_Compiler_IsMainFile
                                            #PB_Window_MinimizeGadget |
                                            #PB_Window_MaximizeGadget )
    
-   SetClass(Root( ), "window_2_root" )
-   SetBackColor( Root( ), $FFB3FDFF )
+   SetClass(root( ), "window_2_root" )
+   SetBackColor( root( ), $FFB3FDFF )
    Window( 0, 0,200, 180, "window_2", #PB_Window_SystemMenu)
    Button(10,10,200,50,"button_window_all_free")
    SetClass(widget( ), GetText(widget( )) )
@@ -133,8 +133,8 @@ CompilerIf #PB_Compiler_IsMainFile
    
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 125
-; FirstLine = 112
+; CursorPosition = 34
+; FirstLine = 23
 ; Folding = ---
 ; EnableXP
 ; DPIAware

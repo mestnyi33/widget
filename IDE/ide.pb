@@ -527,7 +527,7 @@ EndProcedure
 Procedure   PropertiesButton_Free( *this._s_WIDGET )
    If *this
       Unbind( *this, @PropertiesButton_Events( ))
-      Free( @*this )
+      Free( *this )
    EndIf
 EndProcedure
 
@@ -1540,8 +1540,7 @@ Procedure new_widget_delete( *this._s_WIDGET  )
    If *this <> ide_design_MDI
       ; we delete the object itself
       ; and all its children
-      Delete( *this )
-      
+      Free( *this )
       
       a_focused( ) = 0
       a_entered( ) = 0
@@ -1758,7 +1757,7 @@ Procedure new_widget_events( )
          ;
       Case #__EVENT_Free
          If Not ( ide_design_MDI = *g )
-            ; Debug "  do free "+item
+             ; Debug "  do free "+item
             Define key$ = RemoveString( GetClass(*g), "#"+ClassFromType( Type(*g))+"_" )
             ; remove items 
             If ide_inspector_VIEW
@@ -2127,7 +2126,7 @@ Procedure ide_mdi_clears( )
    ClearItems( ide_debug_VIEW ) 
    ;
    ; удаляем всех детей у MDI (то есть освобождаем его)
-   Free( ide_design_MDI )
+   Clear( ide_design_MDI )
    ;
    ; переключаем на форму 
    SetState( ide_design_PANEL, 0 )
@@ -2153,8 +2152,6 @@ Procedure   ide_file_new( )
    ;       EndIf
    ;    Next
    ;    Debug "---"
-   
-   
    
    Debug ">>>>>>"
    Protected._s_WIDGET *g, *w, *MDI = ide_design_PANEL ; ide_design_MDI ;
@@ -2567,7 +2564,7 @@ Procedure   ide_menu_events(  )
    Protected transform, move_x, move_y
    Static NewList *copy._s_WIDGET( )
    
-   ; Debug "ide_menu_events "+BarButton
+    Debug "ide_menu_events "+BarButton
    
    Select BarButton
       Case #_tb_QUIT
@@ -3365,9 +3362,9 @@ DataSection
    image_group_height:     : IncludeBinary "group/group_height.png"
 EndDataSection
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 2808
-; FirstLine = 2724
-; Folding = -----------------------------------0db--------------------------
+; CursorPosition = 1543
+; FirstLine = 1541
+; Folding = -----------------------------------8db--------------------------
 ; EnableXP
 ; DPIAware
 ; Executable = ..\..\2_621.exe

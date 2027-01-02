@@ -1,4 +1,4 @@
-#IDE_path = "../../"
+#IDE_path = "../"
 XIncludeFile #IDE_path + "../../../widgets.pbi"
 
 CompilerIf #PB_Compiler_IsMainFile ;= 100
@@ -62,7 +62,7 @@ CompilerIf #PB_Compiler_IsMainFile ;= 100
       
       ForEach a_transform()\group()
         RemoveItem(id_inspector_tree, GetData(a_transform()\group()\widget))
-0        Free(a_transform()\group()\widget)
+        Free(a_transform()\group()\widget)
         DeleteElement(a_transform()\group())
       Next
       
@@ -212,20 +212,20 @@ CompilerIf #PB_Compiler_IsMainFile ;= 100
 ;        Debug IsImage( ResizeImage(_image_,barbuttonsize,barbuttonsize ))
 ;      EndIf
      
-    ButtonImage(2+((X(Widget())+Width(Widget())) * Bool(MacroExpandedCount - 1)), 2,barbuttonsize,barbuttonsize,_image_, _mode_)
+    ButtonImage(2+((X(widget())+Width(widget())) * Bool(MacroExpandedCount - 1)), 2,barbuttonsize,barbuttonsize,_image_, _mode_)
     ;widget()\color = widget()\parent\color
     ;widget()\text\padding\x = 0
-    Widget()\class = "Tool"
-    Widget()\data = _button_
+    widget()\class = "Tool"
+    widget()\data = _button_
     ;SetData(widget(), _button_)
-    Bind(Widget(), @toolbar_events())
+    Bind(widget(), @toolbar_events())
   EndMacro
   
   Macro Separator_()
-    Text(2+(X(Widget())+Width(Widget())), 2,1,barbuttonsize,"")
-    Button((X(Widget())+Width(Widget())), 2+4,1,barbuttonsize-6,"")
-    SetData(Widget(), - MacroExpandedCount)
-    Text((X(Widget())+Width(Widget())), 2,1,barbuttonsize,"")
+    Text(2+(X(widget())+Width(widget())), 2,1,barbuttonsize,"")
+    Button((X(widget())+Width(widget())), 2+4,1,barbuttonsize-6,"")
+    SetData(widget(), - MacroExpandedCount)
+    Text((X(widget())+Width(widget())), 2,1,barbuttonsize,"")
   EndMacro
   
   
@@ -322,8 +322,8 @@ CompilerIf #PB_Compiler_IsMainFile ;= 100
   
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 266
-; FirstLine = 243
+; CursorPosition = 64
+; FirstLine = 60
 ; Folding = --
 ; EnableXP
 ; DPIAware

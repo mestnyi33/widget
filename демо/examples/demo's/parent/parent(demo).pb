@@ -1,4 +1,4 @@
-IncludePath "../../../../"
+﻿IncludePath "../../../../"
 XIncludeFile "widgets.pbi"
 
 CompilerIf #PB_Compiler_IsMainFile
@@ -49,8 +49,8 @@ CompilerIf #PB_Compiler_IsMainFile
               Select EventType
                 Case #__event_Change
                   ParentID = GetParent(*CHILD)
-                  Free( *CHILD )
-                  
+                  Free( *CHILD ) : *CHILD = #Null 
+                   
                   Select GetState(*COMBO)
                     Case  1: *CHILD = Button(30,20,150,30,"Button") 
                     Case  2: *CHILD = String(30,20,150,30,"String") 
@@ -219,9 +219,9 @@ CompilerIf #PB_Compiler_IsMainFile
   Until Event = #PB_Event_CloseWindow
   
 CompilerEndIf
-; IDE Options = PureBasic 6.20 (Windows - x64)
-; CursorPosition = 50
-; FirstLine = 30
-; Folding = -0
+; IDE Options = PureBasic 6.40 (Windows - x64)
+; CursorPosition = 51
+; FirstLine = 39
+; Folding = --
 ; EnableXP
 ; DPIAware

@@ -1,4 +1,4 @@
-;                                                                     - PB 
+﻿;                                                                     - PB 
 ;                                                   IsBar( *address ) - IsMenu( #Menu )
 ;                                                   BarID( *address ) - MenuID( #Menu )
 ;                                                 FreeBar( *address ) - FreeMenu( #Menu )
@@ -40,6 +40,38 @@ CompilerIf #PB_Compiler_IsMainFile
    test_display = 1
    
    Define *menu._s_widget, *menu1._s_widget
+   
+   Procedure DisableNativeMenuTitle(Menu.i, Window.i, TitleIndex.i, State.b)
+   CompilerSelect #PB_Compiler_OS
+      CompilerCase #PB_OS_Windows
+         Protected Flag.i = #MF_BYPOSITION
+         If State
+            Flag | #MF_GRAYED
+         Else
+            Flag | #MF_ENABLED
+         EndIf
+         EnableMenuItem_(MenuID(Menu), TitleIndex, Flag)
+         DrawMenuBar_(WindowID(Window)) ; обязательно перерисовываем шапку окна
+         
+      CompilerCase #PB_OS_MacOS
+         Protected nsMenu.i = MenuID(Menu)
+         Protected nsItem.i = CocoaMessage(0, nsMenu, "itemAtIndex:", TitleIndex + 1) ; +1 так как индекс 0 в macOS — системное меню приложения
+         If nsItem
+            CocoaMessage(0, nsItem, "setEnabled:", Bool(Not State))
+         EndIf
+         
+      CompilerCase #PB_OS_Linux
+         ; В GTK пункты MenuBar являются GtkMenuItem внутри контейнера GtkMenuShell
+         Protected gList.i = gtk_container_get_children_(MenuID(Menu))
+         Protected gItem.i = g_list_nth_data_(gList, TitleIndex)
+         If gItem
+            gtk_widget_set_sensitive_(gItem, Bool(Not State))
+         EndIf
+         If gList : g_list_free_(gList) : EndIf
+   CompilerEndSelect
+EndProcedure
+
+
    ;-
    Procedure HandlerEvents()
       Protected event = WidgetEvent( )
@@ -120,6 +152,8 @@ CompilerIf #PB_Compiler_IsMainFile
    MenuBar( )
    MenuItem(8, "quit")
    
+   MenuTitle("Title-disabled")
+   
    MenuTitle("Title-4")
    MenuItem(9, "title-4-item-1")
    MenuItem(10, "title-4-item-2")
@@ -169,6 +203,8 @@ CompilerIf #PB_Compiler_IsMainFile
    BarItem(7, "test")
    BarBar( )
    BarItem(8, "quit")
+   
+   BarTitle("Title-disabled")
    
    BarTitle("Title-4")
    BarItem(9, "title-4-item-1")
@@ -238,6 +274,10 @@ CompilerIf #PB_Compiler_IsMainFile
    DisableBarItem( *menu, 1, #True )
    DisableMenuItem( 0, 1, #True )
    
+   DisableItem( *menu, 3, #True )
+   ; Вызов для твоего нативного меню:
+   DisableNativeMenuTitle(0, 0, 3, #True)
+
    Define Event
    Repeat
       Event = WaitWindowEvent()
@@ -249,8 +289,8 @@ CompilerIf #PB_Compiler_IsMainFile
    Until Event = #PB_Event_CloseWindow
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 40
-; FirstLine = 24
-; Folding = --
+; CursorPosition = 278
+; FirstLine = 267
+; Folding = ---
 ; EnableXP
 ; DPIAware

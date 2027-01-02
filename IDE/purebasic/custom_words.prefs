@@ -184,16 +184,19 @@ OpenList
 CloseList
 
 Free
+Clear
 Delete
-DeleteRoot
 
 IsBar
-PopupCombo
 PopupBar
+IsPopupBar
+GetPopupBar
+SetPopupBar
 CreateBar
 CreatePopupBar
 HidePopupBar
 DisplayPopupBar
+UpdatePopupBar
 OpenSubBar
 CloseSubBar
 BarTitle
@@ -254,6 +257,10 @@ DoChangeCursor
 GetLast
 SetPosition
 GetPosition
+SetParent
+GetParent
+GetOwner
+
 
 GetRound
 SetRound
@@ -286,9 +293,6 @@ GetPadding
 
 SetItemFont
 GetItemFont
-
-SetParent
-GetParent
 
 AddItem
 ClearItems

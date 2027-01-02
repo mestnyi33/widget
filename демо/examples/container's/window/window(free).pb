@@ -55,7 +55,7 @@ CompilerIf #PB_Compiler_IsMainFile
                   ;If *window
       ; PostEventsResize( *window )
                    ;repaint_set( *window )
-                   Free( @*window )
+                   Free( *window )
                    
                    ; ReDraw( )
                   Debug "click "+*window
@@ -64,9 +64,9 @@ CompilerIf #PB_Compiler_IsMainFile
                   ;EndIf
                   
                Case *buttonTest
-                   If StartEnum(Root())
+                   If StartEnum(root())
        Debug widget( )\class
-           StopEnum(Root())
+           StopEnum(root())
         EndIf 
   EndSelect
       EndSelect
@@ -81,7 +81,7 @@ CompilerIf #PB_Compiler_IsMainFile
       
       Splitter( 10,90,100,100,*g1,*g2 )
       
-      Debug "" + Root( )\haschildren
+      Debug "" + root( )\haschildren
                   
       Bind( *window, @events_buttons( ) )
       ProcedureReturn *window
@@ -103,8 +103,8 @@ CompilerIf #PB_Compiler_IsMainFile
    WaitClose( )
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 68
-; FirstLine = 63
+; CursorPosition = 57
+; FirstLine = 53
 ; Folding = --
 ; EnableXP
 ; DPIAware

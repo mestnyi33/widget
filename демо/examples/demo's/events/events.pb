@@ -33,7 +33,7 @@ CompilerIf #PB_Compiler_IsMainFile
    Procedure   TestCreate( Text$, item )
       If testbutton
          Unbind( testbutton, @TestEvents( ))
-         Free( @testbutton )
+         Free( testbutton )
       EndIf
       
       testbutton = Button(10,10,140,40,"["+Text$+"] "+Str(Item) ) 
@@ -110,8 +110,8 @@ CompilerIf #PB_Compiler_IsMainFile
    
    WaitClose( @CallBack( ))
 CompilerEndIf
-; IDE Options = PureBasic 6.30 - C Backend (MacOS X - x64)
-; CursorPosition = 46
-; FirstLine = 42
+; IDE Options = PureBasic 6.40 (Windows - x64)
+; CursorPosition = 35
+; FirstLine = 31
 ; Folding = ---
 ; EnableXP

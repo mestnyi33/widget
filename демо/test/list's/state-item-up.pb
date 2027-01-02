@@ -1,7 +1,7 @@
 ; 
 ; second state
 
-IncludePath "../../../../"
+IncludePath "../../../"
 XIncludeFile "widgets.pbi"
 
 CompilerIf #PB_Compiler_IsMainFile
@@ -56,7 +56,7 @@ CompilerIf #PB_Compiler_IsMainFile
    Procedure   PropertiesButton_Free( *this._s_WIDGET )
       If *this
          Unbind( *this, @PropertiesButton_Events( ))
-         Free( @*this )
+         Free( *this )
       EndIf
    EndProcedure
    
@@ -386,8 +386,8 @@ CompilerIf #PB_Compiler_IsMainFile
    EndIf
 CompilerEndIf
 ; IDE Options = PureBasic 6.40 (Windows - x64)
-; CursorPosition = 118
-; FirstLine = 114
+; CursorPosition = 58
+; FirstLine = 54
 ; Folding = -----------
 ; EnableXP
 ; DPIAware
